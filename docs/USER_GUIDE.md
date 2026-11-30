@@ -128,7 +128,7 @@ Press **Start interview**. It takes a few seconds while the AI:
 
 ## 3. The interview room
 
-You land in the lobby, **Ready to join?**. It names the company, the format and your interviewers, gives the total time (for example "about 60 minutes · 5 questions"), and shows your
+You land in the lobby, **Ready to join?**. It names the company, the format and your interviewers, and shows your
 camera preview next to each interviewer's photo and title. The preview stays on your device and is never recorded;
 **Turn camera off** hides it. Pick your **Camera** and **Microphone** below it: the preview switches straight away,
 and the microphone bar moves as you speak, so you can check you're heard before joining. Your choice is remembered in
@@ -145,7 +145,7 @@ the left and the interview chat on the right.
 
 - **The header** shows the company and format, then which question you're on (for example "Question 3 of 6", with its
   topic), your name, the role, the round and the attempt number. **Skip Question** is on the right, and the two
-  timers sit below it, above the chat: **This question**, and **Interview** (your total time on questions so far).
+  timers sit below it, above the chat: **This question**, and **Interview** (your total time on questions so far, beside the interview's planned total, e.g. "12:34 / 60 min"; it turns orange once you pass it).
   Only time in the room counts. Each interview has a planned length: 12 minutes per question in a standard round (5
   questions = 60 minutes), 30 minutes per problem in a coding round (2 problems = 60 minutes), and always 60 minutes
   for system design. The start form shows it (also on the **Start interview** and **Join interview** buttons, e.g. "~60 min"), and once your interview clock passes it a dismissible **Over time**
