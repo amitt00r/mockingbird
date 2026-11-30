@@ -164,6 +164,67 @@ export function graph(nodes: Value[], edges: Value[][], directed = false): Skele
   return out;
 }
 
+export type BarFill = 'NONE' | 'WATER' | 'CONTAINER' | 'RECTANGLE';
+
+const BAR = 36; // bar width
+const BAR_FILL = '#ced4da';
+const WATER = '#a5d8ff';
+
+/**
+ * Heights as bars standing on a baseline (elevation maps, histograms), with each height written under its bar.
+ * `fill` adds what the problem is about, computed here rather than by the AI so it is always right: WATER is the rain
+ * trapped between the bars, CONTAINER the water between the first and last highlighted bars up to the lower one,
+ * RECTANGLE a dashed outline across the highlighted range as high as its lowest bar.
+ */
+export function bars(values: number[], highlight: number[] = [], fill: BarFill = 'NONE'): Skeleton[] {
+  if (!values.length) return [];
+  const heights = values.map((v) => Math.max(0, v));
+  const max = Math.max(...heights, 1);
+  const unit = Math.min(36, Math.max(8, 160 / max)); // tallest bar about 160px, small heights still visible
+  const base = max * unit;
+  const marked = new Set(highlight);
+  const out: Skeleton[] = [];
+  const block = (k: number, from: number, to: number, color: string): Skeleton => ({
+    type: 'rectangle', x: k * BAR, y: base - to * unit, width: BAR, height: (to - from) * unit,
+    backgroundColor: color, fillStyle: 'solid', strokeColor: color === WATER ? '#74c0fc' : '#495057',
+  });
+
+  // Water first, so the bars draw over its edges.
+  const water: number[] = heights.map(() => 0); // the water's top per column; 0 = none
+  const span = highlight.filter((k) => k >= 0 && k < heights.length);
+  const first = span.length ? Math.min(...span) : -1;
+  const last = span.length ? Math.max(...span) : -1;
+  if (fill === 'WATER') {
+    let left = 0;
+    const fromLeft = heights.map((h) => (left = Math.max(left, h)));
+    let right = 0;
+    const fromRight = [...heights].reverse().map((h) => (right = Math.max(right, h))).reverse();
+    heights.forEach((_, k) => { water[k] = Math.min(fromLeft[k], fromRight[k]); });
+  } else if (fill === 'CONTAINER' && last > first) {
+    const level = Math.min(heights[first], heights[last]);
+    for (let k = first + 1; k < last; k++) water[k] = level;
+  }
+  heights.forEach((h, k) => { if (water[k] > h) out.push(block(k, h, water[k], WATER)); });
+
+  heights.forEach((h, k) => {
+    if (h > 0) out.push(block(k, 0, h, marked.has(k) ? HIGHLIGHT : BAR_FILL));
+    const value = label(values[k]);
+    out.push(text(k * BAR + BAR / 2 - value.length * 4, base + 6, value, 14));
+  });
+  out.push({ type: 'line', x: -6, y: base, width: heights.length * BAR + 12, height: 0,
+    points: [[0, 0], [heights.length * BAR + 12, 0]], strokeColor: '#495057' });
+
+  if (fill === 'RECTANGLE' && last >= first && first >= 0) {
+    const level = Math.min(...heights.slice(first, last + 1));
+    if (level > 0) {
+      out.push({ type: 'rectangle', x: first * BAR, y: base - level * unit, width: (last - first + 1) * BAR,
+        height: level * unit, backgroundColor: 'transparent', strokeColor: '#e03131', strokeStyle: 'dashed',
+        strokeWidth: 2 });
+    }
+  }
+  return out;
+}
+
 const isList = (v: unknown): v is unknown[] => Array.isArray(v);
 
 /** The skeletons for a diagram, or null when there is nothing (readable) to draw. */
@@ -200,6 +261,14 @@ export function diagramSkeletons(diagram: Diagram | null | undefined): Skeleton[
           obj.directed === true)
         : null;
       break;
+    case 'BARS': {
+      const heights = values?.map(Number);
+      const fill = (['WATER', 'CONTAINER', 'RECTANGLE'] as const).find((f) => f === obj.fill) ?? 'NONE';
+      out = heights && heights.every(Number.isFinite)
+        ? bars(heights, isList(obj.highlight) ? obj.highlight.filter((h): h is number => typeof h === 'number') : [], fill)
+        : null;
+      break;
+    }
   }
   return out && out.length ? out : null;
 }

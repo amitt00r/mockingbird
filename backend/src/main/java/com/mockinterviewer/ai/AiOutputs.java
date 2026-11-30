@@ -152,7 +152,7 @@ public final class AiOutputs {
             String output,
             @JsonPropertyDescription("One or two sentences on why this is the output; an empty string when it is obvious.")
             String explanation,
-            @JsonPropertyDescription("A picture of this example's input when one helps (trees, linked lists, graphs, grids, arrays with positions that matter); kind NONE otherwise.")
+            @JsonPropertyDescription("A picture of this example's input when one helps (trees, linked lists, graphs, grids, heights drawn as bars, arrays with positions that matter); kind NONE otherwise.")
             Diagram diagram) {
     }
 
@@ -166,6 +166,11 @@ public final class AiOutputs {
                     LINKED_LIST: {"values":[3,2,0,-4],"cycleTo":1}, cycleTo the index the tail links back to or -1. \
                     ARRAY: {"values":[2,7,11,15],"highlight":[0,1]}, highlight the indexes to emphasise (may be empty). \
                     GRID: {"cells":[["1","1","0"],["0","1","0"]],"highlight":[[0,0],[0,1]]}, highlight [row,col] pairs (may be empty). \
+                    BARS: an array of heights drawn as bars standing side by side (elevation maps, histograms, heights of \
+                    lines), never as ARRAY: {"values":[0,1,0,2,1,0,1,3],"highlight":[],"fill":"WATER"}; highlight the bar indexes to \
+                    emphasise; fill NONE, WATER (the rain trapped between the bars, which the browser computes), CONTAINER \
+                    (water between the first and last highlighted bars up to the lower of the two) or RECTANGLE (outlines the \
+                    rectangle spanning the first to last highlighted bar, as high as the lowest bar in that range). \
                     GRAPH: {"nodes":["0","1","2"],"edges":[["0","1"],["1","2","5"]],"directed":false}, an optional third edge entry being its weight.""")
             String data) {
     }
@@ -176,7 +181,8 @@ public final class AiOutputs {
         LINKED_LIST,
         ARRAY,
         GRID,
-        GRAPH
+        GRAPH,
+        BARS
     }
 
     public record CodeSignature(

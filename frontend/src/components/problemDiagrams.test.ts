@@ -33,6 +33,26 @@ describe('diagramSkeletons', () => {
     expect(labels(graph, 'arrow')).toEqual(['5', undefined]);
   });
 
+  it('draws heights as bars with the trapped water computed, not taken from the AI', () => {
+    type Box = Shape & { height: number; strokeStyle?: string };
+    const els = diagramSkeletons({ kind: 'BARS', data: '{"values":[3,0,2,0,4],"highlight":[],"fill":"WATER"}' }) as Box[];
+    const water = els.filter((e) => e.backgroundColor === '#a5d8ff');
+    const solid = els.filter((e) => e.type === 'rectangle' && e.backgroundColor === '#ced4da');
+    expect(solid).toHaveLength(3); // zero-height bars draw nothing
+    const unit = solid.find((e) => e.x === 0)!.height / 3;
+    expect(water.reduce((sum, e) => sum + e.height, 0) / unit).toBeCloseTo(7); // 3 + 1 + 3
+    expect(els.filter((e) => e.type === 'text').map((e) => (e as { text?: string }).text)).toEqual(['3', '0', '2', '0', '4']);
+
+    const container = diagramSkeletons({ kind: 'BARS', data: '{"values":[1,8,6,2,5,4,8,3,7],"highlight":[1,8],"fill":"CONTAINER"}' }) as Box[];
+    expect(container.filter((e) => e.backgroundColor === '#a5d8ff')).toHaveLength(5); // the columns between lower than 7 (the 8 stands above the water)
+    expect(container.filter((e) => e.backgroundColor === '#ffec99')).toHaveLength(2);
+
+    const rect = diagramSkeletons({ kind: 'BARS', data: '{"values":[2,1,5,6,2,3],"highlight":[2,3],"fill":"RECTANGLE"}' }) as Box[];
+    expect(rect.filter((e) => e.strokeStyle === 'dashed')).toHaveLength(1);
+
+    expect(diagramSkeletons({ kind: 'BARS', data: '{"values":["a"]}' })).toBeNull();
+  });
+
   it('returns null for NONE and data it cannot read', () => {
     expect(diagramSkeletons({ kind: 'NONE', data: '' })).toBeNull();
     expect(diagramSkeletons({ kind: 'BINARY_TREE', data: 'not json' })).toBeNull();

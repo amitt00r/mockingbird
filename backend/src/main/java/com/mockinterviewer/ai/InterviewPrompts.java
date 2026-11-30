@@ -477,7 +477,8 @@ final class InterviewPrompts {
                 anything: the input, what to return or do, definitions and rules (e.g. what counts as a valid \
                 answer, whether order matters, what to return when there is none). Never hint at the technique.
                 - examples: two or three, matching the signature's parameter names, each with a diagram whenever \
-                the input is a tree, linked list, graph or grid, or an array where positions matter.
+                the input is a tree, linked list, graph or grid, an array of heights (as BARS), or an array where \
+                positions matter.
                 - constraints: the input sizes and value ranges that set the expected complexity.
                 - signature: the class and method(s) the candidate implements, using only the listed types; the \
                 editor starts with them written out and with the node classes (TreeNode, ListNode, graph Node) \
