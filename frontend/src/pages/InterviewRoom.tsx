@@ -509,7 +509,10 @@ export default function InterviewRoom({ interview, onUpdate }: {
   const spotlitInterviewer = interview.interviewers.find((i) => i.id === spotlight);
   // System design: the steps each problem goes through, from the round's format.
   const { data: roundTypes } = useAsync(api.roundTypes.list);
-  const phases = roundTypes?.find((t) => t.type === interview.roundType)?.phases ?? [];
+  const roundType = roundTypes?.find((t) => t.type === interview.roundType);
+  const phases = roundType?.phases ?? [];
+  // Main questions only, as the planned length counts them.
+  const mainQuestions = interview.plannedQuestions - (interview.introduction ? 1 : 0);
   const showPhases = joined && phases.length > 0 && questionTurns[0]?.phase != null;
   // Progress through the plan: the question being discussed (a follow-up belongs to it too).
   const current = interview.questions.find((q) => q.status === 'CURRENT')
@@ -855,6 +858,16 @@ export default function InterviewRoom({ interview, onUpdate }: {
               {interview.companyName} · {modeLabel(interview.mode)} with{' '}
               {interview.interviewers.map((i) => i.name).join(', ')}
             </Text>
+            {interview.plannedMinutes > 0 && (
+              <Group gap={6} mt={6} wrap="nowrap">
+                <IconClock size={16} color="var(--mantine-color-dimmed)" />
+                <Text size="sm">
+                  Total time: <b>about {interview.plannedMinutes} minutes</b> · {mainQuestions}{' '}
+                  {mainQuestions === 1 ? roundType?.unit ?? 'question' : roundType?.units ?? 'questions'}
+                  {interview.introduction && ', after your introduction'}
+                </Text>
+              </Group>
+            )}
           </div>
           <div className="lobby-preview">
             <CandidateTile name={interview.candidateName} stream={camera.stream} cameraError={camera.error}

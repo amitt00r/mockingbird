@@ -128,7 +128,7 @@ Press **Start interview**. It takes a few seconds while the AI:
 
 ## 3. The interview room
 
-You land in the lobby, **Ready to join?**. It names the company, the format and your interviewers, and shows your
+You land in the lobby, **Ready to join?**. It names the company, the format and your interviewers, gives the total time (for example "about 60 minutes · 5 questions"), and shows your
 camera preview next to each interviewer's photo and title. The preview stays on your device and is never recorded;
 **Turn camera off** hides it. Pick your **Camera** and **Microphone** below it: the preview switches straight away,
 and the microphone bar moves as you speak, so you can check you're heard before joining. Your choice is remembered in
