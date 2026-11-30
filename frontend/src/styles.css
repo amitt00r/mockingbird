@@ -85,6 +85,8 @@
    */
   .room.workspace-mode { margin-inline: calc(50% - 50vw + var(--mantine-spacing-md)); }
   .room.workspace-mode .room-body, .room.workspace-mode .room-header { grid-template-columns: minmax(0, 1fr) 340px; }
+  /* Chat collapsed to a thin strip (code or board open): the workspace takes the width; the header keeps its columns. */
+  .room.workspace-mode.chat-collapsed .room-body { grid-template-columns: minmax(0, 1fr) 52px; }
 }
 @media (max-width: 62em) {
   .room { height: auto; }
@@ -240,6 +242,33 @@
 .code-surface .cm-editor { font-size: 14px; }
 .code-surface .cm-editor.cm-focused { outline: none; }
 
+/* Coding rounds: the problem on the left, the code on the right, with a draggable divider (CodeSplit) */
+.code-split { display: grid; height: 100%; min-height: 0; }
+.split-pane { min-width: 0; min-height: 0; overflow: hidden; }
+.split-handle { cursor: col-resize; background: var(--mantine-color-default-border); touch-action: none; }
+.split-handle:hover, .split-handle:focus-visible { background: var(--mantine-primary-color-filled); outline: none; }
+
+/* The code with its test console underneath (CodeConsole): the console keeps a fixed share, the editor the rest */
+.code-with-console { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.code-with-console > .code-editor { flex: 1; min-height: 0; height: auto; }
+.code-console { flex: 0 0 38%; min-height: 0; display: flex; flex-direction: column;
+  border-top: 1px solid var(--mantine-color-default-border); }
+.code-console.code-console-closed { flex: 0 0 auto; }
+.console-tabs { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.console-bar { background: var(--app-subtle); border-bottom: 1px solid var(--mantine-color-default-border); }
+.console-bar .mantine-Tabs-list::before { display: none; }
+.console-body { flex: 1; min-height: 0; }
+.console-value { white-space: pre-wrap; word-break: break-word; font-size: 13px; }
+.console-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+.console-dot-teal { background: var(--mantine-color-teal-6); }
+.console-dot-red { background: var(--mantine-color-red-6); }
+.console-dot-orange { background: var(--mantine-color-orange-6); }
+.console-dot-gray { background: var(--mantine-color-gray-5); }
+.problem-text { line-height: 1.6; }
+.problem-example { background: var(--app-subtle); }
+.problem-diagram { max-width: 100%; max-height: 260px; width: auto; margin-bottom: 6px; }
+.chat-strip { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; min-height: 0; }
+
 /* Read-only code (chat, report, Ask AI): highlight.js token colours from Mantine's palette, both schemes */
 .code-block { font-size: 0.8125rem; text-align: left; color: var(--mantine-color-text); }
 .bubble.candidate .code-block { max-width: 100%; }
@@ -294,3 +323,14 @@
 .clocks.room-control > .mantine-Group-root { flex: 1; }
 /* Room timers (components/Clock): a divider between the clocks in the panel */
 .clocks > .mantine-Group-root > * + * { padding-left: var(--mantine-spacing-md); border-left: 1px solid var(--app-border); }
+/* Catalog browser (components/CatalogBrowser): chosen problems' cards stand out */
+.catalog-card[data-chosen] { border-color: var(--mantine-primary-color-filled); background: var(--mantine-primary-color-light); }
+/* Catalog dialogs: a fixed-height modal whose header and footer stay visible while only the middle scrolls */
+.pinned-modal { display: flex; flex-direction: column; height: min(860px, calc(100dvh - 2 * var(--mantine-spacing-xl))); }
+.pinned-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pinned-modal-stack { flex: 1; min-height: 0; }
+.pinned-modal-scroll { flex: 1; min-height: 0; }
+/* Only the scroll area may shrink: the filters and the footer (Done) keep their full height. */
+.pinned-modal-stack > :not(.pinned-modal-scroll) { flex-shrink: 0; }
+/* A card's topics stay on one line, fading out where they run past the buttons. */
+.catalog-card-topics { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(to right, #000 85%, transparent); }

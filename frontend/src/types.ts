@@ -1,6 +1,40 @@
 // Mirrors the backend DTOs in com.mockinterviewer.*.*Dtos.
 
-export type RoundType = 'STANDARD' | 'CODING';
+export type RoundType = 'STANDARD' | 'CODING' | 'SYSTEM_DESIGN';
+
+/** The four steps of a system design problem, in order (backend DesignPhase). */
+export type DesignPhase = 'SCOPE' | 'HIGH_LEVEL' | 'DEEP_DIVE' | 'WRAP_UP';
+
+/** A step each main question of a round goes through, with its share of the time. */
+export interface PhaseInfo {
+  phase: DesignPhase;
+  label: string;
+  budgetMinutes: number;
+}
+
+/** A round type and its format, from GET /api/round-types (backend RoundTypeController); the start form reads these. */
+export interface RoundTypeInfo {
+  type: RoundType;
+  label: string;
+  /** One sentence for the candidate on how the round runs. */
+  summary: string;
+  /** What one main question is called, e.g. "problem", and its plural. */
+  unit: string;
+  units: string;
+  minQuestions: number;
+  maxQuestions: number;
+  defaultQuestions: number;
+  /** The AI decides how many follow-ups a question gets. */
+  openEndedFollowUps: boolean;
+  /** CATALOG: problems come from a catalog (the candidate may choose them) and the round description doesn't shape them. */
+  planning: 'AI' | 'CATALOG';
+  /** Topic catalog categories to suggest; empty means all. */
+  topicCategories: string[];
+  /** When not empty, the only focus topics worth suggesting (those the type's catalog covers well). */
+  topics: string[];
+  /** The steps each main question goes through (system design); empty otherwise. */
+  phases: PhaseInfo[];
+}
 
 export type InterviewMode = 'ONE_ON_ONE' | 'PANEL';
 export type InterviewStatus = 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED';
@@ -51,10 +85,112 @@ export interface InterviewerRef {
 /** Languages the room's code editor supports. */
 export type CodeLanguage = 'JAVA' | 'PYTHON' | 'SQL';
 
+/** Types a coding problem's signature may use (backend `AiOutputs.ValueType`). */
+export type ValueType = 'VOID' | 'INT' | 'LONG' | 'DOUBLE' | 'BOOLEAN' | 'CHAR' | 'STRING' | 'INT_ARRAY' | 'LONG_ARRAY'
+  | 'DOUBLE_ARRAY' | 'BOOLEAN_ARRAY' | 'CHAR_ARRAY' | 'STRING_ARRAY' | 'INT_MATRIX' | 'CHAR_MATRIX' | 'STRING_MATRIX'
+  | 'INT_LIST' | 'STRING_LIST' | 'INT_LIST_LIST' | 'STRING_LIST_LIST' | 'TREE_NODE' | 'LIST_NODE' | 'GRAPH_NODE'
+  | 'TREE_NODE_LIST' | 'LIST_NODE_ARRAY';
+
+export type DiagramKind = 'NONE' | 'BINARY_TREE' | 'LINKED_LIST' | 'ARRAY' | 'GRID' | 'GRAPH';
+
+/** A diagram as data (JSON in `data`, shaped by `kind`); the browser draws it. */
+export interface Diagram {
+  kind: DiagramKind;
+  data: string;
+}
+
+export interface ProblemExample {
+  input: string;
+  output: string;
+  explanation: string;
+  diagram: Diagram | null;
+}
+
+export interface CodeMethod {
+  name: string;
+  parameters: { name: string; type: ValueType }[];
+  returnType: ValueType;
+}
+
+/** The class and methods a coding problem asks for; a method named like the class is its constructor. */
+export interface CodeSignature {
+  className: string;
+  methods: CodeMethod[];
+}
+
+/** A coding round's problem, shown beside the code editor (backend `AiOutputs.CodingProblem`). */
+export interface CodingProblem {
+  topic: string;
+  title: string;
+  /** What the interviewer says; the rest is on screen. */
+  spokenPrompt: string;
+  statement: string;
+  examples: ProblemExample[];
+  constraints: string[];
+  signature: CodeSignature;
+  language: 'JAVA' | 'PYTHON';
+  /** The visible tests (the examples) only; hidden tests and the reference solution stay on the server. */
+  tests: ProblemTest[] | null;
+  compare: CompareMode | null;
+}
+
+export type CompareMode = 'EXACT' | 'ANY_ORDER' | 'ANY_ORDER_DEEP' | 'FLOAT';
+
+/** `input` and `expected` are JSON text (see `AiOutputs.ProblemTest`). */
+export interface ProblemTest {
+  input: string;
+  expected: string;
+  hidden: boolean;
+}
+
+/** A compile or syntax error; `from`/`to` are offsets into the source, or -1 when only line/column are known. */
+export interface CodeDiagnostic {
+  line: number;
+  column: number;
+  from: number;
+  to: number;
+  message: string;
+}
+
+export type RunStatus = 'PASSED' | 'FAILED' | 'COMPILE_ERROR' | 'ERROR' | 'UNAVAILABLE';
+/** RAN: it returned a value with nothing to compare it with (an interviewer's check without a reference result). */
+export type CaseStatus = 'PASSED' | 'WRONG_ANSWER' | 'ERROR' | 'TIMEOUT' | 'NOT_RUN' | 'RAN';
+
+export interface CaseResult {
+  index: number;
+  hidden: boolean;
+  /** As parameter assignments, e.g. `nums = [2,7], target = 9`. */
+  input: string;
+  expected: string;
+  output: string | null;
+  status: CaseStatus;
+  error: string | null;
+  stdout: string | null;
+  millis: number | null;
+}
+
+/** The Run button's result (`CodeResults.RunResult`). */
+export interface RunResult {
+  status: RunStatus;
+  message: string;
+  diagnostics: CodeDiagnostic[];
+  cases: CaseResult[];
+  passed: number;
+  total: number;
+}
+
 /** Code submitted with an answer. */
 export interface CodeSubmission {
   language: CodeLanguage;
   source: string;
+}
+
+/** Submitted code as stored: for a coding problem, also how it did against all its tests when submitted. */
+export interface SubmittedCode extends CodeSubmission {
+  testsPassed: number | null;
+  testsTotal: number | null;
+  /** The outcome as told to the interviewer (counts and failing tests, or the compile error); null if not run. */
+  testSummary: string | null;
 }
 
 export interface Turn {
@@ -80,7 +216,84 @@ export interface Turn {
   /** The interviewer asked for code in this language (the room opens the code editor); null if not. */
   codeRequested: CodeLanguage | null;
   /** Code submitted with the answer; null if the candidate wrote none. */
-  code: CodeSubmission | null;
+  code: SubmittedCode | null;
+  /**
+   * The interviewer ran the candidate's latest code on inputs of their own after this answer, before replying
+   * (expected = the reference solution's output, null when there is none). Empty when they didn't.
+   */
+  codeChecks: CaseResult[];
+  /** System design rounds: the phase this question was asked in; null otherwise. */
+  phase: DesignPhase | null;
+}
+
+/**
+ * A system design problem from the catalog. While the interview runs only `slug`, `title`, `prompt` and `topics`
+ * are filled; the interviewer's brief (the other lists) comes once it has ended.
+ */
+export interface DesignProblem {
+  slug: string;
+  title: string;
+  prompt: string;
+  topics: string[];
+  companies: string[];
+  functional: string[];
+  outOfScope: string[];
+  scale: string[];
+  nonFunctional: string[];
+  components: string[];
+  deepDives: string[];
+  pitfalls: string[];
+}
+
+/** When the candidate last reached a catalog problem and how it went (score null when not scored). */
+export interface LastAttempt {
+  at: string;
+  status: 'ANSWERED' | 'SKIPPED';
+  score: number | null;
+  /** Coding problems: the last submitted code's tests. */
+  testsPassed?: number | null;
+  testsTotal?: number | null;
+}
+
+/** A design problem as listed for choosing before a round (GET /api/design-problems): no brief. */
+export interface DesignProblemSummary {
+  slug: string;
+  title: string;
+  /** What the system is and what it is known for exercising. */
+  description: string;
+  /** How the interviewer poses it. */
+  prompt: string;
+  /** Other names for it ("tinyurl", "whatsapp"), so search finds it by them too. */
+  aliases: string[];
+  /** Areas it exercises, the main one first (High-Level System Design left out: every problem has it). */
+  topics: string[];
+  companies: string[];
+  lastAttempt: LastAttempt | null;
+}
+
+export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
+
+/** A coding problem as listed for choosing before a round (GET /api/problems): no write-up, only whether there is one. */
+export interface CodingCatalogItem {
+  id: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  kind: 'FUNCTION' | 'DESIGN';
+  /** The concepts it exercises, the main one first. */
+  concepts: string[];
+  companies: string[];
+  /** Its statement has been written (GET /api/problems/{id}/statement returns it). */
+  written: boolean;
+  /** The statement's first paragraph, once written; null before. */
+  summary: string | null;
+  lastAttempt: LastAttempt | null;
+}
+
+/** A system design round's evaluation by phase, and the red flags the interviewers saw. */
+export interface DesignReview {
+  phases: { phase: DesignPhase; score: number | null; feedback: string | null }[];
+  redFlags: string[];
 }
 
 /** Fields shared by the list and detail views of an interview. */
@@ -156,7 +369,21 @@ export interface QuestionResult {
   /** The question is answered in the code editor, in this language; null if not. */
   codeLanguage: CodeLanguage | null;
   /** Code submitted with the main answer; null if the candidate wrote none. */
-  code: CodeSubmission | null;
+  code: SubmittedCode | null;
+  /** Coding rounds: the problem shown beside the code editor; null for other questions and older rounds. */
+  problem: CodingProblem | null;
+  /** The interviewer's runs of the code on its own inputs after the main answer (see `Turn.codeChecks`). */
+  codeChecks: CaseResult[];
+  /**
+   * How well the whole discussion went (main answer and follow-ups together), 0-10; 0 when skipped, null when not
+   * reached, before the interview is scored, and on interviews scored before it existed. The interview's total is
+   * the average of the main questions' overall scores (introduction excluded).
+   */
+  overallScore: number | null;
+  /** Why the question got its overall score; null without one. */
+  overallFeedback: string | null;
+  /** System design rounds: the problem posed (its brief only once the interview has ended); null otherwise. */
+  design: DesignProblem | null;
 }
 
 export interface StudyTopic {
@@ -212,6 +439,8 @@ export interface InterviewDetail extends InterviewBase {
   roundDescription: string | null;
   /** One entry per focus topic, in the round's order. */
   topicResults: TopicResult[];
+  /** System design rounds, once scored: scores by phase and red flags; null otherwise. */
+  designReview: DesignReview | null;
   /** Hands-free answering: seconds of silence before the room submits the answer. */
   answerPauseSeconds: number;
 }

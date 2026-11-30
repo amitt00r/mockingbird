@@ -7,6 +7,8 @@ import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.common.NotFoundException;
 import com.mockinterviewer.common.ValidationException;
 import com.mockinterviewer.company.CompanyService;
+import com.mockinterviewer.design.DesignService;
+import com.mockinterviewer.topic.TopicCatalog;
 import com.mockinterviewer.company.CompanyDtos.CompanyRequest;
 import com.mockinterviewer.company.CompanyDtos.CompanyResponse;
 import com.mockinterviewer.interview.Interview;
@@ -18,6 +20,7 @@ import com.mockinterviewer.interview.InterviewService.RoundRequest;
 import com.mockinterviewer.interview.InterviewStatus;
 import com.mockinterviewer.interview.RoundType;
 import com.mockinterviewer.interviewer.InterviewerService;
+import com.mockinterviewer.interviewer.VoiceCatalog;
 import com.mockinterviewer.interviewer.InterviewerDtos.InterviewerRequest;
 import com.mockinterviewer.interviewer.InterviewerDtos.InterviewerResponse;
 import jakarta.validation.ConstraintViolation;
@@ -26,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -75,11 +79,13 @@ public class AssistantTools {
     private final CompanyService companies;
     private final InterviewerService interviewers;
     private final InterviewService interviews;
+    private final DesignService designs;
     private final Validator validator;
     private final ObjectMapper json;
 
     public AssistantTools(CompanyService companies, InterviewerService interviewers,
-            InterviewService interviews, Validator validator, ObjectMapper json) {
+            InterviewService interviews, DesignService designs, Validator validator, ObjectMapper json) {
+        this.designs = designs;
         this.companies = companies;
         this.interviewers = interviewers;
         this.interviews = interviews;
@@ -114,14 +120,24 @@ public class AssistantTools {
                                 "yearsOfExperience", integer("Years of experience, 0-60.", 0, 60),
                                 "expertise", str("Areas they question on, e.g. 'Distributed systems, Java'."),
                                 "background", str("Background and interviewing style."),
-                                "voice", str("Optional Azure neural voice id, e.g. 'en-US-AndrewNeural'; "
-                                        + "omit for a default.")), List.of("company", "name"))),
+                                "voice", str("Azure voice id the interviewer speaks with. Infer their gender "
+                                        + "and ethnicity or country of origin from the name and background (e.g. "
+                                        + "an Indian name gets Indian English, a Nigerian name Nigerian English, a "
+                                        + "Korean name Korean-accented English; if unclear, US or British English) "
+                                        + "and pick a voice of that accent and gender from this list:\n"
+                                        + VoiceCatalog.describe())), List.of("company", "name", "voice"))),
                 new ToolDef("list_interviews",
                         "List interviews, most recent first, with status and overall score (0-100).",
                         object(props(
                                 "status", enumeration("Which interviews: in_progress, finished (completed or "
                                         + "abandoned) or all. Defaults to all.", "in_progress", "finished", "all"),
                                 "limit", integer("At most this many, 1-50. Defaults to 10.", 1, 50)), List.of())),
+                new ToolDef("list_design_problems",
+                        "List the system design problems a SYSTEM_DESIGN round can ask, with the topics each covers. "
+                                + "Use it to find the problem a user names, or to suggest some; pass the title to "
+                                + "start_interview as designProblem.",
+                        object(props("topic", str("Only problems on this topic, e.g. 'Caching' (optional).")),
+                                List.of())),
                 new ToolDef("list_resumes",
                         "List the resumes used in past interviews, most recently used first: file name, type, "
                                 + "candidate, target role and which interviews used it. Identical files are listed "
@@ -147,18 +163,22 @@ public class AssistantTools {
                                 "targetRole", str("Role being interviewed for, e.g. 'Senior Backend Engineer'."),
                                 "jobDescription", str("Full job posting text (at least 50 characters) to tailor "
                                         + "the questions to."),
-                                "roundType", enumeration("STANDARD (default): questions of any kind, which may "
-                                        + "still ask for code snippets. CODING: a data structures and algorithms "
-                                        + "round where every main question is a problem solved in the code editor "
-                                        + "(2 problems by default).", "STANDARD", "CODING"),
-                                "questionCount", integer("Main questions, the introduction not counted: 1-"
-                                        + Interview.MAX_QUESTIONS + " (default 5) for STANDARD, 1-"
-                                        + Interview.MAX_CODING_PROBLEMS + " problems (default "
-                                        + Interview.DEFAULT_CODING_PROBLEMS + ") for CODING.", Interview.MIN_QUESTIONS,
-                                        Interview.MAX_QUESTIONS),
+                                "roundType", enumeration(roundTypesDescription(),
+                                        Arrays.stream(RoundType.values()).map(Enum::name).toArray(String[]::new)),
+                                "questionCount", integer(questionCountDescription(), Interview.MIN_QUESTIONS,
+                                        Arrays.stream(RoundType.values()).mapToInt(t -> t.format().maxQuestions())
+                                                .max().orElseThrow()),
+                                "designProblem", str("SYSTEM_DESIGN only: the system to design, by name, e.g. "
+                                        + "'URL shortener' or 'WhatsApp' (a title from list_design_problems; well-known "
+                                        + "names and small typos are understood). A system design interview has one "
+                                        + "problem. Use it whenever the user names the system to design; it sets the "
+                                        + "round type to SYSTEM_DESIGN when roundType is left out. Don't combine it "
+                                        + "with topics. Leave it out to let the app pick a problem the candidate "
+                                        + "hasn't done recently (on the one topic given, if any)."),
                                 "includeIntroduction", Map.of("type", "boolean", "description",
-                                        "Open with the candidate introducing themselves (default true); false goes "
-                                                + "straight into the questions."),
+                                        "Open with the candidate introducing themselves. Default false: interviews go "
+                                                + "straight into the questions. Set true only when the user asks for an "
+                                                + "introduction."),
                                 "roundName", str("Name of the round, e.g. 'System design'."),
                                 "roundDescription", str("What the round covers and how it is run."),
                                 "topics", Map.of("type", "array", "items", Map.of("type", "string"),
@@ -181,6 +201,7 @@ public class AssistantTools {
                 case "list_interviewers" -> listInterviewers(a);
                 case "add_interviewer" -> addInterviewer(a);
                 case "list_interviews" -> listInterviews(a);
+                case "list_design_problems" -> listDesignProblems(a);
                 case "list_resumes" -> listResumes(a);
                 case "get_resume" -> getResume(a);
                 case "start_interview" -> startInterview(a, attachedResume);
@@ -213,8 +234,14 @@ public class AssistantTools {
     private ToolResult addInterviewer(Map<String, Object> a) {
         CompanyResponse c = resolveCompany(string(a, "company"));
         Integer years = integerArg(a, "yearsOfExperience");
+        String voice = string(a, "voice");
+        VoiceCatalog.Voice chosen = voice == null ? null : VoiceCatalog.find(voice).orElse(null);
+        if (chosen == null) {
+            return ToolResult.error("Choose a voice matching the interviewer's gender and origin from:\n"
+                    + VoiceCatalog.describe());
+        }
         InterviewerRequest req = new InterviewerRequest(string(a, "name"), string(a, "title"),
-                years == null ? 5 : years, string(a, "expertise"), string(a, "background"), string(a, "voice"), c.id());
+                years == null ? 5 : years, string(a, "expertise"), string(a, "background"), chosen.id(), c.id());
         validate(req);
         InterviewerResponse i = interviewers.create(req);
         return ToolResult.ok(write(interviewerSummary(i)), "/companies/" + c.id(), "Open " + c.name());
@@ -243,6 +270,21 @@ public class AssistantTools {
             return row;
         }).toList();
         return ToolResult.ok(write(rows));
+    }
+
+    private ToolResult listDesignProblems(Map<String, Object> a) {
+        String topic = string(a, "topic");
+        String wanted = topic == null ? null : TopicCatalog.canonical(topic);
+        List<Map<String, Object>> list = designs.catalog().stream()
+                .filter(p -> wanted == null || p.topics().stream().anyMatch(t -> t.equalsIgnoreCase(wanted)))
+                .map(p -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("title", p.title());
+                    m.put("alsoKnownAs", p.aliases());
+                    m.put("topics", p.topics().stream().filter(t -> !t.equals(DesignService.EVERY_PROBLEM_TOPIC)).toList());
+                    return m;
+                }).toList();
+        return ToolResult.ok(write(list));
     }
 
     private ToolResult listResumes(Map<String, Object> a) {
@@ -326,16 +368,19 @@ public class AssistantTools {
             return ToolResult.error("mode must be ONE_ON_ONE or PANEL.");
         }
         String type = string(a, "roundType");
+        String designProblem = string(a, "designProblem");
         RoundType roundType;
         try {
-            roundType = type == null ? RoundType.STANDARD : RoundType.valueOf(type.toUpperCase(Locale.ROOT));
+            // Naming a system to design is asking for a system design round.
+            roundType = type == null && designProblem != null ? RoundType.SYSTEM_DESIGN : RoundType.parse(type);
         } catch (IllegalArgumentException e) {
-            return ToolResult.error("roundType must be STANDARD or CODING.");
+            return ToolResult.error("roundType must be " + RoundType.names() + ".");
         }
         Interview started = interviews.start(candidate, string(a, "targetRole"), string(a, "jobDescription"), c.id(),
                 interviewMode, new RoundRequest(string(a, "roundName"), string(a, "roundDescription"),
                         stringList(a, "topics")),
-                new FormatRequest(roundType, integerArg(a, "questionCount"), booleanArg(a, "includeIntroduction")),
+                new FormatRequest(roundType, integerArg(a, "questionCount"), booleanArg(a, "includeIntroduction"),
+                        designProblem == null ? List.of() : List.of(designProblem)),
                 resume, integerArg(a, "answerPauseSeconds"));
 
         Map<String, Object> out = new LinkedHashMap<>();
@@ -347,6 +392,8 @@ public class AssistantTools {
         out.put("interviewers", started.getInterviewers().stream().map(i -> i.getName()).toList());
         out.put("roundType", started.getRoundType().name());
         out.put("introduction", started.hasIntroduction());
+        started.getPlan().stream().filter(q -> q.getDesign() != null).findFirst()
+                .ifPresent(q -> out.put("designProblem", q.getDesign().title()));
         out.put("plannedQuestions", started.getPlannedQuestions());
         out.put("answerPauseSeconds", started.getAnswerPauseSeconds());
         out.put("resume", resumeSource);
@@ -394,6 +441,7 @@ public class AssistantTools {
         m.put("title", i.title());
         m.put("yearsOfExperience", i.yearsOfExperience());
         m.put("expertise", i.expertise());
+        m.put("voice", i.voice());
         m.put("company", i.companyName());
         return m;
     }
@@ -476,6 +524,20 @@ public class AssistantTools {
             m.put((String) pairs[i], pairs[i + 1]);
         }
         return m;
+    }
+
+    /** Each round type with what it is, from its format, so a new type needs no change here. */
+    private static String roundTypesDescription() {
+        return Arrays.stream(RoundType.values()).map(t -> t.name() + (t == RoundType.STANDARD ? " (default)" : "")
+                + ": " + t.format().label() + ". " + t.format().summary()).collect(Collectors.joining(" "));
+    }
+
+    private static String questionCountDescription() {
+        return "Main questions, the introduction not counted: " + Arrays.stream(RoundType.values()).map(t -> {
+            RoundType.RoundFormat f = t.format();
+            return f.minQuestions() + "-" + f.maxQuestions() + " " + f.units() + " (default "
+                    + (f.defaultQuestions() == null ? "set by the server" : f.defaultQuestions()) + ") for " + t.name();
+        }).collect(Collectors.joining(", ")) + ".";
     }
 
     private static Map<String, Object> str(String description) {

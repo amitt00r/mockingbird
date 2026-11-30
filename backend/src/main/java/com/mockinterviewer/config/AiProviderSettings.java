@@ -41,7 +41,7 @@ public sealed interface AiProviderSettings {
     record Anthropic(String apiKey, String baseUrl, String model, String turnEffort, String finalEffort)
             implements AiProviderSettings {
 
-        public static final String DEFAULT_MODEL = "claude-opus-5-5";
+        public static final String DEFAULT_MODEL = "claude-sonnet-5-5";
         private static final String KEY_VARIABLE = "ANTHROPIC_API_KEY";
 
         public Anthropic {

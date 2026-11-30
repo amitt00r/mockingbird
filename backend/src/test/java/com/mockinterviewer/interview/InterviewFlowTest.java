@@ -14,14 +14,27 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import org.springframework.http.MediaType;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.mockinterviewer.ai.AiOutputs.FinalEvaluation;
+import com.mockinterviewer.ai.AiOutputs.QuestionScore;
 import com.mockinterviewer.ai.AiOutputs.CodeEditor;
 import com.mockinterviewer.ai.AiOutputs.NextAction;
 import com.mockinterviewer.ai.AiOutputs.PanelAssignment;
 import com.mockinterviewer.ai.AiOutputs.PlannedQuestion;
+import com.mockinterviewer.ai.AiOutputs.CodeMethod;
+import com.mockinterviewer.ai.AiOutputs.CodeParameter;
+import com.mockinterviewer.ai.AiOutputs.CodeSignature;
+import com.mockinterviewer.ai.AiOutputs.CodingProblem;
+import com.mockinterviewer.ai.AiOutputs.CompareMode;
+import com.mockinterviewer.ai.AiOutputs.ProblemTest;
+import com.mockinterviewer.ai.AiOutputs.Diagram;
+import com.mockinterviewer.ai.AiOutputs.DiagramKind;
+import com.mockinterviewer.ai.AiOutputs.ProblemExample;
+import com.mockinterviewer.ai.AiOutputs.ProblemLanguage;
+import com.mockinterviewer.ai.AiOutputs.ValueType;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.StudyTopic;
 import com.mockinterviewer.ai.AiOutputs.TurnDecision;
@@ -38,6 +51,12 @@ import com.mockinterviewer.interviewer.Interviewer;
 import com.mockinterviewer.interviewer.InterviewerRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
+import com.mockinterviewer.problem.AttemptStatus;
+import com.mockinterviewer.problem.ProblemAttempt;
+import com.mockinterviewer.problem.ProblemAttemptRepository;
+import com.mockinterviewer.problem.ProblemDefinitionRepository;
+import com.mockinterviewer.problem.ProblemService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,6 +82,9 @@ class InterviewFlowTest {
     @Autowired CompanyRepository companies;
     @Autowired InterviewerRepository interviewers;
     @Autowired MockMvc mvc;
+    @Autowired ProblemService problems;
+    @Autowired ProblemAttemptRepository problemAttempts;
+    @Autowired ProblemDefinitionRepository problemDefinitions;
     @MockitoBean InterviewAi ai;
 
     private Company company;
@@ -70,6 +92,8 @@ class InterviewFlowTest {
     @BeforeEach
     void setUp() {
         interviews.deleteAll();
+        problemAttempts.deleteAll();
+        problemDefinitions.deleteAll();
         interviewers.deleteAll();
         companies.deleteAll();
         company = companies.save(new Company("Acme " + System.nanoTime(), "Tech", "", "System design", null));
@@ -80,8 +104,10 @@ class InterviewFlowTest {
                 new PlannedQuestion("Hello", PLAN.get(0)),
                 new PlannedQuestion("Caching", PLAN.get(1)),
                 new PlannedQuestion("Leadership", PLAN.get(2))));
+        when(ai.writeCatalogProblems(any())).thenAnswer(inv -> writeUps(inv.getArgument(0)));
         when(ai.finalEvaluation(any())).thenReturn(
-                new FinalEvaluation(140, "Solid.", List.of("Clear"), List.of("Depth")));
+                new FinalEvaluation(List.of(new QuestionScore(1, 4, "Thin intro."),
+                        new QuestionScore(2, 14, " Strong overall. ")), "Solid.", List.of("Clear"), List.of("Depth")));
     }
 
     @Test
@@ -155,7 +181,9 @@ class InterviewFlowTest {
         decide(NextAction.NEXT_QUESTION, 9, "");
         i = service.answer(id, "I led one.", 30);
         assertThat(i.getStatus()).isEqualTo(InterviewStatus.COMPLETED);
-        assertThat(i.getOverallScore()).isEqualTo(100);
+        // The total averages the main questions' overall scores (the introduction's 4 is left out): question 2's
+        // 14 is clamped to 10 and question 3, which the AI left out, gets its turn score of 9.
+        assertThat(i.getOverallScore()).isEqualTo(95);
         assertThat(i.attemptedQuestions()).as("the follow-up doesn't count as a question").isEqualTo(3);
 
         // Through HTTP: per-question results, and the panel must not double counts in list summaries.
@@ -163,6 +191,10 @@ class InterviewFlowTest {
                 .andExpect(jsonPath("$.questions[0].status").value("ANSWERED"))
                 .andExpect(jsonPath("$.questions[0].score").value(6))
                 .andExpect(jsonPath("$.questions[0].followUps.length()").value(1))
+                .andExpect(jsonPath("$.questions[0].overallScore").value(4))
+                .andExpect(jsonPath("$.questions[1].overallScore").value(10))
+                .andExpect(jsonPath("$.questions[1].overallFeedback").value("Strong overall."))
+                .andExpect(jsonPath("$.questions[2].overallScore").value(9))
                 .andExpect(jsonPath("$.questions[2].status").value("ANSWERED"));
         mvc.perform(get("/api/interviews?status=COMPLETED"))
                 .andExpect(jsonPath("$[?(@.id == " + id + ")].attemptedQuestions").value(3))
@@ -185,7 +217,7 @@ class InterviewFlowTest {
         // Everything skipped: nothing to evaluate, so it is abandoned rather than scored.
         assertThat(ended.getStatus()).isEqualTo(InterviewStatus.ABANDONED);
         assertThat(ended.skippedQuestions()).isEqualTo(3);
-        verify(ai, never()).nextTurn(any(), any(), anyBoolean(), anyBoolean());
+        verify(ai, never()).nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean());
         verify(ai, never()).finalEvaluation(any());
     }
 
@@ -196,6 +228,9 @@ class InterviewFlowTest {
         service.answer(originalId, "Hi, I'm Alex.", 30);
         Interview original = service.end(originalId);
         assertThat(original.getStatus()).isEqualTo(InterviewStatus.COMPLETED);
+        // Only the introduction was answered: it is scored, but unreached main questions count 0 in the total.
+        assertThat(original.getPlan()).extracting(InterviewQuestion::getOverallScore).containsExactly(4, null, null);
+        assertThat(original.getOverallScore()).isZero();
         mvc.perform(get("/api/interviews/" + originalId))
                 .andExpect(jsonPath("$.questions[0].status").value("ANSWERED"))
                 .andExpect(jsonPath("$.questions[1].status").value("NOT_ATTEMPTED"))
@@ -204,15 +239,19 @@ class InterviewFlowTest {
         Interview retake = service.reattempt(originalId);
         assertThat(retake.getAttempt()).isEqualTo(2);
         assertThat(retake.getRetakeOf().getId()).isEqualTo(originalId);
-        assertThat(retake.getPlan()).extracting(InterviewQuestion::getText).containsExactlyElementsOf(PLAN);
+        // The same main questions, by the same people; the introduction is not asked again.
+        assertThat(retake.hasIntroduction()).isFalse();
+        assertThat(retake.getPlan()).extracting(InterviewQuestion::getText).containsExactlyElementsOf(PLAN.subList(1, 3));
         assertThat(retake.getPlan()).extracting(q -> q.getAskedBy().getId())
-                .containsExactlyElementsOf(original.getPlan().stream().map(q -> q.getAskedBy().getId()).toList());
-        assertThat(retake.getTurns()).singleElement().extracting(InterviewTurn::getQuestion).isEqualTo(PLAN.get(0));
+                .containsExactlyElementsOf(original.getPlan().stream().skip(1).map(q -> q.getAskedBy().getId()).toList());
+        assertThat(retake.getTurns()).singleElement().extracting(InterviewTurn::getQuestion).isEqualTo(PLAN.get(1));
+        assertThat(retake.mainQuestions()).isEqualTo(2);
+        assertThat(retake.getPlan()).as("scores are not copied").allMatch(q -> q.getOverallScore() == null);
 
         // Reattempting a reattempt copies the same plan again, as attempt 3.
         Interview third = service.reattempt(retake.getId());
         assertThat(third.getAttempt()).isEqualTo(3);
-        assertThat(third.getPlan()).extracting(InterviewQuestion::getText).containsExactlyElementsOf(PLAN);
+        assertThat(third.getPlan()).extracting(InterviewQuestion::getText).containsExactlyElementsOf(PLAN.subList(1, 3));
         assertThat(service.attempts(third.getId())).extracting(Interview::getAttempt).containsExactly(1, 2, 3);
 
         // Deleting goes by interview, not attempt: deleting via a reattempt removes everything.
@@ -323,7 +362,8 @@ class InterviewFlowTest {
         });
         Interview started = service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
                 RoundRequest.NONE, new FormatRequest(RoundType.STANDARD, 4, null), cv, null);
-        assertThat(started.getPlan()).as("introduction plus 4").hasSize(5);
+        assertThat(started.getPlan()).as("no introduction unless asked for").hasSize(4);
+        assertThat(started.hasIntroduction()).isFalse();
         assertThat(started.mainQuestions()).isEqualTo(4);
 
         assertThatThrownBy(() -> service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
@@ -339,29 +379,279 @@ class InterviewFlowTest {
     }
 
     @Test
-    void aCodingRoundHasTwoProblemsByDefaultEachInTheCodeEditor() {
+    void aCodingRoundHasTwoProblemsByDefaultEachInTheCodeEditor() throws Exception {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
-        when(ai.planInterview(any(), any())).thenReturn(List.of(
-                new PlannedQuestion("Introduction", "Tell me about yourself.", false, CodeEditor.NONE),
-                // The AI asked for the whiteboard and SQL: coerced to the code editor in a general-purpose language.
-                new PlannedQuestion("Hashing", "Two sum?", true, CodeEditor.SQL),
-                new PlannedQuestion("Graphs", "Course schedule?", false, CodeEditor.PYTHON)));
         Interview started = service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(RoundType.CODING, null, null), cv, null);
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, null, true), cv, null);
 
+        // Picked from the catalog in code: no planning or panel call, one call writing up both new problems.
+        verify(ai, never()).planInterview(any(), any());
+        verify(ai, never()).assignPanel(any(), any(), anyInt(), any());
+        verify(ai).writeCatalogProblems(org.mockito.ArgumentMatchers.argThat(r -> r.size() == 2));
         assertThat(started.isCodingRound()).isTrue();
         assertThat(started.mainQuestions()).isEqualTo(Interview.DEFAULT_CODING_PROBLEMS);
+        // Medium first, preferring the problem tagged for this company; then another concept.
+        assertThat(started.getPlan().get(1).getProblem().title()).isEqualTo("Alpha Trees");
+        assertThat(started.getPlan().get(2).getProblem().title()).isIn("Beta Graphs", "Gamma Heaps");
         assertThat(started.getPlan()).extracting(InterviewQuestion::getCodeLanguage)
-                .containsExactly(null, CodeLanguage.JAVA, CodeLanguage.PYTHON);
+                .containsExactly(null, CodeLanguage.JAVA, CodeLanguage.JAVA);
         assertThat(started.getPlan()).extracting(InterviewQuestion::isWhiteboard).containsOnly(false);
+        assertThat(started.getPlan().get(1).getTopic()).isEqualTo("Trees");
+        assertThat(started.getPlan().get(1).getCatalogProblemId()).isNotNull();
+        // What is said comes from templates around each problem's neutral spoken prompt.
+        String opening = started.getPlan().getFirst().getText();
+        assertThat(opening).startsWith("Hi Alex, I'm ");
+        assertThat(CodingScript.INTRODUCTIONS).anyMatch(opening::endsWith);
+        assertThat(started.getPlan().get(1).getText())
+                .isEqualTo("Thanks for that. Let's move on to the coding problem. Spoken Alpha Trees.");
+        assertThat(started.getPlan().get(2).getText()).startsWith("Let's move on to the next problem. Spoken ");
+        assertThat(started.getPlan().getFirst().getProblem()).isNull();
+        assertThat(started.getPlan().get(2).getProblem().signature().methods().getFirst().returnType())
+                .isEqualTo(ValueType.INT);
         assertThat(started.maxFollowUps(1)).as("the AI decides; only a runaway limit applies")
                 .isEqualTo(Interview.CODING_FOLLOW_UP_LIMIT);
+
+        // Stored as JSON and read back, on the detail DTO and in a reattempt.
+        mvc.perform(get("/api/interviews/" + started.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questions[0].problem").doesNotExist())
+                .andExpect(jsonPath("$.questions[1].problem.title").value("Alpha Trees"))
+                .andExpect(jsonPath("$.questions[1].problem.examples[0].diagram.kind").value("BINARY_TREE"))
+                .andExpect(jsonPath("$.questions[1].problem.signature.methods[0].parameters[0].type").value("TREE_NODE"));
+        service.end(started.getId());
+        // Ended before any problem was reached: recorded, but they don't count as seen.
+        assertThat(problems.attemptsOf("Alex")).extracting(ProblemAttempt::getStatus)
+                .containsOnly(AttemptStatus.NOT_REACHED).hasSize(2);
+        Interview retake = service.reattempt(started.getId());
+        assertThat(retake.getPlan()).extracting(InterviewQuestion::getText)
+                .containsExactly("Spoken Alpha Trees.", started.getPlan().get(2).getProblem().spokenPrompt());
+        assertThat(retake.getPlan()).extracting(InterviewQuestion::getCatalogProblemId)
+                .containsExactly(started.getPlan().get(1).getCatalogProblemId(),
+                        started.getPlan().get(2).getCatalogProblemId());
+        assertThat(retake.getPlan().getFirst().getProblem().statement()).isEqualTo("Given `root`, return its depth.");
+
+        // Written once: the next round reuses the stored write-ups.
+        Interview again = service.start("Alex", "Python Developer", null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 1, null), cv, null);
+        assertThat(again.getPlan().getFirst().getProblem().title()).isEqualTo("Alpha Trees");
+        assertThat(again.getPlan().getFirst().getText()).startsWith("Hi Alex, I'm ").endsWith("Spoken Alpha Trees.");
+        assertThat(again.getPlan().getFirst().getCodeLanguage()).as("the role names Python").isEqualTo(CodeLanguage.PYTHON);
+        verify(ai, times(1)).writeCatalogProblems(any());
 
         assertThatThrownBy(() -> service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
                 RoundRequest.NONE, new FormatRequest(RoundType.CODING, Interview.MAX_CODING_PROBLEMS + 1, null), cv,
                 null))
                 .isInstanceOfSatisfying(com.mockinterviewer.common.ValidationException.class,
                         e -> assertThat(e.getErrors()).containsKey("questionCount"));
+    }
+
+    @Test
+    void olderCodingRoundsGetTheirProblemsWrittenOnceForTheOriginalAndEveryAttempt() {
+        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
+        Long id = service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
+                new FormatRequest(RoundType.CODING, null, true), cv, null).getId();
+        service.end(id);
+        // As if planned before problems were structured: the questions are only the text that was read out.
+        Interview legacy = service.get(id);
+        legacy.getPlan().forEach(q -> q.attachProblem(null));
+        interviews.save(legacy);
+        assertThat(service.get(id).getPlan()).extracting(InterviewQuestion::getProblem).containsOnlyNulls();
+
+        when(ai.describeProblems(any(), any())).thenReturn(List.of(
+                problem("Hashing", "Hi Alex, let's start with a pair-sum problem.", ProblemLanguage.JAVA),
+                problem("Trees", "Next, a tree problem.", ProblemLanguage.JAVA)));
+        Interview retake = service.reattempt(id);
+
+        verify(ai).describeProblems(any(), org.mockito.ArgumentMatchers.argThat(qs -> qs.size() == 2));
+        // The original keeps what was read out, now with its problems; the retake asks only the spoken prompts.
+        assertThat(service.get(id).getPlan()).extracting(InterviewQuestion::getProblem).containsExactly(null,
+                service.get(id).getPlan().get(1).getProblem(), service.get(id).getPlan().get(2).getProblem());
+        assertThat(service.get(id).getPlan().get(1).getText()).startsWith("Thanks for that.");
+        assertThat(retake.getPlan()).extracting(InterviewQuestion::getText)
+                .containsExactly("Hi Alex, let's start with a pair-sum problem.", "Next, a tree problem.");
+        assertThat(retake.getPlan()).extracting(InterviewQuestion::getProblem).doesNotContainNull();
+
+        // Already written: no second call.
+        service.addCodingProblems(id);
+        verify(ai).describeProblems(any(), any());
+        assertThatThrownBy(() -> service.addCodingProblems(start(InterviewMode.ONE_ON_ONE).getId()))
+                .isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    void aCandidateIsNotAskedACodingProblemTheySolvedWellOrSawThisWeek() {
+        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
+        FormatRequest oneProblem = new FormatRequest(RoundType.CODING, 1, null);
+
+        // Alex scores 6/10 on the company's tagged medium problem: solved well.
+        Interview first = playOneProblem("Alex", 6);
+        assertThat(first.getPlan().getFirst().getProblem().title()).isEqualTo("Alpha Trees");
+        assertThat(problems.attemptsOf("alex")).singleElement().satisfies(a -> {
+            assertThat(a.getProblem().getSlug()).isEqualTo("alpha-trees");
+            assertThat(a.getStatus()).isEqualTo(AttemptStatus.ANSWERED);
+            assertThat(a.getScore()).isEqualTo(6);
+            assertThat(a.solvedWell()).isTrue();
+            assertThat(a.getResponseSeconds()).isEqualTo(60);
+            assertThat(a.getFollowUps()).isZero();
+            assertThat(a.getInterviewId()).isEqualTo(first.getId());
+        });
+
+        // So the next round gets the other medium problem, and answering it poorly still keeps it out for a week.
+        Interview second = playOneProblem("Alex", 3);
+        assertThat(second.getPlan().getFirst().getProblem().title()).isEqualTo("Beta Graphs");
+
+        // With no medium problem left, the difficulty widens rather than repeating one.
+        Interview third = service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, oneProblem, cv, null);
+        assertThat(third.getPlan().getFirst().getProblem().title()).isIn("Gamma Heaps", "Delta Arrays");
+        verify(ai, times(3)).writeCatalogProblems(any());
+
+        // Another candidate gets the tagged problem, from its stored write-up: no AI call.
+        Interview sams = service.start("Sam", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, oneProblem, cv, null);
+        assertThat(sams.getPlan().getFirst().getProblem().title()).isEqualTo("Alpha Trees");
+        verify(ai, times(3)).writeCatalogProblems(any());
+
+        // Deleting an interview deletes its attempts.
+        service.delete(first.getId());
+        assertThat(problems.attemptsOf("Alex")).extracting(a -> a.getProblem().getSlug()).containsExactly("beta-graphs");
+    }
+
+    @Test
+    void codingRoundsFromBeforeTheCatalogAreLinkedToItByTitleAndCountAsPractice() {
+        Interview done = playOneProblem("Alex", 8);
+        // As if played before the catalog existed: no link, no attempts, no stored write-up.
+        Interview legacy = service.get(done.getId());
+        legacy.getPlan().forEach(q -> q.linkCatalog(null));
+        interviews.save(legacy);
+        problemAttempts.deleteAll();
+        problemDefinitions.deleteAll();
+
+        service.backfillProblemAttempts();
+
+        assertThat(service.get(done.getId()).getPlan().getFirst().getCatalogProblemId()).isNotNull();
+        assertThat(problems.attemptsOf("Alex")).singleElement()
+                .satisfies(a -> assertThat(a.getScore()).isEqualTo(8));
+        assertThat(problemDefinitions.count()).as("its write-up is offered to the catalog").isEqualTo(1);
+        service.backfillProblemAttempts();
+        assertThat(problems.attemptsOf("Alex")).as("only once").hasSize(1);
+    }
+
+    /** Starts a one-problem coding round for {@code name}, answers it in 60 s and ends it with {@code score}. */
+    private Interview playOneProblem(String name, int score) {
+        Long id = service.start(name, null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
+                new FormatRequest(RoundType.CODING, 1, null), new ResumeUpload("cv.txt", "text/plain", resumeBytes()),
+                null).getId();
+        decide(NextAction.END, score, "");
+        when(ai.finalEvaluation(any())).thenReturn(new FinalEvaluation(
+                List.of(new QuestionScore(1, score, "ok")), "ok", List.of("a"), List.of("b")));
+        return service.answer(id, "My answer.", 60);
+    }
+
+    /** What the mocked AI writes up for a catalog problem: titled as asked, spoken "Spoken <title>.". */
+    private static List<CodingProblem> writeUps(List<InterviewAi.CatalogRequest> requests) {
+        return requests.stream().map(r -> {
+            CodingProblem p = problem(r.title(), "Spoken " + r.title() + ".", ProblemLanguage.JAVA);
+            return new CodingProblem(p.topic(), r.title(), p.spokenPrompt(), p.statement(), p.examples(),
+                    p.constraints(), p.signature(), p.language(), p.tests(), p.compare(), p.referenceSolution());
+        }).toList();
+    }
+
+    private static CodingProblem problem(String topic, String spoken, ProblemLanguage language) {
+        return new CodingProblem(topic, topic + " problem", spoken, "Given `root`, return its depth.",
+                List.of(new ProblemExample("root = [3,9,20]", "2", "",
+                        new Diagram(DiagramKind.BINARY_TREE, "[3,9,20]"))),
+                List.of("1 <= n <= 10^4"),
+                new CodeSignature("Solution", List.of(new CodeMethod("maxDepth",
+                        List.of(new CodeParameter("root", ValueType.TREE_NODE)), ValueType.INT))),
+                language, List.of(new ProblemTest("[[3,9,20]]", "2", false), new ProblemTest("[[1]]", "1", true)),
+                CompareMode.EXACT, MAX_DEPTH);
+    }
+
+    private static final String MAX_DEPTH = """
+            class Solution {
+                public int maxDepth(TreeNode root) {
+                    return root == null ? 0 : 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+                }
+            }
+            """;
+
+    @Test
+    void submittedCodeIsRunAgainstEveryTestAndRunOnlyUsesTheExamples() throws Exception {
+        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
+        Interview started = service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 1, null), cv, null);
+        Long questionId = started.getPlan().getFirst().getId();
+
+        mvc.perform(post("/api/interviews/" + started.getId() + "/questions/" + questionId + "/run")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"language\":\"JAVA\",\"source\":" + json(MAX_DEPTH.replace("1 +", "2 +")) + "}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("FAILED"))
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.cases[0].input").value("root = [3,9,20]"))
+                .andExpect(jsonPath("$.cases[0].output").value("4"));
+        mvc.perform(get("/api/interviews/" + started.getId()))
+                .andExpect(jsonPath("$.questions[0].problem.tests.length()").value(1))
+                .andExpect(jsonPath("$.questions[0].problem.referenceSolution").doesNotExist());
+
+        decide(NextAction.END, 8, "");
+        when(ai.finalEvaluation(any())).thenReturn(new FinalEvaluation(List.of(new QuestionScore(1, 8, "Good.")), "Good.", List.of("a"), List.of("b")));
+        Interview done = service.answer(started.getId(), "", 60, null,
+                new InterviewService.CodeUpload(CodeLanguage.JAVA, MAX_DEPTH));
+        TurnCode code = done.getTurns().getFirst().getCode();
+        assertThat(code.getTestsPassed()).isEqualTo(2);
+        assertThat(code.getTestsTotal()).isEqualTo(2);
+        assertThat(code.getTestSummary()).isEqualTo("All 2 tests passed (1 example, 1 hidden).");
+    }
+
+    @Test
+    void theInterviewerRunsTheCodeOnItsOwnInputsBeforeClaimingABug() {
+        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
+        Interview started = service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 1, null), cv, null);
+
+        // First it doubts the code on negative values and asks to check (plus one input that isn't an argument
+        // list, which is skipped); asked again, it has seen the code handle them.
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(true))).thenReturn(new TurnDecision(
+                List.of("[[-3,-9,-20]]", "not json"), 4, "Fails for negatives.", NextAction.FOLLOW_UP,
+                "This won't work for negative values.", false, CodeEditor.NONE));
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false))).thenReturn(new TurnDecision(8,
+                "Handles negatives.", NextAction.FOLLOW_UP, "Right, negatives are fine. What is the complexity?"));
+        Interview after = service.answer(started.getId(), "Recursive depth.", 60, null,
+                new InterviewService.CodeUpload(CodeLanguage.JAVA, MAX_DEPTH));
+
+        InterviewTurn answered = after.getTurns().getFirst();
+        assertThat(answered.getCodeChecks()).singleElement().satisfies(c -> {
+            assertThat(c.input()).isEqualTo("root = [-3,-9,-20]");
+            assertThat(c.output()).isEqualTo("2");
+            assertThat(c.expected()).as("from the reference solution").isEqualTo("2");
+            assertThat(c.status()).isEqualTo(com.mockinterviewer.code.CodeResults.CaseStatus.PASSED);
+        });
+        assertThat(answered.getScore()).as("the second decision counts").isEqualTo(8);
+        assertThat(after.getTurns().getLast().getQuestion()).startsWith("Right, negatives are fine.");
+        verify(ai).nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false));
+
+        // An answer with no doubt about the code makes one call and runs nothing.
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(true)))
+                .thenReturn(new TurnDecision(8, "Good.", NextAction.FOLLOW_UP, "Any other edge cases?"));
+        Interview next = service.answer(started.getId(), "O(n) time, O(h) space.", 30);
+        assertThat(next.getTurns().get(1).getCodeChecks()).isEmpty();
+        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false));
+
+        // Revised code is run again on the inputs checked earlier, without being asked: here it broke them.
+        Interview revised = service.answer(started.getId(), "Iterative now.", 30, null,
+                new InterviewService.CodeUpload(CodeLanguage.JAVA, MAX_DEPTH.replace("1 +", "2 +")));
+        assertThat(revised.getTurns().get(2).getCodeChecks()).singleElement().satisfies(c -> {
+            assertThat(c.input()).isEqualTo("root = [-3,-9,-20]");
+            assertThat(c.output()).isEqualTo("4");
+            assertThat(c.status()).isEqualTo(com.mockinterviewer.code.CodeResults.CaseStatus.WRONG_ANSWER);
+        });
+        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false));
+    }
+
+    private static String json(String s) throws Exception {
+        return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(s);
     }
 
     @Test
@@ -375,8 +665,8 @@ class InterviewFlowTest {
         assertThat(abandoned.canBeReattempted()).isTrue();
 
         Interview retake = service.reattempt(id);
-        assertThat(retake.getPlan()).hasSize(3);
-        assertThat(retake.getTurns()).singleElement().extracting(InterviewTurn::getQuestion).isEqualTo(PLAN.get(0));
+        assertThat(retake.getPlan()).as("without the introduction").hasSize(2);
+        assertThat(retake.getTurns()).singleElement().extracting(InterviewTurn::getQuestion).isEqualTo(PLAN.get(1));
     }
 
     @Test
@@ -506,13 +796,13 @@ class InterviewFlowTest {
 
         service.end(i.getId());
         Interview again = service.reattempt(i.getId());
-        assertThat(again.getPlan()).extracting(InterviewQuestion::isWhiteboard).containsExactly(false, true, false);
+        assertThat(again.getPlan()).extracting(InterviewQuestion::isWhiteboard).containsExactly(true, false);
     }
 
     @Test
     void answersCarryTheWhiteboardAndADrawingAloneIsAnAnswer() throws Exception {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean()))
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean()))
                 .thenReturn(new TurnDecision(6, "ok", NextAction.FOLLOW_UP, "Add a cache to your diagram?", true));
         String board = java.util.Base64.getEncoder().encodeToString(PNG);
 
@@ -567,13 +857,13 @@ class InterviewFlowTest {
         service.end(i.getId());
         Interview again = service.reattempt(i.getId());
         assertThat(again.getPlan()).extracting(InterviewQuestion::getCodeLanguage)
-                .containsExactly(null, CodeLanguage.SQL, null);
+                .containsExactly(CodeLanguage.SQL, null);
     }
 
     @Test
     void answersCarryCodeAndCodeAloneIsAnAnswer() throws Exception {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean())).thenReturn(new TurnDecision(6, "ok",
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenReturn(new TurnDecision(6, "ok",
                 NextAction.FOLLOW_UP, "Can you make it O(n)?", false, CodeEditor.PYTHON));
 
         mvc.perform(post("/api/interviews/" + id + "/answers").contentType("application/json")
@@ -587,7 +877,7 @@ class InterviewFlowTest {
 
         // The code goes to the AI with the answer.
         ArgumentCaptor<Interview> seen = ArgumentCaptor.forClass(Interview.class);
-        verify(ai).nextTurn(seen.capture(), any(), anyBoolean(), anyBoolean());
+        verify(ai).nextTurn(seen.capture(), any(), anyBoolean(), anyBoolean(), anyBoolean());
         assertThat(seen.getValue().getTurns().getFirst().getCode().getSource()).contains("sorted(xs)");
 
         // Too long, or no language: rejected. Only code: accepted.
@@ -635,17 +925,61 @@ class InterviewFlowTest {
         assertThat(started.getInterviewers()).extracting(Interviewer::getName).containsExactly("Lee");
     }
 
+    @Test
+    void aCodingRoundCanBeGivenChosenProblems() throws Exception {
+        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
+        // Delta Arrays is easy, so it would never be picked first; chosen, it is asked anyway, one problem only.
+        Interview started = service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, null, false, List.of("Delta Arrays")), cv, null);
+        assertThat(started.mainQuestions()).isEqualTo(1);
+        assertThat(started.getPlan()).extracting(q -> q.getProblem().title()).containsExactly("Delta Arrays");
+
+        // One chosen, two asked for: the other is picked as usual.
+        Interview mixed = service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 2, false, List.of("gamma-heaps")), cv, null);
+        assertThat(mixed.getPlan()).extracting(q -> q.getProblem().title()).startsWith("Gamma Heaps").hasSize(2)
+                .doesNotHaveDuplicates();
+
+        assertThat(org.assertj.core.api.Assertions.catchThrowableOfType(com.mockinterviewer.common.ValidationException.class,
+                () -> service.start("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
+                        new FormatRequest(RoundType.CODING, null, false, List.of("Omega Strings")), cv, null))
+                .getErrors().get("problems")).contains("no coding problem called \"Omega Strings\"");
+    }
+
+    @Test
+    void theCodingCatalogListsProblemsAndWritesAStatementOnRequest() throws Exception {
+        mvc.perform(get("/api/problems"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[0].title").value("Alpha Trees"))
+                .andExpect(jsonPath("$[0].concepts[0]").isNotEmpty())
+                .andExpect(jsonPath("$[0].written").value(false))
+                .andExpect(jsonPath("$[0].summary").doesNotExist())
+                .andExpect(jsonPath("$[0].lastAttempt").doesNotExist());
+        Long id = problems.catalogItems(null).getFirst().id();
+        mvc.perform(get("/api/problems/" + id + "/statement")).andExpect(status().isNoContent());
+        mvc.perform(post("/api/problems/" + id + "/statement"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Alpha Trees"))
+                .andExpect(jsonPath("$.referenceSolution").doesNotExist());
+        mvc.perform(get("/api/problems")).andExpect(jsonPath("$[0].written").value(true))
+                .andExpect(jsonPath("$[0].summary").isNotEmpty())
+                .andExpect(jsonPath("$[1].summary").doesNotExist());
+        mvc.perform(get("/api/problems/" + id + "/statement")).andExpect(status().isOk());
+    }
+
     private Interview start(InterviewMode mode) {
         return start(mode, RoundRequest.NONE);
     }
 
     private Interview start(InterviewMode mode, RoundRequest round) {
+        // With the introduction (no longer the default), as most of these tests were written for.
         return service.start("Alex", "Backend Engineer", null, company.getId(), mode, round,
-                new ResumeUpload("cv.txt", "text/plain", resumeBytes()));
+                new FormatRequest(null, null, true), new ResumeUpload("cv.txt", "text/plain", resumeBytes()), null);
     }
 
     private void decide(NextAction action, int score, String followUp) {
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean()))
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean()))
                 .thenReturn(new TurnDecision(score, "ok", action, followUp));
     }
 

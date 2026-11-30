@@ -6,9 +6,14 @@ import { api, formatDate, formatDuration, modeLabel, scoreColor } from '../api';
 import { avatarFor } from '../avatar';
 import AskAi from '../components/AskAi';
 import { CodeBlock } from '../components/CodeBlock';
+import { TestOutcome } from '../components/TestOutcome';
+import { CodeChecks } from '../components/CodeChecks';
+import ProblemPanel from '../components/ProblemPanel';
+import DesignBrief from '../components/DesignBrief';
+import DesignReviewCard from '../components/DesignReviewCard';
 import { ScoreBadge } from '../components/ScoreBadge';
 import { confirmAction, notifyError } from '../feedback';
-import type { CodeSubmission, InterviewDetail } from '../types';
+import type { CaseResult, CodeSubmission, DesignPhase, InterviewDetail, SubmittedCode } from '../types';
 import { useAsync } from '../useAsync';
 
 export default function InterviewReport({ interview }: { interview: InterviewDetail }) {
@@ -24,9 +29,19 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
     () => (previous ? api.interviews.get(previous.id) : Promise.resolve(null)),
     [previous?.id],
   );
-  // Every attempt shares the plan, so questions line up by position.
-  const previousScore = (position: number) =>
-    previousDetail.data?.questions.find((q) => q.position === position)?.score ?? null;
+  // Every attempt shares the plan's main questions, so they line up by number; reattempts drop the introduction,
+  // so count from after it (the introduction itself is 0 and only compares with another introduction).
+  const { data: roundTypes } = useAsync(api.roundTypes.list);
+  const phaseLabel = (phase: DesignPhase) =>
+    roundTypes?.flatMap((t) => t.phases).find((p) => p.phase === phase)?.label ?? phase;
+  const mainNumber = (d: { introduction: boolean }, position: number) => position - (d.introduction ? 1 : 0);
+  const previousScore = (position: number) => {
+    const before = previousDetail.data;
+    if (!before) return null;
+    const n = mainNumber(interview, position);
+    const match = before.questions.find((q) => mainNumber(before, q.position) === n);
+    return match ? match.overallScore ?? match.score : null;
+  };
   // Reattempts copy the round, so topics line up by name.
   const previousTopicScore = (topic: string) =>
     previousDetail.data?.topicResults.find((t) => t.topic === topic)?.lastScore ?? null;
@@ -195,6 +210,8 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
         </Card>
       )}
 
+      {interview.designReview && <DesignReviewCard review={interview.designReview} phaseLabel={phaseLabel} />}
+
       {interview.topicResults.length > 0 && (
         <Card>
           <Title order={3} mb="sm">By topic</Title>
@@ -251,7 +268,7 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
               </Group>
               <Group gap="sm" wrap="nowrap">
                 {previous && previousScore(q.position) !== null && (
-                  <Tooltip label={`Score in attempt ${previous.attempt}`}>
+                  <Tooltip label={`Overall score in attempt ${previous.attempt}`}>
                     <Text size="xs" c="dimmed">was {previousScore(q.position)}/10</Text>
                   </Tooltip>
                 )}
@@ -260,14 +277,43 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
                     : { text: q.status === 'SKIPPED' ? 'You skipped this question.' : 'You did not reach this question.', given: false }}
                   code={q.status === 'ANSWERED' ? q.code : null} score={q.score}
                   load={() => api.interviews.studyGuide(interview.id, q.id)} />
-                <ScoreBadge status={q.status} score={q.score} />
+                <ScoreBadge status={q.status} score={q.score} label={q.overallScore !== null ? 'Answer' : undefined} />
+                {q.overallScore !== null && (
+                  <Tooltip label={q.position === 1 && interview.introduction
+                    ? 'The whole discussion, follow-ups included (the introduction is not part of the total)'
+                    : 'The whole discussion, follow-ups included; the total is the average of these'}>
+                    <Badge color={scoreColor(q.overallScore, 10)} variant="filled" size="lg" className="tabular">
+                      Overall {q.overallScore}/10
+                    </Badge>
+                  </Tooltip>
+                )}
               </Group>
             </Group>
+            {q.problem && (
+              <Accordion variant="contained" mb="sm" chevronPosition="left">
+                <Accordion.Item value="problem">
+                  <Accordion.Control>
+                    <Text size="sm" fw={600}>Problem: {q.problem.title}</Text>
+                  </Accordion.Control>
+                  <Accordion.Panel><ProblemPanel problem={q.problem} scroll={false} /></Accordion.Panel>
+                </Accordion.Item>
+              </Accordion>
+            )}
+            {q.design && q.design.scale.length > 0 && (
+              <Accordion variant="contained" mb="sm" chevronPosition="left">
+                <Accordion.Item value="brief">
+                  <Accordion.Control>
+                    <Text size="sm" fw={600}>Design brief: {q.design.title}</Text>
+                  </Accordion.Control>
+                  <Accordion.Panel><DesignBrief design={q.design} /></Accordion.Panel>
+                </Accordion.Item>
+              </Accordion>
+            )}
             <QA question={q.question} answer={q.status === 'ANSWERED' ? q.answer : null}
               placeholder={q.status === 'SKIPPED' ? 'You skipped this question.'
                 : q.status === 'NOT_ATTEMPTED' ? 'Not attempted in this attempt.' : null}
               feedback={q.feedback} whiteboardUrl={q.status === 'ANSWERED' ? q.whiteboardUrl : null}
-              code={q.status === 'ANSWERED' ? q.code : null}
+              code={q.status === 'ANSWERED' ? q.code : null} checks={q.codeChecks}
               time={q.responseSeconds !== null
                 ? `${q.status === 'SKIPPED' ? 'Skipped after' : 'Answered in'} ${formatDuration(q.responseSeconds)}` : null} />
 
@@ -280,6 +326,7 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
                     <Badge variant="light" size="sm" leftSection={<IconMessageCircle size={12} />}>
                       Follow-up {n + 1}
                     </Badge>
+                    {f.phase && <Badge variant="outline" color="gray" size="sm" tt="none">{phaseLabel(f.phase)}</Badge>}
                   </Group>
                   <Group gap="sm" wrap="nowrap">
                     {(f.answer || f.skipped) && (
@@ -292,9 +339,14 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
                   </Group>
                 </Group>
                 <QA question={f.question} answer={f.answer} placeholder={f.skipped ? 'You skipped this follow-up.' : null}
-                  feedback={f.skipped ? null : f.feedback} whiteboardUrl={f.whiteboardUrl} code={f.code} time={null} />
+                  feedback={f.skipped ? null : f.feedback} whiteboardUrl={f.whiteboardUrl} code={f.code} checks={f.codeChecks} time={null} />
               </Box>
             ))}
+            {q.overallFeedback && (
+              <Paper withBorder p="sm" mt="md">
+                <Text size="sm"><Text span fw={600}>Overall: </Text>{q.overallFeedback}</Text>
+              </Paper>
+            )}
           </Card>
         ))}
       </Stack>
@@ -303,7 +355,7 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
 }
 
 /** A question, the candidate's answer (or why there is none), the interviewer's feedback and timing. */
-function QA({ question, answer, placeholder, feedback, whiteboardUrl, code, time }: {
+function QA({ question, answer, placeholder, feedback, whiteboardUrl, code, checks, time }: {
   question: string;
   answer: string | null;
   placeholder: string | null;
@@ -311,7 +363,9 @@ function QA({ question, answer, placeholder, feedback, whiteboardUrl, code, time
   /** The whiteboard drawn with this answer, if any. */
   whiteboardUrl?: string | null;
   /** The code written with this answer, if any. */
-  code?: CodeSubmission | null;
+  code?: CodeSubmission | SubmittedCode | null;
+  /** The interviewer's runs of the code on its own inputs after this answer. */
+  checks?: CaseResult[];
   time: string | null;
 }) {
   return (
@@ -324,6 +378,8 @@ function QA({ question, answer, placeholder, feedback, whiteboardUrl, code, time
         </Anchor>
       )}
       {code && <CodeBlock code={code} compact />}
+      {code && 'testSummary' in code && <TestOutcome code={code} detail />}
+      <CodeChecks checks={checks} />
       {!answer && placeholder && <Paper p="sm" className="answer-box"><Text size="sm" c="dimmed">{placeholder}</Text></Paper>}
       {feedback && <Text size="sm" c="dimmed" fs="italic">{feedback}</Text>}
       {time && <Text size="xs" c="dimmed">{time}</Text>}

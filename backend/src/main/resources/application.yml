@@ -31,7 +31,7 @@ app:
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
       base-url: ${ANTHROPIC_BASE_URL:}             # blank = https://api.anthropic.com
-      model: ${ANTHROPIC_MODEL:claude-opus-5-5}
+      model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
       turn-effort: ${ANTHROPIC_TURN_EFFORT:low}      # low | medium | high | max; blank sends none
       final-effort: ${ANTHROPIC_FINAL_EFFORT:medium}
 #    openai:
@@ -43,6 +43,15 @@ app:
 #      final-effort: ${OPENAI_FINAL_EFFORT:medium}
   uploads:
     dir: ./data/uploads
+  problems:
+    catalog: classpath:problems/catalog.json   # coding problem catalog, seeded into the DB at startup
+  code-runner:
+    mode: ${CODE_RUNNER_MODE:auto}       # auto (Docker when running, else local processes) | docker | local | off
+    java-image: eclipse-temurin:21-jdk
+    python-image: python:3.12-slim
+    timeout-seconds: 15                  # compile + all tests of one run
+    memory-mb: 512
+    work-dir: ./data/code-runs           # each run's files, deleted after; must be shared with Docker
   speech:
     key: ${AZURE_SPEECH_KEY:}
     region: ${AZURE_SPEECH_REGION:}

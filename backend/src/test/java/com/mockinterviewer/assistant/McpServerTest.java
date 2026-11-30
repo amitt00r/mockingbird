@@ -54,17 +54,28 @@ class McpServerTest {
                 "clientInfo", Map.of("name", "test", "version", "1")));
         JsonNode tools = rpc("tools/list", Map.of()).get("tools");
         assertThat(tools).extracting(t -> t.get("name").asText()).containsExactlyInAnyOrder("list_companies",
-                "add_company", "list_interviewers", "add_interviewer", "list_interviews", "list_resumes", "get_resume",
+                "add_company", "list_interviewers", "add_interviewer", "list_interviews", "list_design_problems",
+                "list_resumes", "get_resume",
                 "start_interview");
 
         JsonNode added = call("add_company", Map.of("name", "Acme", "industry", "Rockets"));
         assertThat(added.get("isError").asBoolean()).isFalse();
         assertThat(call("add_company", Map.of("name", "acme")).get("isError").asBoolean()).as("duplicate").isTrue();
 
+        // The voice must come from the catalog.
+        JsonNode noVoice = call("add_interviewer", Map.of("company", "Acme", "name", "Priya"));
+        assertThat(noVoice.get("isError").asBoolean()).isTrue();
+        assertThat(text(noVoice)).contains("voice");
+        JsonNode unknownVoice = call("add_interviewer", Map.of("company", "Acme", "name", "Priya",
+                "voice", "en-US-Nobody"));
+        assertThat(unknownVoice.get("isError").asBoolean()).isTrue();
+        assertThat(text(unknownVoice)).contains("Indian English", "en-IN-Priya:MAI-Voice-2.1");
+
         // Companies resolve by (partial) name.
-        assertThat(call("add_interviewer", Map.of("company", "acm", "name", "Priya", "yearsOfExperience", 12))
-                .get("isError").asBoolean()).isFalse();
-        assertThat(text(call("list_interviewers", Map.of("company", "Acme")))).contains("Priya");
+        assertThat(call("add_interviewer", Map.of("company", "acm", "name", "Priya", "yearsOfExperience", 12,
+                "voice", "en-in-priya:mai-voice-2.1")).get("isError").asBoolean()).isFalse();
+        assertThat(text(call("list_interviewers", Map.of("company", "Acme"))))
+                .contains("Priya", "\"voice\":\"en-IN-Priya:MAI-Voice-2.1\"");
         assertThat(text(call("list_companies", Map.of()))).contains("\"interviewerCount\":1");
         JsonNode unknown = call("list_interviewers", Map.of("company", "Globex"));
         assertThat(unknown.get("isError").asBoolean()).isTrue();
@@ -76,7 +87,8 @@ class McpServerTest {
         when(ai.planInterview(any(), any())).thenReturn(List.of(new PlannedQuestion("Hello", "Tell me about you."),
                 new PlannedQuestion("A", "Question A?"), new PlannedQuestion("B", "Question B?")));
         call("add_company", Map.of("name", "Acme"));
-        call("add_interviewer", Map.of("company", "Acme", "name", "Priya"));
+        call("add_interviewer", Map.of("company", "Acme", "name", "Priya", "voice",
+                "en-IN-Priya:MAI-Voice-2.1"));
 
         assertThat(call("get_resume", Map.of()).get("isError").asBoolean()).as("no interviews yet").isTrue();
         assertThat(text(call("list_resumes", Map.of()))).isEqualTo("[]");
@@ -89,7 +101,9 @@ class McpServerTest {
         JsonNode first = call("start_interview", Map.of("company", "Acme", "candidateName", "Alex",
                 "resumeText", resume, "topics", List.of("Kafka")));
         assertThat(first.get("isError").asBoolean()).as(text(first)).isFalse();
-        assertThat(json.readTree(text(first)).get("plannedQuestions").asInt()).isEqualTo(3);
+        // No introduction unless asked for: just the main questions.
+        assertThat(json.readTree(text(first)).get("plannedQuestions").asInt()).isEqualTo(2);
+        assertThat(json.readTree(text(first)).get("introduction").asBoolean()).isFalse();
 
         // No name or resume given: both come from the last interview.
         JsonNode second = call("start_interview", Map.of("company", "acme"));
@@ -116,6 +130,31 @@ class McpServerTest {
         JsonNode panel = call("start_interview", Map.of("company", "Acme", "mode", "PANEL"));
         assertThat(panel.get("isError").asBoolean()).isTrue();
         assertThat(text(panel)).contains("panel needs at least 2");
+    }
+
+    @Test
+    void startsASystemDesignRoundOnANamedProblem() throws Exception {
+        call("add_company", Map.of("name", "Globex"));
+        call("add_interviewer", Map.of("company", "Globex", "name", "Priya", "voice", "en-IN-Priya:MAI-Voice-2.1"));
+
+        JsonNode caching = json.readTree(text(call("list_design_problems", Map.of("topic", "caching"))));
+        assertThat(caching).isNotEmpty().allSatisfy(p -> assertThat(p.get("topics").toString()).contains("Caching"));
+
+        // Naming the system is enough: the round type follows, typos are forgiven, no AI call is needed.
+        String resume = "Alex - backend engineer, 8 years building large distributed systems in Java and Go.";
+        JsonNode started = call("start_interview", Map.of("company", "Globex", "candidateName", "Alex",
+                "resumeText", resume, "designProblem", "Url Shorter"));
+        assertThat(started.get("isError").asBoolean()).as(text(started)).isFalse();
+        JsonNode result = json.readTree(text(started));
+        assertThat(result.get("roundType").asText()).isEqualTo("SYSTEM_DESIGN");
+        assertThat(result.get("plannedQuestions").asInt()).isEqualTo(1);
+        assertThat(result.get("designProblem").asText()).isEqualTo("URL Shortener");
+
+        JsonNode unknown = call("start_interview", Map.of("company", "Globex", "designProblem",
+                "a quantum teleporter"));
+        assertThat(unknown.get("isError").asBoolean()).isTrue();
+        assertThat(text(unknown)).contains("no system design problem called \"a quantum teleporter\"")
+                .contains("Closest:");
     }
 
     @Test

@@ -2,7 +2,9 @@ package com.mockinterviewer.ai.openai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.mockinterviewer.ai.AiOutputs;
 import com.mockinterviewer.ai.AiOutputs.FinalEvaluation;
+import com.mockinterviewer.ai.AiOutputs.ProblemSet;
 import com.mockinterviewer.ai.AiOutputs.InterviewPlan;
 import com.mockinterviewer.ai.AiOutputs.PanelAssignment;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
@@ -17,7 +19,7 @@ class OpenAiProviderTest {
     @Test
     void everyStructuredOutputRecordIsAValidOpenAiSchema() {
         for (Class<?> type : List.of(InterviewPlan.class, PanelAssignment.class, TurnDecision.class, StudyGuide.class,
-                FinalEvaluation.class)) {
+                FinalEvaluation.class, ProblemSet.class, AiOutputs.ProblemTestSet.class)) {
             assertThat(ChatCompletionCreateParams.builder()
                     .model("m")
                     .addUserMessage("x")

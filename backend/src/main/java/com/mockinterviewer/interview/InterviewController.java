@@ -1,6 +1,7 @@
 package com.mockinterviewer.interview;
 
 import com.mockinterviewer.interview.InterviewDtos.AnswerRequest;
+import com.mockinterviewer.interview.InterviewDtos.CodeRequest;
 import com.mockinterviewer.interview.InterviewDtos.AttemptSummary;
 import com.mockinterviewer.interview.InterviewDtos.InterviewDetail;
 import com.mockinterviewer.interview.InterviewDtos.InterviewSummary;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import com.mockinterviewer.code.CodeResults.RunResult;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -74,10 +76,13 @@ public class InterviewController {
         // Repeated "topics" parts, in priority order. Read raw: binding a List would split a lone value on commas.
         String[] topicValues = request.getParameterValues("topics");
         List<String> topics = topicValues == null ? List.of() : List.of(topicValues);
+        // System design rounds: repeated "problems" parts, catalog problems asked for by name, in order.
+        String[] problemValues = request.getParameterValues("problems");
+        List<String> problems = problemValues == null ? List.of() : List.of(problemValues);
         ResumeUpload upload = resume == null ? null
                 : new ResumeUpload(resume.getOriginalFilename(), resume.getContentType(), resume.getBytes());
         RoundRequest round = new RoundRequest(roundName, roundDescription, topics);
-        FormatRequest format = new FormatRequest(roundType, questionCount, includeIntroduction);
+        FormatRequest format = new FormatRequest(roundType, questionCount, includeIntroduction, problems);
         return InterviewDetail.from(service.start(candidateName, targetRole, jobDescription, companyId, mode, round,
                 format, upload, answerPauseSeconds));
     }
@@ -113,9 +118,22 @@ public class InterviewController {
         return InterviewDetail.from(service.reattempt(id));
     }
 
+    /** Older coding rounds: writes the full problem for each question, on the original and every attempt. */
+    @PostMapping("/{id}/coding-problems")
+    public InterviewDetail addCodingProblems(@PathVariable Long id) {
+        return InterviewDetail.from(service.addCodingProblems(id));
+    }
+
     @GetMapping("/{id}/attempts")
     public List<AttemptSummary> attempts(@PathVariable Long id) {
         return service.attempts(id).stream().map(AttemptSummary::from).toList();
+    }
+
+    /** Runs the editor's code against a coding problem's examples (the Run button); nothing is stored. */
+    @PostMapping("/{id}/questions/{questionId}/run")
+    public RunResult runTests(@PathVariable Long id, @PathVariable Long questionId,
+            @Valid @RequestBody CodeRequest code) {
+        return service.runTests(id, questionId, new InterviewService.CodeUpload(code.language(), code.source()));
     }
 
     @PostMapping("/{id}/skip")

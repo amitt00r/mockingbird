@@ -5,7 +5,7 @@ import { avatarFor } from '../avatar';
 import { checkSpeech, speak, stopSpeaking } from '../speech';
 import type { Interviewer, InterviewerInput } from '../types';
 import { useAsync } from '../useAsync';
-import { VOICES, voiceFor, voiceLabel } from '../voices';
+import { VOICE_GROUPS, voiceFor, voiceLabel } from '../voices';
 
 const toInput = (i: Interviewer | null, companyId: number): InterviewerInput => ({
   name: i?.name ?? '',
@@ -139,11 +139,11 @@ export function InterviewerForm({ interviewer, companyId, onSave, onCancel }: {
           onChange={set('background')}
           placeholder="Ex-payments infra lead. Friendly but digs hard into trade-offs and failure modes." />
         <Group align="flex-end">
-          <Select label="Voice" style={{ flex: 1 }} value={form.voice} allowDeselect={false}
+          <Select label="Voice" style={{ flex: 1 }} value={form.voice} allowDeselect={false} searchable
             onChange={(v) => setForm({ ...form, voice: v ?? '' })}
             data={[
               { value: '', label: interviewer ? `Default (${voiceLabel(formVoice)})` : 'Default (assigned when saved)' },
-              ...VOICES.map((v) => ({ value: v.id, label: v.label })),
+              ...VOICE_GROUPS,
             ]} />
           <Button variant="default" onClick={preview} disabled={!speech?.enabled}
             title={speech?.enabled ? 'Hear this voice' : speech?.reason ?? ''}

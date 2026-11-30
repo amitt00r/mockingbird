@@ -1,16 +1,22 @@
 import type {
   Company,
+  CodeDiagnostic,
   CodeSubmission,
   CompanyInput,
   AttemptSummary,
   InterviewDetail,
   InterviewMode,
   RoundType,
+  RoundTypeInfo,
+  DesignProblemSummary,
+  CodingCatalogItem,
+  CodingProblem,
   InterviewStatus,
   InterviewSummary,
   Interviewer,
   InterviewerInput,
   NikolaiReply,
+  RunResult,
   StudyGuide,
   TopicCatalog,
 } from './types';
@@ -47,6 +53,11 @@ const json = (method: string, body: unknown): RequestInit => ({
 });
 
 export const api = {
+  code: {
+    /** Compile or syntax errors, for the editor's red underlines; nothing is run. */
+    check: (code: CodeSubmission, signal?: AbortSignal) =>
+      request<CodeDiagnostic[]>('/code/check', { ...json('POST', code), signal }),
+  },
   companies: {
     list: () => request<Company[]>('/companies'),
     get: (id: number) => request<Company>(`/companies/${id}`),
@@ -68,6 +79,23 @@ export const api = {
   },
   topics: {
     catalog: () => request<TopicCatalog>('/topics'),
+  },
+  roundTypes: {
+    list: () => request<RoundTypeInfo[]>('/round-types'),
+  },
+  designProblems: {
+    /** With `candidate`, each problem carries their last attempt. */
+    list: (candidate = '') => request<DesignProblemSummary[]>(
+      `/design-problems${candidate.trim() ? `?candidate=${encodeURIComponent(candidate.trim())}` : ''}`),
+  },
+  problems: {
+    /** The coding catalog; with `candidate`, each problem carries their last attempt. */
+    list: (candidate = '') => request<CodingCatalogItem[]>(
+      `/problems${candidate.trim() ? `?candidate=${encodeURIComponent(candidate.trim())}` : ''}`),
+    /** The statement as the candidate will see it, or null when it hasn't been written yet. */
+    statement: (id: number) => request<CodingProblem | null>(`/problems/${id}/statement`),
+    /** Writes the statement first if needed (one AI call, up to about half a minute). */
+    writeStatement: (id: number) => request<CodingProblem>(`/problems/${id}/statement`, { method: 'POST' }),
   },
   nikolai: {
     /** One chat message, optionally with a resume for starting interviews. */
@@ -100,6 +128,8 @@ export const api = {
       questionCount: number;
       includeIntroduction: boolean;
       topics: string[];
+      /** System design rounds: catalog problems to ask, by title, in order (empty: the app picks). */
+      problems?: string[];
       resume: File;
     }) => {
       const form = new FormData();
@@ -116,6 +146,7 @@ export const api = {
       form.append('includeIntroduction', String(input.includeIntroduction));
       // One part per topic, in priority order.
       input.topics.forEach((t) => form.append('topics', t));
+      (input.problems ?? []).forEach((p) => form.append('problems', p));
       form.append('resume', input.resume);
       return request<InterviewDetail>('/interviews', { method: 'POST', body: form });
     },
@@ -138,6 +169,9 @@ export const api = {
       request<StudyGuide>(`/interviews/${id}/questions/${questionId}/study-guide`, { method: 'POST' }),
     followUpStudyGuide: (id: number, turnId: number) =>
       request<StudyGuide>(`/interviews/${id}/turns/${turnId}/study-guide`, { method: 'POST' }),
+    /** Runs the editor's code against a coding problem's examples (the Run button); nothing is stored. */
+    runTests: (id: number, questionId: number, code: CodeSubmission) =>
+      request<RunResult>(`/interviews/${id}/questions/${questionId}/run`, json('POST', code)),
     end: (id: number) => request<InterviewDetail>(`/interviews/${id}/end`, { method: 'POST' }),
     remove: (id: number) => request<void>(`/interviews/${id}`, { method: 'DELETE' }),
     resumeUrl: (id: number) => `/api/interviews/${id}/resume`,

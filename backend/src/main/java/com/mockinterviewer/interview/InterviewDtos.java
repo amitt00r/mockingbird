@@ -1,5 +1,8 @@
 package com.mockinterviewer.interview;
 
+import com.mockinterviewer.ai.AiOutputs.CodingProblem;
+import com.mockinterviewer.code.CodeResults.CaseResult;
+import com.mockinterviewer.design.DesignProblem;
 import com.mockinterviewer.interviewer.Interviewer;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -34,12 +37,18 @@ public final class InterviewDtos {
             @NotBlank @Size(max = TurnCode.MAX_SOURCE_CHARS) String source) {
     }
 
-    /** Code submitted with an answer. */
-    public record CodeResponse(CodeLanguage language, String source) {
+    /**
+     * Code submitted with an answer; for a coding problem, also how it did against the problem's tests when it was
+     * submitted ({@code testsPassed}/{@code testsTotal} null when they didn't run, e.g. a compile error, whose
+     * {@code testSummary} says so).
+     */
+    public record CodeResponse(CodeLanguage language, String source, Integer testsPassed, Integer testsTotal,
+            String testSummary) {
 
         static CodeResponse from(InterviewTurn t) {
             TurnCode code = t == null ? null : t.getCode();
-            return code == null ? null : new CodeResponse(code.getLanguage(), code.getSource());
+            return code == null ? null : new CodeResponse(code.getLanguage(), code.getSource(), code.getTestsPassed(),
+                    code.getTestsTotal(), code.getTestSummary());
         }
     }
 
@@ -64,13 +73,15 @@ public final class InterviewDtos {
             Long id, int sequence, InterviewerRef askedBy, String question, boolean followUp, String answer,
             boolean skipped, Integer score, String feedback, Instant askedAt, Instant answeredAt,
             Integer responseSeconds, StudyGuideResponse studyGuide, boolean whiteboardRequested,
-            String whiteboardUrl, CodeLanguage codeRequested, CodeResponse code) {
+            String whiteboardUrl, CodeLanguage codeRequested, CodeResponse code, List<CaseResult> codeChecks,
+            DesignPhase phase) {
 
         static TurnResponse from(InterviewTurn t) {
             return new TurnResponse(t.getId(), t.getSequence(), InterviewerRef.from(t.getAskedBy()), t.getQuestion(),
                     t.isFollowUp(), t.getAnswer(), t.isSkipped(), t.getScore(), t.getFeedback(), t.getAskedAt(),
                     t.getAnsweredAt(), t.getResponseSeconds(), StudyGuideResponse.from(t.getStudyGuide()),
-                    t.isWhiteboardRequested(), whiteboardUrlOf(t), t.getCodeRequested(), CodeResponse.from(t));
+                    t.isWhiteboardRequested(), whiteboardUrlOf(t), t.getCodeRequested(), CodeResponse.from(t),
+                    t.getCodeChecks(), t.getPhase());
         }
     }
 
@@ -95,11 +106,16 @@ public final class InterviewDtos {
     /** Where a planned question stands in this attempt. */
     public enum QuestionStatus { ANSWERED, SKIPPED, CURRENT, NOT_ATTEMPTED }
 
-    /** A planned question with this attempt's outcome: its main answer and any follow-ups. */
+    /**
+     * A planned question with this attempt's outcome: its main answer and any follow-ups, and the overall score for
+     * the whole discussion (null until the interview is scored, and on interviews scored before it existed).
+     */
     public record QuestionResult(
             Long id, int position, String topic, String question, InterviewerRef askedBy, QuestionStatus status,
             String answer, Integer score, String feedback, Integer responseSeconds, List<TurnResponse> followUps,
-            StudyGuideResponse studyGuide, String whiteboardUrl, CodeLanguage codeLanguage, CodeResponse code) {
+            StudyGuideResponse studyGuide, String whiteboardUrl, CodeLanguage codeLanguage, CodeResponse code,
+            CodingProblem problem, List<CaseResult> codeChecks, Integer overallScore, String overallFeedback,
+            DesignProblem design) {
 
         static List<QuestionResult> from(Interview i) {
             return i.getPlan().stream().map(q -> {
@@ -115,8 +131,16 @@ public final class InterviewDtos {
                         main == null ? null : main.getAnswer(), main == null ? null : main.getScore(),
                         main == null || main.isSkipped() ? null : main.getFeedback(),
                         main == null ? null : main.getResponseSeconds(), followUps, StudyGuideResponse.from(q.getStudyGuide()),
-                        whiteboardUrlOf(main), q.getCodeLanguage(), CodeResponse.from(main));
+                        whiteboardUrlOf(main), q.getCodeLanguage(), CodeResponse.from(main), q.getProblem() == null ? null : q.getProblem().forCandidate(),
+                        main == null ? List.of() : main.getCodeChecks(), q.getOverallScore(), q.getOverallFeedback(),
+                        designFor(i, q));
             }).toList();
+        }
+
+        /** The design problem; its interviewer brief only once the interview has ended. */
+        private static DesignProblem designFor(Interview i, InterviewQuestion q) {
+            DesignProblem d = q.getDesign();
+            return d == null || i.getStatus() != InterviewStatus.IN_PROGRESS ? d : d.forCandidate();
         }
 
         private static QuestionStatus status(Interview i, InterviewTurn main) {
@@ -206,7 +230,7 @@ public final class InterviewDtos {
             int answeringSeconds, Long durationSeconds, int attemptedQuestions, int skippedQuestions,
             int plannedQuestions, boolean reattemptable, List<QuestionResult> questions, String roundName,
             String roundDescription, List<String> focusTopics, List<TopicResult> topicResults,
-            int answerPauseSeconds, RoundType roundType, boolean introduction) {
+            int answerPauseSeconds, RoundType roundType, boolean introduction, DesignReview designReview) {
 
         static InterviewDetail from(Interview i) {
             return new InterviewDetail(i.getId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
@@ -219,7 +243,7 @@ public final class InterviewDtos {
                     i.durationSeconds(), i.attemptedQuestions(), i.skippedQuestions(), i.getPlannedQuestions(),
                     i.canBeReattempted(), QuestionResult.from(i), i.getRoundName(), i.getRoundDescription(),
                     List.copyOf(i.getFocusTopics()), TopicResult.from(i), i.getAnswerPauseSeconds(), i.getRoundType(),
-                    i.hasIntroduction());
+                    i.hasIntroduction(), i.getDesignReview());
         }
 
         private static List<String> lines(String s) {

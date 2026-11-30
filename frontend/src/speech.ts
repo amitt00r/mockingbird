@@ -1,4 +1,5 @@
 import * as sdk from 'microsoft-cognitiveservices-speech-sdk';
+import { availableDeviceId } from './mediaDevices';
 
 /**
  * Azure AI Speech in the browser. The backend exchanges its key for 10-minute tokens (/api/speech/token);
@@ -153,7 +154,7 @@ export function cancelListening(): Promise<void> {
 }
 
 /**
- * Continuous dictation from the default microphone. `onPartial` streams the in-progress phrase. Closes any
+ * Continuous dictation from the microphone chosen in the lobby (`mediaDevices.ts`), else the default one. `onPartial` streams the in-progress phrase. Closes any
  * recognizer already open first; rejects with ListenCancelled if superseded before it is listening.
  */
 export async function listen(handlers: {
@@ -220,11 +221,12 @@ async function listenOnce(handlers: {
   };
 
   const open = async (): Promise<void> => {
-    const { token, region } = await credentials();
+    const [{ token, region }, micId] = await Promise.all([credentials(), availableDeviceId('audioinput')]);
     if (stopped || mine !== micGeneration) throw new ListenCancelled();
     const config = sdk.SpeechConfig.fromAuthorizationToken(token, region);
     config.speechRecognitionLanguage = 'en-US';
-    const rec = new sdk.SpeechRecognizer(config, sdk.AudioConfig.fromDefaultMicrophoneInput());
+    const audio = micId ? sdk.AudioConfig.fromMicrophoneInput(micId) : sdk.AudioConfig.fromDefaultMicrophoneInput();
+    const rec = new sdk.SpeechRecognizer(config, audio);
 
     rec.recognizing = (_, e) => handlers.onPartial(e.result.text);
     rec.recognized = (_, e) => {

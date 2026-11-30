@@ -68,23 +68,54 @@ On the **Dashboard**, press **Start interview**.
 
 **Interview settings**
 
-- **Format**: one-on-one, or a panel (up to `panel-size` interviewers, 3 by default).
+Top to bottom: the introduction, the round type and its number of questions, focus topics (or the problem, for coding
+and system design rounds), the round name and description (standard rounds only), the format and the answer pause.
+
+- **Start with an introduction**: off by default, so interviews go straight into the first question. Turn it on to
+  open with "tell me about yourself". Nikolai also skips it unless you ask him for an introduction.
 - **Round type**: **Standard** asks questions of any kind (some may still ask for a code snippet, a SQL query or a
-  diagram). **Coding (DSA)** is a data structures and algorithms round: every question is a problem, stated with
-  examples and constraints, that you solve in the code editor in Java or Python. There's no fixed number of
+  diagram). **Coding (DSA)** is a data structures and algorithms round: every question is a problem that you solve in the code editor in Java or Python.
+  Problems come from a built-in catalog of about 400 classic interview problems (written up in the app's own words the first time each is used). Under **Problems**, **Pick for me** (optionally on focus topics) prefers ones the chosen company is known to ask; **Choose from the catalog** lets you choose them yourself. You won't get a problem you scored 6/10 or more on, or passed every test of, in the last 3 months, nor one you were asked in the last week (matched by your name). The first problem is medium, later ones medium or hard.
+  The interviewer only gives you the gist out loud; the full problem (statement, worked examples with diagrams of
+  trees, lists, graphs, grids or arrays, and constraints) is on screen beside the editor, as on a coding platform. There's no fixed number of
   follow-ups: the interviewer keeps going as long as your answer calls for (hints when you're stuck, edge cases,
   complexity, a faster version) and moves on once the problem is solved or you're clearly stuck.
   In a coding round the focus topic suggestions only offer Data Structures & Algorithms topics (you can still type
   your own), and switching to it drops topics you had picked from other categories.
-- **Questions** / **Problems**: how many main questions, not counting the introduction: 1-10 (5 by default) for a
-  standard round, 1 or 2 problems (2 by default) for a coding round.
-- **Start with an introduction**: on by default. Turn it off to skip "tell me about yourself" and go straight into the
-  first question.
-- **Round name and description** (optional): what you want to practise, for example "Onsite: system design, focus on
-  trade-offs, no puzzles".
+  **System Design** gives you one system to design, such as a URL shortener, a chat system or a rate limiter, from
+  a built-in catalog of 40 classic problems. Under **Problem**, either:
+  - **Pick for me**: optionally choose a topic (caching, consistency, messaging and so on: only the areas the
+    catalog covers well are offered, with how many problems each has), and you get a problem on it that you haven't
+    done in the last week, or done well (6/10 or more) in the last 3 months; or
+  - **Choose from the catalog**: opens the catalog browser (see below) to choose the problem yourself, including one
+    you've done before.
+
+  You can also ask Nikolai ("set up a system design interview on a URL shortener"). The problem runs through four
+  steps, about 45 minutes in all: **Scope** (about 7 minutes: ask about features, users, scale and constraints before
+  designing), **High-level design** (about 13: draw the main components on the whiteboard, with rough estimates),
+  **Deep dive** (about 20: go deep on the parts that matter most) and **Wrap-up** (about 5: bottlenecks, failures,
+  monitoring, 10x scale). The interviewer answers your questions from a brief you don't see, so the numbers stay
+  consistent. They move you on when a step is done or runs out of time, and won't hand you the design.
+- **The catalog browser** (coding and system design rounds, **Choose from the catalog**): the whole catalog in one
+  window, one card per problem with its **name** (and difficulty, and how you did last time once you've typed your
+  name), its **description** and the **topics covered**. Search by name, description or topic ("tinyurl" and
+  "WhatsApp" work for design problems), and press **Filters** to filter by topic (design) or concept
+  (coding) with how many problems each has, by difficulty (coding), and to hide the ones you've done; the filters
+  in use show under the search, each with an × to remove it. For a coding problem, **Show problem** opens its full
+  statement and examples; one that hasn't been used yet is written up first (it takes up to half a minute), then
+  shown, and its description appears in the list. **Select** picks a system design problem and closes the catalog;
+  **Choose** adds a coding problem, up to 2 (the round then has as many problems as you chose). **Start interview**
+  stays disabled until you've chosen a problem.
+- **Questions** / **Problems**, beside the round type: how many main questions, not counting the introduction: 1-10 (5
+  by default) for a standard round, 1 or 2 problems (2 by default) for a coding round. It's always shown, but fixed
+  at 1 for a system design round, and when you choose problems from the catalog it follows how many you chose.
 - **Focus topics** (optional): in priority order, at most one per main question (never more than 8). Type your own or press the list button to browse the catalog
   by category. With topics, every main question is about one of them and the report breaks your score down by topic.
   Without them, the round, your resume and the company decide.
+- **Round name and description** (optional, standard rounds only): what you want to practise, for example "Onsite:
+  backend deep dive, focus on trade-offs, no puzzles". Coding and system design rounds don't ask for them, since their
+  problems come from the catalog.
+- **Format**: one-on-one, or a panel (up to `panel-size` interviewers, 3 by default).
 - **Pause before your answer is sent**: in hands-free mode, how long you can be silent before your answer is submitted.
   Start around 10 s and work down. Shorter pauses train you to keep talking, as you would in a real interview.
 
@@ -99,7 +130,9 @@ Press **Start interview**. It takes a few seconds while the AI:
 
 You land in the lobby, **Ready to join?**. It names the company, the format and your interviewers, and shows your
 camera preview next to each interviewer's photo and title. The preview stays on your device and is never recorded;
-**Turn camera off** hides it. If voice isn't configured, the lobby says so and the room runs text-only (you type
+**Turn camera off** hides it. Pick your **Camera** and **Microphone** below it: the preview switches straight away,
+and the microphone bar moves as you speak, so you can check you're heard before joining. Your choice is remembered in
+this browser; if that device is unplugged, the system default is used. If voice isn't configured, the lobby says so and the room runs text-only (you type
 your answers). Press **Join interview** when you're ready. The click also lets the browser play the interviewers' voices.
 The timers only start once you've joined.
 
@@ -138,7 +171,9 @@ opens as soon as it's ready.
 
 ## 4. Draw on the whiteboard
 
-For design questions the interviewer will ask you to draw, and the whiteboard opens automatically. You can also press
+For design questions the interviewer will ask you to draw, and the whiteboard opens automatically (in a system design
+round, when you move from scoping to the high-level design). In a system design round the header also shows the four
+steps, with the current one's time against its share; it turns orange when you're over. You can also press
 **Whiteboard** at any time. The room widens and the interviewers shrink to a strip at the top.
 
 ![Whiteboard](screenshots/whiteboard.jpg)
@@ -165,8 +200,14 @@ interview, for practising on your own.
 
 For coding questions (implement a function, write a SQL query, fix a snippet) the interviewer will ask you to write
 code, and the code editor opens automatically in the language asked for. In a coding (DSA) round every problem opens
-it, in Java unless the problem asks for Python. You can also press **Code** at any time. Like
-the whiteboard, it takes the stage and the interviewers shrink to a strip at the top.
+it, in Java unless the problem asks for Python, side by side with the problem: the statement, examples (with
+diagrams) and constraints on the left, the code on the right (drag the divider to resize; the split is remembered).
+The code starts with the class and method(s) to implement already written, and the node classes it uses (`TreeNode`,
+`ListNode`, a graph `Node`) defined in comments so you can see their fields; switching language before you type writes
+them out again in the new language. You can also press **Code** at any time. Like the whiteboard, it takes the stage
+and the interviewers shrink to a strip at the top. With the code editor or whiteboard open, the collapse button in the
+chat header shrinks the chat to a thin strip (with **Submit**, and a dot when a new question arrives) so the workspace
+gets the width.
 
 ![Code editor](screenshots/code-editor.jpg)
 
@@ -179,7 +220,24 @@ the whiteboard, it takes the stage and the interviewers shrink to a strip at the
   autocomplete, so you can turn it off with the toolbar switch or on the **Preferences** page.
 - Talk through your approach in the answer box and **Submit** (or press `Ctrl` + `Enter` in the editor). Code on its
   own is also a valid answer. The interviewer reads your code with what you said and judges correctness, edge cases,
-  complexity and readability. The code is never run.
+  complexity and readability. Outside coding rounds the code is never run.
+- **Compile errors** (Java) and **syntax errors** (Python) are underlined in red as you type, with the message on hover
+  and a marker next to the line.
+- In a coding round, a **console** under the editor has two tabs. **Test cases** shows the examples' inputs and
+  expected outputs; **Run** (or `Ctrl`/`Cmd` + `'`) runs your code against them, and **Result** shows Accepted, Wrong
+  answer, Runtime error, Time limit exceeded or Compile error, with each case's output, expected output, anything you
+  printed and how long it took. Only you see Run results. When you **Submit**, your code is also run against hidden
+  tests (edge cases and larger inputs); the chat shows "Tests 9/11", and the interviewer sees which tests failed and
+  can ask you about them. The tests are written by the AI with the problem and checked against its own reference
+  solution. Code runs in a sandboxed Docker container (or a local process without Docker), never with network access
+  in Docker, with a time limit of 15 seconds per run.
+- The interviewer doesn't argue from guesses: before saying your code fails on some input (say, negative numbers),
+  or when you dispute such a claim, it runs your latest code on the inputs it has in mind and compares the result
+  with its reference solution, then replies knowing what really happens. The chat shows these checks under your
+  answer ("The interviewer ran your code on 2 inputs": each input, what your code returned and the correct
+  answer), and so does the report. It does the same when you claim your code handles a case the tests don't
+  show. If you think the interviewer is wrong, say so and name the input. When you then change your code, it is
+  run again on every input the interviewer checked earlier in that problem, so a fix (or a new bug) shows at once.
 - Follow-ups can ask you to change your code (an edge case, a faster version); the code carries over to them, and
   only code you changed is sent again. It is saved in the browser while you work, so a reload doesn't lose it.
 
@@ -191,7 +249,8 @@ When the interview ends you're taken to the report. You can also open any past i
 
 ![Report summary](screenshots/report-summary.jpg)
 
-- **Overall score** out of 100, with the round, topics, panel, date, questions attempted, session length and time
+- **Overall score** out of 100: the average of each main question's overall score (below), with skipped and
+  unreached questions counting as 0 and the introduction left out. With it: the round, topics, panel, date, questions attempted, session length and time
   spent answering. **Resume** opens the resume you used.
 - **Summary**: a hiring-committee style assessment.
 - **Strengths** and **To improve**: specific and actionable, tied to your answers.
@@ -200,12 +259,21 @@ Scroll down for the details:
 
 ![Topics and questions](screenshots/report-topics-questions.jpg)
 
+- **By phase** (system design rounds): a score out of 10 and feedback for each of the four steps, and any red flags
+  the interviewers saw (designing before understanding the requirements, over-engineering, ignoring trade-offs,
+  stubbornness). Each design problem also has a **Design brief** you can open: the requirements and numbers the
+  interviewer answered from, and what a strong design covers. Each follow-up shows which step it was asked in.
 - **By topic** (when the round had focus topics): questions, answered, skipped and the min, max and last score
   per topic, follow-ups included (skips count as 0).
 - **Questions**: every planned question with who asked it, your answer (and whiteboard or code, if you used them), its score out of 10
-  and feedback, followed by each follow-up. Questions you skipped or never reached are marked as such.
+  and feedback, followed by each follow-up with its own score. **Overall** scores the whole discussion of the question
+  out of 10, main answer and follow-ups together (a weak start you recovered from can still score well), with a line
+  on why; these are what the total is built from. Questions you skipped or never reached are marked as such.
 
 Scores are calibrated like a demanding but fair interviewer: 3 is weak, 5 adequate, 7 strong, 9 to 10 exceptional.
+In coding rounds the interviewers don't hand you the approach: they answer clarifying questions, ask you to code the
+approach you described, and give a small hint only when you're stuck. Hints count against a problem's score only when
+you needed them, and code that passes every test isn't marked down for style nitpicks.
 
 ## 7. Ask AI for a better answer
 
@@ -226,8 +294,12 @@ It also works for questions you skipped or never reached. Each guide is generate
 ## 8. Reattempt and track progress
 
 Press **Re-attempt** on a report (or the circular button on a dashboard card) to retake an interview with **exactly the
-same questions**, the same panel, the same round and the same settings (round type, introduction and pause). Follow-ups are generated fresh from your new answers. The new
-report compares each question's score with your previous attempt.
+same questions**, the same panel, the same round and the same settings (round type and pause). A re-attempt never asks
+the introduction again: it goes straight into the first main question. Follow-ups are generated fresh from your new
+answers. The new report compares each question's score with your previous attempt. Re-attempting a coding round from
+before problems were shown on screen first writes up its problems in full (same problems, now with examples, diagrams
+and the class and method to implement), and gives problems without tests their tests, so the retake looks like a new
+coding round with Run and hidden tests.
 
 The **Dashboard** tracks your progress:
 
@@ -289,4 +361,6 @@ Open the gear menu and choose **Preferences**. Settings are saved in this browse
 | Voice stopped working mid-month | The free (F0) Speech tier's monthly limit was reached; it resets next month. Typing still works |
 | A company is missing from the start dialog | It has no interviewers yet. A panel needs at least two |
 | Starting an interview takes a while | Choosing the panel and planning the questions are two AI calls; expect several seconds |
+| **Run** says the code runner is getting ready | On first start the backend downloads the Java and Python Docker images in the background; try again in a minute |
+| **Run** is greyed out | Only Java and Python can be run, and only coding-round problems have tests |
 | Want a clean slate | Stop the backend and delete `backend/data/` (this deletes all companies, interviews and resumes) |

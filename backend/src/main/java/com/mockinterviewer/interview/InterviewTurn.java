@@ -1,8 +1,10 @@
 package com.mockinterviewer.interview;
 
+import com.mockinterviewer.code.CodeResults.CaseResult;
 import com.mockinterviewer.interviewer.Interviewer;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,6 +16,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import java.time.Instant;
+import java.util.List;
 
 /** One question (main or follow-up) and the candidate's answer to it, with the AI's per-answer score. */
 @Entity
@@ -91,6 +94,23 @@ public class InterviewTurn {
     @Embedded
     private TurnCode code;
 
+    /**
+     * What the interviewer found by running the candidate's latest code on inputs of their choosing after this
+     * answer, before replying to it; null when they didn't check.
+     */
+    @Convert(converter = CodeChecksConverter.class)
+    @Column(columnDefinition = "TEXT")
+    private List<CaseResult> codeChecks;
+
+    /** The inputs behind {@link #codeChecks} as JSON argument lists, one per line, to run again on revised code. */
+    @Column(columnDefinition = "TEXT")
+    private String checkInputs;
+
+    /** System design rounds: the phase this question was asked in; null for other rounds. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    private DesignPhase phase;
+
     /** "Ask AI" model answer and reading list for a follow-up; null until asked for (main questions keep theirs on the plan). */
     @Embedded
     private StudyGuideNotes studyGuide;
@@ -123,6 +143,19 @@ public class InterviewTurn {
         this.whiteboard = whiteboard;
         this.code = code;
     }
+
+    /** {@code inputs} are the JSON inputs the checks ran, in the same order. */
+    public void recordCodeChecks(List<String> inputs, List<CaseResult> checks) {
+        boolean none = checks == null || checks.isEmpty();
+        this.codeChecks = none ? null : List.copyOf(checks);
+        this.checkInputs = none || inputs == null ? null : String.join("\n", inputs);
+    }
+
+    public List<String> getCheckInputs() {
+        return checkInputs == null || checkInputs.isBlank() ? List.of() : checkInputs.lines().toList();
+    }
+
+    public List<CaseResult> getCodeChecks() { return codeChecks == null ? List.of() : codeChecks; }
 
     public void recordEvaluation(int score, String feedback) {
         this.score = score;
@@ -191,5 +224,7 @@ public class InterviewTurn {
     public Integer getScore() { return score; }
     public String getFeedback() { return feedback; }
     public Instant getAskedAt() { return askedAt; }
+    public DesignPhase getPhase() { return phase; }
+    void setPhase(DesignPhase phase) { this.phase = phase; }
     public Instant getAnsweredAt() { return answeredAt; }
 }

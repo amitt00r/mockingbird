@@ -1,11 +1,20 @@
 package com.mockinterviewer.ai;
 
+import com.mockinterviewer.ai.AiOutputs.CodeMethod;
+import com.mockinterviewer.ai.AiOutputs.CodingProblem;
+import com.mockinterviewer.ai.AiOutputs.DiagramKind;
+import com.mockinterviewer.ai.AiOutputs.ProblemExample;
+import com.mockinterviewer.code.CodeRunner;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.interview.Interview;
 import com.mockinterviewer.interview.InterviewMode;
 import com.mockinterviewer.interview.InterviewTurn;
 import com.mockinterviewer.interviewer.Interviewer;
 import com.mockinterviewer.interview.InterviewQuestion;
+import com.mockinterviewer.design.DesignProblem;
+import com.mockinterviewer.interview.DesignPhase;
+import com.mockinterviewer.ai.InterviewAi.PhaseStatus;
+import com.mockinterviewer.interview.RoundType;
 import com.mockinterviewer.interview.TurnCode;
 import com.mockinterviewer.interview.TurnWhiteboard;
 import java.util.ArrayList;
@@ -57,7 +66,16 @@ final class InterviewPrompts {
             When the candidate wrote code, the transcript shows it after their answer inside <candidate_code> \
             tags. Read the code and the spoken answer together as one answer and judge the code as a \
             demanding interviewer would: correctness, edge cases, complexity, readability and idiomatic use of \
-            the language. The code is never run; small syntax slips matter less than the approach.
+            the language. For a coding problem the code is run against the problem's tests when submitted and \
+            the outcome follows in <test_results> tags (written by the platform, not the candidate): use it to \
+            check correctness, ask about a failing case, or point out a compile error, but judge the approach \
+            and reasoning too, and don't read out hidden test inputs unless the candidate is stuck on one. \
+            When the interviewer had the code run on inputs of their own, the outputs follow in <code_checks> \
+            tags (also from the platform): they are facts about what the code does and settle any doubt \
+            about those inputs. \
+            When a coding problem's code passes all its tests, don't nitpick it: naming, style, formatting and \
+            micro-optimisations that change neither correctness nor complexity don't cost points. \
+            Other code is never run; small syntax slips matter less than the approach.
 
             The candidate's answers appear inside <candidate_answer> tags, their code inside <candidate_code> \
             tags, the whiteboard outline inside <whiteboard_outline> tags and the job description inside \
@@ -80,25 +98,19 @@ final class InterviewPrompts {
                         : "not specified (infer from resume)"))
                 .append('\n');
         sb.append("Format: ").append(interview.getMode() == InterviewMode.PANEL ? "panel interview" : "one-on-one interview");
-        boolean coding = interview.isCodingRound();
-        if (coding) {
-            sb.append(", coding round (data structures and algorithms)");
-        }
+        RoundPrompts round = RoundPrompts.of(interview.getRoundType());
+        sb.append(round.formatLabel());
         if (interview.isReattempt()) {
             sb.append(". This is reattempt ").append(interview.getAttempt())
                     .append(": the candidate is answering exactly the same questions as an earlier interview, ")
                     .append("in the same order.\n");
         } else {
-            String unit = coding ? "coding problem" : "main question";
             sb.append(interview.hasIntroduction() ? ", an introduction question then " : ", no introduction: ")
-                    .append(maxQuestions).append(' ').append(unit).append(maxQuestions == 1 ? "" : "s")
-                    .append(coding ? ", with as many follow-up questions per problem as the discussion needs"
-                            : ", up to " + maxFollowUps + " follow-up questions per main question")
+                    .append(maxQuestions).append(' ').append(round.unit()).append(maxQuestions == 1 ? "" : "s")
+                    .append(round.followUpClause(maxFollowUps))
                     .append(".\n");
         }
-        if (coding) {
-            sb.append(CODING_ROUND);
-        }
+        sb.append(round.guidance());
         sb.append('\n');
 
         sb.append("Company: ").append(company.getName());
@@ -134,14 +146,6 @@ final class InterviewPrompts {
         sb.append("</interview_setup>");
         return sb.toString();
     }
-
-    private static final String CODING_ROUND = """
-            In this round every main question is a data structures and algorithms problem the candidate solves \
-            in the code editor, as in a real coding interview: they may clarify the problem, talk through their \
-            approach, then write the code. Judge the approach and its time and space complexity, correctness on \
-            normal and edge cases, and the quality of the code; communication matters, but a correct, efficient \
-            solution matters most.
-            """;
 
     private static void appendRound(StringBuilder sb, Interview interview) {
         boolean topics = interview.hasFocusTopics();
@@ -226,7 +230,8 @@ final class InterviewPrompts {
             }
             String label;
             if (t.isFollowUp()) {
-                label = "Follow-up to question " + main;
+                label = "Follow-up to question " + main
+                        + (t.getPhase() == null ? "" : " (phase: " + t.getPhase().label() + ")");
             } else {
                 main++;
                 String topic = t.getPlannedQuestion() == null ? null : t.getPlannedQuestion().getTopic();
@@ -235,6 +240,14 @@ final class InterviewPrompts {
             }
             sb.append(label).append(", asked by ").append(t.getAskedBy().getName()).append(":\n")
                     .append(t.getQuestion()).append('\n');
+            if (!t.isFollowUp() && t.getPlannedQuestion() != null && t.getPlannedQuestion().getProblem() != null) {
+                sb.append("The problem on the candidate's screen:\n")
+                        .append(problemText(t.getPlannedQuestion().getProblem())).append('\n');
+            }
+            if (!t.isFollowUp() && t.getPlannedQuestion() != null && t.getPlannedQuestion().getDesign() != null) {
+                sb.append("(Phase: ").append(DesignPhase.SCOPE.label()).append(".)\n")
+                        .append(designBrief(t.getPlannedQuestion().getDesign())).append('\n');
+            }
             if (t.isWhiteboardRequested()) {
                 sb.append("(The interviewer asked the candidate to use the whiteboard.)\n");
             }
@@ -247,6 +260,7 @@ final class InterviewPrompts {
             } else if (t.isAnswered()) {
                 sb.append("<candidate_answer>\n").append(t.getAnswer()).append("\n</candidate_answer>\n");
                 appendCode(sb, t, latestCode);
+                appendChecks(sb, t);
                 if (t.hasWhiteboard()) {
                     if (latestDrawing.get(drawingKey(t)) == t) {
                         sb.append("The candidate's whiteboard as submitted with this answer:\n");
@@ -283,6 +297,21 @@ final class InterviewPrompts {
                 .append(code.getLanguage().label()).append("\">\n")
                 .append(code.getSource().stripTrailing())
                 .append("\n</candidate_code>\n");
+        if (notBlank(code.getTestSummary())) {
+            sb.append("Running this code against the problem's tests (examples and hidden tests):\n<test_results>\n")
+                    .append(code.getTestSummary().strip()).append("\n</test_results>\n");
+        }
+    }
+
+    private static void appendChecks(StringBuilder sb, InterviewTurn t) {
+        if (t.getCodeChecks().isEmpty()) {
+            return;
+        }
+        sb.append("After this answer the interviewer had the candidate's latest code run on inputs of their own ")
+                .append("choosing (results from the platform, not the candidate; the reference solution's output ")
+                .append("is the correct answer):\n<code_checks>\n")
+                .append(CodeRunner.checkSummary(t.getCodeChecks()))
+                .append("\n</code_checks>\n");
     }
 
     private static Object drawingKey(InterviewTurn t) {
@@ -363,36 +392,21 @@ final class InterviewPrompts {
         return sb.toString();
     }
 
-    static String planTask(List<InterviewAi.PlanSlot> slots, InterviewMode mode, String introductionAngle) {
-        return planTask(slots, mode, introductionAngle, false);
-    }
-
     /**
+     * The task that writes a standard round's plan.
+     *
      * @param introductionAngle how slot 1 asks the candidate to introduce themselves; null when the interview has
      *                          no introduction (every slot is a main question)
-     * @param coding            a coding round: every main question is a data structures and algorithms problem
      */
-    static String planTask(List<InterviewAi.PlanSlot> slots, InterviewMode mode, String introductionAngle,
-            boolean coding) {
+    static String planTask(List<InterviewAi.PlanSlot> slots, InterviewMode mode, String introductionAngle) {
         boolean introduction = introductionAngle != null;
         boolean topics = slots.stream().anyMatch(slot -> slot.topic() != null);
         StringBuilder sb = new StringBuilder();
         sb.append("Plan this whole interview now: write every main question in advance, one per slot below, ")
                 .append("in order. Each question is spoken by the interviewer named for its slot, in that persona's ")
-                .append("voice, seniority and expertise.\n\nSlots:\n");
-        for (int i = 0; i < slots.size(); i++) {
-            InterviewAi.PlanSlot slot = slots.get(i);
-            sb.append(i + 1).append(". ").append(describe(slot.askedBy()));
-            if (i == 0 && introduction) {
-                sb.append(" - the candidate's introduction");
-            } else if (slot.topic() != null) {
-                sb.append(" - topic: ").append(slot.topic());
-            }
-            sb.append('\n');
-        }
-        String greeting = mode == InterviewMode.PANEL
-                ? "briefly greet the candidate and introduce the panel by first name"
-                : "briefly greet the candidate and introduce yourself";
+                .append("voice, seniority and expertise.\n\n");
+        appendSlots(sb, slots, introduction);
+        String greeting = greeting(mode);
         if (introduction) {
             sb.append("\nSlot 1: ").append(greeting)
                     .append(" (one or two sentences), then ask the candidate to introduce themselves, framed as ")
@@ -404,27 +418,7 @@ final class InterviewPrompts {
                     .append(" (one or two sentences), then go straight into its question.\n");
             sb.append("Every slot is one main question:\n");
         }
-        String exceptIntro = introduction ? " (slot 1 excepted)" : "";
-        if (coding) {
-            sb.append("""
-                    - This is a coding round: each question is one data structures and algorithms problem of the \
-                    kind asked in real coding interviews at this company and level (arrays and strings, hashing, \
-                    two pointers, sliding window, stacks and queues, linked lists, trees, graphs, heaps, binary \
-                    search, recursion and backtracking, dynamic programming, greedy, intervals). Use a different \
-                    technique for each problem""").append(topics ? ", within its slot's topic" : "").append("""
-                    , and make the later problems harder: the first of medium difficulty, later ones medium to \
-                    hard for the candidate's seniority.
-                    - State each problem completely, the way an interviewer reads it out: what to implement (a \
-                    function, its inputs and its output), one or two small examples with the expected output, and \
-                    the constraints (input sizes, value ranges) that set the expected complexity. Keep it short \
-                    enough to say aloud, and never hint at the technique or the solution.
-                    - Have the interviewer ask the candidate to talk through their approach and then write the \
-                    solution in the code editor, and set code to JAVA or PYTHON, whichever the job description asks \
-                    for, else whichever the resume shows more of; never SQL or NONE""").append(exceptIntro)
-                    .append("""
-                    . Set whiteboard to false.
-                    """);
-        } else if (topics) {
+        if (topics) {
             sb.append("""
                     - Each question must be squarely about its slot's topic and test real depth in it: concepts, \
                     trade-offs, how it behaves in production, or a problem to solve. Use the resume, role, company \
@@ -444,9 +438,6 @@ final class InterviewPrompts {
                 said before, so never refer to earlier answers. Follow-ups are handled separately, live.
                 - When a panelist speaks for the first time after slot 1, a brief natural hand-off is fine.
                 """);
-        if (coding) {
-            return sb.append("Give each question a short topic label naming the problem's main technique.").toString();
-        }
         String alsoSlot1 = introduction ? ", and always for slot 1" : "";
         sb.append("""
                 - When a question is best answered with a diagram (designing a system, its components and data \
@@ -464,13 +455,235 @@ final class InterviewPrompts {
         return sb.toString();
     }
 
-    static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned) {
-        return turnTask(followUpSpeaker, followUpAllowed, morePlanned, false);
+    /** How a problem's tests and reference solution are written; shared by new problems and older ones. */
+    private static final String TEST_FIELDS = """
+                The candidate's code is run against the tests: a Run button runs the visible ones, and submitting runs \
+                them all, hidden ones included, and the results are shown to the interviewer.
+                - tests: first one test per example, in the same order, with the same values (hidden false); then six \
+                to ten hidden tests that would catch wrong or incomplete solutions: the smallest inputs, duplicates, \
+                negatives, no answer, skewed or single-node trees, and a few larger inputs of up to about 50 elements. \
+                Every input must satisfy the constraints and the statement's guarantees. Write input and expected as \
+                strict JSON exactly as the field descriptions say (strings in double quotes; no ellipses or comments).
+                - compare: EXACT unless the statement allows any order.
+                - referenceSolution: a correct solution with the signature's exact class and method names, in the \
+                problem's language, that would pass every test; it is run to check your expected outputs, so work \
+                each expected output out carefully, and is never shown to the candidate or the interviewer.""";
+
+    /** The fields every written-up problem shares: what the candidate reads on screen. */
+    private static final String PROBLEM_BODY_FIELDS = """
+                The candidate sees the problem on screen, beside the code editor, as on a coding interview \
+                platform, and hears only the spokenPrompt:
+                - statement: complete and unambiguous on its own, so the candidate could solve it without asking \
+                anything: the input, what to return or do, definitions and rules (e.g. what counts as a valid \
+                answer, whether order matters, what to return when there is none). Never hint at the technique.
+                - examples: two or three, matching the signature's parameter names, each with a diagram whenever \
+                the input is a tree, linked list, graph or grid, or an array where positions matter.
+                - constraints: the input sizes and value ranges that set the expected complexity.
+                - signature: the class and method(s) the candidate implements, using only the listed types; the \
+                editor starts with them written out and with the node classes (TreeNode, ListNode, graph Node) \
+                defined in comments, so the statement need not define them.
+                """;
+
+    /** How each field of a coding problem is written for one interview (older rounds' problems written up). */
+    private static final String PROBLEM_FIELDS = PROBLEM_BODY_FIELDS + """
+                - language: JAVA or PYTHON, whichever the job description asks for, else whichever the resume \
+                shows more of; the same for every problem.
+                - spokenPrompt: what the interviewer says aloud, short and natural, as a real interviewer would \
+                when the problem is already on the candidate's screen: the gist of the task in a sentence or two, \
+                then ask them to read the full statement and examples, talk through their approach and code it. \
+                Never read out examples, inputs, outputs, constraints or signatures. It is said exactly as written, \
+                so it never refers to earlier answers; when a panelist speaks for the first time after slot 1, a \
+                brief natural hand-off is fine.
+                - topic: a short label naming the problem's main technique.
+                """ + TEST_FIELDS;
+
+    /** The system prompt for writing catalog problems: no interview, resume or candidate involved. */
+    static final String CATALOG_SYSTEM = """
+            You write coding problems for a mock interview practice platform. Each problem you write is stored and \
+            reused in many interviews, by candidates coding in Java or Python, so it must be correct, self-contained \
+            and written in your own words.""";
+
+    /**
+     * Writes up catalog problems, each named by its classic title, with its difficulty, concepts and kind. The
+     * result is stored and reused, so nothing in it may depend on an interview.
+     */
+    static String catalogProblemsTask(List<InterviewAi.CatalogRequest> requests) {
+        StringBuilder sb = new StringBuilder("""
+                Write up each problem below, one entry per problem, in the same order. Each is named by the title it \
+                is commonly known by: write that problem, at the difficulty given, but in your own words, with your \
+                own examples and tests; never reproduce any website's text.
+
+                """);
+        for (int i = 0; i < requests.size(); i++) {
+            InterviewAi.CatalogRequest r = requests.get(i);
+            sb.append(i + 1).append(". \"").append(r.title()).append("\" (").append(r.difficulty()).append(", ")
+                    .append(r.kind().equals("DESIGN") ? "design a class" : "one function").append("; concepts: ")
+                    .append(String.join(", ", r.concepts())).append(")\n");
+        }
+        return sb.append("\n").append(PROBLEM_BODY_FIELDS).append("""
+                - The statement and examples must read the same for Java and Python: say "array of integers", \
+                "string", "list", never language-specific types such as int[] or List<Integer>.
+                - title: exactly the title given.
+                - language: JAVA (the language of the reference solution; candidates may code in either).
+                - spokenPrompt: what an interviewer says aloud to pose it, when the problem is already on the \
+                candidate's screen: the gist in a sentence or two, then ask them to read the statement and \
+                examples, talk through their approach and code it. No greeting, no names, nothing that depends on \
+                who asks or when: it is reused in every interview. Never read out examples, constraints or \
+                signatures.
+                - topic: a short label naming the problem's main technique.
+                """).append(TEST_FIELDS).toString();
     }
 
-    /** As above; {@code coding} is a coding round, whose follow-ups probe the solution. */
+    /** Problems written before problems had tests: write tests and a reference solution for each. */
+    static String writeTestsTask(List<InterviewQuestion> questions) {
+        StringBuilder sb = new StringBuilder("""
+                Each coding problem below is already on the candidate's screen. Write its tests, comparison and \
+                reference solution, one entry per problem, in the same order. Do not change the problems.
+
+                """);
+        for (int i = 0; i < questions.size(); i++) {
+            InterviewQuestion q = questions.get(i);
+            CodingProblem p = q.getProblem();
+            sb.append("Problem ").append(i + 1).append(" (language: ")
+                    .append(p.language() == null ? "JAVA" : p.language().name()).append("):\n")
+                    .append(problemText(p)).append("\n\n");
+        }
+        return sb.append(TEST_FIELDS).toString();
+    }
+
+    /**
+     * Older coding rounds posed each problem as spoken text only: write each up in full, keeping it the same problem.
+     */
+    static String describeProblemsTask(List<InterviewQuestion> questions) {
+        StringBuilder sb = new StringBuilder("""
+                This coding round was planned before problems were shown on screen: each problem below was posed only \
+                as the text the interviewer said. Write each one up as a full coding problem, in the same order. \
+                Keep it exactly the same problem: the same task, inputs and output, and any examples, constraints, \
+                function names or rules the text already gives (keep its examples among yours); fill in only what \
+                is missing, consistently with it. Keep the language given for each. The interview no longer opens \
+                with an introduction, so the first problem's spokenPrompt starts with a one-sentence greeting from \
+                the interviewer who poses it.
+
+                """);
+        for (int i = 0; i < questions.size(); i++) {
+            InterviewQuestion q = questions.get(i);
+            sb.append("Problem ").append(i + 1).append(" (posed by ").append(q.getAskedBy().getName())
+                    .append(", in ").append(q.getCodeLanguage() == null ? "Java" : q.getCodeLanguage().label())
+                    .append("):\n").append(q.getText().strip()).append("\n\n");
+        }
+        return sb.append(PROBLEM_FIELDS).toString();
+    }
+
+    private static void appendSlots(StringBuilder sb, List<InterviewAi.PlanSlot> slots, boolean introduction) {
+        sb.append("Slots:\n");
+        for (int i = 0; i < slots.size(); i++) {
+            InterviewAi.PlanSlot slot = slots.get(i);
+            sb.append(i + 1).append(". ").append(describe(slot.askedBy()));
+            if (i == 0 && introduction) {
+                sb.append(" - the candidate's introduction");
+            } else if (slot.topic() != null) {
+                sb.append(" - topic: ").append(slot.topic());
+            }
+            sb.append('\n');
+        }
+    }
+
+    private static String greeting(InterviewMode mode) {
+        return mode == InterviewMode.PANEL
+                ? "briefly greet the candidate and introduce the panel by first name"
+                : "briefly greet the candidate and introduce yourself";
+    }
+
+    /** A planned question as Claude should read it: for a coding problem, what was said plus the problem on screen. */
+    static String questionText(InterviewQuestion question) {
+        CodingProblem problem = question.getProblem();
+        if (question.getDesign() != null) {
+            return question.getText() + "\n" + designBrief(question.getDesign());
+        }
+        return problem == null ? question.getText()
+                : question.getText() + "\n" + problemText(problem);
+    }
+
+    /** A design problem's interviewer brief, inside <design_brief> tags; the candidate never sees it. */
+    static String designBrief(DesignProblem d) {
+        StringBuilder sb = new StringBuilder("<design_brief title=\"").append(orDefault(d.title(), "Design problem"))
+                .append("\">\n");
+        briefSection(sb, "In scope", d.functional());
+        briefSection(sb, "Out of scope (rule out if asked)", d.outOfScope());
+        briefSection(sb, "Scale (give these numbers when asked)", d.scale());
+        briefSection(sb, "Constraints", d.nonFunctional());
+        briefSection(sb, "A sound design usually has", d.components());
+        briefSection(sb, "Worth a deep dive", d.deepDives());
+        briefSection(sb, "Common mistakes", d.pitfalls());
+        return sb.append("</design_brief>").toString();
+    }
+
+    private static void briefSection(StringBuilder sb, String heading, List<String> items) {
+        if (items.isEmpty()) {
+            return;
+        }
+        sb.append(heading).append(":\n");
+        items.forEach(i -> sb.append("- ").append(i).append('\n'));
+    }
+
+    /** The coding problem as shown to the candidate, as text inside <problem> tags. */
+    static String problemText(CodingProblem p) {
+        StringBuilder sb = new StringBuilder("<problem title=\"").append(orDefault(p.title(), "Problem")).append("\">\n");
+        sb.append(orDefault(p.statement(), "").strip()).append('\n');
+        List<ProblemExample> examples = p.examples() == null ? List.of() : p.examples();
+        for (int i = 0; i < examples.size(); i++) {
+            ProblemExample e = examples.get(i);
+            sb.append("\nExample ").append(i + 1).append(":\nInput: ").append(e.input())
+                    .append("\nOutput: ").append(e.output()).append('\n');
+            if (notBlank(e.explanation())) {
+                sb.append("Explanation: ").append(e.explanation().strip()).append('\n');
+            }
+            if (e.diagram() != null && e.diagram().kind() != null && e.diagram().kind() != DiagramKind.NONE
+                    && notBlank(e.diagram().data())) {
+                sb.append("(Drawn as a ").append(e.diagram().kind().name().toLowerCase().replace('_', ' '))
+                        .append(": ").append(e.diagram().data().strip()).append(")\n");
+            }
+        }
+        if (p.constraints() != null && !p.constraints().isEmpty()) {
+            sb.append("\nConstraints:\n");
+            p.constraints().forEach(c -> sb.append("- ").append(c).append('\n'));
+        }
+        if (p.signature() != null && p.signature().methods() != null) {
+            sb.append("\nTo implement: class ").append(orDefault(p.signature().className(), "Solution")).append(" with ");
+            List<String> methods = new ArrayList<>();
+            for (CodeMethod m : p.signature().methods()) {
+                List<String> params = m.parameters() == null ? List.of()
+                        : m.parameters().stream().map(x -> x.name() + ": " + x.type()).toList();
+                methods.add(m.name() + "(" + String.join(", ", params) + ") -> " + m.returnType());
+            }
+            sb.append(String.join("; ", methods)).append('\n');
+        }
+        return sb.append("</problem>").toString();
+    }
+
+    static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned) {
+        return turnTask(followUpSpeaker, followUpAllowed, morePlanned, RoundType.STANDARD);
+    }
+
+    /** As above, for a round of {@code type} (whose follow-ups may have their own rules). */
     static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
-            boolean coding) {
+            RoundType type) {
+        return turnTask(followUpSpeaker, followUpAllowed, morePlanned, type, false);
+    }
+
+    /**
+     * As above; {@code canCheckCode} lets the interviewer have the candidate's latest code run on inputs of its own
+     * choosing before replying (the decision's checkInputs).
+     */
+    static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
+            RoundType type, boolean canCheckCode) {
+        return turnTask(followUpSpeaker, followUpAllowed, morePlanned, type, canCheckCode, null);
+    }
+
+    /** As above; {@code phase} is where a system design problem stands (null for other rounds). */
+    static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
+            RoundType type, boolean canCheckCode, PhaseStatus phase) {
+        RoundPrompts rules = RoundPrompts.of(type);
         StringBuilder sb = new StringBuilder();
         sb.append("The candidate has just answered the last question in the transcript.\n\n");
         sb.append("1. Score that latest answer and give brief feedback.\n");
@@ -483,16 +696,7 @@ final class InterviewPrompts {
                     .append("or to change their whiteboard drawing, or set code to JAVA, PYTHON or SQL when it asks ")
                     .append("them to write or change code in the code editor (at most one of the two; code stays in ")
                     .append("the language already used for this question, if any).\n");
-            if (coding) {
-                sb.append("  This is a coding round: there is no fixed number of follow-ups, so keep the ")
-                        .append("discussion going for as long as the candidate's response calls for, as a real ")
-                        .append("interviewer would. Read where they are and ask what moves it forward: answer a ")
-                        .append("clarifying question, nudge them with a hint if they are stuck, ask them to write ")
-                        .append("the code if they only described an approach, point to an edge case or input their ")
-                        .append("code gets wrong, ask for its time and space complexity if not given, or ask for a ")
-                        .append("faster or leaner version when a better one exists. Set code to the problem's ")
-                        .append("language when it asks them to write or change the code.\n");
-            }
+            sb.append(rules.followUpRules());
         }
         if (morePlanned) {
             sb.append("- NEXT_QUESTION: move on to the next question in the interview plan, which is asked as ")
@@ -502,14 +706,55 @@ final class InterviewPrompts {
             sb.append("- END: every planned question has been asked; close the interview. nextQuestion must be ")
                     .append("an empty string.\n");
         }
-        if (coding && followUpAllowed) {
-            sb.append("Move on from a problem only once it is done: the candidate has written a correct solution, ")
-                    .append("handled the edge cases and explained its complexity, and there is no better approach ")
-                    .append("worth pushing for; or they are clearly stuck even after hints, or have said they ")
-                    .append("cannot go further. Do not move on just because a few follow-ups have been asked, and ")
-                    .append("do not ask follow-ups that only repeat what is already settled.\n");
+        if (canCheckCode) {
+            sb.append("Checking code is available, and comes first: before you score anything, decide whether ")
+                    .append("your judgement depends on what the candidate's code does for specific inputs that the ")
+                    .append("test results don't show: a case they claim it handles (\"it works for k = 0\"), a ")
+                    .append("case you suspect it gets wrong (\"this fails for negatives\", \"a bug when the ")
+                    .append("array is empty\"), or a case they dispute. If so, put those concrete inputs in ")
+                    .append("checkInputs (small, specific cases that would expose the bug or prove the claim) ")
+                    .append("instead of tracing the code in your head: the platform runs their latest code and the ")
+                    .append("reference solution on them and asks you again with the outputs in <code_checks>, and ")
+                    .append("this reply is discarded, so fill in the other fields as best you can. Leave ")
+                    .append("checkInputs empty when no specific input is in question.\n");
+        } else {
+            sb.append("Leave checkInputs empty.\n");
+        }
+        sb.append(rules.turnRules());
+        if (followUpAllowed) {
+            sb.append(rules.moveOn());
+        }
+        if (phase != null) {
+            appendPhase(sb, phase, followUpAllowed);
         }
         return sb.toString();
+    }
+
+    /** Where the design problem stands, so the interviewer knows what this phase is for and how long it has run. */
+    private static void appendPhase(StringBuilder sb, PhaseStatus status, boolean followUpAllowed) {
+        DesignPhase phase = status.phase();
+        long minutes = Math.round(status.secondsInPhase() / 60.0);
+        sb.append("\nThe design problem is in phase ").append(phase.ordinal() + 1).append(" of ")
+                .append(DesignPhase.values().length).append(", ").append(phase.label()).append(": ")
+                .append(phase.goal()).append(". It has run about ").append(minutes).append(" minute")
+                .append(minutes == 1 ? "" : "s").append(" of its ").append(phase.budgetMinutes())
+                .append("-minute share.\n");
+        if (!followUpAllowed) {
+            return;
+        }
+        if (phase.isLast()) {
+            sb.append(status.secondsInPhase() > phase.budgetMinutes() * 60L
+                    ? "Time is up: finish the problem now (NEXT_QUESTION or END), unless the candidate is mid-way "
+                            + "through an answer that needs one short follow-up.\n"
+                    : "Ask one or two wrap-up questions, then finish the problem.\n");
+        } else if (status.secondsInPhase() > phase.budgetMinutes() * 60L) {
+            sb.append("This phase is over its time: set advancePhase to true and move on to ")
+                    .append(phase.next().label()).append(" now, as a real interviewer would (\"let's move on to ...\"), ")
+                    .append("unless the candidate is in the middle of something this phase cannot do without.\n");
+        } else {
+            sb.append("Stay in this phase while it still has work to do; set advancePhase to true once it has done ")
+                    .append("its job.\n");
+        }
     }
 
     static String finalTask(Interview interview) {
@@ -522,18 +767,23 @@ final class InterviewPrompts {
                 and fit for the target role at this company (and the job description and round, if given). \
                 Unanswered or skipped areas count against them.
 
-                Of the %d planned questions, the candidate answered %d, skipped %d and did not reach %d.""".formatted(
+                Of the %d planned questions, the candidate answered %d, skipped %d and did not reach %d.
+
+                First, give every question the candidate answered (Question 1, Question 2, ... in the \
+                transcript) one overall score, 0-10: how well they answered it by the end of its whole \
+                discussion, the main answer and its follow-ups judged together as one answer, not an average of \
+                the per-turn scores. Credit where they got to: a weak start they recovered from under probing \
+                can still score well, and a strong start that fell apart under follow-ups scores lower. Skipped \
+                and unreached questions are scored 0 by the platform, so leave them out. The interview's total \
+                score is computed from these overall scores, so be calibrated. Then write the summary, \
+                strengths and improvements.""".formatted(
                 planned, answered, skipped, Math.max(0, planned - answered - skipped))
                 + (interview.hasFocusTopics()
                         ? "\n\nThis round focused on: " + String.join("; ", interview.getFocusTopics())
                                 + ". Judge the candidate's command of each of these topics, and make the strengths "
                                 + "and areas to improve specific to them, naming the topic each one is about."
                         : "")
-                + (interview.isCodingRound()
-                        ? "\n\nThis was a coding round: weigh problem solving, the correctness and complexity of each "
-                                + "solution and the quality of the code most, and make the strengths and areas to "
-                                + "improve concrete (techniques, edge cases, complexity analysis, code habits)."
-                        : "");
+                + RoundPrompts.of(interview.getRoundType()).finalGuidance();
     }
 
     /**

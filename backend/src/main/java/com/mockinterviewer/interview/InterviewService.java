@@ -1,9 +1,16 @@
 package com.mockinterviewer.interview;
 
 import com.mockinterviewer.ai.AiOutputs.CodeEditor;
+import com.mockinterviewer.ai.AiOutputs.CodingProblem;
+import com.mockinterviewer.ai.AiOutputs.ProblemTests;
+import com.mockinterviewer.code.CodeResults.CaseResult;
+import com.mockinterviewer.code.CodeResults.RunResult;
+import com.mockinterviewer.code.CodeRunner;
 import com.mockinterviewer.ai.AiOutputs.FinalEvaluation;
+import com.mockinterviewer.ai.AiOutputs.PhaseScore;
+import com.mockinterviewer.ai.InterviewAi.PhaseStatus;
 import com.mockinterviewer.ai.AiOutputs.PanelAssignment;
-import com.mockinterviewer.ai.AiOutputs.PlannedQuestion;
+import com.mockinterviewer.ai.AiOutputs.QuestionScore;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.StudyTopic;
 import com.mockinterviewer.ai.AiOutputs.NextAction;
@@ -17,13 +24,21 @@ import com.mockinterviewer.common.ValidationException;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.company.CompanyService;
 import com.mockinterviewer.config.AiProperties;
+import com.mockinterviewer.design.DesignProblem;
+import com.mockinterviewer.design.DesignService;
 import com.mockinterviewer.interviewer.Interviewer;
 import com.mockinterviewer.interviewer.InterviewerService;
+import com.mockinterviewer.problem.AttemptStatus;
+import com.mockinterviewer.problem.ProblemService;
+import com.mockinterviewer.problem.ProblemService.AttemptRecord;
 import com.mockinterviewer.topic.TopicCatalog;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -64,15 +79,29 @@ public class InterviewService {
     private final InterviewerAssigner assigner;
     private final InterviewAi ai;
     private final AiProperties props;
+    private final CodeRunner codeRunner;
+    private final ProblemService problems;
+    private final StandardRoundPlanner standardPlanner;
+    private final CodingRoundPlanner codingPlanner;
+    private final DesignRoundPlanner designPlanner;
+    private final DesignService designs;
 
     public InterviewService(InterviewRepository interviews, CompanyService companies,
-            InterviewerService interviewers, InterviewerAssigner assigner, InterviewAi ai, AiProperties props) {
+            InterviewerService interviewers, InterviewerAssigner assigner, InterviewAi ai, AiProperties props,
+            CodeRunner codeRunner, ProblemService problems, StandardRoundPlanner standardPlanner,
+            CodingRoundPlanner codingPlanner, DesignRoundPlanner designPlanner, DesignService designs) {
+        this.standardPlanner = standardPlanner;
+        this.codingPlanner = codingPlanner;
+        this.designPlanner = designPlanner;
+        this.designs = designs;
         this.interviews = interviews;
         this.companies = companies;
         this.interviewers = interviewers;
         this.assigner = assigner;
         this.ai = ai;
         this.props = props;
+        this.codeRunner = codeRunner;
+        this.problems = problems;
     }
 
     public record ResumeUpload(String fileName, String contentType, byte[] data) {
@@ -86,12 +115,22 @@ public class InterviewService {
 
     /**
      * How the interview is structured: the round type, how many main questions (introduction excluded; null = the
-     * type's default: {@code app.ai.max-questions}, or {@link Interview#DEFAULT_CODING_PROBLEMS} for a coding
-     * round) and whether it opens with the candidate's introduction (null = yes).
+     * type's default, {@link RoundType.RoundFormat#defaultQuestions(int)}) and whether it opens with the candidate's introduction (null = no: interviews go straight into the
+     * questions unless one is asked for). {@code problems} names catalog problems the candidate chose for a coding or
+     * system design round ("URL shortener", "two-sum"); without any, the app picks them (on the focus topics, if any).
      */
-    public record FormatRequest(RoundType type, Integer questions, Boolean introduction) {
+    public record FormatRequest(RoundType type, Integer questions, Boolean introduction, List<String> problems) {
 
         public static final FormatRequest DEFAULT = new FormatRequest(null, null, null);
+
+        public FormatRequest(RoundType type, Integer questions, Boolean introduction) {
+            this(type, questions, introduction, List.of());
+        }
+
+        public FormatRequest {
+            problems = problems == null ? List.of()
+                    : problems.stream().filter(p -> p != null && !p.isBlank()).map(String::strip).toList();
+        }
     }
 
     /**
@@ -122,8 +161,13 @@ public class InterviewService {
             format = FormatRequest.DEFAULT;
         }
         RoundType roundType = format.type() == null ? RoundType.STANDARD : format.type();
-        boolean introduction = format.introduction() == null || format.introduction();
+        boolean introduction = Boolean.TRUE.equals(format.introduction());
         int questionCount = questionCount(roundType, format.questions(), errors);
+        List<String> requestedProblems = requestedProblems(roundType, format, round, errors);
+        if (format.questions() == null && !requestedProblems.isEmpty()) {
+            // Chosen problems without a count: one main question each.
+            questionCount = requestedProblems.size();
+        }
         if (answerPauseSeconds != null && (answerPauseSeconds < Interview.MIN_ANSWER_PAUSE_SECONDS
                 || answerPauseSeconds > Interview.MAX_ANSWER_PAUSE_SECONDS)) {
             errors.put("answerPauseSeconds", "Choose a pause between " + Interview.MIN_ANSWER_PAUSE_SECONDS + " and "
@@ -194,7 +238,8 @@ public class InterviewService {
 
         // The AI picks the panel and who asks each slot from the full context; the assigner keeps it legal.
         List<Interviewer> roster = interviewers.forCompany(companyId);
-        PanelAssignment choice = roster.size() > 1
+        // A round planned from a catalog picks its panel in code too (random, in rotation): no AI call.
+        PanelAssignment choice = roster.size() > 1 && roundType.format().planning() == RoundType.Planning.AI
                 ? ai.assignPanel(interview, roster, assigner.panelSize(mode, roster.size()), slotTopics)
                 : null;
         if (choice != null) {
@@ -209,30 +254,7 @@ public class InterviewService {
             slots.add(new PlanSlot(assignment.askers().get(i),
                     introSlot || slotTopics.isEmpty() ? null : slotTopics.get(i - intro)));
         }
-        List<PlannedQuestion> planned = ai.planInterview(interview, slots);
-        for (int i = 0; i < slots.size(); i++) {
-            PlanSlot slot = slots.get(i);
-            boolean introSlot = introduction && i == 0;
-            // With focus topics the label is the topic itself, so per-topic results add up.
-            String topic = introSlot ? "Introduction" : slot.topic() != null ? slot.topic() : blankToNull(planned.get(i).topic());
-            PlannedQuestion q = planned.get(i);
-            boolean board;
-            CodeLanguage code;
-            if (introSlot) {
-                board = false;
-                code = null;
-            } else if (roundType == RoundType.CODING) {
-                // Every problem is solved in the code editor, in a general-purpose language.
-                board = false;
-                CodeLanguage chosen = CodeEditor.language(q.code());
-                code = chosen == null || chosen == CodeLanguage.SQL ? CodeLanguage.JAVA : chosen;
-            } else {
-                // The whiteboard wins if both are asked for.
-                board = q.whiteboard();
-                code = board ? null : CodeEditor.language(q.code());
-            }
-            interview.plan(slot.askedBy(), topic, q.question().strip(), board, code);
-        }
+        plannerFor(roundType).plan(interview, slots, introduction, requestedProblems);
         interview.ask(interview.getPlan().getFirst());
         Interview saved = interviews.save(interview);
         log.info("Interview {} started: {}, {} {} with {}, {} questions planned ({}), round {}, topics {}",
@@ -240,6 +262,135 @@ public class InterviewService {
                 saved.getPlan().size(), introduction ? "with introduction" : "no introduction",
                 roundName == null ? "unnamed" : '"' + roundName + '"', topics);
         return initialised(saved);
+    }
+
+    /**
+     * The catalog problems (by slug) the candidate chose for a round planned from a catalog: one system design
+     * problem (by title, alias or close to one), or up to the round's count of coding problems (by slug or title).
+     * The candidate either chooses problems or leaves them to the app (optionally on focus topics), never both.
+     * Problems that can't be found, too many, or problems for a round that takes none are reported in
+     * {@code errors}.
+     */
+    private List<String> requestedProblems(RoundType type, FormatRequest format, RoundRequest round,
+            Map<String, String> errors) {
+        if (format.problems().isEmpty()) {
+            return List.of();
+        }
+        int max = format.questions() == null ? type.format().maxQuestions()
+                : Math.min(format.questions(), type.format().maxQuestions());
+        if (type.format().planning() != RoundType.Planning.CATALOG) {
+            errors.put("problems", "Only coding and system design rounds take problems from the catalog.");
+            return List.of();
+        }
+        if (format.problems().size() > max) {
+            errors.put("problems", max == 1 ? "A " + type.format().label() + " interview has one problem. Choose one."
+                    : "Choose at most " + max + " problems for this round.");
+            return List.of();
+        }
+        if (round != null && round.topics() != null && round.topics().stream().anyMatch(t -> t != null && !t.isBlank())) {
+            errors.put("problems", "Choose problems or topics to pick them on, not both.");
+            return List.of();
+        }
+        return switch (type) {
+            case STANDARD -> List.of();
+            case SYSTEM_DESIGN -> {
+                DesignService.Resolution found = designs.resolve(format.problems());
+                if (!found.unknown().isEmpty()) {
+                    DesignService.Unknown u = found.unknown().getFirst();
+                    errors.put("problems", "There's no system design problem called \"" + u.name()
+                            + "\" in the catalog." + (u.suggestions().isEmpty() ? ""
+                                    : " Closest: " + String.join(", ", u.suggestions()) + "."));
+                    yield List.of();
+                }
+                yield found.found().stream().map(DesignProblem::slug).toList();
+            }
+            case CODING -> {
+                ProblemService.Resolution found = problems.resolve(format.problems());
+                if (!found.unknown().isEmpty()) {
+                    errors.put("problems", "There's no coding problem called \"" + found.unknown().getFirst()
+                            + "\" in the catalog.");
+                    yield List.of();
+                }
+                yield found.slugs();
+            }
+        };
+    }
+
+    /** Who writes a round type's plan; a new type does not compile until it is given one here. */
+    private RoundPlanner plannerFor(RoundType type) {
+        return switch (type) {
+            case STANDARD -> standardPlanner;
+            case CODING -> codingPlanner;
+            case SYSTEM_DESIGN -> designPlanner;
+        };
+    }
+
+    /**
+     * Stores how the candidate did on each catalog problem of an ended interview (originals and reattempts), for
+     * future problem picks: answered, skipped or not reached, the overall score, the last submitted code's tests,
+     * follow-ups and time.
+     */
+    private void recordAttempts(Interview interview) {
+        List<AttemptRecord> records = new ArrayList<>();
+        Instant at = interview.getCompletedAt() != null ? interview.getCompletedAt() : Instant.now();
+        for (InterviewQuestion q : interview.getPlan()) {
+            if (q.getCatalogProblemId() == null) {
+                continue;
+            }
+            List<InterviewTurn> turns = interview.getTurns().stream()
+                    .filter(t -> t.getPlannedQuestion() == q && !t.isDropped()).toList();
+            InterviewTurn main = turns.stream().filter(t -> !t.isFollowUp()).findFirst().orElse(null);
+            AttemptStatus status = main == null || !main.isResolved() ? AttemptStatus.NOT_REACHED
+                    : main.isSkipped() ? AttemptStatus.SKIPPED : AttemptStatus.ANSWERED;
+            Integer score = switch (status) {
+                case SKIPPED -> 0;
+                case ANSWERED -> q.getOverallScore();
+                case NOT_REACHED -> null;
+            };
+            TurnCode lastTested = null;
+            CodeLanguage language = null;
+            for (InterviewTurn t : turns) {
+                TurnCode code = t.getCode();
+                if (code != null) {
+                    language = code.getLanguage();
+                    if (code.getTestsTotal() != null) {
+                        lastTested = code;
+                    }
+                }
+            }
+            int followUps = (int) turns.stream().filter(t -> t.isFollowUp() && t.isResolved()).count();
+            List<Integer> times = turns.stream().map(InterviewTurn::getResponseSeconds).filter(x -> x != null).toList();
+            records.add(new AttemptRecord(q.getCatalogProblemId(), interview.getId(), q.getId(),
+                    interview.getCandidateName(), language, status, score,
+                    lastTested == null ? null : lastTested.getTestsPassed(),
+                    lastTested == null ? null : lastTested.getTestsTotal(), followUps,
+                    times.isEmpty() ? null : times.stream().mapToInt(Integer::intValue).sum(), at));
+        }
+        problems.recordAttempts(interview.getId(), records);
+        recordDesignAttempts(interview, at);
+    }
+
+    /** As above for a system design round's catalog problems, so they don't come up again too soon. */
+    private void recordDesignAttempts(Interview interview, Instant at) {
+        List<DesignService.AttemptRecord> records = new ArrayList<>();
+        for (InterviewQuestion q : interview.getPlan()) {
+            if (q.getDesign() == null || q.getDesign().slug() == null) {
+                continue;
+            }
+            InterviewTurn main = interview.getTurns().stream()
+                    .filter(t -> t.getPlannedQuestion() == q && !t.isDropped() && !t.isFollowUp())
+                    .findFirst().orElse(null);
+            AttemptStatus status = main == null || !main.isResolved() ? AttemptStatus.NOT_REACHED
+                    : main.isSkipped() ? AttemptStatus.SKIPPED : AttemptStatus.ANSWERED;
+            Integer score = switch (status) {
+                case SKIPPED -> 0;
+                case ANSWERED -> q.getOverallScore();
+                case NOT_REACHED -> null;
+            };
+            records.add(new DesignService.AttemptRecord(q.getDesign().slug(), interview.getCandidateName(), status,
+                    score));
+        }
+        designs.recordAttempts(interview.getId(), at, records);
     }
 
     /** Name and resume from the most recent interview: the defaults the assistant uses to start a new one. */
@@ -336,6 +487,8 @@ public class InterviewService {
             text = code == null ? WHITEBOARD_ONLY_ANSWER : board == null ? CODE_ONLY_ANSWER : BOARD_AND_CODE_ANSWER;
         }
         current.recordAnswer(text, responseSeconds, board, code);
+        runTestsOnSubmit(current, code);
+        List<String> rechecked = recheckOnSubmit(interview, current, code);
 
         boolean followUpAllowed = interview.followUpsOnCurrentQuestion() < interview.maxFollowUps(props.maxFollowUps());
         Optional<InterviewQuestion> next = interview.nextPlannedQuestion();
@@ -343,7 +496,30 @@ public class InterviewService {
         Interviewer followUpSpeaker = interview.currentQuestion().map(InterviewQuestion::getAskedBy)
                 .orElse(current.getAskedBy());
 
-        TurnDecision decision = ai.nextTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent());
+        if (current.getPlannedQuestion() != null && current.getPlannedQuestion().getDesign() != null) {
+            answerDesign(interview, current, followUpSpeaker, followUpAllowed, next);
+            return initialised(interview);
+        }
+
+        Optional<InterviewTurn> checkable = checkableCode(interview, current);
+        TurnDecision decision = ai.nextTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent(),
+                checkable.isPresent());
+        if (checkable.isPresent() && !decision.inputsToCheck().isEmpty()) {
+            // The interviewer wants to see what the code does on some inputs before replying: run them, then let
+            // it decide again with the real outputs in the transcript instead of its guess.
+            TurnCode latest = checkable.get().getCode();
+            CodingProblem problem = current.getPlannedQuestion().getProblem();
+            List<String> inputs = new ArrayList<>(rechecked);
+            codeRunner.usableInputs(problem, decision.inputsToCheck()).stream()
+                    .filter(i -> !inputs.contains(i)).forEach(inputs::add);
+            List<CaseResult> checks = inputs.size() > rechecked.size()
+                    ? codeRunner.check(problem, latest.getLanguage(), latest.getSource(), inputs, inputs.size())
+                    : List.of();
+            if (!checks.isEmpty()) {
+                current.recordCodeChecks(inputs, checks);
+                decision = ai.nextTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent(), false);
+            }
+        }
         current.recordEvaluation(clamp(decision.score(), 0, 10), decision.feedback());
         logAnswered(interview, current);
 
@@ -356,6 +532,113 @@ public class InterviewService {
         return initialised(interview);
     }
 
+    /**
+     * A system design answer: Claude scores it and runs the phase (told which phase the problem is in and how long
+     * it has run), and {@link DesignFlow} keeps the phases in order, writing the transition itself when it has to
+     * move the problem on.
+     */
+    private void answerDesign(Interview interview, InterviewTurn current, Interviewer followUpSpeaker,
+            boolean followUpAllowed, Optional<InterviewQuestion> next) {
+        DesignFlow.Status status = DesignFlow.status(interview, Instant.now());
+        TurnDecision decision = ai.nextDesignTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent(),
+                new PhaseStatus(status.phase(), status.secondsInPhase()));
+        current.recordEvaluation(clamp(decision.score(), 0, 10), decision.feedback());
+        logAnswered(interview, current);
+        DesignFlow.Step step = DesignFlow.resolve(decision, status, followUpAllowed, next.isPresent(),
+                ThreadLocalRandom.current());
+        if (step.phase() != status.phase()) {
+            log.info("Interview {} design problem moves to {} after {}{}", interview.getId(), step.phase(),
+                    seconds(status.secondsInPhase()), step.question() != null ? " (moved on by code)" : "");
+        }
+        switch (step.action()) {
+            case FOLLOW_UP -> interview.askDesignFollowUp(followUpSpeaker,
+                    step.question() != null ? step.question() : requireQuestion(decision), step.whiteboard(),
+                    step.phase());
+            case NEXT_QUESTION -> interview.ask(next.orElseThrow());
+            case END -> finish(interview);
+        }
+    }
+
+    /**
+     * Revised code for a coding problem is run again on the inputs the interviewer checked earlier in the question
+     * (like tests of their own), so a fix, or a regression, is shown to them without asking. Returns the inputs run.
+     */
+    private List<String> recheckOnSubmit(Interview interview, InterviewTurn current, TurnCode code) {
+        InterviewQuestion question = current.getPlannedQuestion();
+        if (code == null || question == null || question.getProblem() == null) {
+            return List.of();
+        }
+        List<String> earlier = new ArrayList<>();
+        for (InterviewTurn t : interview.getTurns()) {
+            if (t != current && t.getPlannedQuestion() == question) {
+                t.getCheckInputs().stream().filter(i -> !earlier.contains(i)).forEach(earlier::add);
+            }
+        }
+        List<String> inputs = codeRunner.usableInputs(question.getProblem(), earlier);
+        if (inputs.isEmpty()) {
+            return List.of();
+        }
+        List<CaseResult> checks = codeRunner.check(question.getProblem(), code.getLanguage(), code.getSource(), inputs,
+                inputs.size());
+        current.recordCodeChecks(inputs, checks);
+        return checks.isEmpty() ? List.of() : inputs;
+    }
+
+    /**
+     * The turn holding the latest code for the question {@code current} belongs to, when the interviewer could run
+     * it on inputs of their own: a coding problem with a signature, code in Java or Python, and a sandbox to run in.
+     */
+    private Optional<InterviewTurn> checkableCode(Interview interview, InterviewTurn current) {
+        InterviewQuestion question = current.getPlannedQuestion();
+        if (question == null || question.getProblem() == null || question.getProblem().signature() == null
+                || codeRunner.cannotCheck() != null) {
+            return Optional.empty();
+        }
+        InterviewTurn latest = null;
+        for (InterviewTurn t : interview.getTurns()) {
+            if (!t.isDropped() && t.hasCode() && t.getPlannedQuestion() == question) {
+                latest = t;
+            }
+        }
+        if (latest == null || (latest.getCode().getLanguage() != CodeLanguage.JAVA
+                && latest.getCode().getLanguage() != CodeLanguage.PYTHON)) {
+            return Optional.empty();
+        }
+        return Optional.of(latest);
+    }
+
+    /**
+     * Code submitted for a coding problem is run against all its tests (hidden ones included) before Claude reads
+     * it, so the interviewer knows whether it works. Nothing is recorded when it can't be run.
+     */
+    private void runTestsOnSubmit(InterviewTurn turn, TurnCode code) {
+        InterviewQuestion question = turn.getPlannedQuestion();
+        if (code == null || question == null || question.getProblem() == null) {
+            return;
+        }
+        RunResult result = codeRunner.run(question.getProblem(), code.getLanguage(), code.getSource(), true);
+        String summary = CodeRunner.summary(result);
+        if (summary != null) {
+            code.recordTests(result.ran() ? result.passed() : null, result.ran() ? result.total() : null, summary);
+        }
+    }
+
+    /**
+     * Runs the candidate's code against the visible tests (the examples) of a planned coding problem, for the
+     * room's Run button. Nothing is stored and the interviewer doesn't see it.
+     */
+    @Transactional(readOnly = true)
+    public RunResult runTests(Long id, Long questionId, CodeUpload upload) {
+        Interview interview = find(id);
+        InterviewQuestion question = interview.getPlan().stream().filter(q -> questionId.equals(q.getId())).findFirst()
+                .orElseThrow(() -> new NotFoundException("Question", questionId));
+        TurnCode code = code(upload);
+        if (code == null) {
+            throw new BadRequestException("Write some code to run.");
+        }
+        return codeRunner.run(question.getProblem(), code.getLanguage(), code.getSource(), false);
+    }
+
     /** Starts a new attempt with the original's plan: the same main questions, in the same order. */
     public Interview reattempt(Long id) {
         Interview original = originalOf(find(id));
@@ -364,12 +647,71 @@ public class InterviewService {
                     ? "Finish or end this interview before reattempting it."
                     : "This interview has no questions to replay.");
         }
+        writeMissingProblems(original);
         Interview attempt = Interview.reattempt(original, interviews.maxAttempt(original) + 1);
         attempt.ask(attempt.getPlan().getFirst());
         Interview saved = interviews.save(attempt);
         log.info("Interview {} started: attempt {} of interview {} ({} questions)", saved.getId(),
                 saved.getAttempt(), original.getId(), saved.getPlan().size());
         return initialised(saved);
+    }
+
+    /**
+     * Gives a coding round planned before problems were structured (its questions only spoken text) a full problem
+     * per question, on the original and every attempt, so the room shows it beside the editor and reattempts start
+     * from the class and methods. One AI call; nothing changes when every problem already has one.
+     */
+    @Transactional
+    public Interview addCodingProblems(Long id) {
+        Interview original = originalOf(find(id));
+        if (!original.isCodingRound()) {
+            throw new BadRequestException("Only coding rounds have coding problems.");
+        }
+        writeMissingProblems(original);
+        return initialised(original);
+    }
+
+    /**
+     * See {@link #addCodingProblems}; attempts copy the plan's text, so their questions are matched by it. Problems
+     * written before problems had tests get tests (one more AI call), checked against a reference solution.
+     */
+    private void writeMissingProblems(Interview original) {
+        if (!original.isCodingRound()) {
+            return;
+        }
+        List<Interview> family = new ArrayList<>();
+        family.add(original);
+        family.addAll(interviews.findByRetakeOfOrderByAttempt(original));
+        List<InterviewQuestion> missing = original.getPlan().stream()
+                .filter(q -> q.getCodeLanguage() != null && q.getProblem() == null).toList();
+        if (!missing.isEmpty()) {
+            List<CodingProblem> problems = ai.describeProblems(original, missing);
+            for (int i = 0; i < missing.size(); i++) {
+                attachEverywhere(family, missing.get(i).getText(), codeRunner.verify(problems.get(i)));
+            }
+            log.info("Interview {}: wrote {} coding problems for its plan ({} attempts)", original.getId(),
+                    missing.size(), family.size());
+        }
+        List<InterviewQuestion> untested = original.getPlan().stream()
+                .filter(q -> q.getProblem() != null && !q.getProblem().hasTests()).toList();
+        if (!untested.isEmpty()) {
+            List<ProblemTests> tests = ai.writeTests(original, untested);
+            for (int i = 0; i < untested.size(); i++) {
+                ProblemTests t = tests.get(i);
+                CodingProblem problem = untested.get(i).getProblem();
+                attachEverywhere(family, untested.get(i).getText(),
+                        codeRunner.verify(problem.withTests(t.tests(), t.compare(), t.referenceSolution())));
+            }
+            log.info("Interview {}: wrote tests for {} coding problems ({} attempts)", original.getId(),
+                    untested.size(), family.size());
+        }
+    }
+
+    private static void attachEverywhere(List<Interview> family, String text, CodingProblem problem) {
+        family.forEach(interview -> interview.getPlan().stream()
+                .filter(q -> text.equals(q.getText()) || (q.getProblem() != null && problem.title() != null
+                        && problem.title().equals(q.getProblem().title())))
+                .forEach(q -> q.attachProblem(problem)));
     }
 
     /** The original interview and all its reattempts, in attempt order. */
@@ -499,6 +841,7 @@ public class InterviewService {
             interview.abandon();
             log.info("Interview {} abandoned after {} with no answers", interview.getId(),
                     seconds(interview.durationSeconds()));
+            recordAttempts(interview);
         }
     }
 
@@ -522,18 +865,88 @@ public class InterviewService {
      */
     public void delete(Long id) {
         Interview original = originalOf(find(id));
-        interviews.deleteAll(interviews.findByRetakeOfOrderByAttempt(original));
+        List<Interview> retakes = interviews.findByRetakeOfOrderByAttempt(original);
+        List<Long> ids = new ArrayList<>(retakes.stream().map(Interview::getId).toList());
+        ids.add(original.getId());
+        problems.deleteAttempts(ids);
+        designs.deleteAttempts(ids);
+        interviews.deleteAll(retakes);
         interviews.delete(original);
     }
 
     private void finish(Interview interview) {
         FinalEvaluation eval = ai.finalEvaluation(interview);
-        interview.complete(clamp(eval.overallScore(), 0, 100), eval.summary(),
+        recordQuestionScores(interview, eval.questionScores());
+        interview.complete(interview.scoreFromQuestions(), eval.summary(),
                 nullToEmpty(eval.strengths()), nullToEmpty(eval.improvements()));
+        if (interview.getRoundType() == RoundType.SYSTEM_DESIGN) {
+            interview.recordDesignReview(designReview(eval));
+        }
+        recordAttempts(interview);
         log.info("Interview {} completed: score {}/100, {}/{} questions attempted, session {}, answering {}",
                 interview.getId(), interview.getOverallScore(), interview.attemptedQuestions(),
                 interview.getPlannedQuestions(), seconds(interview.durationSeconds()),
                 seconds(interview.answeringSeconds()));
+    }
+
+    /** The phase scores (one per phase, the AI's first for each; -1 = not reached) and red flags, kept tidy. */
+    static DesignReview designReview(FinalEvaluation eval) {
+        Map<DesignPhase, PhaseScore> byPhase = new HashMap<>();
+        for (PhaseScore p : nullToEmpty(eval.phaseScores())) {
+            if (p != null && p.phase() != null) {
+                byPhase.putIfAbsent(p.phase(), p);
+            }
+        }
+        List<DesignReview.PhaseReview> phases = new ArrayList<>();
+        for (DesignPhase phase : DesignPhase.values()) {
+            PhaseScore p = byPhase.get(phase);
+            if (p != null) {
+                phases.add(new DesignReview.PhaseReview(phase, p.score() < 0 ? null : clamp(p.score(), 0, 10),
+                        blankToNull(p.feedback())));
+            }
+        }
+        List<String> flags = nullToEmpty(eval.redFlags()).stream().map(InterviewService::blankToNull)
+                .filter(f -> f != null).toList();
+        return new DesignReview(phases, flags);
+    }
+
+    /**
+     * Stores each planned question's overall score. {@code scores} are by transcript number (the Nth main question
+     * asked, as {@code InterviewPrompts.transcript} labels them); skipped questions score 0 without the AI, and an
+     * answered question the AI left out gets the average of its turn scores.
+     */
+    private static void recordQuestionScores(Interview interview, List<QuestionScore> scores) {
+        Map<Integer, QuestionScore> byNumber = new HashMap<>();
+        for (QuestionScore s : nullToEmpty(scores)) {
+            if (s != null) {
+                byNumber.putIfAbsent(s.question(), s);
+            }
+        }
+        int number = 0;
+        for (InterviewTurn t : interview.getTurns()) {
+            if (t.isDropped() || t.isFollowUp()) {
+                continue;
+            }
+            number++;
+            InterviewQuestion question = t.getPlannedQuestion();
+            if (question == null) {
+                continue;
+            }
+            if (t.isSkipped()) {
+                question.recordOverall(0, null);
+            } else if (t.isAnswered()) {
+                QuestionScore s = byNumber.get(number);
+                question.recordOverall(s == null ? averageTurnScore(interview, question) : clamp(s.score(), 0, 10),
+                        s == null || s.feedback() == null || s.feedback().isBlank() ? null : s.feedback().strip());
+            }
+        }
+    }
+
+    /** The rounded average score of a question's resolved turns, follow-ups included (skips count as 0). */
+    private static int averageTurnScore(Interview interview, InterviewQuestion question) {
+        return (int) Math.round(interview.getTurns().stream()
+                .filter(t -> t.getPlannedQuestion() == question && t.isResolved() && t.getScore() != null)
+                .mapToInt(InterviewTurn::getScore).average().orElse(0));
     }
 
     /**
@@ -573,17 +986,14 @@ public class InterviewService {
      * Out of range is reported in {@code errors} and the default returned, so the other checks can still run.
      */
     int questionCount(RoundType type, Integer requested, Map<String, String> errors) {
-        boolean coding = type == RoundType.CODING;
-        int max = coding ? Interview.MAX_CODING_PROBLEMS : Interview.MAX_QUESTIONS;
-        int fallback = coding ? Interview.DEFAULT_CODING_PROBLEMS
-                : Math.clamp(props.maxQuestions(), Interview.MIN_QUESTIONS, Interview.MAX_QUESTIONS);
+        RoundType.RoundFormat format = type.format();
+        int fallback = format.defaultQuestions(props.maxQuestions());
         if (requested == null) {
             return fallback;
         }
-        if (requested < Interview.MIN_QUESTIONS || requested > max) {
-            errors.put("questionCount", coding
-                    ? "A coding round has " + Interview.MIN_QUESTIONS + " to " + max + " problems."
-                    : "Choose between " + Interview.MIN_QUESTIONS + " and " + max + " questions.");
+        if (requested < format.minQuestions() || requested > format.maxQuestions()) {
+            errors.put("questionCount", "A " + format.label() + " round has " + format.minQuestions() + " to "
+                    + format.maxQuestions() + " " + format.units() + ".");
             return fallback;
         }
         return requested;
@@ -758,7 +1168,7 @@ public class InterviewService {
         return s == null || s.isBlank() ? null : s.strip();
     }
 
-    private static List<String> nullToEmpty(List<String> list) {
+    private static <T> List<T> nullToEmpty(List<T> list) {
         return list == null ? List.of() : list;
     }
 
@@ -782,6 +1192,41 @@ public class InterviewService {
                 turn.setPlannedQuestion(current);
             }
             log.info("Backfilled a {}-question plan for interview {}", interview.getPlan().size(), interview.getId());
+        }
+    }
+
+    /**
+     * Coding rounds planned before the problem catalog: links each problem whose title names a catalog problem,
+     * gives the catalog its write-up if it has none (so its first pick costs no AI call), and records the ended
+     * rounds' attempts, so earlier practice counts when problems are picked. Questions already linked are left
+     * alone, so it is a no-op once done.
+     */
+    @Transactional
+    public void backfillProblemAttempts() {
+        int linked = 0;
+        for (Interview interview : interviews.findAll()) {
+            if (!interview.isCodingRound()) {
+                continue;
+            }
+            boolean changed = false;
+            for (InterviewQuestion q : interview.getPlan()) {
+                if (q.getCatalogProblemId() != null || q.getProblem() == null) {
+                    continue;
+                }
+                Optional<Long> id = problems.idForTitle(q.getProblem().title());
+                if (id.isPresent()) {
+                    q.linkCatalog(id.get());
+                    problems.offerDefinition(id.get(), q.getProblem());
+                    changed = true;
+                    linked++;
+                }
+            }
+            if (changed && interview.getStatus() != InterviewStatus.IN_PROGRESS) {
+                recordAttempts(interview);
+            }
+        }
+        if (linked > 0) {
+            log.info("Linked {} earlier coding problems to the problem catalog", linked);
         }
     }
 }

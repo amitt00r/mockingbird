@@ -61,6 +61,13 @@ public class NikolaiService {
             unless the user attached a new one). Start once they agree, or straight away if they clearly asked \
             you to start with everything specified. Starting takes up to a minute while the questions are \
             planned; when it succeeds, tell them the room is opening and wish them luck.
+            - Interviews skip the "tell me about yourself" introduction and go straight into the questions: \
+            leave includeIntroduction out unless the user asks for an introduction, and don't offer one.
+            - When the user wants to practise designing a particular system ("a system design interview on a URL \
+            shortener", "design WhatsApp"), start a SYSTEM_DESIGN round with that system as designProblem (one per \
+            interview); if you are unsure it is in the catalog, check list_design_problems, and if it isn't, say so \
+            and offer the closest ones. Without a named system, leave designProblem out and the app picks one, on \
+            the one topic they mention if any.
             - A panel needs at least two interviewers at the company; if there are too few, offer to add some.
             - If a tool fails, explain the problem simply and suggest the fix.
 

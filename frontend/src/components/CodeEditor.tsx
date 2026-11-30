@@ -2,20 +2,69 @@ import { java } from '@codemirror/lang-java';
 import { python } from '@codemirror/lang-python';
 import { MySQL, PostgreSQL, sql, StandardSQL } from '@codemirror/lang-sql';
 import { indentUnit } from '@codemirror/language';
+import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
 import { Prec, type Extension } from '@codemirror/state';
-import { keymap } from '@codemirror/view';
+import { keymap, type EditorView } from '@codemirror/view';
 import { Group, SegmentedControl, Select, Text, Tooltip, useComputedColorScheme } from '@mantine/core';
 import { IconBulb, IconBulbOff } from '@tabler/icons-react';
 import CodeMirror from '@uiw/react-codemirror';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { api } from '../api';
 import { CODE_LANGUAGES, MAX_SOURCE_CHARS } from '../codepad';
 import { CODE_SUGGESTIONS, setFlag, useFlag } from '../preferences';
-import type { CodeLanguage } from '../types';
+import type { CodeDiagnostic, CodeLanguage } from '../types';
 import { javaSuggestions, pythonSuggestions } from './codeCompletions';
 
 const DIALECTS = { standard: StandardSQL, postgres: PostgreSQL, mysql: MySQL } as const;
 type Dialect = keyof typeof DIALECTS;
 const DIALECT_KEY = 'code:sql-dialect';
+
+/** Server diagnostics as CodeMirror's: offsets when the server knows them, else from line and column. */
+export function toEditorDiagnostics(view: Pick<EditorView, 'state'>, found: CodeDiagnostic[]): Diagnostic[] {
+  const doc = view.state.doc;
+  return found.map((d) => {
+    let from: number;
+    let to: number;
+    if (d.from >= 0 && d.from <= doc.length) {
+      from = d.from;
+      to = Math.min(Math.max(d.to, d.from), doc.length);
+    } else {
+      const line = doc.line(Math.min(Math.max(d.line, 1), doc.lines));
+      from = Math.min(line.from + Math.max(d.column - 1, 0), line.to);
+      to = from;
+    }
+    if (to === from) {
+      // Underline at least one character (the line's end when the error points past it).
+      const line = doc.lineAt(from);
+      if (from < line.to) to = from + 1;
+      else if (from > line.from) from -= 1;
+    }
+    return { from, to, severity: 'error', message: d.message, source: 'compiler' };
+  });
+}
+
+/** Compile (Java) or syntax (Python) errors from the backend, checked shortly after typing stops. */
+function errorChecking(language: CodeLanguage): Extension[] {
+  if (language === 'SQL') return [];
+  let pending: AbortController | null = null;
+  return [
+    lintGutter(),
+    linter(async (view) => {
+      pending?.abort();
+      const controller = new AbortController();
+      pending = controller;
+      const source = view.state.doc.toString();
+      if (!source.trim() || source.length > MAX_SOURCE_CHARS) return [];
+      try {
+        const found = await api.code.check({ language, source }, controller.signal);
+        // The text may have changed while checking; the linter runs again for the new text.
+        return view.state.doc.toString() === source ? toEditorDiagnostics(view, found) : [];
+      } catch {
+        return [];
+      }
+    }, { delay: 700 }),
+  ];
+}
 
 function languageExtensions(language: CodeLanguage, dialect: Dialect): Extension[] {
   switch (language) {
@@ -30,13 +79,18 @@ function languageExtensions(language: CodeLanguage, dialect: Dialect): Extension
  * suggestions unless turned off (here or on the Preferences page). The SQL dialect only changes the keywords
  * suggested. Controlled: the room owns the buffer.
  */
-export default function CodeEditor({ language, source, onLanguageChange, onSourceChange, onSubmit }: {
+export default function CodeEditor({ language, source, initialSelection, onLanguageChange, onSourceChange, onSubmit,
+  onRun }: {
   language: CodeLanguage;
   source: string;
+  /** Where the cursor starts (e.g. inside a generated method); default: the end. */
+  initialSelection?: { anchor: number; head: number } | null;
   onLanguageChange: (language: CodeLanguage) => void;
   onSourceChange: (source: string) => void;
   /** Ctrl/Cmd + Enter in the editor, as in the answer box. */
   onSubmit?: () => void;
+  /** Ctrl/Cmd + ' runs the code against the examples (coding problems only). */
+  onRun?: () => void;
 }) {
   const scheme = useComputedColorScheme('light');
   const suggestions = useFlag(CODE_SUGGESTIONS);
@@ -46,9 +100,15 @@ export default function CodeEditor({ language, source, onLanguageChange, onSourc
   });
   const onSubmitRef = useRef(onSubmit);
   onSubmitRef.current = onSubmit;
+  const onRunRef = useRef(onRun);
+  onRunRef.current = onRun;
   const extensions = useMemo(() => [
     ...languageExtensions(language, dialect),
-    Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => { onSubmitRef.current?.(); return !!onSubmitRef.current; } }])),
+    ...errorChecking(language),
+    Prec.highest(keymap.of([
+      { key: 'Mod-Enter', run: () => { onSubmitRef.current?.(); return !!onSubmitRef.current; } },
+      { key: "Mod-'", run: () => { onRunRef.current?.(); return !!onRunRef.current; } },
+    ])),
   ], [language, dialect]);
   // Memoised: a new object would make CodeMirror reconfigure (and close the suggestion list) on every keystroke.
   const setup = useMemo(() => ({ autocompletion: suggestions, foldGutter: false, tabSize: 4 }), [suggestions]);
@@ -90,8 +150,12 @@ export default function CodeEditor({ language, source, onLanguageChange, onSourc
       <div className="code-surface">
         <CodeMirror value={source} onChange={onChange} extensions={extensions} height="100%"
           theme={scheme === 'dark' ? 'dark' : 'light'} autoFocus
-          // Start typing below the question comment, not on top of it.
-          onCreateEditor={(view) => view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true })}
+          // Start typing below the question comment (or inside the generated method), not on top of it.
+          onCreateEditor={(view) => {
+            const end = view.state.doc.length;
+            const sel = initialSelection && initialSelection.head <= end ? initialSelection : { anchor: end, head: end };
+            view.dispatch({ selection: sel, scrollIntoView: true });
+          }}
           placeholder={language === 'SQL' ? '-- Write your query here' : language === 'PYTHON'
             ? '# Write your code here' : '// Write your code here'}
           basicSetup={setup} />

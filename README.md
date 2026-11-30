@@ -32,14 +32,16 @@ All screenshots use fictional demo companies, interviewers and a fictional candi
 Add the companies you're preparing for, each with what its interviews focus on, and a panel of interviewers with their
 own title, seniority, expertise, interviewing style, voice and photo. For each interview the AI reads your resume, the
 role, the job description and the round, picks the best-fitting interviewers from the company and decides who asks
-what. The lead asks your introduction, and each topic goes to whoever knows it best.
+what. The lead opens the interview (and asks your introduction, if you want one), and each topic goes to whoever knows it best.
 
 ![Company page](docs/screenshots/company.jpg)
 
 ### Rounds and focus topics
 
-Upload your resume, pick the company and format, choose a standard round or a coding (DSA) round (2 algorithm
-problems by default, solved in the code editor), how many questions and whether to start with an introduction, name
+Upload your resume, pick the company and format, choose a standard round, a system design round (one system to design: browse the built-in catalog of 40 classic problems by topic and choose one, ask Nikolai for one by name, e.g. "URL shortener" or "WhatsApp", or let the app pick one, on a topic if you like and run in four timed steps: clarify the requirements, high-level design on the whiteboard, deep dive, wrap-up; the interviewer answers your questions from a hidden brief with consistent numbers, and the report scores each step and names any red flags) or a coding (DSA) round (2 algorithm
+problems by default: each shown in full beside the code editor, with worked examples, Excalidraw-style diagrams and
+constraints, the class and method already written out, a **Run** button that runs your code against the examples, and
+hidden tests run on submit so the interviewer knows whether it works; you can browse the built-in catalog of about 400 classic problems by concept and difficulty and choose them, or let the app pick them, never one you scored 6/10 or more on (or passed every test of) in the last 3 months, nor one you were asked in the last week), how many questions and whether to start with an introduction (off by default), name
 the round you're practising (say "Onsite: system design"),
 describe how it runs, and optionally restrict it to focus topics (one per main question at most, up to 8) from a
 built-in catalog or your own. You get a per-topic breakdown at the end. Every main question is written before you
@@ -52,7 +54,8 @@ deeper with a follow-up or moves on.
 
 A lobby to check your camera and meet the panel, then everyone in equal tiles (click one to spotlight that
 person), a live transcript, per-question and total timers, skip, and end at any time.
-Interviewers speak their questions (Azure AI Speech, a distinct voice each). Answer by voice and your answer is sent
+Interviewers speak their questions (Azure AI Speech, a distinct voice each, matching their gender and origin: Indian
+interviewers speak Indian English, others their region's English or an accent of their background). Answer by voice and your answer is sent
 after a pause you choose (3 to 60 s), so you practise talking without long silences. Typing always works too.
 
 ![Interview room](docs/screenshots/interview-room.jpg)
@@ -69,14 +72,24 @@ answer, and they read it together with what you said.
 
 Write Java, Python or SQL (CodeMirror, with highlighting and optional autocomplete) when a question calls for code.
 The question sits at the top of the editor as a comment, your code goes to the interviewers with your answer, and
-follow-ups can ask you to change it.
+follow-ups can ask you to change it. Java compile errors and Python syntax errors are underlined as you type. In a
+coding round a console under the editor shows the example test cases; **Run** (`Ctrl`/`Cmd` + `'`) runs your code
+against them and shows each case's output, what it printed, errors and timing. Submitting runs every test, hidden
+ones included, and the interviewer sees the result (e.g. "7 of 9 passed, fails on empty input"). Before claiming
+your code fails on some input (or when you dispute such a claim) the interviewer runs it on those inputs and
+compares with its reference solution, so disagreements are settled by running the code; the chat shows the
+checks. The tests are
+written by the AI when it plans the round and checked against its own reference solution, which you never see.
+Code runs in a locked-down throwaway Docker container (no network, read-only, memory, process and time limits);
+without Docker it runs as a local process.
 
 ![Code editor](docs/screenshots/code-editor.jpg)
 
 ### Detailed report
 
-An overall score out of 100, a summary, strengths, things to improve, per-topic min/max/last scores, and every
-question with your answer (and drawing or code), its score and feedback.
+An overall score out of 100 (the average of the main questions' overall scores), a summary, strengths, things to
+improve, per-topic min/max/last scores, and every question with your answer (and drawing or code), its score and
+feedback, each follow-up's score, and an overall score for the whole discussion of the question.
 
 ![Report](docs/screenshots/report-summary.jpg)
 
@@ -125,6 +138,9 @@ Light or dark theme, Nikolai's voice, the hands-free pauses and code suggestions
 - Java 21 and Maven 3.8+
 - Node.js 20.19+ (or 22.12+) and npm
 - An API key for [Anthropic](https://console.anthropic.com/) (default) or [OpenAI](https://platform.openai.com/)
+- Optional, to run code in coding rounds: [Docker](https://docs.docker.com/get-docker/) (the backend pulls
+  `eclipse-temurin:21-jdk` and `python:3.12-slim` in the background on first start). Without Docker, code runs as
+  local processes with the backend's JDK and your `python3`, with time limits but no isolation
 - Optional, for voice: an [Azure AI Speech](https://learn.microsoft.com/azure/ai-services/speech-service/) resource
   on the **free F0 tier**, which should be enough for personal use
 
@@ -168,7 +184,7 @@ app:
     provider: anthropic        # anthropic | openai
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
-      model: ${ANTHROPIC_MODEL:claude-opus-5-5}
+      model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
     openai:
       api-key: ${OPENAI_API_KEY:}
       base-url: ${OPENAI_BASE_URL:}   # e.g. http://localhost:11434/v1 for Ollama
@@ -188,14 +204,23 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 | `app.ai.<provider>.api-key` | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | API key of the selected provider (required) |
 | `app.ai.<provider>.base-url` | provider's public API | A proxy, or any OpenAI-compatible server (`ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`) |
 | `app.ai.openai.organization` | none | OpenAI organization (`OPENAI_ORG_ID`) |
-| `app.ai.<provider>.model` | `claude-opus-5-5` / `gpt-5.1` | Model id (`ANTHROPIC_MODEL` / `OPENAI_MODEL`) |
+| `app.ai.<provider>.model` | `claude-sonnet-5-5` / `gpt-5.1` | Model id (`ANTHROPIC_MODEL` / `OPENAI_MODEL`) |
 | `app.ai.<provider>.turn-effort` | `low` | Effort for choosing the panel, scoring each answer and Nikolai (latency-sensitive). Leave blank for models without reasoning effort |
 | `app.ai.<provider>.final-effort` | `medium` | Effort for planning the questions, the final evaluation and study guides |
 | `app.ai.max-questions` | `5` | Default main questions (after the introduction) for a standard interview started without a count, e.g. by Nikolai or MCP; the start dialog lets you choose 1-10 |
-| `app.ai.max-follow-ups` | `2` | Follow-ups allowed per main question (coding rounds ignore it: the AI asks as many as each problem needs, up to a safety limit of 12) |
+| `app.ai.max-follow-ups` | `2` | Follow-ups allowed per main question (coding and system design rounds ignore it: the AI asks as many as each problem needs, up to a safety limit of 12 and 30) |
+| `app.problems.catalog` | `classpath:problems/catalog.json` | The coding problem catalog (names, difficulty, concepts, company tags) coding rounds pick from |
 | `app.ai.panel-size` | `3` | Interviewers on a panel (capped by the company's interviewer count, minimum 2) |
+| `app.code-runner.mode` | `auto` | Where coding-round code runs: `auto` (Docker when it's running, else local processes), `docker`, `local` or `off` (`CODE_RUNNER_MODE`) |
+| `app.code-runner.java-image` / `python-image` | `eclipse-temurin:21-jdk` / `python:3.12-slim` | Docker images for Java and Python runs |
+| `app.code-runner.timeout-seconds` | `15` | Time limit for compiling and running all tests of one run |
+| `app.code-runner.memory-mb` | `512` | Container memory limit |
+| `app.code-runner.work-dir` | `./data/code-runs` | Where each run's files are written (deleted after); must be a folder Docker can mount |
 
-The prompts are written for Claude; other models work but may phrase and score differently.
+The prompts are written for Claude; other models work but may phrase and score differently. Claude Sonnet 5.5 is the
+default for cost and speed; `ANTHROPIC_MODEL=claude-opus-5-5` costs about twice as much per token (input included,
+which dominates here since every call resends the resume and transcript) and may score and plan more carefully.
+The app logs each AI call's token usage, so you can compare an interview on each.
 
 ### Voice
 
@@ -219,6 +244,7 @@ The key stays on the backend; the browser only receives short-lived tokens from 
 |---|---|
 | Database (companies, interviewers, interviews, resumes) | H2 file in `backend/data/` (delete the folder to reset) |
 | Interviewer photos | `backend/data/uploads/` (`app.uploads.dir`) |
+| Code runs (temporary, deleted after each run) | `backend/data/code-runs/` (`app.code-runner.work-dir`) |
 | Company logos | Any image URL, or a file you place in `frontend/public/companies/` and reference as `/companies/<file>` |
 
 `backend/data/` and `frontend/public/companies/` are git-ignored, so your interviews, resumes and logos are never
@@ -237,6 +263,7 @@ claude mcp add --transport http interview-me http://localhost:8080/mcp
 
 ```bash
 cd backend && mvn test              # backend tests (in-memory H2, AI mocked)
+cd frontend && npm test             # frontend tests (Vitest, jsdom)
 cd frontend && npm run typecheck    # TypeScript checks
 cd frontend && npm run build        # production build
 ```

@@ -1,0 +1,70 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithMantine } from '../test/render';
+import { api } from '../api';
+import type { RoundTypeInfo } from '../types';
+import StartInterviewModal from './StartInterviewModal';
+
+const base = { summary: 'How it runs.', openEndedFollowUps: false, topicCategories: [], topics: [], phases: [] };
+const TYPES: RoundTypeInfo[] = [
+  { ...base, type: 'STANDARD', label: 'Standard', unit: 'question', units: 'questions', minQuestions: 1, maxQuestions: 10,
+    defaultQuestions: 5, planning: 'AI' },
+  { ...base, type: 'CODING', label: 'Coding (DSA)', unit: 'problem', units: 'problems', minQuestions: 1, maxQuestions: 2,
+    defaultQuestions: 2, planning: 'CATALOG' },
+  { ...base, type: 'SYSTEM_DESIGN', label: 'System Design', unit: 'problem', units: 'problems', minQuestions: 1,
+    maxQuestions: 1, defaultQuestions: 1, planning: 'CATALOG', topics: ['Caching'] },
+];
+
+/** The labels of the settings column's fields, top to bottom. */
+const order = (labels: string[]) => labels.map((l) => screen.queryAllByText(l)[0])
+  .filter(Boolean).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+  .map((e) => e.textContent);
+
+describe('StartInterviewModal', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    // jsdom has no font loading API; Mantine's autosizing Textarea listens to it.
+    Object.defineProperty(document, 'fonts', { configurable: true,
+      value: { addEventListener: () => {}, removeEventListener: () => {}, ready: Promise.resolve() } });
+    vi.spyOn(api.companies, 'list').mockResolvedValue([]);
+    vi.spyOn(api.topics, 'catalog').mockResolvedValue({ maxTopics: 8, maxTopicChars: 60, categories: [], aliases: {} });
+    vi.spyOn(api.roundTypes, 'list').mockResolvedValue(TYPES);
+    vi.spyOn(api.designProblems, 'list').mockResolvedValue([]);
+    vi.spyOn(api.problems, 'list').mockResolvedValue([]);
+  });
+
+  const open = () => renderWithMantine(<MemoryRouter><StartInterviewModal opened onClose={() => {}} /></MemoryRouter>);
+
+  it('orders the settings: introduction, round type, topics, then the round name and description', async () => {
+    open();
+    expect(await screen.findByRole('radio', { name: 'System Design' })).toBeTruthy();
+    expect(order(['Start with an introduction', 'Round type', 'Focus topics', 'Round name', 'Round description', 'Format']))
+      .toEqual(['Start with an introduction', 'Round type', 'Focus topics', 'Round name', 'Round description', 'Format']);
+    expect((screen.getByRole('textbox', { name: 'Questions' }) as HTMLInputElement).disabled).toBe(false);
+  });
+
+  it('keeps the count but fixes it for system design, and drops the round name and description', async () => {
+    open();
+    await userEvent.click(await screen.findByRole('radio', { name: 'System Design' }));
+    const count = screen.getByRole('textbox', { name: 'Problems' }) as HTMLInputElement;
+    expect(count.disabled).toBe(true);
+    expect(count.value).toBe('1');
+    expect(screen.queryByText('Round name')).toBeNull();
+    expect(screen.queryByText('Round description')).toBeNull();
+    expect(order(['Round type', 'Problem', 'Format'])).toEqual(['Round type', 'Problem', 'Format']);
+
+    // Choosing from the catalog: Start waits for a problem.
+    await userEvent.click(screen.getByText('Choose from the catalog'));
+    expect((screen.getByRole('button', { name: /Start interview/ }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('lets a coding round set its count until problems are chosen', async () => {
+    open();
+    await userEvent.click(await screen.findByRole('radio', { name: 'Coding (DSA)' }));
+    expect((screen.getByRole('textbox', { name: 'Problems' }) as HTMLInputElement).disabled).toBe(false);
+    await userEvent.click(screen.getByText('Choose from the catalog'));
+    expect((screen.getByRole('textbox', { name: 'Problems' }) as HTMLInputElement).disabled).toBe(true);
+  });
+});

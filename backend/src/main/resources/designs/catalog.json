@@ -1,0 +1,2490 @@
+[
+  {
+    "slug": "url-shortener",
+    "title": "URL Shortener",
+    "aliases": [
+      "url shortening service",
+      "link shortener",
+      "short url",
+      "short link",
+      "tinyurl",
+      "bitly"
+    ],
+    "description": "A service that turns long links into short ones and redirects anyone who opens them. Very read-heavy at large scale: generating short codes, storing billions of mappings and serving redirects fast.",
+    "prompt": "Let's design a URL shortening service: you give it a long link and get back a short one that redirects to it.",
+    "topics": [
+      "High-Level System Design",
+      "Scalability & Performance",
+      "Caching",
+      "API Design",
+      "Sharding & Replication"
+    ],
+    "companies": [
+      "google",
+      "amazon",
+      "microsoft",
+      "meta"
+    ],
+    "functional": [
+      "Create a short link for a long URL",
+      "Redirect a short link to its long URL",
+      "Optional custom alias chosen by the user",
+      "Links expire after a default period, or a chosen one"
+    ],
+    "outOfScope": [
+      "Click analytics dashboards",
+      "User accounts and link management UI",
+      "Editing a link's target after creation"
+    ],
+    "scale": [
+      "100 million new links per day",
+      "Read to write ratio about 10:1, so roughly 1 billion redirects per day",
+      "Average long URL about 100 bytes",
+      "Keep links for 5 years"
+    ],
+    "nonFunctional": [
+      "Redirects in under 50 ms at p99",
+      "Highly available for redirects; a brief delay before a new link works is acceptable",
+      "Short codes must not be guessable in sequence"
+    ],
+    "components": [
+      "API servers for create and redirect",
+      "Key generation or ID service",
+      "Key-value store mapping code to URL",
+      "Cache in front of the store for hot links",
+      "Load balancer"
+    ],
+    "deepDives": [
+      "Short code generation: base62 encoding of a unique ID versus hashing; collision handling; code length from the key space (62^7 is about 3.5 trillion)",
+      "Storage: about 180 billion links over 5 years, roughly 30 TB; a key-value store partitioned by code",
+      "Redirect path: 301 versus 302 and the analytics trade-off; caching hot links; cache invalidation on expiry",
+      "Unique ID generation across servers: ranges handed out per server, or a Snowflake-style generator"
+    ],
+    "pitfalls": [
+      "Hashing the URL and truncating without handling collisions",
+      "A single relational database with no partitioning plan at this scale",
+      "Ignoring that reads dominate writes",
+      "Sequential codes that can be enumerated"
+    ]
+  },
+  {
+    "slug": "rate-limiter",
+    "title": "Distributed Rate Limiter",
+    "aliases": [
+      "rate limiter",
+      "api rate limiter",
+      "throttling service",
+      "request throttling"
+    ],
+    "description": "A component that caps how many requests each client may make to an API in a time window. Accurate counting shared across many servers, without slowing requests down.",
+    "prompt": "Let's design a rate limiter for our public API, one that stops a client from sending more requests than it is allowed to.",
+    "topics": [
+      "High-Level System Design",
+      "Rate Limiting & Load Balancing",
+      "Distributed Systems",
+      "Redis",
+      "Resilience & Fault Tolerance"
+    ],
+    "companies": [
+      "google",
+      "amazon",
+      "microsoft",
+      "uber"
+    ],
+    "functional": [
+      "Limit requests per client (by API key, or IP when unauthenticated)",
+      "Different limits per endpoint and per plan",
+      "Reject over-limit requests with HTTP 429 and a retry-after header",
+      "Rules can change without a deploy"
+    ],
+    "outOfScope": [
+      "Billing for usage",
+      "Protection against volumetric DDoS at the network layer"
+    ],
+    "scale": [
+      "10 million active clients",
+      "1 million requests per second at peak across about 50 API servers",
+      "Rules like 100 requests per minute, or 10 per second with bursts"
+    ],
+    "nonFunctional": [
+      "Adds under 5 ms to a request",
+      "Limits accurate across all servers, small overshoot acceptable",
+      "If the limiter is down, requests must still be served (fail open)"
+    ],
+    "components": [
+      "Limiter as middleware or at the API gateway",
+      "Shared counter store such as Redis",
+      "Rules store and config service",
+      "Clients and API servers"
+    ],
+    "deepDives": [
+      "Algorithm: token bucket, leaking bucket, fixed window, sliding window log, sliding window counter; burst behaviour and memory per client",
+      "Distributed counting: race conditions on read-modify-write; atomic increments or Lua scripts; local counters synced periodically",
+      "Scaling the counter store: sharding by client key, replication, hot keys",
+      "Failure handling: fail open or closed, timeouts, what clients see"
+    ],
+    "pitfalls": [
+      "Only per-server counters, so limits multiply by the number of servers",
+      "Read-then-write without atomicity",
+      "No plan for when the store is unavailable",
+      "Fixed windows without noticing the burst at window edges"
+    ]
+  },
+  {
+    "slug": "news-feed",
+    "title": "Social Media News Feed",
+    "aliases": [
+      "news feed",
+      "social feed",
+      "facebook news feed",
+      "twitter timeline",
+      "home timeline",
+      "twitter"
+    ],
+    "description": "The home feed of a social network: recent posts from the accounts you follow, newest first. Delivering posts to millions of followers, including celebrities with huge audiences.",
+    "prompt": "Let's design the news feed for a social network: when you open the app you see recent posts from the people you follow.",
+    "topics": [
+      "High-Level System Design",
+      "Scalability & Performance",
+      "Caching",
+      "Event-Driven Architecture",
+      "NoSQL Databases"
+    ],
+    "companies": [
+      "meta",
+      "linkedin",
+      "google",
+      "amazon"
+    ],
+    "functional": [
+      "Users publish posts with text and images",
+      "A user's feed shows posts from people they follow, newest first",
+      "Feed loads with pagination"
+    ],
+    "outOfScope": [
+      "Ranking by machine learning (newest first is fine)",
+      "Comments, likes and notifications",
+      "Stories and video"
+    ],
+    "scale": [
+      "500 million daily active users",
+      "Each user follows about 200 accounts; some celebrities have tens of millions of followers",
+      "About 100 million posts per day; each user opens the feed about 10 times a day"
+    ],
+    "nonFunctional": [
+      "Feed loads in under 500 ms",
+      "A new post may take a few seconds to appear in feeds",
+      "Highly available; eventual consistency is fine"
+    ],
+    "components": [
+      "Post service and storage",
+      "Fan-out service with a queue",
+      "Feed cache per user",
+      "Social graph service",
+      "Media storage and CDN"
+    ],
+    "deepDives": [
+      "Fan-out on write versus on read, and the hybrid for celebrity accounts",
+      "Feed storage: per-user lists of post IDs in a cache, how many to keep, hydrating posts on read",
+      "Pagination with cursors rather than offsets",
+      "Media upload path: object storage and CDN"
+    ],
+    "pitfalls": [
+      "Fan-out on write for every account, celebrities included",
+      "Querying all followed users' posts on every read at this scale",
+      "Storing whole posts in every follower's feed",
+      "Offset pagination over a changing feed"
+    ]
+  },
+  {
+    "slug": "chat-system",
+    "title": "Chat Messaging System",
+    "aliases": [
+      "chat app",
+      "messaging app",
+      "chat service",
+      "whatsapp",
+      "facebook messenger",
+      "slack"
+    ],
+    "description": "A real-time messaging app with one-to-one and group chats, online status and history on every device. Persistent connections, ordering and never losing a message.",
+    "prompt": "Let's design a chat service like the messaging apps on your phone, where people send each other messages in real time.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Event-Driven Architecture",
+      "Delivery Guarantees & Idempotency",
+      "NoSQL Databases"
+    ],
+    "companies": [
+      "meta",
+      "microsoft",
+      "amazon",
+      "google"
+    ],
+    "functional": [
+      "One-to-one chats",
+      "Group chats of up to 100 members",
+      "Online and last-seen status",
+      "Message history synced across a user's devices",
+      "Delivered and read receipts"
+    ],
+    "outOfScope": [
+      "Voice and video calls",
+      "End-to-end encryption details",
+      "File sharing beyond small images"
+    ],
+    "scale": [
+      "50 million daily active users",
+      "Each sends about 40 messages a day, about 2 billion messages a day",
+      "Messages kept for good"
+    ],
+    "nonFunctional": [
+      "Messages delivered in under 200 ms when both are online",
+      "No message lost; order preserved within a chat",
+      "Users may be offline for days"
+    ],
+    "components": [
+      "Clients with persistent connections (WebSocket)",
+      "Chat servers holding connections",
+      "Presence service",
+      "Message store",
+      "Message queue or router between chat servers",
+      "Push notification service for offline users"
+    ],
+    "deepDives": [
+      "Connections: WebSocket versus long polling; finding which server holds a recipient's connection",
+      "Message ordering and IDs: per-chat sequence numbers; deduplication on retry",
+      "Storage: write-heavy, key by chat ID and time; a wide-column store",
+      "Presence at scale: heartbeats, timeouts, fanning status out only to friends who are online",
+      "Group messages: fan-out per member and read receipts"
+    ],
+    "pitfalls": [
+      "Plain HTTP polling for real-time delivery",
+      "No plan for offline users and multiple devices",
+      "Global ordering instead of per-chat ordering",
+      "Broadcasting presence changes to everyone"
+    ]
+  },
+  {
+    "slug": "notification-system",
+    "title": "Notification System",
+    "aliases": [
+      "notification service",
+      "push notifications",
+      "notifications"
+    ],
+    "description": "A shared service other teams call to send push notifications, SMS and email. Reliability, retries and isolating slow third-party providers.",
+    "prompt": "Let's design a notification service that other teams use to send users push notifications, SMS and email.",
+    "topics": [
+      "High-Level System Design",
+      "Messaging & Queues",
+      "Delivery Guarantees & Idempotency",
+      "Resilience & Fault Tolerance",
+      "Microservices Architecture"
+    ],
+    "companies": [
+      "amazon",
+      "uber",
+      "linkedin",
+      "meta"
+    ],
+    "functional": [
+      "Send push (iOS, Android), SMS and email",
+      "Other services call one API to send",
+      "Users can opt out per channel and type",
+      "Scheduled and immediate notifications",
+      "Templates with variables"
+    ],
+    "outOfScope": [
+      "Building the third-party providers themselves",
+      "Marketing campaign tooling"
+    ],
+    "scale": [
+      "10 million push, 1 million SMS and 5 million emails per day",
+      "Spikes of 10x during events"
+    ],
+    "nonFunctional": [
+      "Soft real time: a few seconds is fine",
+      "At least once delivery; avoid duplicates where possible",
+      "A provider outage must not lose notifications"
+    ],
+    "components": [
+      "Notification API service",
+      "Preferences and device token store",
+      "Message queues per channel",
+      "Workers per channel calling providers (APNs, FCM, SMS gateway, email provider)",
+      "Retry and dead-letter handling",
+      "Template service"
+    ],
+    "deepDives": [
+      "Reliability: persisting before sending, retries with backoff, dead-letter queues, idempotency keys to avoid duplicates",
+      "Separate queues per channel so one slow provider doesn't block the rest",
+      "Rate limiting per user and per provider",
+      "Tracking delivery events and opt-outs"
+    ],
+    "pitfalls": [
+      "Calling providers synchronously from the API",
+      "One queue for every channel",
+      "No deduplication on retries",
+      "Ignoring user preferences and quiet hours"
+    ]
+  },
+  {
+    "slug": "search-autocomplete",
+    "title": "Search Autocomplete",
+    "aliases": [
+      "autocomplete",
+      "typeahead",
+      "search suggestions",
+      "type ahead"
+    ],
+    "description": "Suggestions under a search box as you type, ranked by popularity. Answering in milliseconds at high traffic while keeping suggestions fresh.",
+    "prompt": "Let's design the autocomplete for a search box: as you type, it suggests the most popular queries that start with what you've typed.",
+    "topics": [
+      "High-Level System Design",
+      "Scalability & Performance",
+      "Caching",
+      "Stream Processing",
+      "Indexing"
+    ],
+    "companies": [
+      "google",
+      "amazon",
+      "microsoft",
+      "linkedin"
+    ],
+    "functional": [
+      "Suggest the top 5 queries matching the typed prefix",
+      "Ranked by popularity",
+      "Suggestions update as query trends change, daily is fine"
+    ],
+    "outOfScope": [
+      "Spelling correction",
+      "Personalised suggestions",
+      "Multiple languages"
+    ],
+    "scale": [
+      "10 million daily active users, about 10 searches each, 20 characters per search",
+      "So about 2 billion suggestion requests a day, around 24,000 per second, peak twice that",
+      "About 20% of queries per day are new"
+    ],
+    "nonFunctional": [
+      "Suggestions in under 100 ms",
+      "Highly available; slightly stale suggestions are fine"
+    ],
+    "components": [
+      "Query service with an in-memory trie or prefix index",
+      "Data gathering: query logs and aggregation job",
+      "Trie builder that publishes snapshots",
+      "Cache and CDN for popular prefixes"
+    ],
+    "deepDives": [
+      "Trie with the top k cached at each node; time and memory trade-offs; limiting prefix length",
+      "Data pipeline: logging queries, aggregating counts by time window, rebuilding and swapping the trie",
+      "Scaling: sharding the trie by prefix, uneven distribution of first letters",
+      "Filtering unwanted suggestions"
+    ],
+    "pitfalls": [
+      "Running a LIKE prefix query against a database per keystroke",
+      "Updating the trie synchronously on every search",
+      "Sharding by first letter without considering skew"
+    ]
+  },
+  {
+    "slug": "web-crawler",
+    "title": "Web Crawler",
+    "aliases": [
+      "crawler",
+      "search engine crawler",
+      "web spider"
+    ],
+    "description": "A crawler that downloads billions of web pages for a search engine to index. Prioritising URLs, being polite to sites and avoiding duplicates and traps.",
+    "prompt": "Let's design a web crawler that downloads pages across the web so a search engine can index them.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Scalability & Performance",
+      "Messaging & Queues",
+      "Resilience & Fault Tolerance"
+    ],
+    "companies": [
+      "google",
+      "microsoft",
+      "amazon",
+      "apple"
+    ],
+    "functional": [
+      "Start from seed URLs, download pages, extract links and crawl them",
+      "Store the HTML for indexing",
+      "Re-crawl pages periodically",
+      "Respect robots.txt"
+    ],
+    "outOfScope": [
+      "Rendering JavaScript-heavy pages",
+      "Indexing and ranking themselves",
+      "Images and video"
+    ],
+    "scale": [
+      "1 billion pages per month, about 400 pages per second, peak 800",
+      "Average page 500 KB",
+      "Keep 5 years of content"
+    ],
+    "nonFunctional": [
+      "Polite: no overload of any one site",
+      "Robust to malformed pages, traps and slow servers",
+      "Scales out by adding workers"
+    ],
+    "components": [
+      "URL frontier (prioritised queues)",
+      "Fetcher workers with DNS cache",
+      "Content parser and link extractor",
+      "Seen-URL and content deduplication",
+      "Content storage (object store)",
+      "robots.txt cache"
+    ],
+    "deepDives": [
+      "URL frontier: priority by importance, politeness with per-host queues and delays",
+      "Deduplication: URL normalisation, a Bloom filter or hash set for seen URLs, content fingerprints",
+      "Storage estimate: about 500 TB a month, around 30 PB over 5 years",
+      "Avoiding traps: depth limits, URL length limits, spam detection"
+    ],
+    "pitfalls": [
+      "One global FIFO queue with no politeness",
+      "No deduplication of URLs or content",
+      "Ignoring robots.txt",
+      "Single-machine design"
+    ]
+  },
+  {
+    "slug": "video-streaming",
+    "title": "Video Streaming Platform",
+    "aliases": [
+      "youtube",
+      "netflix",
+      "video sharing",
+      "video platform",
+      "video on demand"
+    ],
+    "description": "A platform where people upload videos and others watch them on any device. Upload and transcoding pipelines, adaptive streaming and CDN cost.",
+    "prompt": "Let's design a video sharing platform where people upload videos and others watch them.",
+    "topics": [
+      "High-Level System Design",
+      "Scalability & Performance",
+      "Caching",
+      "Event-Driven Architecture",
+      "Messaging & Queues"
+    ],
+    "companies": [
+      "google",
+      "amazon",
+      "meta",
+      "apple"
+    ],
+    "functional": [
+      "Upload videos",
+      "Watch videos smoothly on phones, browsers and TVs",
+      "Videos in several resolutions"
+    ],
+    "outOfScope": [
+      "Comments, likes and recommendations",
+      "Live streaming",
+      "Monetisation"
+    ],
+    "scale": [
+      "5 million daily active users watching about 5 videos a day",
+      "About 10% of users upload one video a day, average 300 MB",
+      "Global audience"
+    ],
+    "nonFunctional": [
+      "Playback starts fast and adapts to bandwidth",
+      "Uploads may take minutes to become watchable",
+      "Highly available playback; low cost per view"
+    ],
+    "components": [
+      "Upload service with resumable uploads to object storage",
+      "Transcoding pipeline with a queue and workers",
+      "Metadata database",
+      "CDN for video segments",
+      "API servers"
+    ],
+    "deepDives": [
+      "Transcoding: splitting into segments, parallel encoding to several bitrates, a DAG of tasks, retries",
+      "Adaptive bitrate streaming (HLS or DASH) and why segments make it work",
+      "CDN cost: serving popular videos from the CDN and the long tail from origin",
+      "Upload: pre-signed URLs, resumable chunked uploads"
+    ],
+    "pitfalls": [
+      "Serving video files from application servers",
+      "Transcoding synchronously during upload",
+      "One resolution for every device",
+      "No thought for CDN cost"
+    ]
+  },
+  {
+    "slug": "cloud-file-storage",
+    "title": "Cloud File Storage and Sync",
+    "aliases": [
+      "dropbox",
+      "google drive",
+      "file sync",
+      "file storage",
+      "onedrive"
+    ],
+    "description": "Cloud storage that keeps a folder in sync across all your devices, with history and sharing. Efficient sync of changes, consistent metadata and conflicts.",
+    "prompt": "Let's design a cloud file storage service: you put files in a folder and they sync across all your devices.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Consistency & CAP",
+      "Database Design & Normalisation",
+      "Event-Driven Architecture"
+    ],
+    "companies": [
+      "google",
+      "microsoft",
+      "apple",
+      "amazon"
+    ],
+    "functional": [
+      "Upload and download files",
+      "Sync changes across a user's devices",
+      "File revision history",
+      "Share files with other users"
+    ],
+    "outOfScope": [
+      "Real-time collaborative editing",
+      "Online document viewers"
+    ],
+    "scale": [
+      "50 million users, 10 million daily active",
+      "Each user stores about 10 GB; files up to 10 GB",
+      "About 2 file changes per user per day"
+    ],
+    "nonFunctional": [
+      "No data loss, ever",
+      "Sync within seconds when online; offline edits sync later",
+      "Bandwidth efficient"
+    ],
+    "components": [
+      "Client with a local sync agent",
+      "Block service splitting files into chunks",
+      "Object storage for blocks",
+      "Metadata database (files, versions, blocks)",
+      "Notification service to tell devices about changes"
+    ],
+    "deepDives": [
+      "Chunking files into blocks; uploading only changed blocks; deduplication by block hash",
+      "Metadata model: files, versions and block lists; strong consistency for metadata",
+      "Sync and conflicts: what happens when two devices edit the same file; conflict copies",
+      "Notifying devices: long polling or push"
+    ],
+    "pitfalls": [
+      "Re-uploading whole files on every change",
+      "Eventually consistent metadata leading to lost edits",
+      "No conflict handling"
+    ]
+  },
+  {
+    "slug": "proximity-service",
+    "title": "Nearby Places Search",
+    "aliases": [
+      "proximity service",
+      "nearby search",
+      "yelp",
+      "nearby friends",
+      "places search"
+    ],
+    "description": "Search for places such as restaurants near a location, with their details. Geospatial indexing for fast nearby queries at scale.",
+    "prompt": "Let's design a service that finds nearby places, such as restaurants near you, and shows their details.",
+    "topics": [
+      "High-Level System Design",
+      "Scalability & Performance",
+      "Indexing",
+      "Caching",
+      "Sharding & Replication"
+    ],
+    "companies": [
+      "google",
+      "uber",
+      "amazon",
+      "meta"
+    ],
+    "functional": [
+      "Search for businesses within a radius of the user's location",
+      "See a business's details",
+      "Business owners add and update businesses; changes may show the next day"
+    ],
+    "outOfScope": [
+      "Reviews and ratings",
+      "Turn-by-turn directions",
+      "Real-time positions of moving things"
+    ],
+    "scale": [
+      "100 million daily active users, 5 searches a day each, about 5,000 searches per second",
+      "200 million businesses"
+    ],
+    "nonFunctional": [
+      "Search results in under 200 ms",
+      "Highly available; read heavy"
+    ],
+    "components": [
+      "Location-based search service",
+      "Business service and database",
+      "Geospatial index",
+      "Cache",
+      "Read replicas"
+    ],
+    "deepDives": [
+      "Geospatial indexing: geohash, quadtree, or S2 cells; precision versus radius; neighbouring cells at boundaries",
+      "Scaling reads: replicas, caching by geohash cell",
+      "Updating the index for new businesses, daily rebuild versus incremental"
+    ],
+    "pitfalls": [
+      "Scanning all businesses with a distance calculation per query",
+      "Ignoring the edges of grid cells",
+      "Treating this as write heavy"
+    ]
+  },
+  {
+    "slug": "ride-hailing",
+    "title": "Ride-Hailing Service",
+    "aliases": [
+      "uber",
+      "lyft",
+      "ride sharing",
+      "taxi app",
+      "cab booking"
+    ],
+    "description": "An app that matches riders with nearby drivers and tracks the trip live. High-volume location updates, fast matching and never double-booking a driver.",
+    "prompt": "Let's design a ride-hailing service that matches riders with nearby drivers.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Scalability & Performance",
+      "Event-Driven Architecture",
+      "Consistency & CAP"
+    ],
+    "companies": [
+      "uber",
+      "amazon",
+      "google",
+      "microsoft"
+    ],
+    "functional": [
+      "Riders request a ride from their location",
+      "Match with a nearby available driver",
+      "Drivers send their location every few seconds",
+      "Riders see the driver approaching"
+    ],
+    "outOfScope": [
+      "Payments and pricing",
+      "Ratings",
+      "Scheduling rides in advance"
+    ],
+    "scale": [
+      "10 million rides per day",
+      "1 million drivers online at peak, each sending a location every 4 seconds, about 250,000 updates per second"
+    ],
+    "nonFunctional": [
+      "Match within seconds",
+      "A driver must never be matched to two riders",
+      "Highly available in each city"
+    ],
+    "components": [
+      "Location service ingesting driver updates",
+      "In-memory geospatial index of available drivers",
+      "Matching or dispatch service",
+      "Trip service and database",
+      "Persistent connections to apps for updates"
+    ],
+    "deepDives": [
+      "Location ingestion at 250k writes per second: in-memory, not a relational database; sharding by region",
+      "Matching: finding nearest drivers, offering one at a time, timeouts, and locking a driver so they aren't double-booked",
+      "Trip state machine and consistency",
+      "Pushing driver positions to riders"
+    ],
+    "pitfalls": [
+      "Writing every location update to a relational database",
+      "Double-booking drivers in a race",
+      "Ignoring regional sharding"
+    ]
+  },
+  {
+    "slug": "key-value-store",
+    "title": "Distributed Key-Value Store",
+    "aliases": [
+      "key value store",
+      "distributed database",
+      "dynamo",
+      "dynamodb",
+      "cassandra"
+    ],
+    "description": "A distributed key-value database that stays available across many machines. Partitioning, replication, consistency trade-offs and failure handling.",
+    "prompt": "Let's design a distributed key-value store that stays available and scales across many machines.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Consistency & CAP",
+      "Sharding & Replication",
+      "Resilience & Fault Tolerance"
+    ],
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft",
+      "linkedin"
+    ],
+    "functional": [
+      "put(key, value) and get(key)",
+      "Values up to 10 KB",
+      "Data spread across many nodes and replicated"
+    ],
+    "outOfScope": [
+      "Range queries and secondary indexes",
+      "Transactions across keys"
+    ],
+    "scale": [
+      "Billions of keys, hundreds of terabytes",
+      "100,000 operations per second, growing"
+    ],
+    "nonFunctional": [
+      "Highly available, tolerating node failures",
+      "Tunable consistency",
+      "Low latency reads and writes",
+      "Scale by adding nodes"
+    ],
+    "components": [
+      "Consistent hashing ring with virtual nodes",
+      "Replication to N nodes",
+      "Coordinator node per request",
+      "Storage engine (commit log, memtable, SSTables)",
+      "Failure detection (gossip)"
+    ],
+    "deepDives": [
+      "Partitioning with consistent hashing and virtual nodes; rebalancing when nodes join",
+      "Replication and quorum: N, R, W and the trade-offs; CAP choices",
+      "Conflict resolution: vector clocks or last write wins; read repair; hinted handoff",
+      "Storage engine: LSM tree write path, compaction, Bloom filters"
+    ],
+    "pitfalls": [
+      "Modulo hashing that reshuffles everything when a node is added",
+      "Claiming strong consistency and availability under partition",
+      "No plan for node failure"
+    ]
+  },
+  {
+    "slug": "unique-id-generator",
+    "title": "Distributed Unique ID Generator",
+    "aliases": [
+      "id generator",
+      "unique id",
+      "snowflake",
+      "sequence generator"
+    ],
+    "description": "A way to generate unique, roughly time-ordered 64-bit IDs across many servers and data centres without a central bottleneck.",
+    "prompt": "Let's design a service that generates unique IDs for a distributed system, IDs that roughly sort by time.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Scalability & Performance",
+      "Resilience & Fault Tolerance"
+    ],
+    "companies": [
+      "amazon",
+      "google",
+      "meta",
+      "uber"
+    ],
+    "functional": [
+      "IDs are unique across all machines",
+      "64-bit numbers",
+      "Roughly ordered by creation time"
+    ],
+    "outOfScope": [
+      "Strictly sequential IDs with no gaps"
+    ],
+    "scale": [
+      "10,000 IDs per second at peak, generated in several data centres"
+    ],
+    "nonFunctional": [
+      "Very low latency, no single point of failure",
+      "No coordination on the hot path"
+    ],
+    "components": [
+      "ID generator on each service node or as a small service",
+      "Configuration for machine and data-centre IDs",
+      "Clock synchronisation (NTP)"
+    ],
+    "deepDives": [
+      "Options: UUIDs, a database auto-increment with step, a ticket server, Snowflake-style bit layout",
+      "Snowflake layout: timestamp bits, data-centre and machine bits, sequence bits; how long the timestamp lasts",
+      "Clock skew and clocks going backwards"
+    ],
+    "pitfalls": [
+      "128-bit UUIDs when 64-bit sortable IDs were required",
+      "A single database counter as a bottleneck",
+      "Ignoring clock drift"
+    ]
+  },
+  {
+    "slug": "leaderboard",
+    "title": "Real-Time Game Leaderboard",
+    "aliases": [
+      "game leaderboard",
+      "ranking system",
+      "high scores"
+    ],
+    "description": "A live leaderboard for an online game: the top players and every player's rank. Fast rank queries under a constant stream of score updates.",
+    "prompt": "Let's design a real-time leaderboard for an online game, showing the top players and each player's rank.",
+    "topics": [
+      "High-Level System Design",
+      "Caching",
+      "Redis",
+      "Scalability & Performance"
+    ],
+    "companies": [
+      "amazon",
+      "microsoft",
+      "apple",
+      "google"
+    ],
+    "functional": [
+      "Players' scores update when they win a match",
+      "Show the top 10 players",
+      "Show any player's rank and the players around them",
+      "A new leaderboard each month"
+    ],
+    "outOfScope": [
+      "Friends-only leaderboards",
+      "Anti-cheat"
+    ],
+    "scale": [
+      "5 million daily active users, 25 million monthly",
+      "About 10 matches per player per day, so about 50 million score updates a day, peak 2,500 per second"
+    ],
+    "nonFunctional": [
+      "Rank updates visible in real time",
+      "Top 10 reads in milliseconds"
+    ],
+    "components": [
+      "Game service sending score updates",
+      "Leaderboard service",
+      "Sorted set store such as Redis",
+      "Durable database for scores"
+    ],
+    "deepDives": [
+      "Sorted sets: score updates and rank queries in O(log n)",
+      "Why a relational ORDER BY with rank doesn't scale for live ranks",
+      "Scaling beyond one node: sharding by score range or fixed partitions and merging the top results",
+      "Ties and durability"
+    ],
+    "pitfalls": [
+      "Recomputing rank with a full table sort per request",
+      "No durable copy of scores"
+    ]
+  },
+  {
+    "slug": "payment-system",
+    "title": "Payment System",
+    "aliases": [
+      "payment gateway",
+      "payments",
+      "checkout payments",
+      "stripe",
+      "paypal"
+    ],
+    "description": "The payment backend of an online shop: charging customers through a provider, a ledger of every money movement, payouts and refunds. Correctness above all.",
+    "prompt": "Let's design the payment backend for an e-commerce site: it charges customers when they place an order and pays sellers.",
+    "topics": [
+      "High-Level System Design",
+      "Transactions & Isolation Levels",
+      "Delivery Guarantees & Idempotency",
+      "Resilience & Fault Tolerance",
+      "Event-Driven Architecture"
+    ],
+    "companies": [
+      "amazon",
+      "apple",
+      "google",
+      "uber"
+    ],
+    "functional": [
+      "Charge a customer's card when an order is placed, through an external payment provider",
+      "Record every money movement in a ledger",
+      "Pay out sellers",
+      "Refunds"
+    ],
+    "outOfScope": [
+      "Storing raw card numbers (the provider handles them)",
+      "Fraud detection models",
+      "Currency exchange"
+    ],
+    "scale": [
+      "1 million payments per day, about 12 per second, peaks of 10x"
+    ],
+    "nonFunctional": [
+      "Correctness over speed: never charge twice, never lose a payment",
+      "Every movement auditable",
+      "Reconciles with the provider daily"
+    ],
+    "components": [
+      "Payment service",
+      "Payment provider integration with a hosted payment page",
+      "Ledger with double-entry records",
+      "Wallet or balance service",
+      "Reconciliation job",
+      "Message queue for payment events"
+    ],
+    "deepDives": [
+      "Idempotency: an idempotency key per payment so retries never charge twice",
+      "Double-entry ledger and why balances come from entries",
+      "Failures and retries with the provider: timeouts, unknown states, webhooks",
+      "Reconciliation against the provider's settlement files"
+    ],
+    "pitfalls": [
+      "Retrying a charge without idempotency",
+      "Updating balances in place with no ledger",
+      "Treating the provider's response as always arriving"
+    ]
+  },
+  {
+    "slug": "hotel-reservation",
+    "title": "Hotel Reservation System",
+    "aliases": [
+      "hotel booking",
+      "booking system",
+      "reservation system",
+      "booking.com",
+      "airbnb bookings"
+    ],
+    "description": "A booking system where guests reserve hotel rooms for dates. Availability per room type and date, and preventing double bookings under concurrency.",
+    "prompt": "Let's design a hotel booking system where guests reserve rooms for dates.",
+    "topics": [
+      "High-Level System Design",
+      "Transactions & Isolation Levels",
+      "Database Design & Normalisation",
+      "Consistency & CAP",
+      "Caching"
+    ],
+    "companies": [
+      "airbnb",
+      "amazon",
+      "google",
+      "microsoft"
+    ],
+    "functional": [
+      "Search hotels and see room types available for dates",
+      "Reserve a room type for a date range",
+      "Cancel a reservation",
+      "Hotels manage their rooms and prices"
+    ],
+    "outOfScope": [
+      "Payments (assume a payment service)",
+      "Reviews",
+      "Dynamic pricing"
+    ],
+    "scale": [
+      "5,000 hotels, 1 million rooms",
+      "About 3 reservations per second, many more searches"
+    ],
+    "nonFunctional": [
+      "No double booking; a controlled amount of overbooking may be allowed",
+      "Search can be slightly stale"
+    ],
+    "components": [
+      "Hotel and rate service",
+      "Reservation service",
+      "Inventory table per room type and date",
+      "Relational database",
+      "Cache for search"
+    ],
+    "deepDives": [
+      "Data model: inventory per hotel, room type and date, with total and reserved counts",
+      "Concurrency: two guests booking the last room; pessimistic locking, optimistic locking with versions, or a database constraint",
+      "Idempotent reservation requests so a double click doesn't book twice",
+      "Scaling: sharding by hotel ID, caching availability for search"
+    ],
+    "pitfalls": [
+      "Checking availability then inserting without locking",
+      "Modelling individual rooms instead of room-type inventory per date",
+      "Using eventual consistency for bookings"
+    ]
+  },
+  {
+    "slug": "event-ticketing",
+    "title": "Event Ticketing Platform",
+    "aliases": [
+      "ticketmaster",
+      "ticket booking",
+      "concert tickets",
+      "movie ticket booking",
+      "bookmyshow"
+    ],
+    "description": "A site selling seats for concerts and sports events, with short seat holds during checkout. Surviving huge on-sale spikes without selling a seat twice.",
+    "prompt": "Let's design a ticketing site where people buy seats for concerts and sports events.",
+    "topics": [
+      "High-Level System Design",
+      "Transactions & Isolation Levels",
+      "Scalability & Performance",
+      "Caching",
+      "Delivery Guarantees & Idempotency"
+    ],
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft",
+      "uber"
+    ],
+    "functional": [
+      "Browse events and see a seat map with availability",
+      "Hold chosen seats for 10 minutes while the buyer pays",
+      "Complete the purchase or release the hold",
+      "Each seat sold at most once"
+    ],
+    "outOfScope": [
+      "Resale marketplace",
+      "Dynamic pricing",
+      "Building the payment provider"
+    ],
+    "scale": [
+      "10 million monthly users",
+      "Big on-sales: 1 million people trying for 50,000 seats within minutes"
+    ],
+    "nonFunctional": [
+      "Never sell a seat twice",
+      "Stay up during on-sale spikes",
+      "Fair to people who arrived first"
+    ],
+    "components": [
+      "Event and venue service",
+      "Seat inventory and reservation service",
+      "Virtual waiting room / queue",
+      "Payment integration",
+      "Cache for event pages and seat maps"
+    ],
+    "deepDives": [
+      "Seat holds: reserving with a TTL, using row locks, conditional updates or a distributed lock; releasing expired holds",
+      "Surviving an on-sale: a virtual waiting room that admits users at a set rate, caching read traffic, protecting the database",
+      "Idempotent purchase so retries don't buy twice",
+      "Keeping seat-map availability fresh enough without hammering the database"
+    ],
+    "pitfalls": [
+      "Checking a seat is free then booking it without a lock or condition",
+      "Letting the full spike hit the database",
+      "Holds that never expire"
+    ]
+  },
+  {
+    "slug": "message-queue",
+    "title": "Distributed Message Queue",
+    "aliases": [
+      "kafka",
+      "message broker",
+      "pub sub",
+      "queue service",
+      "event bus"
+    ],
+    "description": "A distributed message queue that services use to talk asynchronously, with replay and ordering within a partition. Storage, replication and delivery guarantees.",
+    "prompt": "Let's design a distributed message queue that services use to send each other messages asynchronously.",
+    "topics": [
+      "High-Level System Design",
+      "Messaging & Queues",
+      "Distributed Systems",
+      "Delivery Guarantees & Idempotency",
+      "Sharding & Replication"
+    ],
+    "companies": [
+      "linkedin",
+      "amazon",
+      "uber",
+      "microsoft"
+    ],
+    "functional": [
+      "Producers publish messages to topics",
+      "Consumers in groups read them; each message goes to one consumer per group",
+      "Messages kept for a set retention so consumers can replay",
+      "Ordering within a partition"
+    ],
+    "outOfScope": [
+      "Exactly-once across external systems",
+      "Message transformations"
+    ],
+    "scale": [
+      "1 million messages per second in, 3 million out",
+      "Average message 1 KB",
+      "Retention 7 days, so about 600 TB"
+    ],
+    "nonFunctional": [
+      "Durable once acknowledged",
+      "High throughput, low latency",
+      "Scales by adding brokers"
+    ],
+    "components": [
+      "Brokers storing partitioned, append-only logs",
+      "Replication with a leader per partition",
+      "Coordination service for metadata and leader election",
+      "Producer and consumer client libraries",
+      "Consumer offset storage"
+    ],
+    "deepDives": [
+      "Storage: append-only segment files, sequential disk I/O, page cache, retention by segment",
+      "Partitioning: ordering per partition, choosing a key, rebalancing consumers",
+      "Replication: leader and followers, in-sync replicas, acks=all and what it costs",
+      "Delivery semantics: at most once, at least once, idempotent producers"
+    ],
+    "pitfalls": [
+      "Deleting messages once read, so no replay",
+      "One global ordered log that cannot scale",
+      "Ignoring what happens when a broker dies"
+    ]
+  },
+  {
+    "slug": "metrics-monitoring",
+    "title": "Metrics Monitoring and Alerting",
+    "aliases": [
+      "monitoring system",
+      "metrics system",
+      "alerting system",
+      "datadog",
+      "prometheus"
+    ],
+    "description": "A monitoring system that collects metrics from every server, draws dashboards and pages engineers. Time-series storage, retention and reliable alerting.",
+    "prompt": "Let's design a monitoring system that collects metrics from all our servers, shows dashboards and alerts on-call engineers.",
+    "topics": [
+      "High-Level System Design",
+      "Observability (Logs, Metrics, Tracing)",
+      "Stream Processing",
+      "Scalability & Performance",
+      "NoSQL Databases"
+    ],
+    "companies": [
+      "google",
+      "amazon",
+      "microsoft",
+      "uber"
+    ],
+    "functional": [
+      "Collect metrics such as CPU, memory, request rate and latency from every server",
+      "Dashboards over time ranges",
+      "Alert rules that page by email, SMS or chat"
+    ],
+    "outOfScope": [
+      "Logs and traces",
+      "Anomaly detection with ML"
+    ],
+    "scale": [
+      "100,000 servers, about 100 metrics each, sampled every 10 seconds: about 1 million data points per second",
+      "Keep raw data 7 days, rolled-up data for a year"
+    ],
+    "nonFunctional": [
+      "Alerts within a minute",
+      "Dashboards load in seconds",
+      "The monitoring system must be more reliable than what it monitors"
+    ],
+    "components": [
+      "Agents or scrape-based collection",
+      "Ingestion through a queue",
+      "Time-series database",
+      "Downsampling / rollup jobs",
+      "Query service and dashboards",
+      "Alert evaluator and notifier"
+    ],
+    "deepDives": [
+      "Pull versus push collection",
+      "Time-series storage: data model (metric, tags, timestamp, value), compression, cardinality limits",
+      "Downsampling and retention tiers",
+      "Alerting: evaluating rules, deduplication, avoiding alert storms"
+    ],
+    "pitfalls": [
+      "Storing metrics in a general-purpose relational table",
+      "Unbounded tag cardinality",
+      "Alerting from the same path that can fail"
+    ]
+  },
+  {
+    "slug": "distributed-cache",
+    "title": "Distributed Cache",
+    "aliases": [
+      "cache",
+      "caching layer",
+      "memcached",
+      "redis cluster"
+    ],
+    "description": "An in-memory cache spread over many nodes in front of databases. Sharding, eviction, hot keys and keeping the cache consistent with the source of truth.",
+    "prompt": "Let's design a distributed in-memory cache that our services put in front of their databases.",
+    "topics": [
+      "High-Level System Design",
+      "Caching",
+      "Distributed Systems",
+      "Sharding & Replication",
+      "Consistency & CAP"
+    ],
+    "companies": [
+      "amazon",
+      "meta",
+      "google",
+      "microsoft"
+    ],
+    "functional": [
+      "get, set with TTL, delete",
+      "Data spread over many nodes",
+      "Eviction when memory is full"
+    ],
+    "outOfScope": [
+      "Persistence to disk",
+      "Complex data structures"
+    ],
+    "scale": [
+      "Hundreds of nodes, terabytes of memory",
+      "Millions of requests per second"
+    ],
+    "nonFunctional": [
+      "Sub-millisecond reads",
+      "A lost node only means cache misses, not errors",
+      "Scale out without reshuffling everything"
+    ],
+    "components": [
+      "Client library that routes keys",
+      "Cache nodes with an in-memory hash map and eviction",
+      "Consistent hashing ring",
+      "Optional replicas for hot data",
+      "Membership and health checks"
+    ],
+    "deepDives": [
+      "Sharding with consistent hashing; adding and removing nodes",
+      "Eviction policies: LRU, LFU, TTL; implementing LRU in O(1)",
+      "Hot keys and thundering herds: replicating hot keys, request coalescing",
+      "Cache patterns and consistency with the database: cache-aside, write-through, invalidation"
+    ],
+    "pitfalls": [
+      "Modulo sharding",
+      "No answer for a hot key",
+      "Assuming the cache is the source of truth"
+    ]
+  },
+  {
+    "slug": "stock-exchange",
+    "title": "Stock Exchange",
+    "aliases": [
+      "trading platform",
+      "order matching",
+      "matching engine",
+      "exchange"
+    ],
+    "description": "An exchange that matches buy and sell orders and publishes trades. Low, predictable latency, deterministic matching and exact recovery after a crash.",
+    "prompt": "Let's design a stock exchange that matches buy and sell orders.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Event Sourcing & CQRS",
+      "Resilience & Fault Tolerance",
+      "Scalability & Performance"
+    ],
+    "companies": [
+      "bloomberg",
+      "google",
+      "amazon",
+      "microsoft"
+    ],
+    "functional": [
+      "Place limit and market orders, cancel orders",
+      "Match buy and sell orders by price, then time",
+      "Publish trades and the order book to market data subscribers"
+    ],
+    "outOfScope": [
+      "Clearing and settlement",
+      "Options and derivatives",
+      "Regulatory reporting"
+    ],
+    "scale": [
+      "100 symbols",
+      "1 billion orders a day, peaks of hundreds of thousands per second"
+    ],
+    "nonFunctional": [
+      "Very low and predictable latency",
+      "Matching is deterministic",
+      "No order lost; recover exactly after a crash"
+    ],
+    "components": [
+      "Order gateway with risk checks",
+      "Sequencer",
+      "Matching engine per symbol with an in-memory order book",
+      "Event log of every order and trade",
+      "Market data publisher",
+      "Reporting from the event log"
+    ],
+    "deepDives": [
+      "Order book data structure: price levels as sorted maps of FIFO queues; O(1) cancel",
+      "Determinism and recovery: single-threaded matching per symbol, sequencing inputs, rebuilding state from the event log",
+      "Latency: keeping matching in memory, avoiding network hops on the critical path",
+      "Fair market data distribution"
+    ],
+    "pitfalls": [
+      "A database round trip per match",
+      "Multi-threaded matching on one book without a sequencer",
+      "No recovery story"
+    ]
+  },
+  {
+    "slug": "ad-click-aggregation",
+    "title": "Ad Click Aggregation",
+    "aliases": [
+      "ad click aggregator",
+      "click counting",
+      "ad analytics",
+      "click aggregation"
+    ],
+    "description": "Real-time counting of ad clicks for reporting and billing. Windowed stream aggregation where every click must be counted exactly once.",
+    "prompt": "Let's design a system that counts clicks on ads in real time so advertisers can see results and be billed.",
+    "topics": [
+      "High-Level System Design",
+      "Stream Processing",
+      "Delivery Guarantees & Idempotency",
+      "Event-Driven Architecture",
+      "NoSQL Databases"
+    ],
+    "companies": [
+      "google",
+      "meta",
+      "amazon",
+      "microsoft"
+    ],
+    "functional": [
+      "Count clicks per ad per minute",
+      "Top 100 most-clicked ads in the last minute",
+      "Filter by country, device and so on"
+    ],
+    "outOfScope": [
+      "Fraud detection models",
+      "The ad serving system itself"
+    ],
+    "scale": [
+      "1 billion clicks a day, 10,000 per second average, 50,000 at peak",
+      "2 million ads"
+    ],
+    "nonFunctional": [
+      "Results within a few minutes",
+      "Counts must be correct for billing: no double counting, nothing lost"
+    ],
+    "components": [
+      "Click logging service",
+      "Message queue",
+      "Stream aggregation (windowed counts)",
+      "Aggregated results database",
+      "Raw click storage for recalculation",
+      "Query service"
+    ],
+    "deepDives": [
+      "Windowed aggregation: tumbling versus sliding windows, event time versus processing time, late events and watermarks",
+      "Exactly-once counting: deduplicating clicks, checkpointing offsets with results",
+      "Hot ads: splitting a key across workers",
+      "Reconciliation: batch recompute from raw logs"
+    ],
+    "pitfalls": [
+      "Incrementing a database counter per click",
+      "Ignoring late or duplicate events when money depends on it",
+      "No way to recompute"
+    ]
+  },
+  {
+    "slug": "collaborative-editor",
+    "title": "Collaborative Document Editor",
+    "aliases": [
+      "google docs",
+      "collaborative editing",
+      "real time document editor",
+      "shared document editor"
+    ],
+    "description": "An online document editor where several people type into the same document at once. Merging concurrent edits so every copy ends up the same.",
+    "prompt": "Let's design an online document editor where several people edit the same document at the same time.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Consistency & CAP",
+      "Event-Driven Architecture",
+      "API Design"
+    ],
+    "companies": [
+      "google",
+      "microsoft",
+      "apple",
+      "meta"
+    ],
+    "functional": [
+      "Several users edit a document together and see each other's changes live",
+      "See collaborators' cursors",
+      "Version history",
+      "Works through short network drops"
+    ],
+    "outOfScope": [
+      "Rich media embedding",
+      "Comments and suggestions",
+      "Spreadsheets"
+    ],
+    "scale": [
+      "10 million daily active users",
+      "Up to 50 simultaneous editors per document; most documents have 1-3"
+    ],
+    "nonFunctional": [
+      "Edits appear for others within a few hundred ms",
+      "All copies end up identical",
+      "No edit lost"
+    ],
+    "components": [
+      "Clients with WebSocket connections",
+      "Collaboration service holding each active document's session",
+      "Operation log",
+      "Document snapshot storage",
+      "Presence for cursors"
+    ],
+    "deepDives": [
+      "Concurrent edits: operational transformation versus CRDTs, and why naive last-write-wins loses edits",
+      "Routing all editors of a document to the same server",
+      "Storage: operation log plus periodic snapshots; version history",
+      "Offline edits and reconnection"
+    ],
+    "pitfalls": [
+      "Locking the whole document per edit",
+      "Last write wins on whole documents",
+      "No ordering for operations"
+    ]
+  },
+  {
+    "slug": "email-service",
+    "title": "Email Service",
+    "aliases": [
+      "gmail",
+      "email",
+      "mail service",
+      "outlook"
+    ],
+    "description": "A large-scale web mail service: sending, receiving, organising and searching email. Storage for huge mailboxes, delivery and per-user search.",
+    "prompt": "Let's design a large-scale web email service: sending, receiving, and searching your mail.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "NoSQL Databases",
+      "Elasticsearch",
+      "Scalability & Performance"
+    ],
+    "companies": [
+      "google",
+      "microsoft",
+      "apple",
+      "amazon"
+    ],
+    "functional": [
+      "Send and receive email",
+      "Folders and labels, read and unread",
+      "Search mail",
+      "Attachments"
+    ],
+    "outOfScope": [
+      "Calendar and contacts",
+      "Advanced spam filtering models"
+    ],
+    "scale": [
+      "1 billion users",
+      "About 100 billion emails a day sent and received",
+      "Average email 50 KB, attachments far larger"
+    ],
+    "nonFunctional": [
+      "New mail shows up in seconds",
+      "No email lost",
+      "Search returns in under a second"
+    ],
+    "components": [
+      "SMTP servers for incoming and outgoing mail",
+      "Web servers and API",
+      "Metadata store per user",
+      "Object storage for bodies and attachments",
+      "Search index per user",
+      "Real-time push to open clients"
+    ],
+    "deepDives": [
+      "Storage: metadata in a wide-column store keyed by user; bodies and attachments in object storage; estimating size",
+      "Search: per-user inverted indexes and keeping them updated",
+      "Delivery: outbound queues, retries, reputation and spam checks",
+      "Sharding by user"
+    ],
+    "pitfalls": [
+      "Storing attachments in the main database",
+      "A global search index across all users",
+      "Treating email delivery as synchronous"
+    ]
+  },
+  {
+    "slug": "photo-sharing",
+    "title": "Photo Sharing App",
+    "aliases": [
+      "instagram",
+      "photo app",
+      "image sharing",
+      "pinterest"
+    ],
+    "description": "An app where people post photos and follow each other. Image upload and processing pipelines, feeds and serving images worldwide.",
+    "prompt": "Let's design a photo sharing app where people post photos and follow each other.",
+    "topics": [
+      "High-Level System Design",
+      "Scalability & Performance",
+      "Caching",
+      "NoSQL Databases",
+      "Sharding & Replication"
+    ],
+    "companies": [
+      "meta",
+      "google",
+      "apple",
+      "amazon"
+    ],
+    "functional": [
+      "Upload photos with captions",
+      "Follow users",
+      "View a feed of photos from people you follow",
+      "View a user's profile with their photos"
+    ],
+    "outOfScope": [
+      "Video, stories and direct messages",
+      "Recommendations"
+    ],
+    "scale": [
+      "500 million daily active users",
+      "100 million photos uploaded a day, average 2 MB",
+      "Read heavy: about 100 views per upload"
+    ],
+    "nonFunctional": [
+      "Uploads can take a few seconds",
+      "Feeds and photos load fast worldwide",
+      "Photos never lost"
+    ],
+    "components": [
+      "Upload service with object storage",
+      "Image processing for thumbnails and sizes",
+      "Metadata database",
+      "Feed service",
+      "CDN"
+    ],
+    "deepDives": [
+      "Image pipeline: pre-signed upload, async resizing, multiple sizes",
+      "Storage estimate: about 200 TB a day before replicas",
+      "Feed generation: fan-out choices",
+      "CDN and caching for images"
+    ],
+    "pitfalls": [
+      "Storing images in the database",
+      "Serving images through application servers",
+      "Resizing synchronously on upload"
+    ]
+  },
+  {
+    "slug": "job-scheduler",
+    "title": "Distributed Job Scheduler",
+    "aliases": [
+      "task scheduler",
+      "cron service",
+      "distributed cron",
+      "job scheduling"
+    ],
+    "description": "A scheduler that runs one-off and recurring jobs across a fleet of workers. Finding due jobs efficiently and running each exactly once despite failures.",
+    "prompt": "Let's design a job scheduler that runs jobs at given times or on a recurring schedule across a fleet of workers.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Resilience & Fault Tolerance",
+      "Messaging & Queues",
+      "Delivery Guarantees & Idempotency"
+    ],
+    "companies": [
+      "amazon",
+      "uber",
+      "google",
+      "microsoft"
+    ],
+    "functional": [
+      "Schedule a one-off job at a time, or a recurring one (cron)",
+      "Run jobs on worker machines",
+      "Retry failed jobs",
+      "See job status and history"
+    ],
+    "outOfScope": [
+      "Job dependency graphs (DAGs)",
+      "Writing the jobs themselves"
+    ],
+    "scale": [
+      "100 million scheduled jobs",
+      "Up to 10,000 jobs starting in the same second at popular times"
+    ],
+    "nonFunctional": [
+      "Jobs start within a few seconds of their time",
+      "A job runs once per scheduled time, even if a scheduler node dies",
+      "Scales out"
+    ],
+    "components": [
+      "Job API and store",
+      "Scheduler that finds due jobs",
+      "Queue of runnable jobs",
+      "Workers",
+      "Heartbeats and lease tracking"
+    ],
+    "deepDives": [
+      "Finding due jobs efficiently: index by next run time, partitioning the time range across scheduler nodes",
+      "Running once: leases, heartbeats, reclaiming jobs from dead workers, idempotent jobs",
+      "Retries with backoff and dead-letter",
+      "Spikes at the top of the hour"
+    ],
+    "pitfalls": [
+      "Scanning the whole job table every second",
+      "A single scheduler node",
+      "No plan for a worker dying mid-job"
+    ]
+  },
+  {
+    "slug": "pastebin",
+    "title": "Pastebin",
+    "aliases": [
+      "paste service",
+      "text sharing",
+      "github gist"
+    ],
+    "description": "A service for sharing text: paste it, get a link, and it expires later. Separating metadata from content, key generation and cleanup.",
+    "prompt": "Let's design a service where people paste text, get a link, and share it.",
+    "topics": [
+      "High-Level System Design",
+      "API Design",
+      "Caching",
+      "Scalability & Performance"
+    ],
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft",
+      "meta"
+    ],
+    "functional": [
+      "Create a paste and get a unique link",
+      "View a paste by link",
+      "Pastes expire after a chosen time",
+      "Optional private pastes"
+    ],
+    "outOfScope": [
+      "Editing pastes",
+      "Syntax highlighting server-side",
+      "User accounts"
+    ],
+    "scale": [
+      "1 million new pastes a day; reads 5 times that",
+      "Pastes up to 10 MB, average 10 KB",
+      "Keep 10 years by default"
+    ],
+    "nonFunctional": [
+      "Pastes readable with low latency",
+      "Links not guessable"
+    ],
+    "components": [
+      "API servers",
+      "Key generation",
+      "Object storage for content",
+      "Metadata database",
+      "Cache and CDN"
+    ],
+    "deepDives": [
+      "Separating metadata from content; object storage for large pastes",
+      "Key generation and link length",
+      "Expiry: lazy deletion on read plus background cleanup",
+      "Storage estimate: about 36 TB over 10 years"
+    ],
+    "pitfalls": [
+      "Storing large blobs in the relational database",
+      "Sequential IDs",
+      "No expiry cleanup"
+    ]
+  },
+  {
+    "slug": "food-delivery",
+    "title": "Food Delivery Platform",
+    "aliases": [
+      "doordash",
+      "uber eats",
+      "swiggy",
+      "zomato",
+      "food ordering"
+    ],
+    "description": "A food delivery platform connecting customers, restaurants and couriers. Order workflows across services, courier dispatch and live tracking.",
+    "prompt": "Let's design a food delivery app where customers order from restaurants and couriers deliver the food.",
+    "topics": [
+      "High-Level System Design",
+      "Microservices Architecture",
+      "Event-Driven Architecture",
+      "Scalability & Performance",
+      "Consistency & CAP"
+    ],
+    "companies": [
+      "doordash",
+      "uber",
+      "amazon",
+      "google"
+    ],
+    "functional": [
+      "Browse nearby restaurants and menus",
+      "Place and pay for an order",
+      "Restaurant accepts and prepares it",
+      "Assign a courier and track delivery live"
+    ],
+    "outOfScope": [
+      "Courier pay calculation",
+      "Promotions",
+      "Ratings"
+    ],
+    "scale": [
+      "10 million orders a day, heavy lunch and dinner peaks",
+      "500,000 couriers online at peak sending locations every 5 seconds"
+    ],
+    "nonFunctional": [
+      "Orders never lost or duplicated",
+      "Courier assigned within a minute",
+      "Tracking updates every few seconds"
+    ],
+    "components": [
+      "Restaurant and menu service with search",
+      "Order service with a state machine",
+      "Payment service",
+      "Dispatch service",
+      "Location service",
+      "Notifications"
+    ],
+    "deepDives": [
+      "Order lifecycle as a state machine and events between services",
+      "Courier dispatch: nearby couriers, batching orders, timeouts on offers",
+      "Location ingestion and geospatial lookup",
+      "Consistency between order, payment and dispatch: sagas, idempotency"
+    ],
+    "pitfalls": [
+      "One monolithic database transaction across all services",
+      "Storing every location ping in a relational database",
+      "No retries or idempotency on payment"
+    ]
+  },
+  {
+    "slug": "flash-sale",
+    "title": "Flash Sale Checkout",
+    "aliases": [
+      "flash sale system",
+      "limited stock sale",
+      "black friday sale",
+      "inventory reservation"
+    ],
+    "description": "Checkout for a flash sale where a small stock meets millions of buyers at once. Never overselling while absorbing an enormous spike.",
+    "prompt": "Let's design the checkout for a flash sale, where a limited stock of a product goes on sale at a set time and huge numbers of people try to buy it.",
+    "topics": [
+      "High-Level System Design",
+      "Scalability & Performance",
+      "Transactions & Isolation Levels",
+      "Messaging & Queues",
+      "Caching"
+    ],
+    "companies": [
+      "amazon",
+      "apple",
+      "google",
+      "microsoft"
+    ],
+    "functional": [
+      "Product goes on sale at a set time",
+      "Users add to cart and buy",
+      "Stop selling when stock runs out",
+      "One unit per customer"
+    ],
+    "outOfScope": [
+      "The general product catalog",
+      "Shipping"
+    ],
+    "scale": [
+      "10,000 units",
+      "5 million users hitting the page in the first minute"
+    ],
+    "nonFunctional": [
+      "Never oversell",
+      "Fair and responsive under load",
+      "Bots shouldn't win everything"
+    ],
+    "components": [
+      "CDN and static pages",
+      "Rate limiter and waiting room",
+      "Inventory counter in a fast store",
+      "Order queue",
+      "Order and payment services"
+    ],
+    "deepDives": [
+      "Decrementing stock atomically in memory (e.g. Redis) before creating orders; reconciling with the database",
+      "Absorbing the spike: static content on CDN, a waiting room, queuing orders",
+      "Reservation timeout if payment isn't completed",
+      "Limiting one per customer and blocking bots"
+    ],
+    "pitfalls": [
+      "Every request doing a database transaction on one stock row",
+      "Overselling under a race",
+      "No way to shed load"
+    ]
+  },
+  {
+    "slug": "digital-wallet",
+    "title": "Digital Wallet",
+    "aliases": [
+      "wallet",
+      "venmo",
+      "paytm",
+      "money transfer",
+      "peer to peer payments"
+    ],
+    "description": "A wallet where users hold a balance and send money to each other. Transfers across shards that never create or lose money, with a full audit trail.",
+    "prompt": "Let's design a digital wallet where users hold a balance and send money to each other.",
+    "topics": [
+      "High-Level System Design",
+      "Transactions & Isolation Levels",
+      "Event Sourcing & CQRS",
+      "Delivery Guarantees & Idempotency",
+      "Distributed Systems"
+    ],
+    "companies": [
+      "apple",
+      "google",
+      "amazon",
+      "uber"
+    ],
+    "functional": [
+      "Top up from a bank card",
+      "Send money to another user",
+      "See balance and transaction history"
+    ],
+    "outOfScope": [
+      "Card networks themselves",
+      "Fraud models",
+      "Multiple currencies"
+    ],
+    "scale": [
+      "50 million users",
+      "1 million transfers per second at peak"
+    ],
+    "nonFunctional": [
+      "Balances always correct; money never created or lost",
+      "Every transfer auditable",
+      "Highly available"
+    ],
+    "components": [
+      "Wallet API",
+      "Ledger",
+      "Balance store",
+      "Event log",
+      "Payment provider integration"
+    ],
+    "deepDives": [
+      "Transfers between accounts on different shards: two-phase commit, sagas, or event sourcing",
+      "Double-entry ledger and idempotent transfers",
+      "Reconstructing balances from events; snapshots",
+      "Throughput: sharding accounts"
+    ],
+    "pitfalls": [
+      "Updating two balances on different shards with no coordination",
+      "No idempotency",
+      "Balances without a ledger"
+    ]
+  },
+  {
+    "slug": "live-comments",
+    "title": "Live Comments on Streams",
+    "aliases": [
+      "live comments",
+      "live chat on streams",
+      "twitch chat",
+      "live streaming comments"
+    ],
+    "description": "Live comments on video streams, shown to every viewer in real time. Fanning comments out to millions of viewers of the biggest streams.",
+    "prompt": "Let's design live comments for live video streams: viewers post comments and everyone watching sees them in real time.",
+    "topics": [
+      "High-Level System Design",
+      "Event-Driven Architecture",
+      "Scalability & Performance",
+      "Distributed Systems",
+      "Messaging & Queues"
+    ],
+    "companies": [
+      "meta",
+      "google",
+      "amazon",
+      "microsoft"
+    ],
+    "functional": [
+      "Post a comment on a live stream",
+      "See new comments on the stream in real time",
+      "See recent comments when joining"
+    ],
+    "outOfScope": [
+      "Moderation models",
+      "Replies and reactions"
+    ],
+    "scale": [
+      "1 million concurrent streams",
+      "The biggest stream has 5 million viewers; most have under 100",
+      "100,000 comments per second overall"
+    ],
+    "nonFunctional": [
+      "Comments show for others within 2 seconds",
+      "Dropping some comments on huge streams is acceptable"
+    ],
+    "components": [
+      "Comment API",
+      "Comment store",
+      "Pub/sub by stream",
+      "Edge servers holding viewer connections (WebSocket or SSE)"
+    ],
+    "deepDives": [
+      "Fan-out to millions of viewers: pub/sub from comment service to edge servers subscribed per stream",
+      "Connection handling: which edge servers watch which streams",
+      "Sampling or rate limiting comments on huge streams",
+      "Fetching recent comments on join"
+    ],
+    "pitfalls": [
+      "Clients polling the database",
+      "Sending each comment directly to each viewer from one server"
+    ]
+  },
+  {
+    "slug": "distributed-lock",
+    "title": "Distributed Lock Service",
+    "aliases": [
+      "lock service",
+      "distributed locking",
+      "zookeeper",
+      "chubby"
+    ],
+    "description": "A service that lets processes on different machines take turns safely. Consensus, leases and fencing so two holders never act at once.",
+    "prompt": "Let's design a distributed lock service that processes on different machines use to make sure only one of them does something at a time.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Consistency & CAP",
+      "Resilience & Fault Tolerance"
+    ],
+    "companies": [
+      "google",
+      "amazon",
+      "microsoft",
+      "uber"
+    ],
+    "functional": [
+      "Acquire a named lock with a timeout",
+      "Release it",
+      "Locks expire if the holder dies"
+    ],
+    "outOfScope": [
+      "General-purpose storage"
+    ],
+    "scale": [
+      "Thousands of clients, tens of thousands of locks",
+      "Moderate request rate"
+    ],
+    "nonFunctional": [
+      "Safety: never two holders at once",
+      "Survives server failures"
+    ],
+    "components": [
+      "Lock servers replicated with a consensus protocol",
+      "Leases with expiry",
+      "Fencing tokens",
+      "Client library with heartbeats"
+    ],
+    "deepDives": [
+      "Consensus (Raft or Paxos) for a replicated lock state, versus a single Redis node",
+      "Leases, clock assumptions and why a paused client may still think it holds the lock",
+      "Fencing tokens so the protected resource rejects stale holders"
+    ],
+    "pitfalls": [
+      "One unreplicated node",
+      "No expiry, so a dead holder blocks forever",
+      "Relying on expiry alone without fencing"
+    ]
+  },
+  {
+    "slug": "object-storage",
+    "title": "Object Storage Service",
+    "aliases": [
+      "s3",
+      "blob storage",
+      "amazon s3",
+      "file store"
+    ],
+    "description": "Object storage where users keep files of any size by key, like S3. Extreme durability, metadata at scale and very large objects.",
+    "prompt": "Let's design an object storage service where users store and fetch files of any size by key.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Sharding & Replication",
+      "Resilience & Fault Tolerance",
+      "Scalability & Performance"
+    ],
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft",
+      "apple"
+    ],
+    "functional": [
+      "Create buckets",
+      "Put, get and delete objects by key",
+      "List objects by prefix",
+      "Versioning"
+    ],
+    "outOfScope": [
+      "Access policies beyond basic auth",
+      "Static website hosting"
+    ],
+    "scale": [
+      "100 PB of data",
+      "Objects from a few bytes to 5 TB",
+      "Billions of objects"
+    ],
+    "nonFunctional": [
+      "Extremely durable (eleven nines)",
+      "Highly available",
+      "Scales storage and throughput independently"
+    ],
+    "components": [
+      "API service",
+      "Metadata service (bucket, key, location)",
+      "Data nodes storing objects",
+      "Placement service",
+      "Background repair"
+    ],
+    "deepDives": [
+      "Separating metadata from data; metadata sharding",
+      "Durability: replication versus erasure coding, their cost and repair",
+      "Large objects: multipart upload",
+      "Small objects: packing into larger files"
+    ],
+    "pitfalls": [
+      "A single file system on one server",
+      "Replicas in the same rack",
+      "Listing by scanning everything"
+    ]
+  },
+  {
+    "slug": "feature-flags",
+    "title": "Feature Flag Service",
+    "aliases": [
+      "feature flag",
+      "feature toggles",
+      "launchdarkly",
+      "remote config"
+    ],
+    "description": "A service for turning features on and off for groups of users without deploying. Fast local evaluation, quick propagation and safe defaults.",
+    "prompt": "Let's design a feature flag service so teams can turn features on and off for groups of users without deploying.",
+    "topics": [
+      "High-Level System Design",
+      "Distributed Systems",
+      "Caching",
+      "API Design",
+      "Resilience & Fault Tolerance"
+    ],
+    "companies": [
+      "linkedin",
+      "uber",
+      "google",
+      "microsoft"
+    ],
+    "functional": [
+      "Create flags with rules: on, off, percentage rollout, specific users or segments",
+      "Services check a flag for a user",
+      "Changes take effect quickly",
+      "Audit log of changes"
+    ],
+    "outOfScope": [
+      "Experiment analysis",
+      "UI design details"
+    ],
+    "scale": [
+      "10,000 flags",
+      "5,000 services making 10 million flag checks per second"
+    ],
+    "nonFunctional": [
+      "Flag checks add microseconds, not a network call",
+      "Changes reach services within seconds",
+      "If the service is down, apps keep working"
+    ],
+    "components": [
+      "Admin API and UI",
+      "Flag store",
+      "SDK in each service evaluating rules locally",
+      "Streaming or polling updates to SDKs",
+      "Audit log"
+    ],
+    "deepDives": [
+      "Local evaluation in SDKs versus a remote call per check",
+      "Distributing changes: streaming versus polling, versioning",
+      "Consistent percentage rollouts by hashing the user ID",
+      "Defaults when the flag service is unreachable"
+    ],
+    "pitfalls": [
+      "A network call for every flag check",
+      "Random rollout so a user flips between on and off"
+    ]
+  },
+  {
+    "slug": "trending-topics",
+    "title": "Trending Topics",
+    "aliases": [
+      "trending hashtags",
+      "top k heavy hitters",
+      "heavy hitters",
+      "trending"
+    ],
+    "description": "The trending hashtags of a social network, worldwide and per country. Counting at huge volume over sliding windows, approximately but quickly.",
+    "prompt": "Let's design the trending topics feature for a social network, showing the hashtags people are talking about most right now.",
+    "topics": [
+      "High-Level System Design",
+      "Stream Processing",
+      "Caching",
+      "Scalability & Performance",
+      "Distributed Systems"
+    ],
+    "companies": [
+      "meta",
+      "google",
+      "linkedin",
+      "amazon"
+    ],
+    "functional": [
+      "Show the top 10 trending hashtags",
+      "Per country as well as worldwide",
+      "Updates every minute"
+    ],
+    "outOfScope": [
+      "Personalised trends",
+      "Spam filtering details"
+    ],
+    "scale": [
+      "500 million posts a day",
+      "About 6,000 per second on average, peaks of 50,000"
+    ],
+    "nonFunctional": [
+      "Trends updated within a minute or two",
+      "Approximate counts are fine"
+    ],
+    "components": [
+      "Post events in a queue",
+      "Stream processors counting per window",
+      "Top-k aggregation",
+      "Cache serving the results"
+    ],
+    "deepDives": [
+      "Counting at scale: approximate counting (count-min sketch) and heavy hitters",
+      "Sliding windows and decay so trends reflect what's happening now",
+      "Distributed top-k: local top-k per partition merged",
+      "Trending versus merely popular: comparing with a baseline"
+    ],
+    "pitfalls": [
+      "Counting in a database with a full sort every minute",
+      "Exact counts for every hashtag forever"
+    ]
+  },
+  {
+    "slug": "like-counter",
+    "title": "Like Counter at Scale",
+    "aliases": [
+      "like button",
+      "likes counter",
+      "reaction counts",
+      "view counter"
+    ],
+    "description": "The like button and like count on posts. Keeping counts fast and correct when a viral post gets thousands of likes per second.",
+    "prompt": "Let's design the like button for posts: users like and unlike, and everyone sees the like count.",
+    "topics": [
+      "High-Level System Design",
+      "Scalability & Performance",
+      "Caching",
+      "Consistency & CAP",
+      "Sharding & Replication"
+    ],
+    "companies": [
+      "meta",
+      "google",
+      "amazon",
+      "linkedin"
+    ],
+    "functional": [
+      "Like and unlike a post",
+      "Show the like count",
+      "Show whether you have liked it"
+    ],
+    "outOfScope": [
+      "Who-liked-this lists beyond the first page",
+      "Notifications"
+    ],
+    "scale": [
+      "1 billion daily active users",
+      "Viral posts get 100,000 likes per second"
+    ],
+    "nonFunctional": [
+      "Counts may lag by seconds",
+      "A user's like counted at most once"
+    ],
+    "components": [
+      "Like service",
+      "Likes store (user, post)",
+      "Counter store",
+      "Cache",
+      "Async aggregation"
+    ],
+    "deepDives": [
+      "Hot counters: sharded counters, buffering and batching increments",
+      "Idempotency: one like per user via a (user, post) key",
+      "Reading counts from cache; reconciling with the likes table"
+    ],
+    "pitfalls": [
+      "One counter row updated by every like on a viral post",
+      "Allowing double likes on retry"
+    ]
+  },
+  {
+    "slug": "webhook-delivery",
+    "title": "Webhook Delivery Service",
+    "aliases": [
+      "webhooks",
+      "webhook service",
+      "callbacks"
+    ],
+    "description": "A service that notifies customers' URLs when events happen in a platform. Reliable delivery, retries and isolating slow or broken endpoints.",
+    "prompt": "Let's design a service that delivers webhooks: when something happens in our platform, we notify customers' URLs.",
+    "topics": [
+      "High-Level System Design",
+      "Delivery Guarantees & Idempotency",
+      "Messaging & Queues",
+      "Resilience & Fault Tolerance",
+      "Event-Driven Architecture"
+    ],
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft",
+      "salesforce"
+    ],
+    "functional": [
+      "Customers register endpoints for event types",
+      "Deliver each event to subscribed endpoints by HTTP POST",
+      "Retry on failure",
+      "Customers see delivery history and can replay"
+    ],
+    "outOfScope": [
+      "Building the events themselves"
+    ],
+    "scale": [
+      "50,000 customers",
+      "10,000 events per second"
+    ],
+    "nonFunctional": [
+      "At least once delivery",
+      "A slow or broken endpoint must not delay others",
+      "Signed so customers can verify"
+    ],
+    "components": [
+      "Event intake",
+      "Subscription store",
+      "Delivery queue",
+      "Delivery workers",
+      "Retry scheduler",
+      "Delivery log"
+    ],
+    "deepDives": [
+      "Isolating slow endpoints: per-customer queues or concurrency limits",
+      "Retries with exponential backoff and jitter; disabling endpoints that keep failing",
+      "Idempotency and ordering: event IDs, why ordering is hard",
+      "Signing payloads"
+    ],
+    "pitfalls": [
+      "One shared queue where a slow customer blocks everyone",
+      "Retrying immediately in a tight loop",
+      "No signatures"
+    ]
+  },
+  {
+    "slug": "api-gateway",
+    "title": "API Gateway",
+    "aliases": [
+      "gateway",
+      "edge service",
+      "api management"
+    ],
+    "description": "A gateway in front of all backend services: routing, authentication, rate limiting and metrics. Stateless scaling and resilience.",
+    "prompt": "Let's design an API gateway that sits in front of all our backend services.",
+    "topics": [
+      "High-Level System Design",
+      "Microservices Architecture",
+      "Rate Limiting & Load Balancing",
+      "API Design",
+      "Resilience & Fault Tolerance"
+    ],
+    "companies": [
+      "amazon",
+      "microsoft",
+      "google",
+      "uber"
+    ],
+    "functional": [
+      "Route requests to the right backend service",
+      "Authenticate requests",
+      "Rate limit per client",
+      "Collect metrics and logs per request"
+    ],
+    "outOfScope": [
+      "Being the identity provider",
+      "Service mesh between internal services"
+    ],
+    "scale": [
+      "200 backend services",
+      "500,000 requests per second"
+    ],
+    "nonFunctional": [
+      "Adds only a few ms",
+      "No single point of failure",
+      "Config changes without restarts"
+    ],
+    "components": [
+      "Load balancers",
+      "Gateway nodes (stateless)",
+      "Routing config store",
+      "Auth service and token validation",
+      "Rate limiter store",
+      "Observability pipeline"
+    ],
+    "deepDives": [
+      "Stateless gateway nodes and horizontal scaling",
+      "Auth: validating tokens locally (JWT) versus calling an auth service",
+      "Resilience: timeouts, retries, circuit breakers",
+      "Dynamic routing config"
+    ],
+    "pitfalls": [
+      "A stateful gateway that can't scale out",
+      "Calling the auth service for every request without caching"
+    ]
+  },
+  {
+    "slug": "content-delivery-network",
+    "title": "Content Delivery Network",
+    "aliases": [
+      "cdn",
+      "edge caching",
+      "akamai",
+      "cloudfront"
+    ],
+    "description": "A CDN serving websites' static content from servers close to users. Routing to the nearest edge, cache hierarchies and purging.",
+    "prompt": "Let's design a content delivery network that serves websites' images, scripts and videos from servers close to users.",
+    "topics": [
+      "High-Level System Design",
+      "Caching",
+      "Distributed Systems",
+      "Rate Limiting & Load Balancing",
+      "Scalability & Performance"
+    ],
+    "companies": [
+      "amazon",
+      "google",
+      "microsoft",
+      "apple"
+    ],
+    "functional": [
+      "Serve cached copies of customers' static content from edge locations",
+      "Fetch from the customer's origin on a miss",
+      "Purge content on request"
+    ],
+    "outOfScope": [
+      "Dynamic edge compute",
+      "DDoS scrubbing details"
+    ],
+    "scale": [
+      "200 edge locations worldwide",
+      "Tens of Tbps at peak"
+    ],
+    "nonFunctional": [
+      "Low latency for users everywhere",
+      "Shield origins from load",
+      "Purges take effect within seconds"
+    ],
+    "components": [
+      "DNS-based or anycast routing to the nearest edge",
+      "Edge cache servers",
+      "Mid-tier / regional caches",
+      "Origin",
+      "Control plane for config and purge"
+    ],
+    "deepDives": [
+      "Routing users to a nearby healthy edge: GeoDNS versus anycast",
+      "Cache hierarchy and request collapsing to protect the origin",
+      "Cache keys, TTLs and purge propagation",
+      "Choosing what to cache at each edge with limited disk"
+    ],
+    "pitfalls": [
+      "Every miss going straight to the origin",
+      "No purge mechanism"
+    ]
+  },
+  {
+    "slug": "centralized-logging",
+    "title": "Centralised Logging",
+    "aliases": [
+      "logging system",
+      "log aggregation",
+      "elk",
+      "log search",
+      "splunk"
+    ],
+    "description": "A logging system that collects logs from every service so engineers can search them. Buffering, indexing at volume and storage cost.",
+    "prompt": "Let's design a centralised logging system that collects logs from all our services so engineers can search them.",
+    "topics": [
+      "High-Level System Design",
+      "Observability (Logs, Metrics, Tracing)",
+      "Elasticsearch",
+      "Stream Processing",
+      "Scalability & Performance"
+    ],
+    "companies": [
+      "amazon",
+      "microsoft",
+      "google",
+      "uber"
+    ],
+    "functional": [
+      "Collect logs from every service",
+      "Search logs by time, service and text",
+      "Keep logs for 30 days, longer in cheap storage"
+    ],
+    "outOfScope": [
+      "Metrics and tracing",
+      "Log-based alerting"
+    ],
+    "scale": [
+      "10,000 servers producing 5 TB of logs a day"
+    ],
+    "nonFunctional": [
+      "Logs searchable within a minute",
+      "Logging must never slow down the services",
+      "Some loss during outages is acceptable but should be rare"
+    ],
+    "components": [
+      "Agents on each host",
+      "Message queue as a buffer",
+      "Indexing pipeline",
+      "Search index (inverted index)",
+      "Cold storage in object storage"
+    ],
+    "deepDives": [
+      "Buffering with a queue so spikes don't overwhelm indexing",
+      "Indexing: inverted index, time-based indexes, retention by dropping old indexes",
+      "Cost: hot and cold tiers, what to index",
+      "Structured logs and sampling noisy services"
+    ],
+    "pitfalls": [
+      "Services writing logs synchronously to a remote store",
+      "One giant index forever"
+    ]
+  }
+]

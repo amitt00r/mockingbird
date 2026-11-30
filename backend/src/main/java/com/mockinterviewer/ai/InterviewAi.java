@@ -2,14 +2,20 @@ package com.mockinterviewer.ai;
 
 import com.mockinterviewer.ai.AiProvider.Content;
 import com.mockinterviewer.ai.AiProvider.Effort;
+import com.mockinterviewer.ai.AiOutputs.ProblemLanguage;
+import com.mockinterviewer.ai.AiOutputs.CodingProblem;
 import com.mockinterviewer.ai.AiOutputs.FinalEvaluation;
 import com.mockinterviewer.ai.AiOutputs.InterviewPlan;
 import com.mockinterviewer.ai.AiOutputs.PanelAssignment;
 import com.mockinterviewer.ai.AiOutputs.PlannedQuestion;
+import com.mockinterviewer.ai.AiOutputs.ProblemSet;
+import com.mockinterviewer.ai.AiOutputs.ProblemTestSet;
+import com.mockinterviewer.ai.AiOutputs.ProblemTests;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.TurnDecision;
 import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.config.AiProperties;
+import com.mockinterviewer.interview.DesignPhase;
 import com.mockinterviewer.interview.Interview;
 import com.mockinterviewer.interview.InterviewQuestion;
 import com.mockinterviewer.interview.InterviewTurn;
@@ -39,6 +45,10 @@ public class InterviewAi {
      * One slot in the interview plan: who asks it and, when the round has focus topics, the topic it must cover
      * (null for the introduction and for slots the AI chooses the area of).
      */
+    /** Where a system design problem stands when the candidate answers: its phase and how long it has run. */
+    public record PhaseStatus(DesignPhase phase, long secondsInPhase) {
+    }
+
     public record PlanSlot(Interviewer askedBy, String topic) {
     }
 
@@ -63,7 +73,7 @@ public class InterviewAi {
     public List<PlannedQuestion> planInterview(Interview interview, List<PlanSlot> slots) {
         InterviewPlan plan = call(InterviewPlan.class, Effort.FINAL, interview,
                 InterviewPrompts.planTask(slots, interview.getMode(),
-                        interview.hasIntroduction() ? randomIntroductionAngle() : null, interview.isCodingRound()));
+                        interview.hasIntroduction() ? randomIntroductionAngle() : null));
         List<PlannedQuestion> questions = plan.questions() == null ? List.of() : plan.questions();
         if (questions.size() < slots.size()
                 || questions.stream().limit(slots.size()).anyMatch(q -> q.question() == null || q.question().isBlank())) {
@@ -72,11 +82,89 @@ public class InterviewAi {
         return questions.subList(0, slots.size());
     }
 
+    /** A catalog problem to write up: its classic title, difficulty, concepts (labels) and kind (FUNCTION/DESIGN). */
+    public record CatalogRequest(String title, String difficulty, List<String> concepts, String kind) {
+    }
+
+    /**
+     * Writes up catalog problems in one lean call: no resume, setup or transcript, since the result is stored and
+     * reused by every interview. Returns one problem per request, in order, titled as requested, or throws.
+     */
+    public List<CodingProblem> writeCatalogProblems(List<CatalogRequest> requests) {
+        ProblemSet set = provider.structured(ProblemSet.class, Effort.FINAL, InterviewPrompts.CATALOG_SYSTEM,
+                List.of(new AiProvider.Text(InterviewPrompts.catalogProblemsTask(requests))),
+                "ProblemSet for the problem catalog (" + requests.size() + ")");
+        List<CodingProblem> problems = set == null || set.problems() == null ? List.of() : set.problems();
+        if (incomplete(problems, requests.size())) {
+            throw new AiResponseException("The AI returned incomplete problems. Please try again.");
+        }
+        List<CodingProblem> titled = new ArrayList<>();
+        for (int i = 0; i < requests.size(); i++) {
+            CodingProblem p = problems.get(i);
+            titled.add(new CodingProblem(p.topic(), requests.get(i).title(), p.spokenPrompt(), p.statement(),
+                    p.examples(), p.constraints(), p.signature(), p.language() == null ? ProblemLanguage.JAVA : p.language(),
+                    p.tests(), p.compare(), p.referenceSolution()));
+        }
+        return titled;
+    }
+
+    private static boolean incomplete(List<CodingProblem> problems, int count) {
+        return problems.size() < count || problems.stream().limit(count).anyMatch(p -> blank(p.spokenPrompt())
+                || blank(p.statement()) || p.signature() == null || p.signature().methods() == null
+                || p.signature().methods().isEmpty());
+    }
+
+    /**
+     * Writes up coding problems that an older round posed only as spoken text, keeping each problem as it was.
+     * Returns exactly one problem per question, in order, or throws.
+     */
+    public List<CodingProblem> describeProblems(Interview interview, List<InterviewQuestion> questions) {
+        ProblemSet set = call(ProblemSet.class, Effort.FINAL, interview, InterviewPrompts.describeProblemsTask(questions));
+        List<CodingProblem> problems = set.problems() == null ? List.of() : set.problems();
+        if (problems.size() < questions.size() || problems.stream().limit(questions.size()).anyMatch(p ->
+                blank(p.statement()) || blank(p.spokenPrompt()) || p.signature() == null
+                        || p.signature().methods() == null || p.signature().methods().isEmpty())) {
+            throw new AiResponseException("The AI returned incomplete problems. Please try again.");
+        }
+        return problems.subList(0, questions.size());
+    }
+
+    /** Tests and a reference solution for problems written before problems had them, one per question, in order. */
+    public List<ProblemTests> writeTests(Interview interview, List<InterviewQuestion> questions) {
+        ProblemTestSet set = call(ProblemTestSet.class, Effort.FINAL, interview, InterviewPrompts.writeTestsTask(questions));
+        List<ProblemTests> tests = set.problems() == null ? List.of() : set.problems();
+        if (tests.size() < questions.size() || tests.stream().limit(questions.size())
+                .anyMatch(t -> t.tests() == null || t.tests().isEmpty())) {
+            throw new AiResponseException("The AI returned incomplete tests. Please try again.");
+        }
+        return tests.subList(0, questions.size());
+    }
+
+    private static boolean blank(String s) {
+        return s == null || s.isBlank();
+    }
+
     /** Scores the latest answer and decides whether to probe it with a follow-up or move to the next planned question. */
     public TurnDecision nextTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
             boolean morePlanned) {
-        return call(TurnDecision.class, Effort.TURN, interview,
-                InterviewPrompts.turnTask(followUpSpeaker, followUpAllowed, morePlanned, interview.isCodingRound()));
+        return nextTurn(interview, followUpSpeaker, followUpAllowed, morePlanned, false);
+    }
+
+    /**
+     * As above; {@code canCheckCode} offers the interviewer to run the candidate's latest code on inputs of its own
+     * ({@link TurnDecision#checkInputs}) before deciding, when it suspects a bug.
+     */
+    public TurnDecision nextTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
+            boolean morePlanned, boolean canCheckCode) {
+        return call(TurnDecision.class, Effort.TURN, interview, InterviewPrompts.turnTask(followUpSpeaker,
+                followUpAllowed, morePlanned, interview.getRoundType(), canCheckCode));
+    }
+
+    /** A system design turn: as above, told the problem's phase and how long it has run. */
+    public TurnDecision nextDesignTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
+            boolean morePlanned, PhaseStatus phase) {
+        return call(TurnDecision.class, Effort.TURN, interview, InterviewPrompts.turnTask(followUpSpeaker,
+                followUpAllowed, morePlanned, interview.getRoundType(), false, phase));
     }
 
     public FinalEvaluation finalEvaluation(Interview interview) {
@@ -89,7 +177,7 @@ public class InterviewAi {
      */
     public StudyGuide studyGuide(Interview interview, InterviewQuestion question, String outcome) {
         return studyGuideCall(interview, InterviewPrompts.studyGuideTask(
-                question.getPosition(), question.getTopic(), question.getText(), outcome));
+                question.getPosition(), question.getTopic(), InterviewPrompts.questionText(question), outcome));
     }
 
     /**

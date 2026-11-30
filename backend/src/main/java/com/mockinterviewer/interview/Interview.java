@@ -6,6 +6,7 @@ import jakarta.persistence.Basic;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -37,17 +38,17 @@ public class Interview {
     public static final int DEFAULT_ANSWER_PAUSE_SECONDS = 10;
     public static final int MIN_ANSWER_PAUSE_SECONDS = 3;
     public static final int MAX_ANSWER_PAUSE_SECONDS = 60;
-    /** Main questions (introduction excluded) a standard round may be set up with. */
-    public static final int MIN_QUESTIONS = 1;
-    public static final int MAX_QUESTIONS = 10;
+    /** Main questions (introduction excluded) a standard round may be set up with; see {@link RoundType}. */
+    public static final int MIN_QUESTIONS = RoundType.STANDARD.format().minQuestions();
+    public static final int MAX_QUESTIONS = RoundType.STANDARD.format().maxQuestions();
     /** Problems in a coding (DSA) round: 2 by default, as in most real ones. */
-    public static final int DEFAULT_CODING_PROBLEMS = 2;
-    public static final int MAX_CODING_PROBLEMS = 2;
+    public static final int DEFAULT_CODING_PROBLEMS = RoundType.CODING.format().defaultQuestions();
+    public static final int MAX_CODING_PROBLEMS = RoundType.CODING.format().maxQuestions();
     /**
      * A coding problem gets as many follow-ups as the AI judges it needs (clarifications, hints, edge cases,
      * complexity, a faster version); this only stops a runaway discussion.
      */
-    public static final int CODING_FOLLOW_UP_LIMIT = 12;
+    public static final int CODING_FOLLOW_UP_LIMIT = RoundType.CODING.format().followUpCap();
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -161,6 +162,11 @@ public class Interview {
     @Column(columnDefinition = "TEXT")
     private String improvements;
 
+    /** System design rounds: the evaluation by phase and the red flags; null for other rounds and until scored. */
+    @Convert(converter = DesignReviewConverter.class)
+    @Column(columnDefinition = "TEXT")
+    private DesignReview designReview;
+
     private Instant startedAt = Instant.now();
 
     private Instant completedAt;
@@ -201,9 +207,14 @@ public class Interview {
         copy.attempt = attempt;
         copy.answerPauseSeconds = original.getAnswerPauseSeconds();
         copy.roundType = original.getRoundType();
-        copy.introduction = original.hasIntroduction();
-        original.getPlan().forEach(q -> copy.plan(q.getAskedBy(), q.getTopic(), q.getText(),
-                q.isWhiteboard(), q.getCodeLanguage()));
+        // Reattempts go straight into the questions: the introduction is not asked again.
+        boolean dropIntro = original.hasIntroduction() && original.getPlan().size() > 1;
+        copy.introduction = original.hasIntroduction() && !dropIntro;
+        original.getPlan().stream().skip(dropIntro ? 1 : 0).forEach(q -> copy.plan(q.getAskedBy(), q.getTopic(),
+                // A structured problem is posed by its spoken prompt (older rounds' text read the whole problem out).
+                q.getProblem() != null && q.getProblem().spokenPrompt() != null ? q.getProblem().spokenPrompt() : q.getText(),
+                q.isWhiteboard(), q.getCodeLanguage()).attachProblem(q.getProblem()).linkCatalog(q.getCatalogProblemId())
+                .attachDesign(q.getDesign()));
         return copy;
     }
 
@@ -257,8 +268,19 @@ public class Interview {
 
     /** Asks a planned question (a main turn). */
     public InterviewTurn ask(InterviewQuestion question) {
-        return addTurn(question, question.getAskedBy(), question.getText(), false, question.isWhiteboard(),
-                question.getCodeLanguage());
+        InterviewTurn turn = addTurn(question, question.getAskedBy(), question.getText(), false,
+                question.isWhiteboard(), question.getCodeLanguage());
+        if (question.getDesign() != null) {
+            turn.setPhase(DesignPhase.SCOPE);
+        }
+        return turn;
+    }
+
+    /** A system design follow-up, asked in {@code phase} of the problem being discussed. */
+    public InterviewTurn askDesignFollowUp(Interviewer askedBy, String text, boolean whiteboard, DesignPhase phase) {
+        InterviewTurn turn = askFollowUp(askedBy, text, whiteboard, null);
+        turn.setPhase(phase);
+        return turn;
     }
 
     /** Asks a follow-up on the planned question currently being discussed. */
@@ -351,6 +373,25 @@ public class Interview {
         return turns.stream().anyMatch(InterviewTurn::isAnswered);
     }
 
+    /** The plan's main questions: every planned question after the introduction. */
+    public List<InterviewQuestion> mainPlan() {
+        return hasIntroduction() && !plan.isEmpty() ? plan.subList(1, plan.size()) : plan;
+    }
+
+    /**
+     * The interview's total (0-100) from the main questions' overall scores: their average, with skipped and
+     * unreached questions counting as 0. The introduction is scored but left out of the total.
+     */
+    public int scoreFromQuestions() {
+        List<InterviewQuestion> main = mainPlan();
+        if (main.isEmpty()) {
+            return 0;
+        }
+        int sum = main.stream().map(InterviewQuestion::getOverallScore).filter(Objects::nonNull)
+                .mapToInt(Integer::intValue).sum();
+        return (int) Math.round(sum * 10.0 / main.size());
+    }
+
     public void complete(int overallScore, String summary, List<String> strengths, List<String> improvements) {
         this.status = InterviewStatus.COMPLETED;
         this.overallScore = overallScore;
@@ -383,13 +424,14 @@ public class Interview {
     public List<String> getFocusTopics() { return focusTopics; }
     public RoundType getRoundType() { return roundType == null ? RoundType.STANDARD : roundType; }
     public boolean isCodingRound() { return getRoundType() == RoundType.CODING; }
+    public RoundType.RoundFormat format() { return getRoundType().format(); }
     public boolean hasIntroduction() { return introduction == null || introduction; }
     /**
-     * Follow-ups allowed per main question: the configured maximum, except in a coding round, where the AI decides
-     * and only {@link #CODING_FOLLOW_UP_LIMIT} applies.
+     * Follow-ups allowed per main question: the configured maximum, except in a round type whose follow-ups are
+     * open-ended (coding), where the AI decides and only the type's cap applies.
      */
     public int maxFollowUps(int configured) {
-        return isCodingRound() ? Math.max(configured, CODING_FOLLOW_UP_LIMIT) : configured;
+        return format().maxFollowUps(configured);
     }
     public InterviewMode getMode() { return mode; }
     public InterviewStatus getStatus() { return status; }
@@ -403,6 +445,10 @@ public class Interview {
     public String getSummary() { return summary; }
     public String getStrengths() { return strengths; }
     public String getImprovements() { return improvements; }
+    public DesignReview getDesignReview() { return designReview; }
+    public void recordDesignReview(DesignReview review) {
+        this.designReview = review == null || review.isEmpty() ? null : review;
+    }
     public Instant getStartedAt() { return startedAt; }
     public Instant getCompletedAt() { return completedAt; }
     public Interview getRetakeOf() { return retakeOf; }

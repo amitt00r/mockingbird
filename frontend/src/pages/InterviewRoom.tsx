@@ -1,5 +1,5 @@
-import { ActionIcon, Alert, Anchor, Avatar, Badge, Button, Center, Group, Image, Kbd, Loader, Modal, Paper, Stack, Switch, Text, Textarea, ThemeIcon, Title, Tooltip } from '@mantine/core';
-import { IconChalkboard, IconClock, IconCode, IconMessages, IconHourglassHigh, IconMicrophone, IconMicrophoneOff, IconPhoneOff, IconPlayerSkipForward, IconSend, IconVideo, IconVideoOff, IconVolume, IconVolumeOff } from '@tabler/icons-react';
+import { ActionIcon, Alert, Anchor, Avatar, Badge, Button, Center, Group, Image, Indicator, Kbd, Loader, Modal, Paper, Stack, Switch, Text, Textarea, ThemeIcon, Title, Tooltip } from '@mantine/core';
+import { IconChalkboard, IconClock, IconCode, IconMessages, IconHourglassHigh, IconLayoutSidebarRightCollapse, IconLayoutSidebarRightExpand, IconMicrophone, IconMicrophoneOff, IconPhoneOff, IconPlayerSkipForward, IconSend, IconVideo, IconVideoOff, IconVolume, IconVolumeOff } from '@tabler/icons-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { api, modeLabel } from '../api';
 import { avatarFor } from '../avatar';
@@ -10,14 +10,23 @@ import { SilenceCountdown } from '../components/SilenceCountdown';
 import { useSilenceSubmit } from '../useSilenceSubmit';
 import { CandidateTile, InterviewerTile, type TileState } from '../components/Tiles';
 import { useCamera } from '../components/useCamera';
+import DeviceCheck from '../components/DeviceCheck';
 import { cancelListening, checkSpeech, listen, ListenCancelled, speak, stopSpeaking, type Listener } from '../speech';
 import type { InterviewDetail, InterviewerRef } from '../types';
 import { voiceFor } from '../voices';
 import { setHeaderHidden } from '../chrome';
 import { clearDrafts, isEmpty, loadDraft, parseScene, saveDraft, sceneVersion, snapshot, type Scene } from '../whiteboard';
-import { clearCodeDrafts, convertComments, isCodeDirty, languageLabel, lastLanguage, loadCodeDraft, MAX_SOURCE_CHARS, questionComment, rememberLanguage, saveCodeDraft, starterSource, type CodeBuffer } from '../codepad';
+import { clearCodeDrafts, convertComments, isCodeDirty, languageLabel, lastLanguage, loadCodeDraft, MAX_SOURCE_CHARS, problemStarter, questionComment, rememberLanguage, saveCodeDraft, starterSelection, starterSource, type CodeBuffer } from '../codepad';
+import CodeConsole from '../components/CodeConsole';
+import CodeSplit from '../components/CodeSplit';
+import ProblemPanel from '../components/ProblemPanel';
+import PhaseStepper from '../components/PhaseStepper';
+import { useAsync } from '../useAsync';
 import { CodeBlock } from '../components/CodeBlock';
-import type { CodeLanguage } from '../types';
+import { TestOutcome } from '../components/TestOutcome';
+import { CodeChecks } from '../components/CodeChecks';
+import type { CodeLanguage, RunResult } from '../types';
+import { notifyError } from '../feedback';
 
 // Excalidraw is a large bundle: load it the first time the whiteboard opens. Likewise the code editor.
 const Whiteboard = lazy(() => import('../components/Whiteboard'));
@@ -66,6 +75,11 @@ export default function InterviewRoom({ interview, onUpdate }: {
   const [workspace, setWorkspace] = useState<Workspace>('none');
   /** The person clicked to fill the stage (an interviewer's id, or the candidate), the others in a strip on top. */
   const [spotlight, setSpotlight] = useState<number | 'you' | null>(null);
+  // With the board or code open, the chat can shrink to a thin strip so the workspace gets the width;
+  // `chatSeen` is how many questions had been asked when it was collapsed, to flag new ones.
+  const [chatCollapsed, setChatCollapsed] = useState(false);
+  const [chatSeen, setChatSeen] = useState(0);
+  const collapsed = chatCollapsed && workspace !== 'none';
   const boardOpen = workspace === 'board';
   const codeOpen = workspace === 'code';
   // The room gets the whole window: the app header is hidden while in it (restored on leaving).
@@ -99,18 +113,36 @@ export default function InterviewRoom({ interview, onUpdate }: {
     codeDraftTimer.current = window.setTimeout(() => saveCodeDraft(interview.id, key, buffer), 400);
   };
   const codeDirty = isCodeDirty(code);
+  // The Run button's last result, for this question only.
+  const [run, setRun] = useState<{ turnId: number; result: RunResult } | null>(null);
+  const [running, setRunning] = useState(false);
 
   // "Question 2 · SQL: signup-to-purchase conversion · Dana Reyes": the title of the comment at the top of the code.
   const questionPosition = interview.turns.slice(0, mainIndex + 1).filter((t) => !t.followUp).length;
-  const questionTitle = [`Question ${questionPosition}`, interview.questions[questionPosition - 1]?.topic,
+  // Coding rounds: the problem shown beside the editor; the code then starts with its class and methods.
+  const currentProblem = interview.questions[questionPosition - 1]?.problem ?? null;
+  const questionTitle = [`Question ${questionPosition}`,
+    currentProblem?.title || interview.questions[questionPosition - 1]?.design?.title
+      || interview.questions[questionPosition - 1]?.topic,
     questionTurns[0]?.askedBy.name].filter(Boolean).join(' · ');
 
-  // Comments follow the language, so the question stays a valid comment after switching.
-  const changeLanguage = (buffer: CodeBuffer, language: CodeLanguage): CodeBuffer => ({
-    language,
-    source: convertComments(buffer.source, buffer.language, language),
-    submittedSource: convertComments(buffer.submittedSource, buffer.language, language),
-  });
+  // Comments follow the language, so the question stays a valid comment after switching. An untouched problem
+  // starter is written out again in the new language.
+  const changeLanguage = (buffer: CodeBuffer, language: CodeLanguage): CodeBuffer => {
+    if (currentProblem && buffer.source === buffer.submittedSource) {
+      const old = problemStarter(buffer.language, questionTitle, currentProblem);
+      if (buffer.source.endsWith(old)) {
+        const source = convertComments(buffer.source.slice(0, buffer.source.length - old.length), buffer.language, language)
+          + problemStarter(language, questionTitle, currentProblem);
+        return { language, source, submittedSource: source };
+      }
+    }
+    return {
+      language,
+      source: convertComments(buffer.source, buffer.language, language),
+      submittedSource: convertComments(buffer.submittedSource, buffer.language, language),
+    };
+  };
 
   const markBoardDirty = (dirty: boolean) => {
     boardDirtyRef.current = dirty;
@@ -142,7 +174,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [interview.turns.length, busy, partial]);
+  }, [interview.turns.length, busy, partial, collapsed]);
 
   // Hands-free: after the chosen pause, submit what was said (nothing said, nothing sent).
   // Never while the whiteboard or code editor is open: drawing and coding take thought and silence, so the
@@ -192,7 +224,8 @@ export default function InterviewRoom({ interview, onUpdate }: {
     const last = questionTurns.findLast((t) => t.code)?.code;
     const language = questionTurns.findLast((t) => t.codeRequested)?.codeRequested ?? lastLanguage();
     // A fresh buffer starts with the question as a comment; it counts as unchanged until the candidate edits.
-    const starter = starterSource(language, questionTitle, questionTurns[0].question);
+    const starter = currentProblem ? problemStarter(language, questionTitle, currentProblem)
+      : starterSource(language, questionTitle, questionTurns[0].question);
     setCode(draft ?? (last ? { ...last, submittedSource: last.source }
       : { language, source: starter, submittedSource: starter }), false);
   }, [interview.id, questionTurnId]);
@@ -359,6 +392,27 @@ export default function InterviewRoom({ interview, onUpdate }: {
     setVoiceOn(!voiceOn);
   };
 
+  /** Runs the editor's code against the current problem's examples; the interviewer doesn't see it. */
+  const runCode = async () => {
+    const buffer = codeRef.current;
+    const question = interview.questions[questionPosition - 1];
+    if (running || !buffer || !question?.problem || questionTurnId === null || buffer.language === 'SQL') return;
+    if (buffer.source.length > MAX_SOURCE_CHARS) {
+      setError(`Your code is too long to run (at most ${MAX_SOURCE_CHARS.toLocaleString()} characters).`);
+      return;
+    }
+    setRunning(true);
+    try {
+      const result = await api.interviews.runTests(interview.id, question.id,
+        { language: buffer.language, source: buffer.source });
+      setRun({ turnId: questionTurnId, result });
+    } catch (e) {
+      notifyError(e, 'Could not run your code');
+    } finally {
+      setRunning(false);
+    }
+  };
+
   const submit = async () => {
     if (busy) return;
     await stopListening();
@@ -452,6 +506,10 @@ export default function InterviewRoom({ interview, onUpdate }: {
   };
 
   const spotlitInterviewer = interview.interviewers.find((i) => i.id === spotlight);
+  // System design: the steps each problem goes through, from the round's format.
+  const { data: roundTypes } = useAsync(api.roundTypes.list);
+  const phases = roundTypes?.find((t) => t.type === interview.roundType)?.phases ?? [];
+  const showPhases = joined && phases.length > 0 && questionTurns[0]?.phase != null;
   // Progress through the plan: the question being discussed (a follow-up belongs to it too).
   const current = interview.questions.find((q) => q.status === 'CURRENT')
     ?? interview.questions.filter((q) => q.status !== 'NOT_ATTEMPTED').at(-1);
@@ -469,7 +527,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
   );
 
   return (
-    <div className={workspace !== 'none' ? 'room workspace-mode' : 'room'}>
+    <div className={['room', workspace !== 'none' && 'workspace-mode', collapsed && 'chat-collapsed'].filter(Boolean).join(' ')}>
       {/* Same columns as the body: title and Skip over the people, timers over the chat. */}
       <div className="room-header">
         <Group justify="space-between" wrap="nowrap" gap="sm">
@@ -479,7 +537,10 @@ export default function InterviewRoom({ interview, onUpdate }: {
             <Text size="sm" lineClamp={1}>
               {current && (
                 <Text span fw={600} c="var(--mantine-primary-color-filled)">
-                  Question {current.position} of {interview.questions.length}{current.topic && ` · ${current.topic}`}
+                  Question {current.position} of {interview.questions.length}
+                  {/* A coding problem's topic names its technique, and a design round's is its focus: show the title. */}
+                  {(current.problem?.title || current.design?.title || current.topic)
+                    && ` · ${current.problem?.title || current.design?.title || current.topic}`}
                 </Text>
               )}
               <Text span c="dimmed">
@@ -489,6 +550,9 @@ export default function InterviewRoom({ interview, onUpdate }: {
                 {interview.attempt > 1 && ` · Attempt ${interview.attempt}`}
               </Text>
             </Text>
+            {showPhases && (
+              <PhaseStepper phases={phases} turns={questionTurns} frozen={frozenSeconds !== null || !pending} />
+            )}
           </div>
           <Group gap="sm" wrap="nowrap">
             {speech && !speech.enabled && (
@@ -520,10 +584,26 @@ export default function InterviewRoom({ interview, onUpdate }: {
                   <Suspense fallback={<Center h="100%"><Loader /></Center>}>
                     {boardOpen && (board ? <Whiteboard key={board.key} initial={board.initial} onChange={onBoardChange} />
                       : <Center h="100%"><Loader /></Center>)}
-                    {codeOpen && code && (
-                      <CodeEditor key={questionTurnId ?? 0} language={code.language} source={code.source}
-                        onLanguageChange={onLanguageChange} onSourceChange={onCodeChange} onSubmit={() => { void submit(); }} />
-                    )}
+                    {codeOpen && code && (() => {
+                      const editor = (
+                        <CodeEditor key={questionTurnId ?? 0} language={code.language} source={code.source}
+                          initialSelection={code.source === code.submittedSource ? starterSelection(code.source, code.language) : null}
+                          onLanguageChange={onLanguageChange} onSourceChange={onCodeChange} onSubmit={() => { void submit(); }}
+                          onRun={currentProblem ? () => { void runCode(); } : undefined} />
+                      );
+                      // Coding rounds: the problem on the left, the code with its test console on the right.
+                      return currentProblem ? (
+                        <CodeSplit left={<ProblemPanel problem={currentProblem} heading={`Question ${questionPosition} · ${questionTurns[0]?.askedBy.name ?? ''}`} />}
+                          right={(
+                            <div className="code-with-console">
+                              {editor}
+                              <CodeConsole key={`console-${questionTurnId ?? 0}`} problem={currentProblem} running={running}
+                                result={run && run.turnId === questionTurnId ? run.result : null}
+                                canRun={code.language !== 'SQL'} onRun={() => { void runCode(); }} />
+                            </div>
+                          )} />
+                      ) : editor;
+                    })()}
                   </Suspense>
                 </div>
               </Paper>
@@ -614,15 +694,47 @@ export default function InterviewRoom({ interview, onUpdate }: {
           </Group>
         </div>
 
+        {collapsed ? (
+          <Paper withBorder className="chat chat-strip">
+            <Tooltip label="Show the chat" position="left">
+              <Indicator disabled={interview.turns.length <= chatSeen} size={10} offset={4}>
+                <ActionIcon variant="light" size="lg" aria-label="Show the chat" onClick={() => setChatCollapsed(false)}>
+                  <IconLayoutSidebarRightExpand size={18} />
+                </ActionIcon>
+              </Indicator>
+            </Tooltip>
+            {listening && (
+              <Tooltip label="Listening" position="left">
+                <ThemeIcon variant="light" color="teal" size="lg" radius="xl"><IconMicrophone size={18} /></ThemeIcon>
+              </Tooltip>
+            )}
+            <Tooltip label="Submit your answer (Ctrl + Enter in the editor)" position="left">
+              <ActionIcon size="lg" aria-label="Submit" onClick={submit} loading={busy === 'answer'}
+                disabled={!!busy || !pending || (!answer.trim() && !listening && !boardDirty && !codeDirty)}>
+                <IconSend size={18} />
+              </ActionIcon>
+            </Tooltip>
+          </Paper>
+        ) : (
         <Paper withBorder className="chat">
           <Group justify="space-between" px="sm" py="xs" className="chat-header" wrap="nowrap">
             <Group gap="xs" wrap="nowrap">
               <ThemeIcon variant="light" radius="xl"><IconMessages size={16} /></ThemeIcon>
               <Text fw={600} size="sm">Interview chat</Text>
             </Group>
-            <Text size="xs" c="dimmed">
-              {interview.turns.length} {interview.turns.length === 1 ? 'question' : 'questions'} asked
-            </Text>
+            <Group gap={6} wrap="nowrap">
+              <Text size="xs" c="dimmed">
+                {interview.turns.length} {interview.turns.length === 1 ? 'question' : 'questions'} asked
+              </Text>
+              {workspace !== 'none' && (
+                <Tooltip label="Collapse the chat to give the workspace more room">
+                  <ActionIcon variant="subtle" size="sm" aria-label="Collapse the chat"
+                    onClick={() => { setChatSeen(interview.turns.length); setChatCollapsed(true); }}>
+                    <IconLayoutSidebarRightCollapse size={16} />
+                  </ActionIcon>
+                </Tooltip>
+              )}
+            </Group>
           </Group>
           <div className="chat-log">
             {interview.turns.map((t) => (
@@ -665,6 +777,8 @@ export default function InterviewRoom({ interview, onUpdate }: {
                       </Anchor>
                     )}
                     {t.code && <CodeBlock code={t.code} mt={6} compact />}
+                    {t.code && <TestOutcome code={t.code} mt={6} />}
+                    <CodeChecks checks={t.codeChecks} mt={6} />
                   </div>
                 )}
                 {t.skipped && <div className="bubble candidate skipped"><p>Skipped</p></div>}
@@ -711,6 +825,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
             </Group>
           </Stack>
         </Paper>
+        )}
       </div>
 
       {/* Ending: the final evaluation takes a while, so say so over the whole room until the report opens. */}
@@ -747,6 +862,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
               ))}
             </Stack>
           </div>
+          <DeviceCheck enabled={!joined} cameraNotice={camera.notice} />
           {speech === null && <Text size="sm" c="dimmed">Checking voice service…</Text>}
           {speech?.enabled && (
             <Text size="sm">Interviewers will speak their questions. Use <b>Speak</b> to answer by voice, or just

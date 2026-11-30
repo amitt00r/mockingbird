@@ -4,12 +4,16 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import TopicPicker from './TopicPicker';
-import type { InterviewMode, RoundType, TopicCatalog } from '../types';
+import ProblemChooser, { type ChoiceMode } from './ProblemChooser';
+import CodingStatement from './CodingStatement';
+import { codingEntries, designEntries, topicCounts } from '../catalog';
+import { useDebouncedValue } from '@mantine/hooks';
+import type { InterviewMode, RoundType, RoundTypeInfo, TopicCatalog } from '../types';
 import { INTERVIEW_PAUSE, usePref } from '../preferences';
 import { useAsync } from '../useAsync';
 
 type Field = 'candidateName' | 'targetRole' | 'jobDescription' | 'companyId' | 'mode' | 'answerPauseSeconds' | 'roundName'
-  | 'roundDescription' | 'topics' | 'resume' | 'questionCount';
+  | 'roundDescription' | 'topics' | 'resume' | 'questionCount' | 'problems';
 type Errors = Partial<Record<Field, string>>;
 
 const MAX_RESUME_BYTES = 10 * 1024 * 1024;
@@ -17,21 +21,42 @@ const MIN_JOB_DESCRIPTION = 50;
 const MAX_ROUND_NAME = 100;
 const MAX_ROUND_DESCRIPTION = 2000;
 
-/** Main questions (introduction not counted) per round type; mirrors Interview.MAX_QUESTIONS etc. on the backend. */
-const QUESTIONS: Record<RoundType, { default: number; max: number }> = {
-  STANDARD: { default: 5, max: 10 },
-  CODING: { default: 2, max: 2 },
+/** Used until GET /api/round-types answers (the backend's STANDARD format). */
+const FALLBACK_TYPE: RoundTypeInfo = {
+  type: 'STANDARD', label: 'Standard', summary: '', unit: 'question', units: 'questions', minQuestions: 1,
+  maxQuestions: 10, defaultQuestions: 5, openEndedFollowUps: false, planning: 'AI', topicCategories: [], topics: [],
+  phases: [],
 };
 
 /** Seconds of silence before a hands-free answer is submitted (the backend accepts 3-60). */
 const PAUSE_OPTIONS = INTERVIEW_PAUSE.options;
 
-/** The catalog category a coding round's topics come from (backend TopicCatalog.CATEGORIES). */
-const DSA_CATEGORY = 'Data Structures & Algorithms';
+/**
+ * The catalog limited to what a round type suggests: its own topic list when it has one (kept in their categories),
+ * else its categories (all of it when it names none).
+ */
+function catalogFor(catalog: TopicCatalog | null, type: RoundTypeInfo): TopicCatalog | null {
+  if (!catalog) return catalog;
+  if (type.topics.length > 0) {
+    return {
+      ...catalog,
+      categories: catalog.categories
+        .map((c) => ({ ...c, topics: c.topics.filter((t) => type.topics.includes(t)) }))
+        .filter((c) => c.topics.length > 0),
+    };
+  }
+  if (type.topicCategories.length === 0) return catalog;
+  return { ...catalog, categories: catalog.categories.filter((c) => type.topicCategories.includes(c.name)) };
+}
 
-/** Catalog topics outside the DSA category: dropped from the choice when switching to a coding round. */
-function nonDsaTopics(catalog: TopicCatalog | null): Set<string> {
-  return new Set(catalog?.categories.filter((c) => c.name !== DSA_CATEGORY).flatMap((c) => c.topics) ?? []);
+/** Catalog topics a round type doesn't suggest: dropped from the choice when switching to it. */
+function topicsOutside(catalog: TopicCatalog | null, type: RoundTypeInfo): Set<string> {
+  const shown = new Set(catalogFor(catalog, type)?.categories.flatMap((c) => c.topics) ?? []);
+  return new Set(catalog?.categories.flatMap((c) => c.topics).filter((t) => !shown.has(t)) ?? []);
+}
+
+function capitalise(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /** Shown in turn while the server checks the details and Claude plans the interview. */
@@ -46,6 +71,11 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
   const navigate = useNavigate();
   const { data: companies } = useAsync(api.companies.list);
   const { data: topicCatalog } = useAsync(api.topics.catalog);
+  const { data: roundTypes } = useAsync(api.roundTypes.list);
+  // Catalog rounds (coding, system design): the problems are either picked by the app (on topics) or chosen.
+  const [choice, setChoice] = useState<ChoiceMode>('auto');
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [designTopic, setDesignTopic] = useState<string | null>(null);
   const [candidateName, setCandidateName] = useState('');
   const [targetRole, setTargetRole] = useState('');
   const [jobDescription, setJobDescription] = useState('');
@@ -55,14 +85,38 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
   const [roundDescription, setRoundDescription] = useState('');
   const [topics, setTopics] = useState<string[]>([]);
   const [roundType, setRoundType] = useState<RoundType>('STANDARD');
-  const [questionCount, setQuestionCount] = useState<number | ''>(QUESTIONS.STANDARD.default);
-  const [introduction, setIntroduction] = useState(true);
-  const maxQuestions = QUESTIONS[roundType].max;
+  const [questionCount, setQuestionCount] = useState<number | ''>(FALLBACK_TYPE.defaultQuestions);
+  // Off by default: interviews go straight into the questions.
+  const [introduction, setIntroduction] = useState(false);
+  const type = roundTypes?.find((t) => t.type === roundType) ?? FALLBACK_TYPE;
+  // Once the types load, start from the default type's own question count (the server's configured default).
+  useEffect(() => {
+    const standard = roundTypes?.find((t) => t.type === 'STANDARD');
+    if (standard) setQuestionCount(standard.defaultQuestions);
+  }, [roundTypes]);
+  const maxQuestions = type.maxQuestions;
+  // Some types have a fixed number of main questions (system design: one problem), so there's nothing to choose.
+  const fixedCount = type.minQuestions === type.maxQuestions;
+  const isDesign = type.type === 'SYSTEM_DESIGN';
+  const isCatalog = type.planning === 'CATALOG';
+  const choosing = isCatalog && choice === 'choose';
+  // The catalog for the chosen type, with this candidate's last attempts once their name is typed.
+  const [catalogName] = useDebouncedValue(candidateName, 600);
+  const { data: designList, loading: designLoading } = useAsync(
+    () => (isDesign ? api.designProblems.list(catalogName) : Promise.resolve(null)), [isDesign, catalogName]);
+  const isCoding = isCatalog && !isDesign;
+  const { data: codingList, loading: codingLoading, reload: reloadCoding } = useAsync(
+    () => (isCoding ? api.problems.list(catalogName) : Promise.resolve(null)), [isCoding, catalogName]);
+  const entries = useMemo(() => (isDesign ? designEntries(designList ?? [])
+    : isCoding ? codingEntries(codingList ?? []) : []), [isDesign, isCoding, designList, codingList]);
+  // System design picks on one topic: those the catalog covers well, with how many problems each has.
+  const designTopics = useMemo(() => {
+    const counts = new Map(topicCounts(entries).map((t) => [t.topic, t.count]));
+    return type.topics.map((t) => ({ value: t, label: counts.has(t) ? `${t} (${counts.get(t)} problems)` : t }));
+  }, [entries, type.topics]);
   const maxTopics = Math.min(topicCatalog?.maxTopics ?? 8, questionCount || maxQuestions);
-  // A coding round only suggests DSA topics (typing your own still works).
-  const shownCatalog = useMemo(() => topicCatalog && roundType === 'CODING'
-    ? { ...topicCatalog, categories: topicCatalog.categories.filter((c) => c.name === DSA_CATEGORY) }
-    : topicCatalog, [topicCatalog, roundType]);
+  // A round type may suggest only some categories, e.g. DSA topics for coding (typing your own still works).
+  const shownCatalog = useMemo(() => catalogFor(topicCatalog, type), [topicCatalog, type]);
   const defaultPause = usePref(INTERVIEW_PAUSE);
   const [answerPause, setAnswerPause] = useState(String(defaultPause));
   // Each time the dialog opens, start from the current default (Settings → Preferences).
@@ -102,13 +156,17 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
     if (roundDescription.trim().length > MAX_ROUND_DESCRIPTION) {
       found.roundDescription = `Round description must be ${MAX_ROUND_DESCRIPTION} characters or fewer.`;
     }
-    if (questionCount === '' || !Number.isInteger(questionCount) || questionCount < 1 || questionCount > maxQuestions) {
-      found.questionCount = roundType === 'CODING'
-        ? `A coding round has 1 to ${maxQuestions} problems.`
-        : `Choose between 1 and ${maxQuestions} questions.`;
-    } else if (topics.length > maxTopics) {
+    if (questionCount === '' || !Number.isInteger(questionCount) || questionCount < type.minQuestions
+      || questionCount > maxQuestions) {
+      found.questionCount = `A ${type.label} round has ${type.minQuestions} to ${maxQuestions} ${type.units}.`;
+    } else if (!isCatalog && topics.length > maxTopics) {
       found.topics = `Choose at most ${maxTopics} topics: each one needs at least one of the ${questionCount} `
-        + `${roundType === 'CODING' ? 'problems' : 'main questions'}.`;
+        + `${type.units}.`;
+    }
+    if (choosing && chosen.length === 0) {
+      found.problems = 'Choose a problem from the catalog, or switch to "Pick for me".';
+    } else if (isCoding && !choosing && topics.length > maxTopics) {
+      found.topics = `Choose at most ${maxTopics} topics: one per problem.`;
     }
     if (!selected) found.companyId = 'Choose a company.';
     else if (selected.interviewerCount === 0) found.companyId = `${selected.name} has no interviewers yet.`;
@@ -130,8 +188,14 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
     setStarting(true);
     try {
       const interview = await api.interviews.start({
-        candidateName, targetRole, jobDescription, companyId, mode, roundName, roundDescription, topics, resume,
-        answerPauseSeconds: Number(answerPause), roundType, questionCount, includeIntroduction: introduction,
+        candidateName, targetRole, jobDescription, companyId, mode, resume,
+        // A catalog round's name and description don't shape its problems, so they aren't asked for.
+        roundName: isCatalog ? '' : roundName,
+        roundDescription: isCatalog ? '' : roundDescription,
+        topics: choosing ? [] : isDesign ? (designTopic ? [designTopic] : []) : topics,
+        answerPauseSeconds: Number(answerPause), roundType, includeIntroduction: introduction,
+        questionCount: choosing ? chosen.length : questionCount,
+        problems: choosing ? chosen : [],
       });
       navigate(`/interviews/${interview.id}`);
     } catch (err) {
@@ -143,6 +207,20 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
 
   // Editing a field clears its error.
   const clear = (field: Field) => setErrors(({ [field]: _, ...rest }) => rest);
+
+  // Focus topics: every main question of a standard round, or the concepts problems are picked on in a coding round.
+  const topicPicker = (
+    <TopicPicker catalog={shownCatalog} value={topics} error={errors.topics} max={maxTopics}
+      placeholder={shownCatalog && (type.topics.length > 0 || type.topicCategories.length > 0)
+        ? `e.g. ${shownCatalog.categories.flatMap((c) => c.topics).slice(0, 2).join(', ')}` : undefined}
+      onChange={(t) => { setTopics(t); clear('topics'); }}
+      description={isCatalog
+        ? (topics.length > 0 ? `Each ${type.unit} is picked on one of these, in this order.`
+          : `Leave empty for any. You won't get a ${type.unit} you did well on in the last 3 months or saw in the last week.`)
+        : topics.length > 0
+          ? 'Every main question is about these topics, shared out in this order. Follow-ups stay on topic.'
+          : 'Leave empty to let the round, your resume and the company guide the questions.'} />
+  );
 
   return (
     <Modal opened={opened} onClose={onClose} size="min(1200px, calc(100vw - 48px))" padding="xl"
@@ -200,6 +278,73 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
                 description="You introduce yourself first; turn off to go straight into the questions"
                 onChange={(e) => setIntroduction(e.currentTarget.checked)} />
               <Stack gap={4}>
+                <Group align="flex-end" gap="md" wrap="nowrap">
+                  <Stack gap={4} style={{ flex: 1 }}>
+                    <Text size="sm" fw={500}>Round type</Text>
+                    <SegmentedControl value={roundType} fullWidth
+                      onChange={(v) => {
+                        const next = roundTypes?.find((t) => t.type === v);
+                        if (!next) return;
+                        setRoundType(next.type);
+                        setQuestionCount(next.defaultQuestions);
+                        setChoice('auto');
+                        setChosen([]);
+                        setDesignTopic(null);
+                        clear('problems');
+                        const other = topicsOutside(topicCatalog, next);
+                        setTopics((t) => t.filter((topic) => !other.has(topic)));
+                        clear('questionCount');
+                        clear('topics');
+                      }}
+                      data={(roundTypes ?? [FALLBACK_TYPE]).map((t) => ({ value: t.type, label: t.label }))} />
+                  </Stack>
+                  {/* Always shown; fixed for system design (one problem), and following the chosen problems in a catalog. */}
+                  <NumberInput w={130} label={capitalise(type.units)} min={type.minQuestions}
+                    max={maxQuestions} allowDecimal={false} allowNegative={false} clampBehavior="strict"
+                    disabled={fixedCount || choosing} value={choosing ? (chosen.length || questionCount) : questionCount}
+                    onChange={(v) => { setQuestionCount(typeof v === 'number' ? v : ''); clear('questionCount'); clear('topics'); }} />
+                </Group>
+                {errors.questionCount && <Text size="xs" c="red">{errors.questionCount}</Text>}
+                <Text size="xs" c="dimmed">
+                  {type.summary}
+                  {fixedCount ? ` Always ${maxQuestions} ${maxQuestions === 1 ? type.unit : type.units}.`
+                    : choosing ? ` One ${type.unit} for each you choose, up to ${maxQuestions}.`
+                      : ` ${capitalise(type.units)}: ${type.minQuestions}–${maxQuestions}, not counting the introduction.`}
+                </Text>
+              </Stack>
+              {isCatalog && (
+                <ProblemChooser
+                  heading={isDesign ? 'Problem' : 'Problems'}
+                  hint={isDesign ? 'One system to design per interview.'
+                    : `Up to ${maxQuestions} problems. Choose them yourself, or get ones you haven't done recently.`}
+                  mode={choice} onModeChange={(m) => { setChoice(m); clear('problems'); clear('topics'); }}
+                  entries={entries} loading={isDesign ? designLoading : codingLoading} max={maxQuestions}
+                  value={chosen} onChange={(keys) => { setChosen(keys); clear('problems'); }}
+                  browserTitle={isDesign ? 'System design problems' : 'Coding problems'}
+                  topicLabel={isDesign ? 'Topics' : 'Concepts'}
+                  renderProblem={isCoding ? (e) => e.problemId !== undefined && (
+                    <CodingStatement problemId={e.problemId} written={!!e.written} onWritten={reloadCoding} />) : undefined}
+                  error={errors.problems ?? (isDesign ? errors.topics : undefined)}
+                  auto={isDesign ? (
+                    <Select label="Topic" placeholder="Any topic" clearable searchable data={designTopics}
+                      value={designTopic} onChange={(t) => { setDesignTopic(t); clear('topics'); }}
+                      description="You get a problem on it that you haven't done in the last week, or done well in the last 3 months." />
+                  ) : topicPicker} />
+              )}
+              {!isCatalog && topicPicker}
+              {/* A standard round is written for its name and description; catalog rounds aren't shaped by them. */}
+              {!isCatalog && (
+                <>
+                  <TextInput label="Round name" value={roundName} maxLength={MAX_ROUND_NAME}
+                    placeholder="Round 2 – Backend deep dive" error={errors.roundName}
+                    onChange={(e) => { setRoundName(e.currentTarget.value); clear('roundName'); }} />
+                  <Textarea label="Round description" autosize minRows={2} maxRows={6}
+                    maxLength={MAX_ROUND_DESCRIPTION} value={roundDescription} error={errors.roundDescription}
+                    placeholder="What this round covers and how it's run, e.g. focus on trade-offs and production experience, no puzzles"
+                    onChange={(e) => { setRoundDescription(e.currentTarget.value); clear('roundDescription'); }} />
+                </>
+              )}
+              <Stack gap={4}>
                 <Text size="sm" fw={500}>Format</Text>
                 <SegmentedControl value={mode} fullWidth
                   onChange={(m) => { setMode(m as InterviewMode); clear('mode'); clear('companyId'); }}
@@ -209,52 +354,6 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
                   The AI picks the company's interviewers who best fit your resume, role and round, and who asks each question.
                 </Text>
               </Stack>
-              <TextInput label="Round name" value={roundName} maxLength={MAX_ROUND_NAME}
-                placeholder="Round 2 – Backend deep dive" error={errors.roundName}
-                onChange={(e) => { setRoundName(e.currentTarget.value); clear('roundName'); }} />
-              <Stack gap={4}>
-                <Group align="flex-end" gap="md" wrap="nowrap">
-                  <Stack gap={4} style={{ flex: 1 }}>
-                    <Text size="sm" fw={500}>Round type</Text>
-                    <SegmentedControl value={roundType} fullWidth
-                      onChange={(v) => {
-                        const type = v as RoundType;
-                        setRoundType(type);
-                        setQuestionCount(QUESTIONS[type].default);
-                        if (type === 'CODING') {
-                          const other = nonDsaTopics(topicCatalog);
-                          setTopics((t) => t.filter((topic) => !other.has(topic)));
-                        }
-                        clear('questionCount');
-                        clear('topics');
-                      }}
-                      data={[{ value: 'STANDARD', label: 'Standard' }, { value: 'CODING', label: 'Coding (DSA)' }]} />
-                  </Stack>
-                  <NumberInput w={130} label={roundType === 'CODING' ? 'Problems' : 'Questions'} min={1}
-                    max={maxQuestions} allowDecimal={false} allowNegative={false} clampBehavior="strict"
-                    value={questionCount}
-                    onChange={(v) => { setQuestionCount(typeof v === 'number' ? v : ''); clear('questionCount'); clear('topics'); }} />
-                </Group>
-                {errors.questionCount && <Text size="xs" c="red">{errors.questionCount}</Text>}
-                <Text size="xs" c="dimmed">
-                  {roundType === 'CODING'
-                    ? 'Every question is a data structures and algorithms problem you solve in the code editor, '
-                      + 'followed by questions on complexity, edge cases and faster versions.'
-                    : 'Questions of any kind, chosen from the round, your resume and the company; some may still ask '
-                      + 'for a code snippet, a query or a diagram.'}
-                  {` ${roundType === 'CODING' ? 'Problems' : 'Questions'}: 1–${maxQuestions}, not counting the introduction.`}
-                </Text>
-              </Stack>
-              <Textarea label="Round description" autosize minRows={2} maxRows={6}
-                maxLength={MAX_ROUND_DESCRIPTION} value={roundDescription} error={errors.roundDescription}
-                placeholder="What this round covers and how it's run, e.g. focus on trade-offs and production experience, no puzzles"
-                onChange={(e) => { setRoundDescription(e.currentTarget.value); clear('roundDescription'); }} />
-              <TopicPicker catalog={shownCatalog} value={topics} error={errors.topics} max={maxTopics}
-                placeholder={roundType === 'CODING' ? 'e.g. Graphs, Dynamic Programming' : undefined}
-                onChange={(t) => { setTopics(t); clear('topics'); }}
-                description={topics.length > 0
-                  ? `Every ${roundType === 'CODING' ? 'problem' : 'main question'} is about these topics, shared out in this order. Follow-ups stay on topic.`
-                  : 'Leave empty to let the round, your resume and the company guide the questions.'} />
               <Stack gap={4}>
                 <Text size="sm" fw={500}>Pause before your answer is sent</Text>
                 <SegmentedControl value={answerPause} fullWidth onChange={(v) => { setAnswerPause(v); clear('answerPauseSeconds'); }}
@@ -279,7 +378,8 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
               <Text size="sm" c="dimmed">{STAGES[stage]} This can take up to a minute.</Text>
             )}
             <Button variant="default" onClick={onClose} disabled={starting}>Cancel</Button>
-            <Button type="submit" size="md" loading={starting} disabled={missingSetup}
+            {/* Choosing from the catalog: nothing to start until a problem is chosen. */}
+            <Button type="submit" size="md" loading={starting} disabled={missingSetup || (choosing && chosen.length === 0)}
               leftSection={<IconPlayerPlay size={18} />} loaderProps={{ type: 'dots' }}>
               Start interview
             </Button>

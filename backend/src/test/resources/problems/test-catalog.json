@@ -1,0 +1,6 @@
+[
+{"slug": "alpha-trees", "title": "Alpha Trees", "difficulty": "MEDIUM", "kind": "FUNCTION", "concepts": ["TREE"], "companies": ["acme"]},
+{"slug": "beta-graphs", "title": "Beta Graphs", "difficulty": "MEDIUM", "kind": "FUNCTION", "concepts": ["GRAPH", "GRAPH_BFS"], "companies": []},
+{"slug": "gamma-heaps", "title": "Gamma Heaps", "difficulty": "HARD", "kind": "FUNCTION", "concepts": ["HEAP"], "companies": []},
+{"slug": "delta-arrays", "title": "Delta Arrays", "difficulty": "EASY", "kind": "FUNCTION", "concepts": ["ARRAY"], "companies": []}
+]
