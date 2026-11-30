@@ -877,7 +877,9 @@ export default function InterviewRoom({ interview, onUpdate }: {
           )}
           {speech && !speech.enabled && <Alert color="yellow">{speech.reason} You can still type answers.</Alert>}
           <Group>
-            <Button size="md" onClick={() => setJoined(true)} disabled={speech === null}>Join interview</Button>
+            <Button size="md" onClick={() => setJoined(true)} disabled={speech === null}>
+              Join interview{interview.plannedMinutes > 0 && ` · ~${interview.plannedMinutes} min`}
+            </Button>
             <Button size="md" variant="default" onClick={() => setCameraOn(!cameraOn)}
               leftSection={cameraOn ? <IconVideoOff size={18} /> : <IconVideo size={18} />}>
               {cameraOn ? 'Turn camera off' : 'Turn camera on'}

@@ -148,7 +148,7 @@ the left and the interview chat on the right.
   timers sit below it, above the chat: **This question**, and **Interview** (your total time on questions so far).
   Only time in the room counts. Each interview has a planned length: 12 minutes per question in a standard round (5
   questions = 60 minutes), 30 minutes per problem in a coding round (2 problems = 60 minutes), and always 60 minutes
-  for system design. The start form shows it, and once your interview clock passes it a dismissible **Over time**
+  for system design. The start form shows it (also on the **Start interview** and **Join interview** buttons, e.g. "~60 min"), and once your interview clock passes it a dismissible **Over time**
   notice appears under the timers. You can carry on; nothing is cut off. Ask Nikolai for a shorter interview ("I only
   have 30 minutes") and he asks fewer questions to fit.
 - **The people**: every interviewer and you (last) get an equal tile, at most two in a row. The interviewer asking the

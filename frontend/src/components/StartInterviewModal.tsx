@@ -385,7 +385,7 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
             {/* Choosing from the catalog: nothing to start until a problem is chosen. */}
             <Button type="submit" size="md" loading={starting} disabled={missingSetup || (choosing && chosen.length === 0)}
               leftSection={<IconPlayerPlay size={18} />} loaderProps={{ type: 'dots' }}>
-              Start interview
+              Start interview{plannedMinutes > 0 && ` · ~${plannedMinutes} min`}
             </Button>
           </Group>
         </Stack>

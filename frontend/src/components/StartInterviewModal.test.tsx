@@ -43,6 +43,8 @@ describe('StartInterviewModal', () => {
     expect(order(['Start with an introduction', 'Round type', 'Focus topics', 'Round name', 'Round description', 'Format']))
       .toEqual(['Start with an introduction', 'Round type', 'Focus topics', 'Round name', 'Round description', 'Format']);
     expect((screen.getByRole('textbox', { name: 'Questions' }) as HTMLInputElement).disabled).toBe(false);
+    // Five standard questions at 12 minutes each.
+    expect(screen.getByRole('button', { name: /Start interview · ~60 min/ })).toBeTruthy();
   });
 
   it('keeps the count but fixes it for system design, and drops the round name and description', async () => {
@@ -64,6 +66,7 @@ describe('StartInterviewModal', () => {
     open();
     await userEvent.click(await screen.findByRole('radio', { name: 'Coding (DSA)' }));
     expect((screen.getByRole('textbox', { name: 'Problems' }) as HTMLInputElement).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: /Start interview · ~60 min/ })).toBeTruthy();
     await userEvent.click(screen.getByText('Choose from the catalog'));
     expect((screen.getByRole('textbox', { name: 'Problems' }) as HTMLInputElement).disabled).toBe(true);
   });
