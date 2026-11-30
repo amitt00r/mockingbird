@@ -10,11 +10,11 @@ import StartInterviewModal from './StartInterviewModal';
 const base = { summary: 'How it runs.', openEndedFollowUps: false, topicCategories: [], topics: [], phases: [] };
 const TYPES: RoundTypeInfo[] = [
   { ...base, type: 'STANDARD', label: 'Standard', unit: 'question', units: 'questions', minQuestions: 1, maxQuestions: 10,
-    defaultQuestions: 5, planning: 'AI' },
+    defaultQuestions: 5, minutesPerQuestion: 12, planning: 'AI' },
   { ...base, type: 'CODING', label: 'Coding (DSA)', unit: 'problem', units: 'problems', minQuestions: 1, maxQuestions: 2,
-    defaultQuestions: 2, planning: 'CATALOG' },
+    defaultQuestions: 2, minutesPerQuestion: 30, planning: 'CATALOG' },
   { ...base, type: 'SYSTEM_DESIGN', label: 'System Design', unit: 'problem', units: 'problems', minQuestions: 1,
-    maxQuestions: 1, defaultQuestions: 1, planning: 'CATALOG', topics: ['Caching'] },
+    maxQuestions: 1, defaultQuestions: 1, minutesPerQuestion: 60, planning: 'CATALOG', topics: ['Caching'] },
 ];
 
 /** The labels of the settings column's fields, top to bottom. */

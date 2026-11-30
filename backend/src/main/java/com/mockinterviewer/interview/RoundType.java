@@ -21,18 +21,17 @@ public enum RoundType {
     STANDARD(new RoundFormat("Standard",
             "Questions of any kind, chosen from the round, your resume and the company; some may still ask for a "
                     + "code snippet, a query or a diagram.",
-            "question", 1, 10, null, null, Planning.AI, List.of(), List.of())),
+            "question", 1, 10, null, null, 12, Planning.AI, List.of(), List.of())),
 
     CODING(new RoundFormat("Coding (DSA)",
             "Every question is a data structures and algorithms problem you solve in the code editor, followed by "
                     + "questions on complexity, edge cases and faster versions.",
-            "problem", 1, 2, 2, 12, Planning.CATALOG, List.of("Data Structures & Algorithms"), List.of())),
+            "problem", 1, 2, 2, 12, 30, Planning.CATALOG, List.of("Data Structures & Algorithms"), List.of())),
 
     SYSTEM_DESIGN(new RoundFormat("System Design",
             "One system to design on the whiteboard, in four steps: clarify the requirements, propose a high-level "
-                    + "design, go deep on the critical parts, then wrap up with bottlenecks and failure modes. About "
-                    + "45 minutes.",
-            "problem", 1, 1, 1, 30, Planning.CATALOG, List.of(), List.of(DesignPhase.values())));
+                    + "design, go deep on the critical parts, then wrap up with bottlenecks and failure modes.",
+            "problem", 1, 1, 1, 30, 60, Planning.CATALOG, List.of(), List.of(DesignPhase.values())));
 
     /** How a round's main questions are written. */
     public enum Planning {
@@ -51,11 +50,14 @@ public enum RoundType {
      * @param defaultQuestions null = {@code app.ai.max-questions}, clamped to the range
      * @param followUpCap      null = {@code app.ai.max-follow-ups}; otherwise the AI decides how many follow-ups a
      *                         question needs and this only stops a runaway discussion
+     * @param minutesPerQuestion the time one main question is given (introduction not counted), so a round's length
+     *                         is {@link #minutes(int)} and a time limit becomes a question count, {@link #questionsFor}
      * @param topicCategories  topic catalog categories the start form suggests (empty = all; typing others works)
      * @param phases           the steps each main question goes through, in order (empty: none)
      */
     public record RoundFormat(String label, String summary, String unit, int minQuestions, int maxQuestions,
-            Integer defaultQuestions, Integer followUpCap, Planning planning, List<String> topicCategories,
+            Integer defaultQuestions, Integer followUpCap, int minutesPerQuestion, Planning planning,
+            List<String> topicCategories,
             List<DesignPhase> phases) {
 
         public RoundFormat {
@@ -69,6 +71,19 @@ public enum RoundType {
 
         public int maxFollowUps(int configured) {
             return followUpCap == null ? configured : Math.max(configured, followUpCap);
+        }
+
+        /** How long a round of this many main questions is meant to take. */
+        public int minutes(int mainQuestions) {
+            return mainQuestions * minutesPerQuestion;
+        }
+
+        /**
+         * The most main questions that fit in {@code minutes}, within the type's range: at least the minimum even
+         * when that runs over (a system design round is always its one 60-minute problem).
+         */
+        public int questionsFor(int minutes) {
+            return Math.clamp(minutes / minutesPerQuestion, minQuestions, maxQuestions);
         }
 
         /** Whether the AI decides how many follow-ups a question gets, rather than a fixed maximum. */

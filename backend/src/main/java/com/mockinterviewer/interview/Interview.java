@@ -240,6 +240,11 @@ public class Interview {
         return Math.max(0, getPlannedQuestions() - (hasIntroduction() ? 1 : 0));
     }
 
+    /** How long the interview is meant to take: its main questions at the round type's time per question. */
+    public int plannedMinutes() {
+        return getRoundType().format().minutes(mainQuestions());
+    }
+
     public boolean hasFocusTopics() {
         return !focusTopics.isEmpty();
     }

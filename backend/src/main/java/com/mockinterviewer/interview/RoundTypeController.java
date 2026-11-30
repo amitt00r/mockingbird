@@ -15,13 +15,14 @@ public class RoundTypeController {
 
     /**
      * One round type as the start form needs it. {@code defaultQuestions} is resolved (the configured count for
-     * types without their own); {@code openEndedFollowUps} means the AI decides how many follow-ups a question gets;
+     * types without their own); {@code minutesPerQuestion} is the time one main question is given;
+     * {@code openEndedFollowUps} means the AI decides how many follow-ups a question gets;
      * {@code planning} CATALOG means the candidate may choose the problems from a catalog (and the round's
      * description doesn't shape them); {@code topics}, when not empty, are the only focus topics worth suggesting (those the type's catalog covers);
      * {@code phases} are the steps each main question goes through (system design), empty otherwise.
      */
     public record RoundTypeResponse(RoundType type, String label, String summary, String unit, String units,
-            int minQuestions, int maxQuestions, int defaultQuestions, boolean openEndedFollowUps,
+            int minQuestions, int maxQuestions, int defaultQuestions, int minutesPerQuestion, boolean openEndedFollowUps,
             RoundType.Planning planning,
             List<String> topicCategories, List<String> topics, List<PhaseInfo> phases) {
     }
@@ -52,7 +53,7 @@ public class RoundTypeController {
         return Arrays.stream(RoundType.values()).map(t -> {
             RoundType.RoundFormat f = t.format();
             return new RoundTypeResponse(t, f.label(), f.summary(), f.unit(), f.units(), f.minQuestions(),
-                    f.maxQuestions(), f.defaultQuestions(props.maxQuestions()), f.openEndedFollowUps(), f.planning(),
+                    f.maxQuestions(), f.defaultQuestions(props.maxQuestions()), f.minutesPerQuestion(), f.openEndedFollowUps(), f.planning(),
                     f.topicCategories(), suggestedTopics(t), f.phases().stream()
                             .map(p -> new PhaseInfo(p, p.label(), p.budgetMinutes())).toList());
         }).toList();

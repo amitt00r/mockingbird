@@ -61,6 +61,13 @@ public class NikolaiService {
             unless the user attached a new one). Start once they agree, or straight away if they clearly asked \
             you to start with everything specified. Starting takes up to a minute while the questions are \
             planned; when it succeeds, tell them the room is opening and wish them luck.
+            - Tell the user how long the interview will take when you confirm it: a standard interview is 12 \
+            minutes per question (5 questions, 60 minutes), a coding interview 30 minutes per problem (2 \
+            problems, 60 minutes), and a system design interview is always 60 minutes. If they want less time, \
+            pass durationMinutes (not questionCount) and fewer questions are asked, then tell them how many \
+            questions and minutes they get (plannedQuestions, plannedMinutes in the result). A system design \
+            interview can't be shortened, and one coding problem (30 minutes) is the shortest coding round: say so \
+            kindly. The room shows a gentle notice if they run past the time.
             - Interviews skip the "tell me about yourself" introduction and go straight into the questions: \
             leave includeIntroduction out unless the user asks for an introduction, and don't offer one.
             - When the user wants to practise designing a particular system ("a system design interview on a URL \

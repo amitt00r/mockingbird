@@ -91,7 +91,7 @@ and system design rounds), the round name and description (standard rounds only)
     you've done before.
 
   You can also ask Nikolai ("set up a system design interview on a URL shortener"). The problem runs through four
-  steps, about 45 minutes in all: **Scope** (about 7 minutes: ask about features, users, scale and constraints before
+  steps (the interview is booked for 60 minutes; the steps take about 45): **Scope** (about 7 minutes: ask about features, users, scale and constraints before
   designing), **High-level design** (about 13: draw the main components on the whiteboard, with rough estimates),
   **Deep dive** (about 20: go deep on the parts that matter most) and **Wrap-up** (about 5: bottlenecks, failures,
   monitoring, 10x scale). The interviewer answers your questions from a brief you don't see, so the numbers stay
@@ -146,7 +146,11 @@ the left and the interview chat on the right.
 - **The header** shows the company and format, then which question you're on (for example "Question 3 of 6", with its
   topic), your name, the role, the round and the attempt number. **Skip Question** is on the right, and the two
   timers sit below it, above the chat: **This question**, and **Interview** (your total time on questions so far).
-  Only time in the room counts.
+  Only time in the room counts. Each interview has a planned length: 12 minutes per question in a standard round (5
+  questions = 60 minutes), 30 minutes per problem in a coding round (2 problems = 60 minutes), and always 60 minutes
+  for system design. The start form shows it, and once your interview clock passes it a dismissible **Over time**
+  notice appears under the timers. You can carry on; nothing is cut off. Ask Nikolai for a shorter interview ("I only
+  have 30 minutes") and he asks fewer questions to fit.
 - **The people**: every interviewer and you (last) get an equal tile, at most two in a row. The interviewer asking the
   current question is highlighted and **speaks it** (when voice is configured). Click any tile to spotlight that
   person in a large tile (it shows the interviewer's title too), with everyone else in a small strip above it. Click

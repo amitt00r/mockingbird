@@ -168,6 +168,7 @@ public class AssistantTools {
                                 "questionCount", integer(questionCountDescription(), Interview.MIN_QUESTIONS,
                                         Arrays.stream(RoundType.values()).mapToInt(t -> t.format().maxQuestions())
                                                 .max().orElseThrow()),
+                                "durationMinutes", integer(durationDescription(), 1, 600),
                                 "designProblem", str("SYSTEM_DESIGN only: the system to design, by name, e.g. "
                                         + "'URL shortener' or 'WhatsApp' (a title from list_design_problems; well-known "
                                         + "names and small typos are understood). A system design interview has one "
@@ -376,10 +377,16 @@ public class AssistantTools {
         } catch (IllegalArgumentException e) {
             return ToolResult.error("roundType must be " + RoundType.names() + ".");
         }
+        // A time limit becomes a question count (an explicit count wins).
+        Integer questionCount = integerArg(a, "questionCount");
+        Integer durationMinutes = integerArg(a, "durationMinutes");
+        if (questionCount == null && durationMinutes != null) {
+            questionCount = roundType.format().questionsFor(durationMinutes);
+        }
         Interview started = interviews.start(candidate, string(a, "targetRole"), string(a, "jobDescription"), c.id(),
                 interviewMode, new RoundRequest(string(a, "roundName"), string(a, "roundDescription"),
                         stringList(a, "topics")),
-                new FormatRequest(roundType, integerArg(a, "questionCount"), booleanArg(a, "includeIntroduction"),
+                new FormatRequest(roundType, questionCount, booleanArg(a, "includeIntroduction"),
                         designProblem == null ? List.of() : List.of(designProblem)),
                 resume, integerArg(a, "answerPauseSeconds"));
 
@@ -395,6 +402,7 @@ public class AssistantTools {
         started.getPlan().stream().filter(q -> q.getDesign() != null).findFirst()
                 .ifPresent(q -> out.put("designProblem", q.getDesign().title()));
         out.put("plannedQuestions", started.getPlannedQuestions());
+        out.put("plannedMinutes", started.plannedMinutes());
         out.put("answerPauseSeconds", started.getAnswerPauseSeconds());
         out.put("resume", resumeSource);
         return ToolResult.ok(write(out), "/interviews/" + started.getId(), "Join the interview");
@@ -530,6 +538,13 @@ public class AssistantTools {
     private static String roundTypesDescription() {
         return Arrays.stream(RoundType.values()).map(t -> t.name() + (t == RoundType.STANDARD ? " (default)" : "")
                 + ": " + t.format().label() + ". " + t.format().summary()).collect(Collectors.joining(" "));
+    }
+
+    private static String durationDescription() {
+        return "How long the interview should take, in minutes, when the user asks for a time limit; leave "
+                + "questionCount out and the most questions that fit are asked: " + Arrays.stream(RoundType.values())
+                .map(t -> t.name() + " " + t.format().minutesPerQuestion() + " minutes per " + t.format().unit())
+                .collect(Collectors.joining(", ")) + ". SYSTEM_DESIGN is always one problem, 60 minutes.";
     }
 
     private static String questionCountDescription() {

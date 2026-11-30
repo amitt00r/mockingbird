@@ -4,6 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { api, modeLabel } from '../api';
 import { avatarFor } from '../avatar';
 import { Clock, Clocks } from '../components/Clock';
+import { OvertimeAlert } from '../components/OvertimeAlert';
 import { confirmAction } from '../feedback';
 import { hideNikolai } from '../nikolai';
 import { SilenceCountdown } from '../components/SilenceCountdown';
@@ -516,14 +517,19 @@ export default function InterviewRoom({ interview, onUpdate }: {
   const listening = mic === 'on';
 
   // The timers, in the header over the chat (Skip sits at the right edge of the people's column).
+  // Past the planned length (n questions × the round type's minutes each) an info notice shows under them.
   const clocks = joined && (
-    <Clocks>
-      <Clock label="This question" icon={<IconHourglassHigh size={16} />} since={questionSince}
-        frozen={frozenSeconds} />
-      <Clock label="Interview" icon={<IconClock size={16} />} since={questionSince}
-        base={interview.answeringSeconds} frozen={frozenSeconds}
-        title="Your total time on questions so far" />
-    </Clocks>
+    <Stack gap={6}>
+      <Clocks>
+        <Clock label="This question" icon={<IconHourglassHigh size={16} />} since={questionSince}
+          frozen={frozenSeconds} />
+        <Clock label="Interview" icon={<IconClock size={16} />} since={questionSince}
+          base={interview.answeringSeconds} frozen={frozenSeconds}
+          title={`Your total time on questions so far (planned: ${interview.plannedMinutes} min)`} />
+      </Clocks>
+      <OvertimeAlert plannedMinutes={interview.plannedMinutes} base={interview.answeringSeconds}
+        since={questionSince} frozen={frozenSeconds} />
+    </Stack>
   );
 
   return (

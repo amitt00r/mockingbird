@@ -230,7 +230,8 @@ public final class InterviewDtos {
             int answeringSeconds, Long durationSeconds, int attemptedQuestions, int skippedQuestions,
             int plannedQuestions, boolean reattemptable, List<QuestionResult> questions, String roundName,
             String roundDescription, List<String> focusTopics, List<TopicResult> topicResults,
-            int answerPauseSeconds, RoundType roundType, boolean introduction, DesignReview designReview) {
+            int answerPauseSeconds, RoundType roundType, boolean introduction, DesignReview designReview,
+            int plannedMinutes) {
 
         static InterviewDetail from(Interview i) {
             return new InterviewDetail(i.getId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
@@ -243,7 +244,7 @@ public final class InterviewDtos {
                     i.durationSeconds(), i.attemptedQuestions(), i.skippedQuestions(), i.getPlannedQuestions(),
                     i.canBeReattempted(), QuestionResult.from(i), i.getRoundName(), i.getRoundDescription(),
                     List.copyOf(i.getFocusTopics()), TopicResult.from(i), i.getAnswerPauseSeconds(), i.getRoundType(),
-                    i.hasIntroduction(), i.getDesignReview());
+                    i.hasIntroduction(), i.getDesignReview(), i.plannedMinutes());
         }
 
         private static List<String> lines(String s) {

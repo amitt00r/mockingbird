@@ -24,7 +24,7 @@ const MAX_ROUND_DESCRIPTION = 2000;
 /** Used until GET /api/round-types answers (the backend's STANDARD format). */
 const FALLBACK_TYPE: RoundTypeInfo = {
   type: 'STANDARD', label: 'Standard', summary: '', unit: 'question', units: 'questions', minQuestions: 1,
-  maxQuestions: 10, defaultQuestions: 5, openEndedFollowUps: false, planning: 'AI', topicCategories: [], topics: [],
+  maxQuestions: 10, defaultQuestions: 5, minutesPerQuestion: 12, openEndedFollowUps: false, planning: 'AI', topicCategories: [], topics: [],
   phases: [],
 };
 
@@ -100,6 +100,9 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
   const isDesign = type.type === 'SYSTEM_DESIGN';
   const isCatalog = type.planning === 'CATALOG';
   const choosing = isCatalog && choice === 'choose';
+  // How long the round is meant to take; the room notes when it runs over.
+  const shownCount = choosing ? (chosen.length || Number(questionCount)) : Number(questionCount);
+  const plannedMinutes = (shownCount || 0) * type.minutesPerQuestion;
   // The catalog for the chosen type, with this candidate's last attempts once their name is typed.
   const [catalogName] = useDebouncedValue(candidateName, 600);
   const { data: designList, loading: designLoading } = useAsync(
@@ -310,6 +313,7 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
                   {fixedCount ? ` Always ${maxQuestions} ${maxQuestions === 1 ? type.unit : type.units}.`
                     : choosing ? ` One ${type.unit} for each you choose, up to ${maxQuestions}.`
                       : ` ${capitalise(type.units)}: ${type.minQuestions}–${maxQuestions}, not counting the introduction.`}
+                  {plannedMinutes > 0 && ` About ${plannedMinutes} minutes.`}
                 </Text>
               </Stack>
               {isCatalog && (

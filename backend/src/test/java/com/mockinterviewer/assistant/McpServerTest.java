@@ -105,9 +105,11 @@ class McpServerTest {
         assertThat(json.readTree(text(first)).get("plannedQuestions").asInt()).isEqualTo(2);
         assertThat(json.readTree(text(first)).get("introduction").asBoolean()).isFalse();
 
-        // No name or resume given: both come from the last interview.
-        JsonNode second = call("start_interview", Map.of("company", "acme"));
+        // No name or resume given: both come from the last interview. A time limit sets the question count.
+        JsonNode second = call("start_interview", Map.of("company", "acme", "durationMinutes", 30));
         JsonNode result = json.readTree(text(second));
+        assertThat(result.get("plannedQuestions").asInt()).isEqualTo(2);
+        assertThat(result.get("plannedMinutes").asInt()).isEqualTo(24);
         assertThat(result.get("candidateName").asText()).isEqualTo("Alex");
         assertThat(result.get("resume").asText()).contains("reused resume.txt");
         assertThat(result.get("url").asText()).startsWith("/interviews/");

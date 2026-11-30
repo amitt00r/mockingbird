@@ -24,6 +24,8 @@ export interface RoundTypeInfo {
   minQuestions: number;
   maxQuestions: number;
   defaultQuestions: number;
+  /** The time one main question is given, so a round of n questions takes n × this. */
+  minutesPerQuestion: number;
   /** The AI decides how many follow-ups a question gets. */
   openEndedFollowUps: boolean;
   /** CATALOG: problems come from a catalog (the candidate may choose them) and the round description doesn't shape them. */
@@ -443,6 +445,8 @@ export interface InterviewDetail extends InterviewBase {
   designReview: DesignReview | null;
   /** Hands-free answering: seconds of silence before the room submits the answer. */
   answerPauseSeconds: number;
+  /** How long the interview is meant to take (main questions × the round type's minutes per question). */
+  plannedMinutes: number;
 }
 
 /** A link Nikolai offers under a reply, e.g. to a company he just added. */
