@@ -1,5 +1,11 @@
 package com.mockinterviewer.interview;
 
+import com.mockinterviewer.common.ConflictException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
@@ -649,6 +655,64 @@ class InterviewFlowTest {
             assertThat(c.status()).isEqualTo(com.mockinterviewer.code.CodeResults.CaseStatus.WRONG_ANSWER);
         });
         verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false));
+    }
+
+    @Test
+    void aRepeatedAnswerIsAppliedOnceAndAnOutOfDateOneConflicts() throws Exception {
+        Interview started = start(InterviewMode.ONE_ON_ONE);
+        Long id = started.getId();
+        Long intro = started.getTurns().getFirst().getId();
+        decide(NextAction.FOLLOW_UP, 6, "Why Java?");
+
+        service.answer(id, new InterviewService.AnswerCommand(intro, "I'm Alex.", 20, null, null));
+        Interview again = service.answer(id, new InterviewService.AnswerCommand(intro, " I'm Alex. ", 20, null, null));
+
+        assertThat(again.getTurns()).as("the retry answered nothing new").hasSize(2);
+        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean());
+        mvc.perform(post("/api/interviews/" + id + "/answers").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"turnId\":" + intro + ",\"answer\":\"Something else\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("already been answered")));
+        assertThatThrownBy(() -> service.skip(id, intro, 5)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> service.skip(id, -1L, 5)).isInstanceOf(ConflictException.class);
+
+        Long followUp = again.getTurns().getLast().getId();
+        service.skip(id, followUp, 5);
+        Interview skippedTwice = service.skip(id, followUp, 5);
+        assertThat(skippedTwice.getTurns()).hasSize(3);
+        assertThat(skippedTwice.getTurns().get(1).isSkipped()).isTrue();
+        assertThat(skippedTwice.getTurns().getLast().getQuestion()).isEqualTo(PLAN.get(1));
+    }
+
+    /** Hands-free auto-submit and a click at once, or a second tab: only one answer is ever scored and applied. */
+    @Test
+    void aSecondAnswerWhileTheFirstIsBeingScoredIsRefused() throws Exception {
+        Long id = start(InterviewMode.ONE_ON_ONE).getId();
+        CountDownLatch scoring = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenAnswer(inv -> {
+            scoring.countDown();
+            release.await(30, TimeUnit.SECONDS);
+            return new TurnDecision(6, "ok", NextAction.FOLLOW_UP, "Why Java?");
+        });
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<Interview> first = pool.submit(() -> service.answer(id, "I'm Alex.", 20));
+            assertThat(scoring.await(10, TimeUnit.SECONDS)).isTrue();
+            try {
+                mvc.perform(post("/api/interviews/" + id + "/answers").contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"answer\":\"I'm Alex.\"}"))
+                        .andExpect(status().isConflict())
+                        .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("still processing")));
+            } finally {
+                release.countDown();
+            }
+            assertThat(first.get(10, TimeUnit.SECONDS).getTurns()).hasSize(2);
+        } finally {
+            pool.shutdownNow();
+        }
+        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean());
+        assertThat(service.get(id).getTurns()).hasSize(2);
     }
 
     @Test

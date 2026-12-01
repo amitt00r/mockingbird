@@ -151,20 +151,22 @@ export const api = {
       return request<InterviewDetail>('/interviews', { method: 'POST', body: form });
     },
     /**
-     * `whiteboard` is the board at submit time and `code` the code editor's contents, each null when not used (or
-     * unchanged since last sent).
+     * `turnId` is the waiting turn being answered: a repeated request then gets the current state instead of
+     * answering the next question, and an out-of-date one a 409. `whiteboard` is the board at submit time and `code`
+     * the code editor's contents, each null when not used (or unchanged since last sent).
      */
-    answer: (id: number, answer: string, responseSeconds: number | null, whiteboard: WhiteboardSnapshot | null = null,
-      code: CodeSubmission | null = null) =>
+    answer: (id: number, turnId: number, answer: string, responseSeconds: number | null,
+      whiteboard: WhiteboardSnapshot | null = null, code: CodeSubmission | null = null) =>
       request<InterviewDetail>(`/interviews/${id}/answers`,
-        json('POST', { answer, responseSeconds, whiteboard, code })),
+        json('POST', { turnId, answer, responseSeconds, whiteboard, code })),
     /** The Excalidraw scene submitted with a turn's answer, to reopen the board after a reload. */
     whiteboardScene: (id: number, turnId: number) =>
       fetch(`/api/interviews/${id}/turns/${turnId}/whiteboard/scene`).then((r) => (r.ok ? r.text() : null)),
     reattempt: (id: number) => request<InterviewDetail>(`/interviews/${id}/reattempt`, { method: 'POST' }),
     attempts: (id: number) => request<AttemptSummary[]>(`/interviews/${id}/attempts`),
-    skip: (id: number, responseSeconds: number | null) =>
-      request<InterviewDetail>(`/interviews/${id}/skip`, json('POST', { responseSeconds })),
+    /** `turnId`: the waiting turn being skipped, as for `answer`. */
+    skip: (id: number, turnId: number, responseSeconds: number | null) =>
+      request<InterviewDetail>(`/interviews/${id}/skip`, json('POST', { turnId, responseSeconds })),
     studyGuide: (id: number, questionId: number) =>
       request<StudyGuide>(`/interviews/${id}/questions/${questionId}/study-guide`, { method: 'POST' }),
     followUpStudyGuide: (id: number, turnId: number) =>

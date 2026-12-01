@@ -1,8 +1,10 @@
 package com.mockinterviewer.interview;
 
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -14,6 +16,15 @@ public interface InterviewRepository extends JpaRepository<Interview, Long> {
     List<Interview> findByStatusIn(@Param("statuses") List<InterviewStatus> statuses);
 
     List<Interview> findByRetakeOfOrderByAttempt(Interview original);
+
+    /**
+     * The interview with its row locked until the transaction ends (SELECT ... FOR UPDATE), for requests that move
+     * it forward (answer, skip, end): a second one waits up to the database's lock timeout, then fails, instead of
+     * being applied to the state the first leaves behind.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select i from Interview i where i.id = :id")
+    java.util.Optional<Interview> findByIdForUpdate(@Param("id") Long id);
 
     /** The most recently started interview, if any; the assistant reuses its name and resume. */
     java.util.Optional<Interview> findFirstByOrderByStartedAtDesc();

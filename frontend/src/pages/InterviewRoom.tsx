@@ -64,6 +64,9 @@ export default function InterviewRoom({ interview, onUpdate }: {
   const camera = useCamera(cameraOn);
   const listenerRef = useRef<Listener | null>(null);
   const startingRef = useRef(false); // listen() still connecting
+  // Set synchronously when an answer, skip or end starts: `busy` is state, so two calls in the same tick (hands-free
+  // auto-submit and a click) would both still see it unset.
+  const inFlightRef = useRef(false);
   const answerRef = useRef('');
   const spokenRef = useRef(new Set<number>());
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -415,7 +418,16 @@ export default function InterviewRoom({ interview, onUpdate }: {
   };
 
   const submit = async () => {
-    if (busy) return;
+    if (busy || inFlightRef.current || !pending) return;
+    inFlightRef.current = true;
+    try {
+      await submitAnswer(pending.id);
+    } finally {
+      inFlightRef.current = false;
+    }
+  };
+
+  const submitAnswer = async (turnId: number) => {
     await stopListening();
     const text = answerRef.current.trim();
     // The board goes with the answer when it has changed since it was last sent.
@@ -438,7 +450,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
     try {
       const drawing = sendBoard ? await snapshot(scene) : null;
       const sentCode = sendCode ? { language: buffer!.language, source: buffer!.source } : null;
-      const updated = await api.interviews.answer(interview.id, text, seconds, drawing, sentCode);
+      const updated = await api.interviews.answer(interview.id, turnId, text, seconds, drawing, sentCode);
       if (sentCode) {
         // Edits made while it was being scored stay unsent.
         const now = codeRef.current ?? buffer!;
@@ -462,36 +474,47 @@ export default function InterviewRoom({ interview, onUpdate }: {
   };
 
   const skip = async () => {
-    if (busy || !pending) return;
-    await stopListening();
-    stopSpeaking();
-    const seconds = elapsedSeconds();
-    setFrozenSeconds(seconds);
-    setBusy('skip');
-    setError(null);
+    if (busy || inFlightRef.current || !pending) return;
+    inFlightRef.current = true;
     try {
-      applyUpdate(await api.interviews.skip(interview.id, seconds));
-      updateAnswer('');
-    } catch (err) {
-      setError((err as Error).message);
+      await stopListening();
+      stopSpeaking();
+      const seconds = elapsedSeconds();
+      setFrozenSeconds(seconds);
+      setBusy('skip');
+      setError(null);
+      try {
+        applyUpdate(await api.interviews.skip(interview.id, pending.id, seconds));
+        updateAnswer('');
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setBusy(null);
+        setFrozenSeconds(null);
+      }
     } finally {
-      setBusy(null);
-      setFrozenSeconds(null);
+      inFlightRef.current = false;
     }
   };
 
   const end = async () => {
     if (!await confirmAction({ title: 'End the interview now?', message: 'Your answers so far will be scored.',
       confirmLabel: 'End interview', danger: true })) return;
-    await stopListening();
-    stopSpeaking();
-    setBusy('end');
-    setError(null);
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     try {
-      applyUpdate(await api.interviews.end(interview.id));
-    } catch (err) {
-      setError((err as Error).message);
-      setBusy(null);
+      await stopListening();
+      stopSpeaking();
+      setBusy('end');
+      setError(null);
+      try {
+        applyUpdate(await api.interviews.end(interview.id));
+      } catch (err) {
+        setError((err as Error).message);
+        setBusy(null);
+      }
+    } finally {
+      inFlightRef.current = false;
     }
   };
 

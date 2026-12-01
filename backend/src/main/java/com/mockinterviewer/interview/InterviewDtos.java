@@ -25,9 +25,11 @@ public final class InterviewDtos {
 
     /**
      * {@code responseSeconds} is the browser's measure of how long the candidate took; optional. {@code answer} may
-     * be empty when a {@code whiteboard} or {@code code} is sent.
+     * be empty when a {@code whiteboard} or {@code code} is sent. {@code turnId} is the waiting turn being answered,
+     * optional: with it, a repeated request is answered with the current state instead of answering the next
+     * question, and an out-of-date one gets 409.
      */
-    public record AnswerRequest(@Size(max = 20000) String answer,
+    public record AnswerRequest(Long turnId, @Size(max = 20000) String answer,
             @Min(0) @Max(86_400) Integer responseSeconds, @Valid WhiteboardRequest whiteboard,
             @Valid CodeRequest code) {
     }
@@ -59,7 +61,8 @@ public final class InterviewDtos {
     public record WhiteboardRequest(@NotNull byte[] png, String scene, String outline) {
     }
 
-    public record SkipRequest(@Min(0) @Max(86_400) Integer responseSeconds) {
+    /** {@code turnId}: the waiting turn being skipped, optional, as for {@link AnswerRequest}. */
+    public record SkipRequest(Long turnId, @Min(0) @Max(86_400) Integer responseSeconds) {
     }
 
     public record InterviewerRef(Long id, String name, String title, String voice, String photoUrl) {

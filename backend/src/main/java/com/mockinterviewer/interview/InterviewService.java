@@ -19,6 +19,7 @@ import com.mockinterviewer.ai.InterviewAi;
 import com.mockinterviewer.ai.InterviewAi.PlanSlot;
 import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.common.BadRequestException;
+import com.mockinterviewer.common.ConflictException;
 import com.mockinterviewer.common.NotFoundException;
 import com.mockinterviewer.common.ValidationException;
 import com.mockinterviewer.company.Company;
@@ -469,24 +470,43 @@ public class InterviewService {
     }
 
     /**
+     * An answer. {@code turnId} is the waiting turn it answers, as the client saw it (null: whatever is waiting); it
+     * makes the request safe to repeat (see {@link #answer(Long, AnswerCommand)}). With a {@code whiteboard} or
+     * {@code code} the spoken or typed {@code text} may be empty.
+     */
+    public record AnswerCommand(Long turnId, String text, Integer responseSeconds, WhiteboardUpload whiteboard,
+            CodeUpload code) {
+    }
+
+    /**
      * As above, with the candidate's code (null if they wrote none). With a drawing or code the spoken or typed
      * answer may be empty.
      */
     public Interview answer(Long id, String answerText, Integer responseSeconds, WhiteboardUpload whiteboard,
             CodeUpload codeUpload) {
-        Interview interview = requireInProgress(id);
+        return answer(id, new AnswerCommand(null, answerText, responseSeconds, whiteboard, codeUpload));
+    }
+
+    /**
+     * Records an answer and moves the interview on (scored by the AI: a follow-up, the next question or the end).
+     * The interview is locked for the whole request, AI call included, so a second request for it fails rather than
+     * being applied to what this one leaves. A request naming a turn that is already answered with the same text is
+     * a repeat (a retried POST whose response was lost) and returns the interview as it stands.
+     */
+    public Interview answer(Long id, AnswerCommand command) {
+        Interview interview = lock(id);
+        TurnWhiteboard board = whiteboard(command.whiteboard());
+        TurnCode code = code(command.code());
+        String text = answerText(command.text(), board, code);
+        Optional<Interview> repeat = repeated(interview, command.turnId(),
+                t -> t.isAnswered() && text.equals(t.getAnswer()));
+        if (repeat.isPresent()) {
+            return repeat.get();
+        }
+        requireInProgress(interview);
         InterviewTurn current = interview.pendingTurn()
                 .orElseThrow(() -> new BadRequestException("There is no question waiting for an answer."));
-        TurnWhiteboard board = whiteboard(whiteboard);
-        String text = answerText == null ? "" : answerText.strip();
-        TurnCode code = code(codeUpload);
-        if (text.isEmpty() && board == null && code == null) {
-            throw new BadRequestException("Type or say an answer, draw it on the whiteboard or write it in the code editor.");
-        }
-        if (text.isEmpty()) {
-            text = code == null ? WHITEBOARD_ONLY_ANSWER : board == null ? CODE_ONLY_ANSWER : BOARD_AND_CODE_ANSWER;
-        }
-        current.recordAnswer(text, responseSeconds, board, code);
+        current.recordAnswer(text, command.responseSeconds(), board, code);
         runTestsOnSubmit(current, code);
         List<String> rechecked = recheckOnSubmit(interview, current, code);
 
@@ -735,7 +755,17 @@ public class InterviewService {
      * asked. No AI call is needed.
      */
     public Interview skip(Long id, Integer responseSeconds) {
-        Interview interview = requireInProgress(id);
+        return skip(id, null, responseSeconds);
+    }
+
+    /** As above; {@code turnId}, when given, is the turn being skipped, as for {@link #answer(Long, AnswerCommand)}. */
+    public Interview skip(Long id, Long turnId, Integer responseSeconds) {
+        Interview interview = lock(id);
+        Optional<Interview> repeat = repeated(interview, turnId, InterviewTurn::isSkipped);
+        if (repeat.isPresent()) {
+            return repeat.get();
+        }
+        requireInProgress(interview);
         InterviewTurn current = interview.pendingTurn()
                 .orElseThrow(() -> new BadRequestException("There is no question waiting for an answer."));
         current.recordSkip(responseSeconds);
@@ -833,7 +863,8 @@ public class InterviewService {
 
     /** Candidate ends the interview early. The unanswered question, if any, is dropped. */
     public Interview end(Long id) {
-        Interview interview = requireInProgress(id);
+        Interview interview = lock(id);
+        requireInProgress(interview);
         interview.dropPendingTurn();
         finishOrAbandon(interview);
         return initialised(interview);
@@ -1061,12 +1092,54 @@ public class InterviewService {
         return interview;
     }
 
-    private Interview requireInProgress(Long id) {
-        Interview interview = find(id);
+    private static void requireInProgress(Interview interview) {
         if (interview.getStatus() != InterviewStatus.IN_PROGRESS) {
             throw new BadRequestException("This interview has already ended.");
         }
-        return interview;
+    }
+
+    /** The interview, row-locked until this transaction ends: for the requests that move it forward. */
+    private Interview lock(Long id) {
+        return interviews.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Interview", id));
+    }
+
+    /**
+     * The stored text of an answer: what was said or typed, or a note that the drawing and/or code is the answer.
+     * The same inputs always give the same text, which is how a repeated request is recognised.
+     */
+    private static String answerText(String said, TurnWhiteboard board, TurnCode code) {
+        String text = said == null ? "" : said.strip();
+        if (!text.isEmpty()) {
+            return text;
+        }
+        if (board == null && code == null) {
+            throw new BadRequestException("Type or say an answer, draw it on the whiteboard or write it in the code editor.");
+        }
+        return code == null ? WHITEBOARD_ONLY_ANSWER : board == null ? CODE_ONLY_ANSWER : BOARD_AND_CODE_ANSWER;
+    }
+
+    /**
+     * Whether a request naming {@code turnId} was already applied. Empty when it should go ahead: no turn named, or
+     * the named turn is the one waiting. The interview as it stands when the named turn was already resolved the way
+     * this request would ({@code sameOutcome}): the request is a repeat. Otherwise the client is behind (the turn
+     * was resolved differently, or isn't this interview's): a conflict, nothing changes.
+     */
+    private static Optional<Interview> repeated(Interview interview, Long turnId,
+            java.util.function.Predicate<InterviewTurn> sameOutcome) {
+        if (turnId == null) {
+            return Optional.empty();
+        }
+        InterviewTurn turn = interview.getTurns().stream().filter(t -> turnId.equals(t.getId())).findFirst()
+                .orElseThrow(() -> new ConflictException("That question isn't part of this interview."));
+        if (interview.pendingTurn().filter(t -> t == turn).isPresent()) {
+            return Optional.empty();
+        }
+        if (turn.isResolved() && sameOutcome.test(turn)) {
+            log.info("Interview {} question {}: repeated request, already applied", interview.getId(),
+                    turn.getSequence());
+            return Optional.of(initialised(interview));
+        }
+        throw new ConflictException("That question has already been answered. Reload to see where the interview is.");
     }
 
     /** Validates the resume into {@code errors}; returns the normalised content type (null if invalid). */

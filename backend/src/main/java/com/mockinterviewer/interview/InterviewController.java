@@ -93,7 +93,8 @@ public class InterviewController {
                 req.whiteboard().png(), req.whiteboard().scene(), req.whiteboard().outline());
         var code = req.code() == null ? null
                 : new InterviewService.CodeUpload(req.code().language(), req.code().source());
-        return InterviewDetail.from(service.answer(id, req.answer(), req.responseSeconds(), board, code));
+        return InterviewDetail.from(service.answer(id, new InterviewService.AnswerCommand(req.turnId(), req.answer(),
+                req.responseSeconds(), board, code)));
     }
 
     /** The whiteboard a turn's answer was submitted with, as an image. Never changes once stored. */
@@ -138,7 +139,8 @@ public class InterviewController {
 
     @PostMapping("/{id}/skip")
     public InterviewDetail skip(@PathVariable Long id, @Valid @RequestBody(required = false) SkipRequest req) {
-        return InterviewDetail.from(service.skip(id, req == null ? null : req.responseSeconds()));
+        return InterviewDetail.from(req == null ? service.skip(id, null, null)
+                : service.skip(id, req.turnId(), req.responseSeconds()));
     }
 
     /** "Ask AI" on a main question of an ended interview: model answer and reading list, generated once then stored. */
