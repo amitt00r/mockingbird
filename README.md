@@ -185,13 +185,12 @@ app:
     provider: anthropic        # anthropic | openai
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
-      model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
-      panel-model: ${ANTHROPIC_PANEL_MODEL:claude-haiku-5-5}
-      assistant-model: ${ANTHROPIC_ASSISTANT_MODEL:claude-haiku-5-5}
+      main-model: ${ANTHROPIC_MAIN_MODEL:claude-sonnet-5-5}
+      efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-haiku-5-5}
     openai:
       api-key: ${OPENAI_API_KEY:}
       base-url: ${OPENAI_BASE_URL:}   # e.g. http://localhost:11434/v1 for Ollama
-      model: ${OPENAI_MODEL:gpt-5.1}
+      main-model: ${OPENAI_MAIN_MODEL:gpt-5.1}
 ```
 
 To use OpenAI on your machine without editing the main file, use the `local` profile, which switches to OpenAI:
@@ -207,12 +206,11 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 | `app.ai.<provider>.api-key` | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | API key of the selected provider (required) |
 | `app.ai.<provider>.base-url` | provider's public API | A proxy, or any OpenAI-compatible server (`ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`) |
 | `app.ai.openai.organization` | none | OpenAI organization (`OPENAI_ORG_ID`) |
-| `app.ai.<provider>.model` | `claude-sonnet-5-5` / `gpt-5.1` | Model for planning, scoring answers, the final evaluation, study guides and problem write-ups (`ANTHROPIC_MODEL` / `OPENAI_MODEL`) |
-| `app.ai.<provider>.panel-model` | `claude-haiku-5-5` / `model` | Model that picks the panel from a company's interviewers (`ANTHROPIC_PANEL_MODEL` / `OPENAI_PANEL_MODEL`) |
-| `app.ai.<provider>.assistant-model` | `claude-haiku-5-5` / `model` | Model for Nikolai (`ANTHROPIC_ASSISTANT_MODEL` / `OPENAI_ASSISTANT_MODEL`) |
-| `app.ai.<provider>.turn-effort` | `low` | Effort for choosing the panel, scoring each answer and Nikolai (latency-sensitive). Leave blank for models without reasoning effort |
-| `app.ai.<provider>.final-effort` | `medium` | Effort for planning the questions, the final evaluation and study guides |
-| `app.ai.<provider>.turn-timeout-seconds` / `final-timeout-seconds` | `90` / `300` | Time limit for one attempt of a turn-effort / final-effort request |
+| `app.ai.<provider>.main-model` | `claude-sonnet-5-5` / `gpt-5.1` | Model for everything the interview's quality depends on: planning, scoring answers, the final evaluation, study guides and coding problem write-ups (`ANTHROPIC_MAIN_MODEL` / `OPENAI_MAIN_MODEL`) |
+| `app.ai.<provider>.efficiency-model` | `claude-haiku-5-5` / `main-model` | Smaller, cheaper model for routine calls: choosing the panel and Nikolai (`ANTHROPIC_EFFICIENCY_MODEL` / `OPENAI_EFFICIENCY_MODEL`) |
+| `app.ai.<provider>.quick-effort` | `low` | Effort for calls someone is waiting on: choosing the panel, scoring each answer, Nikolai. Leave blank for models without reasoning effort |
+| `app.ai.<provider>.thorough-effort` | `medium` | Effort for planning the questions, the final evaluation, study guides and coding problem write-ups |
+| `app.ai.<provider>.quick-timeout-seconds` / `thorough-timeout-seconds` | `90` / `300` | Time limit for one attempt of a quick / thorough call |
 | `app.ai.<provider>.max-retries` | `2` | Retries of a failed request (rate limits, server errors, timeouts) before the error is shown |
 | `app.ai.max-tokens-per-interview` | `5000000` | Safety limit: once an interview's AI calls have used this many tokens (cached input included), the next answer ends it with the final evaluation. `0` turns it off |
 | `app.ai.max-questions` | `5` | Default main questions (after the introduction) for a standard interview started without a count, e.g. by Nikolai or MCP; the start dialog lets you choose 1-10 |
@@ -226,7 +224,7 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 | `app.code-runner.work-dir` | `./data/code-runs` | Where each run's files are written (deleted after); must be a folder Docker can mount |
 
 The prompts are written for Claude; other models work but may phrase and score differently. Claude Sonnet 5.5 is the
-default for cost and speed; `ANTHROPIC_MODEL=claude-opus-5-5` costs about twice as much per token (input included,
+default for cost and speed; `ANTHROPIC_MAIN_MODEL=claude-opus-5-5` costs about twice as much per token (input included,
 which dominates here since every call resends the resume and transcript, though mostly from the prompt cache) and may
 score and plan more carefully.
 The app logs each AI call's token usage (uncached input, cache reads and writes, output) and each interview's

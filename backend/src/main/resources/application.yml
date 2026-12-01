@@ -32,25 +32,23 @@ app:
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
       base-url: ${ANTHROPIC_BASE_URL:}             # blank = https://api.anthropic.com
-      model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}                     # planning, turns, evaluation, study guides, problems
-      panel-model: ${ANTHROPIC_PANEL_MODEL:claude-haiku-5-5}           # picks the panel from the roster
-      assistant-model: ${ANTHROPIC_ASSISTANT_MODEL:claude-haiku-5-5}   # Nikolai
-      turn-effort: ${ANTHROPIC_TURN_EFFORT:low}      # low | medium | high | max; blank sends none
-      final-effort: ${ANTHROPIC_FINAL_EFFORT:medium}
-      turn-timeout-seconds: 90                       # one attempt of a turn-effort request
-      final-timeout-seconds: 300                     # one attempt of a final-effort request
-      max-retries: 2                                 # SDK retries (429, 5xx, timeouts) before failing
+      main-model: ${ANTHROPIC_MAIN_MODEL:claude-sonnet-5-5}                  # questions, scoring, evaluation, study guides, coding problems
+      efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-haiku-5-5}       # routine calls: choosing the panel, Nikolai
+      quick-effort: ${ANTHROPIC_QUICK_EFFORT:low}           # calls someone is waiting on; low | medium | high | max; blank sends none
+      thorough-effort: ${ANTHROPIC_THOROUGH_EFFORT:medium}  # planning, evaluations, write-ups
+      quick-timeout-seconds: 90                             # one attempt of a quick call
+      thorough-timeout-seconds: 300                         # one attempt of a thorough call
+      max-retries: 2                                        # SDK retries (429, 5xx, timeouts) before failing
 #    openai:
 #      api-key: ${OPENAI_API_KEY:}
 #      base-url: ${OPENAI_BASE_URL:}                # blank = https://api.openai.com/v1; any OpenAI-compatible server works
 #      organization: ${OPENAI_ORG_ID:}
-#      model: ${OPENAI_MODEL:gpt-5.1}
-#      panel-model: ${OPENAI_PANEL_MODEL:}            # blank = model
-#      assistant-model: ${OPENAI_ASSISTANT_MODEL:}    # blank = model
-#      turn-effort: ${OPENAI_TURN_EFFORT:low}         # sent as reasoning_effort; blank for non-reasoning models
-#      final-effort: ${OPENAI_FINAL_EFFORT:medium}
-#      turn-timeout-seconds: 90
-#      final-timeout-seconds: 300
+#      main-model: ${OPENAI_MAIN_MODEL:gpt-5.1}
+#      efficiency-model: ${OPENAI_EFFICIENCY_MODEL:}     # blank = main-model
+#      quick-effort: ${OPENAI_QUICK_EFFORT:low}          # sent as reasoning_effort; blank for non-reasoning models
+#      thorough-effort: ${OPENAI_THOROUGH_EFFORT:medium}
+#      quick-timeout-seconds: 90
+#      thorough-timeout-seconds: 300
 #      max-retries: 2
   uploads:
     dir: ./data/uploads

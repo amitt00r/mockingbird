@@ -64,7 +64,7 @@ public class InterviewAi {
      */
     public PanelAssignment assignPanel(Interview interview, List<Interviewer> roster, int panelSize,
             List<String> slotTopics) {
-        return call(PanelAssignment.class, AiTask.PANEL, interview, InterviewPrompts.panelTask(roster,
+        return request(PanelAssignment.class, AiCall.CHOOSE_PANEL, interview, InterviewPrompts.panelTask(roster,
                 interview.getMode(), panelSize, interview.mainQuestions(), interview.hasIntroduction(), slotTopics));
     }
 
@@ -74,7 +74,7 @@ public class InterviewAi {
      * throws.
      */
     public List<PlannedQuestion> planInterview(Interview interview, List<PlanSlot> slots) {
-        InterviewPlan plan = call(InterviewPlan.class, AiTask.PLAN, interview,
+        InterviewPlan plan = request(InterviewPlan.class, AiCall.PLAN_QUESTIONS, interview,
                 InterviewPrompts.planTask(slots, interview.getMode(),
                         interview.hasIntroduction() ? randomIntroductionAngle() : null));
         List<PlannedQuestion> questions = plan.questions() == null ? List.of() : plan.questions();
@@ -94,7 +94,8 @@ public class InterviewAi {
      * reused by every interview. Returns one problem per request, in order, titled as requested, or throws.
      */
     public List<CodingProblem> writeCatalogProblems(List<CatalogRequest> requests) {
-        ProblemSet set = provider.structured(ProblemSet.class, AiTask.WRITE_PROBLEMS, InterviewPrompts.CATALOG_SYSTEM,
+        ProblemSet set = provider.structured(ProblemSet.class, AiCall.WRITE_CODING_PROBLEMS,
+                InterviewPrompts.CATALOG_SYSTEM,
                 List.of(new AiProvider.Text(InterviewPrompts.catalogProblemsTask(requests))),
                 "ProblemSet for the problem catalog (" + requests.size() + ")").value();
         List<CodingProblem> problems = set == null || set.problems() == null ? List.of() : set.problems();
@@ -122,7 +123,8 @@ public class InterviewAi {
      * Returns exactly one problem per question, in order, or throws.
      */
     public List<CodingProblem> describeProblems(Interview interview, List<InterviewQuestion> questions) {
-        ProblemSet set = call(ProblemSet.class, AiTask.WRITE_PROBLEMS, interview, InterviewPrompts.describeProblemsTask(questions));
+        ProblemSet set = request(ProblemSet.class, AiCall.WRITE_CODING_PROBLEMS, interview,
+                InterviewPrompts.describeProblemsTask(questions));
         List<CodingProblem> problems = set.problems() == null ? List.of() : set.problems();
         if (problems.size() < questions.size() || problems.stream().limit(questions.size()).anyMatch(p ->
                 blank(p.statement()) || blank(p.spokenPrompt()) || p.signature() == null
@@ -134,7 +136,8 @@ public class InterviewAi {
 
     /** Tests and a reference solution for problems written before problems had them, one per question, in order. */
     public List<ProblemTests> writeTests(Interview interview, List<InterviewQuestion> questions) {
-        ProblemTestSet set = call(ProblemTestSet.class, AiTask.WRITE_PROBLEMS, interview, InterviewPrompts.writeTestsTask(questions));
+        ProblemTestSet set = request(ProblemTestSet.class, AiCall.WRITE_CODING_PROBLEMS, interview,
+                InterviewPrompts.writeTestsTask(questions));
         List<ProblemTests> tests = set.problems() == null ? List.of() : set.problems();
         if (tests.size() < questions.size() || tests.stream().limit(questions.size())
                 .anyMatch(t -> t.tests() == null || t.tests().isEmpty())) {
@@ -159,19 +162,20 @@ public class InterviewAi {
      */
     public TurnDecision nextTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
             boolean morePlanned, boolean canCheckCode) {
-        return call(TurnDecision.class, AiTask.TURN, interview, InterviewPrompts.turnTask(followUpSpeaker,
+        return request(TurnDecision.class, AiCall.EVALUATE_ANSWER, interview, InterviewPrompts.turnTask(followUpSpeaker,
                 followUpAllowed, morePlanned, interview.getRoundType(), canCheckCode));
     }
 
     /** A system design turn: as above, told the problem's phase and how long it has run. */
     public TurnDecision nextDesignTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
             boolean morePlanned, PhaseStatus phase) {
-        return call(TurnDecision.class, AiTask.TURN, interview, InterviewPrompts.turnTask(followUpSpeaker,
+        return request(TurnDecision.class, AiCall.EVALUATE_ANSWER, interview, InterviewPrompts.turnTask(followUpSpeaker,
                 followUpAllowed, morePlanned, interview.getRoundType(), false, phase));
     }
 
     public FinalEvaluation finalEvaluation(Interview interview) {
-        return call(FinalEvaluation.class, AiTask.FINAL_EVALUATION, interview, InterviewPrompts.finalTask(interview));
+        return request(FinalEvaluation.class, AiCall.EVALUATE_INTERVIEW, interview,
+                InterviewPrompts.finalTask(interview));
     }
 
     /**
@@ -194,7 +198,7 @@ public class InterviewAi {
     }
 
     private StudyGuide studyGuideCall(Interview interview, String task) {
-        StudyGuide guide = call(StudyGuide.class, AiTask.STUDY_GUIDE, interview, task);
+        StudyGuide guide = request(StudyGuide.class, AiCall.WRITE_STUDY_GUIDE, interview, task);
         if (guide.modelAnswer() == null || guide.modelAnswer().isBlank()) {
             throw new AiResponseException("The AI returned no model answer. Please try again.");
         }
@@ -205,9 +209,9 @@ public class InterviewAi {
      * One call with the interview's full context; its usage is added to the interview's totals, which persist with
      * the rest of the request's changes (and roll back with them if the request fails).
      */
-    private <T> T call(Class<T> type, AiTask task, Interview interview, String taskText) {
+    private <T> T request(Class<T> type, AiCall call, Interview interview, String taskText) {
         List<Content> content = content(interview, interview.maxFollowUps(props.maxFollowUps()), taskText);
-        AiProvider.Result<T> result = provider.structured(type, task, InterviewPrompts.SYSTEM, content,
+        AiProvider.Result<T> result = provider.structured(type, call, InterviewPrompts.SYSTEM, content,
                 type.getSimpleName() + (interview.getId() == null ? " for a new interview" : " for interview " + interview.getId()));
         interview.recordAiUsage(result.usage());
         return result.value();

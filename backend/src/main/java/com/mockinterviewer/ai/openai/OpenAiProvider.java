@@ -3,7 +3,7 @@ package com.mockinterviewer.ai.openai;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockinterviewer.ai.AiProvider;
-import com.mockinterviewer.ai.AiTask;
+import com.mockinterviewer.ai.AiCall;
 import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.config.AiProviderSettings;
 import com.openai.client.OpenAIClient;
@@ -71,18 +71,18 @@ public class OpenAiProvider implements AiProvider {
     }
 
     @Override
-    public <T> Result<T> structured(Class<T> type, AiTask task, String system, List<Content> content, String label) {
-        String model = settings.model(task);
+    public <T> Result<T> structured(Class<T> type, AiCall call, String system, List<Content> content, String label) {
+        String model = settings.model(call);
         StructuredChatCompletionCreateParams.Builder<T> params = ChatCompletionCreateParams.builder()
                 .model(model)
-                .maxCompletionTokens(task.maxTokens())
+                .maxCompletionTokens(call.maxReplyTokens())
                 .addSystemMessage(system)
                 .addUserMessageOfArrayOfContentParts(content.stream().map(OpenAiProvider::part).toList())
                 .responseFormat(type);
-        reasoningEffort(task).ifPresent(params::reasoningEffort);
+        reasoningEffort(call).ifPresent(params::reasoningEffort);
 
         long startedNanos = System.nanoTime();
-        StructuredChatCompletion<T> response = client.chat().completions().create(params.build(), options(task));
+        StructuredChatCompletion<T> response = client.chat().completions().create(params.build(), options(call));
         if (response.choices().isEmpty()) {
             throw new AiResponseException("The AI returned no usable output.");
         }
@@ -110,16 +110,16 @@ public class OpenAiProvider implements AiProvider {
     }
 
     @Override
-    public Chat newChat(AiTask task, String system, List<Tool> tools) {
-        return new OpenAiChat(task, system, tools.stream().map(OpenAiProvider::toolParam).toList());
+    public Chat newChat(AiCall call, String system, List<Tool> tools) {
+        return new OpenAiChat(call, system, tools.stream().map(OpenAiProvider::toolParam).toList());
     }
 
-    private Optional<ReasoningEffort> reasoningEffort(AiTask task) {
-        return Optional.ofNullable(settings.effort(task)).map(ReasoningEffort::of);
+    private Optional<ReasoningEffort> reasoningEffort(AiCall call) {
+        return Optional.ofNullable(settings.effort(call)).map(ReasoningEffort::of);
     }
 
-    private RequestOptions options(AiTask task) {
-        return RequestOptions.builder().timeout(settings.timeout(task)).build();
+    private RequestOptions options(AiCall call) {
+        return RequestOptions.builder().timeout(settings.timeout(call)).build();
     }
 
     /** OpenAI counts cached tokens inside the prompt tokens and caches automatically, so writes aren't reported. */
@@ -176,12 +176,12 @@ public class OpenAiProvider implements AiProvider {
 
     private final class OpenAiChat implements Chat {
 
-        private final AiTask task;
+        private final AiCall call;
         private final List<ChatCompletionTool> tools;
         private final List<ChatCompletionMessageParam> messages = new ArrayList<>();
 
-        OpenAiChat(AiTask task, String system, List<ChatCompletionTool> tools) {
-            this.task = task;
+        OpenAiChat(AiCall call, String system, List<ChatCompletionTool> tools) {
+            this.call = call;
             this.tools = tools;
             messages.add(ChatCompletionMessageParam.ofSystem(
                     ChatCompletionSystemMessageParam.builder().content(system).build()));
@@ -205,16 +205,16 @@ public class OpenAiProvider implements AiProvider {
 
         @Override
         public ChatStep send() {
-            String model = settings.model(task);
+            String model = settings.model(call);
             ChatCompletionCreateParams.Builder params = ChatCompletionCreateParams.builder()
                     .model(model)
-                    .maxCompletionTokens(task.maxTokens())
+                    .maxCompletionTokens(call.maxReplyTokens())
                     .messages(messages)
                     .tools(tools);
-            reasoningEffort(task).ifPresent(params::reasoningEffort);
+            reasoningEffort(call).ifPresent(params::reasoningEffort);
 
             long started = System.nanoTime();
-            ChatCompletion response = client.chat().completions().create(params.build(), options(task));
+            ChatCompletion response = client.chat().completions().create(params.build(), options(call));
             if (response.choices().isEmpty()) {
                 throw new AiResponseException("The AI returned no usable output.");
             }

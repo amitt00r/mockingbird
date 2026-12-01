@@ -19,8 +19,8 @@ public class AiProviderConfig {
     public AiProvider aiProvider(AiProperties props) {
         AiProviderSettings settings = props.selected();
         AiProvider provider = settings.createProvider();
-        log.info("AI provider: {} (model {}, panel {}, assistant {})", provider.displayName(), settings.model(),
-                settings.panelModel(), settings.assistantModel());
+        log.info("AI provider: {} (main model {}, efficiency model {})", provider.displayName(),
+                settings.mainModel(), settings.efficiencyModel());
         return provider;
     }
 }

@@ -26,7 +26,7 @@ import com.anthropic.models.messages.ToolUnion;
 import com.anthropic.models.messages.ToolUseBlock;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.mockinterviewer.ai.AiProvider;
-import com.mockinterviewer.ai.AiTask;
+import com.mockinterviewer.ai.AiCall;
 import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.config.AiProviderSettings;
 import java.nio.charset.StandardCharsets;
@@ -70,23 +70,23 @@ public class AnthropicProvider implements AiProvider {
     }
 
     @Override
-    public <T> Result<T> structured(Class<T> type, AiTask task, String system, List<Content> content, String label) {
+    public <T> Result<T> structured(Class<T> type, AiCall call, String system, List<Content> content, String label) {
         StructuredOutputConfig.Builder<T> output = StructuredOutputConfig.<T>builder().format(type);
-        String effort = settings.effort(task);
+        String effort = settings.effort(call);
         if (effort != null) {
             output.effort(OutputConfig.Effort.of(effort));
         }
-        String model = settings.model(task);
+        String model = settings.model(call);
         MessageCreateParams.Builder params = MessageCreateParams.builder()
                 .model(model)
-                .maxTokens(task.maxTokens())
+                .maxTokens(call.maxReplyTokens())
                 .systemOfTextBlockParams(List.of(TextBlockParam.builder().text(system).build()))
                 .addUserMessageOfContentBlockParams(content.stream().map(AnthropicProvider::block).toList());
         withRefusalFallback(params, model);
         StructuredMessageCreateParams<T> structured = params.outputConfig(output.build()).build();
 
         long startedNanos = System.nanoTime();
-        StructuredMessage<T> response = client.messages().create(structured, options(task));
+        StructuredMessage<T> response = client.messages().create(structured, options(call));
         Usage usage = usage(response.usage());
         StopReason stop = response.stopReason().orElse(null);
         logCall(label, model, startedNanos, usage, stop);
@@ -105,8 +105,8 @@ public class AnthropicProvider implements AiProvider {
     }
 
     @Override
-    public Chat newChat(AiTask task, String system, List<Tool> tools) {
-        return new AnthropicChat(task, system, tools.stream().map(AnthropicProvider::toolParam).toList());
+    public Chat newChat(AiCall call, String system, List<Tool> tools) {
+        return new AnthropicChat(call, system, tools.stream().map(AnthropicProvider::toolParam).toList());
     }
 
     /**
@@ -120,8 +120,8 @@ public class AnthropicProvider implements AiProvider {
         }
     }
 
-    private RequestOptions options(AiTask task) {
-        return RequestOptions.builder().timeout(settings.timeout(task)).build();
+    private RequestOptions options(AiCall call) {
+        return RequestOptions.builder().timeout(settings.timeout(call)).build();
     }
 
     private static Usage usage(com.anthropic.models.messages.Usage u) {
@@ -185,13 +185,13 @@ public class AnthropicProvider implements AiProvider {
 
     private final class AnthropicChat implements Chat {
 
-        private final AiTask task;
+        private final AiCall call;
         private final String system;
         private final List<ToolUnion> tools;
         private final List<MessageParam> messages = new ArrayList<>();
 
-        AnthropicChat(AiTask task, String system, List<com.anthropic.models.messages.Tool> tools) {
-            this.task = task;
+        AnthropicChat(AiCall call, String system, List<com.anthropic.models.messages.Tool> tools) {
+            this.call = call;
             this.system = system;
             this.tools = tools.stream().map(ToolUnion::ofTool).toList();
         }
@@ -214,23 +214,23 @@ public class AnthropicProvider implements AiProvider {
 
         @Override
         public ChatStep send() {
-            String model = settings.model(task);
+            String model = settings.model(call);
             // Automatic caching: the breakpoint follows the end of the conversation, so each request (and each
             // round of a tool loop) reads the system prompt, tools and history so far from the cache.
             MessageCreateParams.Builder params = MessageCreateParams.builder()
                     .model(model)
-                    .maxTokens(task.maxTokens())
+                    .maxTokens(call.maxReplyTokens())
                     .system(system)
                     .tools(tools)
                     .messages(messages)
                     .cacheControl(CacheControlEphemeral.builder().build());
             withRefusalFallback(params, model);
-            String effort = settings.effort(task);
+            String effort = settings.effort(call);
             if (effort != null) {
                 params.outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.of(effort)).build());
             }
             long started = System.nanoTime();
-            Message response = client.messages().create(params.build(), options(task));
+            Message response = client.messages().create(params.build(), options(call));
             Usage usage = usage(response.usage());
             StopReason stop = response.stopReason().orElse(null);
             logCall("chat call", model, started, usage, stop);

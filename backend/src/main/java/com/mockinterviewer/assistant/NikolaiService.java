@@ -4,7 +4,7 @@ import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.ai.AiProvider.Chat;
 import com.mockinterviewer.ai.AiProvider.ChatStep;
 import com.mockinterviewer.ai.AiProvider.Usage;
-import com.mockinterviewer.ai.AiTask;
+import com.mockinterviewer.ai.AiCall;
 import com.mockinterviewer.ai.AiProvider.ToolCall;
 import com.mockinterviewer.ai.AiProvider.ToolOutcome;
 import com.mockinterviewer.assistant.AssistantTools.ToolResult;
@@ -126,7 +126,7 @@ public class NikolaiService {
         String id = conversationId == null || !conversations.containsKey(conversationId)
                 ? UUID.randomUUID().toString() : conversationId;
         Conversation conversation = conversations.computeIfAbsent(id,
-                k -> new Conversation(provider.newChat(AiTask.ASSISTANT, SYSTEM, toolParams)));
+                k -> new Conversation(provider.newChat(AiCall.ASSISTANT_CHAT, SYSTEM, toolParams)));
 
         synchronized (conversation) {
             conversation.lastUsed = Instant.now();
