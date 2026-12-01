@@ -35,7 +35,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class InterviewAi {
 
-    private static final String RESUME_TITLE = "Candidate resume";
+    public static final String RESUME_TITLE = "Candidate resume";
 
     private final AiProvider provider;
     private final AiProperties props;

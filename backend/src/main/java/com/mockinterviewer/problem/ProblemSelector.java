@@ -34,8 +34,8 @@ import java.util.Set;
  */
 final class ProblemSelector {
 
-    static final Period REPEAT_WINDOW = Period.ofMonths(3);
-    static final Duration COOLDOWN = Duration.ofDays(7);
+    public static final Period REPEAT_WINDOW = Period.ofMonths(3);
+    public static final Duration COOLDOWN = Duration.ofDays(7);
 
     /** What one slot asks for; empty concepts mean any. */
     record Slot(Set<Concept> concepts, Set<Difficulty> difficulties) {
@@ -127,7 +127,7 @@ final class ProblemSelector {
         return null;
     }
 
-    private static final History NONE = new History(null, false, false, null);
+    public static final History NONE = new History(null, false, false, null);
 
     private History historyOf(Problem p) {
         return history.getOrDefault(p.getId(), NONE);

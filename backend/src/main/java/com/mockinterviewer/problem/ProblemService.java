@@ -49,7 +49,7 @@ public class ProblemService {
     private static final Logger log = LoggerFactory.getLogger(ProblemService.class);
 
     /** Company names that don't contain their catalog tag. */
-    private static final Map<String, String> COMPANY_ALIASES = Map.of(
+    public static final Map<String, String> COMPANY_ALIASES = Map.of(
             "facebook", "meta",
             "aws", "amazon",
             "alphabet", "google",
@@ -264,7 +264,7 @@ public class ProblemService {
     }
 
     /** The longest catalog summary: the statement's first paragraph, cut at a word. */
-    static final int SUMMARY_CHARS = 220;
+    public static final int SUMMARY_CHARS = 220;
 
     /** A statement's first paragraph, without backticks, at most {@link #SUMMARY_CHARS}; null without one. */
     static String summary(CodingProblem p) {

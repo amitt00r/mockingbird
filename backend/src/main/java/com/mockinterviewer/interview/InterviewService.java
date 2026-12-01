@@ -52,14 +52,14 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class InterviewService {
 
-    private static final long MAX_RESUME_BYTES = 10L * 1024 * 1024;
-    private static final int MIN_RESUME_TEXT_CHARS = 50;
-    private static final int MAX_NAME_CHARS = 100;
-    private static final int MAX_ROLE_CHARS = 150;
-    private static final int MIN_JOB_DESCRIPTION_CHARS = 50;
-    private static final int MAX_JOB_DESCRIPTION_CHARS = 20_000;
-    private static final int MAX_ROUND_NAME_CHARS = 100;
-    private static final int MAX_ROUND_DESCRIPTION_CHARS = 2_000;
+    public static final long MAX_RESUME_BYTES = 10L * 1024 * 1024;
+    public static final int MIN_RESUME_TEXT_CHARS = 50;
+    public static final int MAX_NAME_CHARS = 100;
+    public static final int MAX_ROLE_CHARS = 150;
+    public static final int MIN_JOB_DESCRIPTION_CHARS = 50;
+    public static final int MAX_JOB_DESCRIPTION_CHARS = 20_000;
+    public static final int MAX_ROUND_NAME_CHARS = 100;
+    public static final int MAX_ROUND_DESCRIPTION_CHARS = 2_000;
 
     private final InterviewRepository interviews;
     private final CompanyService companies;
@@ -820,13 +820,13 @@ public class InterviewService {
     }
 
     /** Stored as the answer text when the candidate only drew. */
-    static final String WHITEBOARD_ONLY_ANSWER = "(Answered on the whiteboard.)";
+    public static final String WHITEBOARD_ONLY_ANSWER = "(Answered on the whiteboard.)";
 
     /** Stored as the answer text when the candidate only wrote code. */
-    static final String CODE_ONLY_ANSWER = "(Answered in the code editor.)";
+    public static final String CODE_ONLY_ANSWER = "(Answered in the code editor.)";
 
     /** Stored as the answer text when the candidate drew and wrote code but said nothing. */
-    static final String BOARD_AND_CODE_ANSWER = "(Answered on the whiteboard and in the code editor.)";
+    public static final String BOARD_AND_CODE_ANSWER = "(Answered on the whiteboard and in the code editor.)";
 
     private static TurnCode code(CodeUpload upload) {
         if (upload == null || upload.source() == null || upload.source().isBlank()) {

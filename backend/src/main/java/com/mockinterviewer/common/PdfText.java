@@ -9,7 +9,7 @@ import org.apache.pdfbox.text.PDFTextStripper;
 public final class PdfText {
 
     /** Less text than this means a scanned (image-only) PDF; the PDF itself is then the better input. */
-    static final int MIN_USABLE_CHARS = 200;
+    public static final int MIN_USABLE_CHARS = 200;
 
     private PdfText() {
     }

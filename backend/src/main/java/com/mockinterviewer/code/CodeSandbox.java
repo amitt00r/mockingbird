@@ -27,9 +27,9 @@ import org.springframework.stereotype.Component;
 public class CodeSandbox {
 
     private static final Logger log = LoggerFactory.getLogger(CodeSandbox.class);
-    private static final int MAX_OUTPUT_BYTES = 2_000_000;
+    public static final int MAX_OUTPUT_BYTES = 2_000_000;
     /** Printed by the container's script when javac fails, so a compile error is told apart from a crash. */
-    static final String COMPILE_FAILED = "@@COMPILE_FAILED@@";
+    public static final String COMPILE_FAILED = "@@COMPILE_FAILED@@";
 
     /** What a run printed; {@code timedOut} when it was killed at the time limit. */
     public record Execution(int exitCode, String stdout, String stderr, boolean timedOut) {
@@ -174,7 +174,7 @@ public class CodeSandbox {
         return result;
     }
 
-    private static final List<String> JVM_FLAGS = List.of("-Xmx256m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1",
+    public static final List<String> JVM_FLAGS = List.of("-Xmx256m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1",
             "-XX:-UsePerfData", "-Dfile.encoding=UTF-8");
 
     private Execution localJava(Path dir) {

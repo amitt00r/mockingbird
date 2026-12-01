@@ -52,7 +52,7 @@ public class AssistantTools {
 
     private static final Logger log = LoggerFactory.getLogger(AssistantTools.class);
 
-    private static final int MAX_RESUME_TEXT_CHARS = 100_000;
+    public static final int MAX_RESUME_TEXT_CHARS = 100_000;
 
     /** A tool's name, description and JSON input schema. */
     public record ToolDef(String name, String description, Map<String, Object> inputSchema) {

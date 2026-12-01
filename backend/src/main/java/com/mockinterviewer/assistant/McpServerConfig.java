@@ -24,10 +24,10 @@ import org.springframework.context.annotation.Configuration;
 public class McpServerConfig {
 
     /** Starting an interview waits for Claude to plan every question. */
-    private static final Duration REQUEST_TIMEOUT = Duration.ofMinutes(3);
+    public static final Duration REQUEST_TIMEOUT = Duration.ofMinutes(3);
 
     /** Loopback only, any port. */
-    private static final List<String> LOCAL_HOSTS = List.of("localhost:*", "127.0.0.1:*", "[::1]:*", "localhost",
+    public static final List<String> LOCAL_HOSTS = List.of("localhost:*", "127.0.0.1:*", "[::1]:*", "localhost",
             "127.0.0.1");
 
     @Bean

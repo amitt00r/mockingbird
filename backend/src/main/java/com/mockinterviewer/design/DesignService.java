@@ -34,7 +34,7 @@ public class DesignService {
     }
 
     /** Focus topics worth suggesting for a design round: those at least this many catalog problems cover. */
-    static final int MIN_PROBLEMS_PER_TOPIC = 3;
+    public static final int MIN_PROBLEMS_PER_TOPIC = 3;
 
     /** The catalog's problems in file order, for the start form's and the assistant's problem lists. */
     @Transactional(readOnly = true)

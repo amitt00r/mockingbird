@@ -13,7 +13,7 @@ import java.util.Random;
 final class CodingScript {
 
     /** Ways to ask for the introduction; one is picked at random per interview. */
-    static final List<String> INTRODUCTIONS = List.of(
+    public static final List<String> INTRODUCTIONS = List.of(
             "To start, tell me a little about yourself.",
             "Before we get to the problems, could you walk me through your background and how you got to where you are today?",
             "Let's start with a quick introduction: what's your background, and what are you working on right now?",

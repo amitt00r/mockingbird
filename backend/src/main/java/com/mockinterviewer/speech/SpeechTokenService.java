@@ -15,7 +15,7 @@ import org.springframework.web.client.RestClient;
 @Service
 public class SpeechTokenService {
 
-    static final Duration REUSE_FOR = Duration.ofMinutes(9);
+    public static final Duration REUSE_FOR = Duration.ofMinutes(9);
 
     private final SpeechProperties props;
     private final RestClient http;
@@ -45,7 +45,7 @@ public class SpeechTokenService {
     }
 
     /** Azure's token lifetime. */
-    static final Duration LIFETIME = Duration.ofMinutes(10);
+    public static final Duration LIFETIME = Duration.ofMinutes(10);
 
     /** A token and how long it stays valid, so the browser never keeps it past expiry. */
     public record IssuedToken(String token, long expiresInSeconds) {

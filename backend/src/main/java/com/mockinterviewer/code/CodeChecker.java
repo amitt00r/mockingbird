@@ -35,10 +35,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class CodeChecker {
 
-    private static final int MAX_DIAGNOSTICS = 50;
-    private static final Pattern DECLARES = Pattern.compile("^\\s*(?:(?:public|private|protected|static|final|abstract)\\s+)*(?:class|record|interface)\\s+(\\w+)",
+    public static final int MAX_DIAGNOSTICS = 50;
+    public static final Pattern DECLARES = Pattern.compile("^\\s*(?:(?:public|private|protected|static|final|abstract)\\s+)*(?:class|record|interface)\\s+(\\w+)",
             Pattern.MULTILINE);
-    private static final String PYTHON_CHECK = """
+    public static final String PYTHON_CHECK = """
             import ast, json, sys
             src = sys.stdin.read()
             try:

@@ -11,7 +11,7 @@ import java.util.List;
 /** Compares a returned value with the expected one, both JSON, as the problem's {@link CompareMode} says. */
 final class OutputComparator {
 
-    private static final double EPSILON = 1e-5;
+    public static final double EPSILON = 1e-5;
 
     private OutputComparator() {
     }

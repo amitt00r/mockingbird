@@ -23,7 +23,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class PromptTemplates {
 
-    private static final String ROOT = "prompts/";
+    public static final String ROOT = "prompts/";
     private static final Mustache.Compiler COMPILER = Mustache.compiler().escapeHTML(false).emptyStringIsFalse(true);
     private static final Map<String, Template> TEMPLATES = new ConcurrentHashMap<>();
     private static final Map<String, Optional<String>> TEXTS = new ConcurrentHashMap<>();

@@ -82,7 +82,7 @@ public sealed interface AiProviderSettings {
 
         public static final String DEFAULT_MAIN_MODEL = "claude-sonnet-5-5";
         public static final String DEFAULT_EFFICIENCY_MODEL = "claude-haiku-5-5";
-        private static final String KEY_VARIABLE = "ANTHROPIC_API_KEY";
+        public static final String KEY_VARIABLE = "ANTHROPIC_API_KEY";
 
         public Anthropic {
             mainModel = orDefault(mainModel, DEFAULT_MAIN_MODEL);
@@ -119,7 +119,7 @@ public sealed interface AiProviderSettings {
             implements AiProviderSettings {
 
         public static final String DEFAULT_MAIN_MODEL = "gpt-5.1";
-        private static final String KEY_VARIABLE = "OPENAI_API_KEY";
+        public static final String KEY_VARIABLE = "OPENAI_API_KEY";
 
         public OpenAi {
             mainModel = orDefault(mainModel, DEFAULT_MAIN_MODEL);

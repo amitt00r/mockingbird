@@ -22,8 +22,8 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/api/nikolai")
 public class NikolaiController {
 
-    private static final long MAX_RESUME_BYTES = 10L * 1024 * 1024;
-    private static final int MAX_MESSAGE_CHARS = 8_000;
+    public static final long MAX_RESUME_BYTES = 10L * 1024 * 1024;
+    public static final int MAX_MESSAGE_CHARS = 8_000;
 
     private final NikolaiService nikolai;
 

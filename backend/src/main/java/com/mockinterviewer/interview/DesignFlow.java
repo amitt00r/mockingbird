@@ -16,7 +16,7 @@ import java.util.Random;
 final class DesignFlow {
 
     /** A phase this far over its budget is moved on by code, whatever the AI decided. */
-    static final double HARD_LIMIT = 1.5;
+    public static final double HARD_LIMIT = 1.5;
 
     /** Where the problem being discussed stands: its current phase and how long the candidate has been in it. */
     record Status(DesignPhase phase, long secondsInPhase) {

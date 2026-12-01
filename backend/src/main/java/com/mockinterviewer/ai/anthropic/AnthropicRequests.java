@@ -21,7 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 class AnthropicRequests {
 
     /** Server-side refusal fallback: a declined request is retried on Anthropic's recommended model. */
-    private static final String FALLBACK_BETA = "server-side-fallback-2026-07-01";
+    public static final String FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
     private final AiProviderSettings settings;
 

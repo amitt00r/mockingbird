@@ -44,12 +44,12 @@ import org.springframework.stereotype.Service;
 public class CodeRunner {
 
     private static final Logger log = LoggerFactory.getLogger(CodeRunner.class);
-    private static final String RESULT = "@@RESULT@@";
-    private static final String FATAL = "@@FATAL@@";
-    private static final String SYNTAX = "@@SYNTAX@@";
-    private static final int MAX_SHOWN = 2_000;
-    private static final Pattern JAVAC_ERROR = Pattern.compile("^(?:.*/)?(\\w+\\.java):(\\d+): error: (.*)$", Pattern.MULTILINE);
-    private static final Set<ValueType> NODE_RETURNS = Set.of(ValueType.TREE_NODE, ValueType.LIST_NODE);
+    public static final String RESULT = "@@RESULT@@";
+    public static final String FATAL = "@@FATAL@@";
+    public static final String SYNTAX = "@@SYNTAX@@";
+    public static final int MAX_SHOWN = 2_000;
+    public static final Pattern JAVAC_ERROR = Pattern.compile("^(?:.*/)?(\\w+\\.java):(\\d+): error: (.*)$", Pattern.MULTILINE);
+    public static final Set<ValueType> NODE_RETURNS = Set.of(ValueType.TREE_NODE, ValueType.LIST_NODE);
 
     private final CodeSandbox sandbox;
     private final CodeChecker checker;

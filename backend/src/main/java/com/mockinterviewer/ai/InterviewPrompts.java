@@ -34,21 +34,21 @@ final class InterviewPrompts {
     private InterviewPrompts() {
     }
 
-    static final String SYSTEM = PromptTemplates.text("interview/system");
+    public static final String SYSTEM = PromptTemplates.text("interview/system");
 
     /** The system prompt for writing catalog problems: no interview, resume or candidate involved. */
-    static final String CATALOG_SYSTEM = PromptTemplates.text("problems/system");
+    public static final String CATALOG_SYSTEM = PromptTemplates.text("problems/system");
 
     /**
      * Ways to ask the candidate to introduce themselves, one per line. One is picked at random per interview so the
      * opener doesn't always come out as the stock "tell me about yourself".
      */
-    static final List<String> INTRODUCTION_ANGLES = PromptTemplates.text("interview/introduction-angles").lines()
+    public static final List<String> INTRODUCTION_ANGLES = PromptTemplates.text("interview/introduction-angles").lines()
             .filter(InterviewPrompts::notBlank).toList();
 
-    private static final String TEST_FIELDS = PromptTemplates.text("problems/test-fields");
-    private static final String PROBLEM_BODY_FIELDS = PromptTemplates.text("problems/problem-body-fields");
-    private static final String STUDY_GUIDE_STEPS = PromptTemplates.text("interview/study-guide-steps");
+    public static final String TEST_FIELDS = PromptTemplates.text("problems/test-fields");
+    public static final String PROBLEM_BODY_FIELDS = PromptTemplates.text("problems/problem-body-fields");
+    public static final String STUDY_GUIDE_STEPS = PromptTemplates.text("interview/study-guide-steps");
 
     /** Stable per-interview context; sits before the transcript so it can be prompt-cached. */
     static String setup(Interview interview, int maxQuestions, int maxFollowUps) {

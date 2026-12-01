@@ -32,12 +32,12 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class NikolaiService {
 
-    private static final int MAX_TOOL_ROUNDS = 8;
-    private static final int MAX_CONVERSATIONS = 100;
-    private static final Duration CONVERSATION_TTL = Duration.ofHours(6);
+    public static final int MAX_TOOL_ROUNDS = 8;
+    public static final int MAX_CONVERSATIONS = 100;
+    public static final Duration CONVERSATION_TTL = Duration.ofHours(6);
 
     /** Nikolai's persona and rules, from {@code prompts/assistant/system.txt}. */
-    static final String SYSTEM = PromptTemplates.text("assistant/system");
+    public static final String SYSTEM = PromptTemplates.text("assistant/system");
 
     /** A link the chat window shows under Nikolai's reply. */
     public record Link(String label, String to) {

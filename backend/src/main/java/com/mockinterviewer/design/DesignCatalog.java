@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class DesignCatalog {
 
-    static final String RESOURCE = "designs/catalog.json";
+    public static final String RESOURCE = "designs/catalog.json";
 
     private final Map<String, DesignProblem> bySlug = new LinkedHashMap<>();
 

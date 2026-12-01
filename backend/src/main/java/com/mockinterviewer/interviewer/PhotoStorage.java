@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class PhotoStorage {
 
-    static final long MAX_BYTES = 5L * 1024 * 1024;
+    public static final long MAX_BYTES = 5L * 1024 * 1024;
 
     public enum ImageType {
         JPEG("jpg", "image/jpeg"),

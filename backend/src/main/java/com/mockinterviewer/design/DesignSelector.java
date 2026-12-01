@@ -23,8 +23,8 @@ import java.util.Set;
  */
 final class DesignSelector {
 
-    static final Duration REPEAT_WINDOW = Duration.ofDays(90);
-    static final Duration COOLDOWN = Duration.ofDays(7);
+    public static final Duration REPEAT_WINDOW = Duration.ofDays(90);
+    public static final Duration COOLDOWN = Duration.ofDays(7);
 
     /** What the candidate did with one problem before. */
     record History(Instant lastReached, Instant lastDoneWell, Integer bestScore) {

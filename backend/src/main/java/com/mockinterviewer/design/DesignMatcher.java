@@ -17,9 +17,9 @@ import java.util.Set;
 final class DesignMatcher {
 
     /** How alike two names must be (1 - edit distance / longer length) to count as a typo of each other. */
-    static final double SIMILAR = 0.8;
+    public static final double SIMILAR = 0.8;
 
-    private static final Set<String> FILLER = Set.of("design", "a", "an", "the", "system", "service", "like", "for",
+    public static final Set<String> FILLER = Set.of("design", "a", "an", "the", "system", "service", "like", "for",
             "of", "clone", "build", "me", "to", "please", "interview", "on", "about", "problem");
 
     private final List<DesignProblem> catalog;

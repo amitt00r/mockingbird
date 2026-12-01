@@ -63,7 +63,7 @@ class CodingRoundPlanner implements RoundPlanner {
         }
     }
 
-    private static final Pattern JAVA_WORD = Pattern.compile("\\bjava\\b");
+    public static final Pattern JAVA_WORD = Pattern.compile("\\bjava\\b");
 
     /**
      * The language a coding round starts in: the one the role or job description names (Java or Python, when only
