@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum AiAction
 {
-
     CHOOSE_PANEL(ModelTier.EFFICIENCY, ReasoningDepth.QUICK, 8_000),
     ASSISTANT_CHAT(ModelTier.EFFICIENCY, ReasoningDepth.QUICK, 8_000),
     EVALUATE_ANSWER(ModelTier.MAIN, ReasoningDepth.QUICK, 8_000),
