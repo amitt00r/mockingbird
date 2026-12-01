@@ -1,0 +1,117 @@
+{
+  "topic": "Backtracking on a grid",
+  "title": "Word Search",
+  "spokenPrompt": "You're given a grid of letters and a word, and I'd like to know whether the word can be traced through neighbouring cells. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` grid of letters `board` and a string `word`. Return `true` if `word` can be spelled by a path through the grid, otherwise `false`.\n\nThe path starts at any cell and each next letter must be in a cell horizontally or vertically adjacent to the previous one. A cell may be used at most once in the path.",
+  "examples": [
+    {
+      "input": "board = [[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]], word = \"CORE\"",
+      "output": "true",
+      "explanation": "C at the top left, down to O, right to R, right to E.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]],\"highlight\":[[0,0],[1,0],[1,1],[1,2]]}"
+      }
+    },
+    {
+      "input": "board = [[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]], word = \"TACT\"",
+      "output": "false",
+      "explanation": "The board has a single T, and it cannot be used twice.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "m == board.length",
+    "n == board[i].length",
+    "1 <= m, n <= 6",
+    "1 <= word.length <= 15",
+    "board and word consist of English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "exist",
+        "parameters": [
+          {
+            "name": "board",
+            "type": "CHAR_MATRIX"
+          },
+          {
+            "name": "word",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]],\"CORE\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]],\"TACT\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"A\"]],\"A\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"A\"]],\"B\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"A\",\"B\"],[\"C\",\"D\"]],\"ABDC\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"A\",\"B\"],[\"C\",\"D\"]],\"ABCD\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]],\"DOG\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]],\"SANE\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]],\"STAR\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\"]],\"AAAAAAA\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"A\",\"A\",\"A\"],[\"A\",\"A\",\"A\"]],\"AAAAAA\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]],\"GOOD\"]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean exist(char[][] board, String word) {\n        for (int r = 0; r < board.length; r++) {\n            for (int c = 0; c < board[0].length; c++) {\n                if (search(board, word, 0, r, c)) return true;\n            }\n        }\n        return false;\n    }\n\n    private boolean search(char[][] board, String word, int i, int r, int c) {\n        if (i == word.length()) return true;\n        if (r < 0 || c < 0 || r >= board.length || c >= board[0].length || board[r][c] != word.charAt(i)) return false;\n        char saved = board[r][c];\n        board[r][c] = '#';\n        boolean found = search(board, word, i + 1, r + 1, c) || search(board, word, i + 1, r - 1, c)\n                || search(board, word, i + 1, r, c + 1) || search(board, word, i + 1, r, c - 1);\n        board[r][c] = saved;\n        return found;\n    }\n}"
+}

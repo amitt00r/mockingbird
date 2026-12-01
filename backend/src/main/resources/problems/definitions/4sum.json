@@ -1,0 +1,105 @@
+{
+  "topic": "Sorting and two pointers",
+  "title": "4Sum",
+  "spokenPrompt": "You're given an array of integers and a target value, and you need to find all the unique groups of four numbers from the array that add up to the target. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given an array of integers `nums` and an integer `target`, return a list of all unique quadruplets `[nums[a], nums[b], nums[c], nums[d]]` such that `a`, `b`, `c` and `d` are four different indices in the array and `nums[a] + nums[b] + nums[c] + nums[d] == target`.\n\nTwo quadruplets are considered the same if they contain the same values with the same number of occurrences, regardless of order or of which indices were used. The result must not contain duplicate quadruplets. The quadruplets may be returned in any order, and the values inside each quadruplet may be in any order. If no quadruplet exists, return an empty list.\n\nNote that the sum of four values can exceed the range of a 32-bit integer.",
+  "examples": [
+    {
+      "input": "nums = [1,0,-1,0,-2,2], target = 0",
+      "output": "[[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]",
+      "explanation": "Three distinct sets of four values add up to 0. Each is listed once.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,0,-1,0,-2,2],\"highlight\":[]}"
+      }
+    },
+    {
+      "input": "nums = [2,2,2,2,2], target = 8",
+      "output": "[[2,2,2,2]]",
+      "explanation": "Many index choices give 2+2+2+2 = 8, but they all produce the same quadruplet, so it is returned once.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[2,2,2,2,2],\"highlight\":[]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 200",
+    "-10^9 <= nums[i] <= 10^9",
+    "-10^9 <= target <= 10^9"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "fourSum",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "target",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,0,-1,0,-2,2],0]",
+      "expected": "[[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]",
+      "hidden": false
+    },
+    {
+      "input": "[[2,2,2,2,2],8]",
+      "expected": "[[2,2,2,2]]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3],6]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0],0]",
+      "expected": "[[0,0,0,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1000000000,1000000000,1000000000,1000000000],-294967296]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[-3,-1,0,2,4,5],2]",
+      "expected": "[[-3,-1,2,4]]",
+      "hidden": true
+    },
+    {
+      "input": "[[-2,-1,-1,1,1,2,2],0]",
+      "expected": "[[-2,-1,1,2],[-1,-1,1,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1,1],5]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[-5,-4,-3,-2,-1],-12]",
+      "expected": "[[-5,-4,-2,-1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0,0,0],0]",
+      "expected": "[[0,0,0,0]]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER_DEEP",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<Integer>> fourSum(int[] nums, int target) {\n        List<List<Integer>> res = new ArrayList<>();\n        int n = nums.length;\n        int[] a = nums.clone();\n        Arrays.sort(a);\n        for (int i = 0; i < n - 3; i++) {\n            if (i > 0 && a[i] == a[i - 1]) continue;\n            for (int j = i + 1; j < n - 2; j++) {\n                if (j > i + 1 && a[j] == a[j - 1]) continue;\n                int l = j + 1, r = n - 1;\n                while (l < r) {\n                    long s = (long) a[i] + a[j] + a[l] + a[r];\n                    if (s == target) {\n                        res.add(Arrays.asList(a[i], a[j], a[l], a[r]));\n                        l++;\n                        r--;\n                        while (l < r && a[l] == a[l - 1]) l++;\n                        while (l < r && a[r] == a[r + 1]) r--;\n                    } else if (s < target) {\n                        l++;\n                    } else {\n                        r--;\n                    }\n                }\n            }\n        }\n        return res;\n    }\n}"
+}

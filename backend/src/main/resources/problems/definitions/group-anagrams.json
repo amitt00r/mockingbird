@@ -1,0 +1,96 @@
+{
+  "topic": "Hashing: canonical keys",
+  "title": "Group Anagrams",
+  "spokenPrompt": "You're given a list of words, and I'd like you to gather together the words that are anagrams of each other. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of strings `strs`. Two strings are anagrams when one can be turned into the other by rearranging its letters, using every letter exactly as many times as it appears.\n\nGroup the strings so that every group holds strings that are all anagrams of one another, and strings in different groups are not anagrams. Every input string, including repeats, belongs to exactly one group.\n\nReturn the groups as a list of lists. The groups, and the strings inside each group, may be in any order.",
+  "examples": [
+    {
+      "input": "strs = [\"listen\",\"silent\",\"enlist\",\"google\",\"gogole\",\"cat\"]",
+      "output": "[[\"listen\",\"silent\",\"enlist\"],[\"google\",\"gogole\"],[\"cat\"]]",
+      "explanation": "The first three words use the same letters, as do the next two; \"cat\" has no partner.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "strs = [\"\",\"b\",\"\"]",
+      "output": "[[\"\",\"\"],[\"b\"]]",
+      "explanation": "The two empty strings are anagrams of each other.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= strs.length <= 10^4",
+    "0 <= strs[i].length <= 100",
+    "strs[i] consists of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "groupAnagrams",
+        "parameters": [
+          {
+            "name": "strs",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "STRING_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"listen\",\"silent\",\"enlist\",\"google\",\"gogole\",\"cat\"]]",
+      "expected": "[[\"listen\",\"silent\",\"enlist\"],[\"google\",\"gogole\"],[\"cat\"]]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"\",\"b\",\"\"]]",
+      "expected": "[[\"\",\"\"],[\"b\"]]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a\"]]",
+      "expected": "[[\"a\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ab\",\"ba\",\"abc\",\"cab\",\"bca\",\"xyz\"]]",
+      "expected": "[[\"ab\",\"ba\"],[\"abc\",\"cab\",\"bca\"],[\"xyz\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"aa\",\"a\",\"aaa\"]]",
+      "expected": "[[\"aa\"],[\"a\"],[\"aaa\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"abc\",\"def\",\"ghi\"]]",
+      "expected": "[[\"abc\"],[\"def\"],[\"ghi\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"dog\",\"god\",\"odg\",\"dgo\",\"good\"]]",
+      "expected": "[[\"dog\",\"god\",\"odg\",\"dgo\"],[\"good\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ab\",\"ab\",\"ba\"]]",
+      "expected": "[[\"ab\",\"ab\",\"ba\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"aab\",\"aba\",\"baa\",\"abb\",\"bab\"]]",
+      "expected": "[[\"aab\",\"aba\",\"baa\"],[\"abb\",\"bab\"]]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER_DEEP",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<String>> groupAnagrams(String[] strs) {\n        Map<String, List<String>> groups = new LinkedHashMap<>();\n        for (String s : strs) {\n            char[] letters = s.toCharArray();\n            Arrays.sort(letters);\n            groups.computeIfAbsent(new String(letters), k -> new ArrayList<>()).add(s);\n        }\n        return new ArrayList<>(groups.values());\n    }\n}"
+}

@@ -1,0 +1,126 @@
+{
+  "topic": "Dynamic programming (unbounded knapsack)",
+  "title": "Coin Change II",
+  "spokenPrompt": "You have coins of several denominations, each available in unlimited supply, and a target amount of money. The task is to count how many different combinations of coins add up to exactly that amount. Please read the statement and examples on screen, talk me through your approach, and then code it up.",
+  "statement": "You are given an integer `amount` and an array of integers `coins` holding distinct coin denominations. You have an unlimited supply of each denomination.\n\nReturn the number of different combinations of coins whose values sum to exactly `amount`. Two combinations are the same if they use each denomination the same number of times, regardless of the order of the coins, so 1+2 and 2+1 count as one combination.\n\nIf no combination makes the amount, return 0. An amount of 0 can be made in exactly one way (using no coins).",
+  "examples": [
+    {
+      "input": "amount = 5, coins = [1,2]",
+      "output": "3",
+      "explanation": "The combinations are 1+1+1+1+1, 1+1+1+2 and 1+2+2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "amount = 3, coins = [2]",
+      "output": "0",
+      "explanation": "An odd amount cannot be made from only 2s.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "amount = 0, coins = [7]",
+      "output": "1",
+      "explanation": "Using no coins at all makes amount 0, which counts as one combination.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= coins.length <= 300",
+    "1 <= coins[i] <= 5000",
+    "All values in coins are distinct",
+    "0 <= amount <= 5000",
+    "The answer is guaranteed to fit in a 32-bit signed integer"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "change",
+        "parameters": [
+          {
+            "name": "amount",
+            "type": "INT"
+          },
+          {
+            "name": "coins",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[5,[1,2]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[3,[2]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[0,[7]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[10,[10]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[10,[1,2,5]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[8,[3,5]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[100,[1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[6,[1,3,4]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[10,[2,5,3,6]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[20,[1,5,10]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[100,[5,10,25]]",
+      "expected": "29",
+      "hidden": true
+    },
+    {
+      "input": "[7,[2,4,6]]",
+      "expected": "0",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int change(int amount, int[] coins) {\n        int[] dp = new int[amount + 1];\n        dp[0] = 1;\n        for (int c : coins) {\n            for (int a = c; a <= amount; a++) {\n                dp[a] += dp[a - c];\n            }\n        }\n        return dp[amount];\n    }\n}"
+}

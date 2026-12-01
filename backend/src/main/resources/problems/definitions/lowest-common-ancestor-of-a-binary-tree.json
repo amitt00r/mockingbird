@@ -1,0 +1,110 @@
+{
+  "topic": "Trees: recursive search",
+  "title": "Lowest Common Ancestor of a Binary Tree",
+  "spokenPrompt": "Given a binary tree and two of its nodes, I'd like you to find their lowest common ancestor. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree (not necessarily a search tree) and two different nodes `p` and `q` that are both in the tree. All node values are distinct.\n\nThe lowest common ancestor of `p` and `q` is the deepest node that has both `p` and `q` as descendants, where a node counts as a descendant of itself. Return that node.",
+  "examples": [
+    {
+      "input": "root = [1,2,3,4,5,null,6,null,null,7,8], p = 7, q = 4",
+      "output": "2",
+      "explanation": "7 is under 5, which is under 2; 4 is also under 2, and no deeper node has both.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "[1,2,3,4,5,null,6,null,null,7,8]"
+      }
+    },
+    {
+      "input": "root = [1,2,3,4,5,null,6,null,null,7,8], p = 5, q = 8",
+      "output": "5",
+      "explanation": "8 is a child of 5, and 5 counts as its own descendant.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "[1,2,3,4,5,null,6,null,null,7,8]"
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 2 and 10^5 nodes",
+    "-10^9 <= Node.val <= 10^9",
+    "All Node.val are unique",
+    "p != q, and both are in the tree"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "lowestCommonAncestor",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          },
+          {
+            "name": "p",
+            "type": "TREE_NODE"
+          },
+          {
+            "name": "q",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "TREE_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,4,5,null,6,null,null,7,8],7,4]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3,4,5,null,6,null,null,7,8],5,8]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3,4,5,null,6,null,null,7,8],6,8]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,null,6,null,null,7,8],3,6]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,null,6,null,null,7,8],7,8]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],1,2]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[3,5,1,6,2,0,8,null,null,7,4],7,4]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[3,5,1,6,2,0,8,null,null,7,4],6,4]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[3,5,1,6,2,0,8,null,null,7,4],0,8]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2,null,3],3,2]",
+      "expected": "2",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {\n        if (root == null || root == p || root == q) return root;\n        TreeNode left = lowestCommonAncestor(root.left, p, q);\n        TreeNode right = lowestCommonAncestor(root.right, p, q);\n        if (left != null && right != null) return root;\n        return left != null ? left : right;\n    }\n}"
+}

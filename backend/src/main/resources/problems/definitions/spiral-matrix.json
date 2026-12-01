@@ -1,0 +1,102 @@
+{
+  "topic": "Matrix traversal by layers",
+  "title": "Spiral Matrix",
+  "spokenPrompt": "I'd like you to read out the elements of a matrix in clockwise spiral order, starting from the top-left corner. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` integer matrix `matrix`. Return all of its elements in spiral order: start at the top-left corner, go right along the top row, then down the right column, left along the bottom row, up the left column, and keep going inward clockwise until every element has been visited once.",
+  "examples": [
+    {
+      "input": "matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]",
+      "output": "[1,2,3,4,8,12,11,10,9,5,6,7]",
+      "explanation": "The outer ring is read clockwise, then the remaining inner row 6, 7.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "matrix = [[1],[2],[3]]",
+      "output": "[1,2,3]",
+      "explanation": "A single column is read top to bottom.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "m == matrix.length",
+    "n == matrix[i].length",
+    "1 <= m, n <= 10",
+    "-100 <= matrix[i][j] <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "spiralOrder",
+        "parameters": [
+          {
+            "name": "matrix",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,2,3,4],[5,6,7,8],[9,10,11,12]]]",
+      "expected": "[1,2,3,4,8,12,11,10,9,5,6,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1],[2],[3]]]",
+      "expected": "[1,2,3]",
+      "hidden": false
+    },
+    {
+      "input": "[[[5]]]",
+      "expected": "[5]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2]]]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[2]]]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[3,4]]]",
+      "expected": "[1,2,4,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3],[4,5,6],[7,8,9]]]",
+      "expected": "[1,2,3,6,9,8,7,4,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3],[4,5,6]]]",
+      "expected": "[1,2,3,6,5,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[3,4],[5,6]]]",
+      "expected": "[1,2,4,6,5,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]]]",
+      "expected": "[1,2,3,4,8,12,16,15,14,13,9,5,6,7,11,10]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<Integer> spiralOrder(int[][] matrix) {\n        List<Integer> out = new ArrayList<>();\n        int top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;\n        while (top <= bottom && left <= right) {\n            for (int c = left; c <= right; c++) out.add(matrix[top][c]);\n            for (int r = top + 1; r <= bottom; r++) out.add(matrix[r][right]);\n            if (top < bottom) {\n                for (int c = right - 1; c >= left; c--) out.add(matrix[bottom][c]);\n            }\n            if (left < right) {\n                for (int r = bottom - 1; r > top; r--) out.add(matrix[r][left]);\n            }\n            top++;\n            bottom--;\n            left++;\n            right--;\n        }\n        return out;\n    }\n}"
+}

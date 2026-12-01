@@ -1,0 +1,106 @@
+{
+  "topic": "Counting + heap or buckets",
+  "title": "Top K Frequent Elements",
+  "spokenPrompt": "Given an array of numbers and a count k, I'd like the k values that appear most often. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and an integer `k`. Return the `k` distinct values that occur most often in `nums`, in any order.\n\nThe input is chosen so that the answer is unique: the `k`-th most frequent value never ties with the next one. Aim for better than sorting all the values.",
+  "examples": [
+    {
+      "input": "nums = [4,4,4,6,6,9], k = 2",
+      "output": "[4,6]",
+      "explanation": "4 appears three times and 6 twice; 9 only once.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = [7], k = 1",
+      "output": "[7]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-10^4 <= nums[i] <= 10^4",
+    "1 <= k <= the number of distinct values in nums",
+    "The answer is unique"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "topKFrequent",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[4,4,4,6,6,9],2]",
+      "expected": "[4,6]",
+      "hidden": false
+    },
+    {
+      "input": "[[7],1]",
+      "expected": "[7]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2],2]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,5,3,3,3,1],1]",
+      "expected": "[3]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1,-1,2],1]",
+      "expected": "[-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,2,2,2,3,3,3,3],2]",
+      "expected": "[3,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,1,2,2],2]",
+      "expected": "[0,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[9,8,7,9,8,9],3]",
+      "expected": "[9,8,7]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2,2,2],1]",
+      "expected": "[2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,1,2,1],2]",
+      "expected": "[1,2]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int[] topKFrequent(int[] nums, int k) {\n        Map<Integer, Integer> count = new HashMap<>();\n        for (int x : nums) count.merge(x, 1, Integer::sum);\n        List<List<Integer>> buckets = new ArrayList<>();\n        for (int i = 0; i <= nums.length; i++) buckets.add(new ArrayList<>());\n        for (Map.Entry<Integer, Integer> e : count.entrySet()) buckets.get(e.getValue()).add(e.getKey());\n        int[] result = new int[k];\n        int filled = 0;\n        for (int f = nums.length; f >= 1 && filled < k; f--) {\n            for (int x : buckets.get(f)) {\n                if (filled < k) result[filled++] = x;\n            }\n        }\n        return result;\n    }\n}"
+}

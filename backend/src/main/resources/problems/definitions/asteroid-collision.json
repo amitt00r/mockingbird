@@ -1,0 +1,106 @@
+{
+  "topic": "Stack simulation",
+  "title": "Asteroid Collision",
+  "spokenPrompt": "A row of asteroids is moving left and right, and I'd like you to work out which ones are left after all the collisions. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `asteroids` describing asteroids in a row, in order of position. The absolute value of each number is the asteroid's size and its sign is its direction: positive moves right, negative moves left. All asteroids move at the same speed.\n\nWhen two asteroids meet, the smaller one is destroyed; if they are the same size, both are destroyed. Two asteroids moving in the same direction never meet. Return the asteroids that remain after all collisions, in their original order.",
+  "examples": [
+    {
+      "input": "asteroids = [4,9,-6,2,-2]",
+      "output": "[4,9]",
+      "explanation": "-6 runs into 9 and is destroyed; 2 and -2 destroy each other.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "asteroids = [-3,-1,5,8]",
+      "output": "[-3,-1,5,8]",
+      "explanation": "The left-movers are already to the left of the right-movers, so nothing collides.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "2 <= asteroids.length <= 10^4",
+    "-1000 <= asteroids[i] <= 1000",
+    "asteroids[i] != 0"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "asteroidCollision",
+        "parameters": [
+          {
+            "name": "asteroids",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[4,9,-6,2,-2]]",
+      "expected": "[4,9]",
+      "hidden": false
+    },
+    {
+      "input": "[[-3,-1,5,8]]",
+      "expected": "[-3,-1,5,8]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,-1]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1,1]]",
+      "expected": "[-1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[10,2,-5]]",
+      "expected": "[10]",
+      "hidden": true
+    },
+    {
+      "input": "[[8,-8]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,10,-5]]",
+      "expected": "[5,10]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,-10]]",
+      "expected": "[-10]",
+      "hidden": true
+    },
+    {
+      "input": "[[-2,-1,1,2]]",
+      "expected": "[-2,-1,1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,-3,4,-1]]",
+      "expected": "[4]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,-2,-2,-2]]",
+      "expected": "[-2,-2,-2]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int[] asteroidCollision(int[] asteroids) {\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (int a : asteroids) {\n            boolean alive = true;\n            while (alive && a < 0 && !stack.isEmpty() && stack.peek() > 0) {\n                int top = stack.peek();\n                if (top < -a) stack.pop();\n                else {\n                    if (top == -a) stack.pop();\n                    alive = false;\n                }\n            }\n            if (alive) stack.push(a);\n        }\n        int[] out = new int[stack.size()];\n        for (int i = out.length - 1; i >= 0; i--) out[i] = stack.pop();\n        return out;\n    }\n}"
+}

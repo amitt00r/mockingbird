@@ -1,0 +1,119 @@
+{
+  "topic": "Tree level-order BFS",
+  "title": "Binary Tree Right Side View",
+  "spokenPrompt": "Given a binary tree, imagine standing on its right-hand side and looking at it. You need to report the values of the nodes you can see, from top to bottom. Please read the full statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the root of a binary tree. Imagine you are standing to the right of the tree, looking at it from that side. At each depth level, you can see only the node that is furthest to the right on that level; any other nodes on the same level are hidden behind it.\n\nReturn a list with the values of the nodes you can see, ordered from the top level down to the bottom level. If the tree is empty, return an empty list.",
+  "examples": [
+    {
+      "input": "root = [1,2,3,null,5,null,4]",
+      "output": "[1,3,4]",
+      "explanation": "Standing to the right of the tree you see 1 at the top level, 3 on the second level and 4 on the third level. Node 5 is hidden behind 4.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "[1,2,3,null,5,null,4]"
+      }
+    },
+    {
+      "input": "root = [1,2,3,4]",
+      "output": "[1,3,4]",
+      "explanation": "The third level contains only node 4, which is the left child of 2. Nothing hides it, so it is visible.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "[1,2,3,4]"
+      }
+    },
+    {
+      "input": "root = []",
+      "output": "[]",
+      "explanation": "An empty tree has nothing to see.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "[]"
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= number of nodes in the tree <= 100",
+    "-100 <= Node.val <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "rightSideView",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "INT_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,null,5,null,4]]",
+      "expected": "[1,3,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3,4]]",
+      "expected": "[1,3,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[]]",
+      "expected": "[]",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2,null,3]]",
+      "expected": "[1,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,null,3,null,4]]",
+      "expected": "[1,2,3,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7]]",
+      "expected": "[1,3,7]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,null,null,4,5]]",
+      "expected": "[1,3,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,null,null,null,5]]",
+      "expected": "[1,3,4,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1,-2,-3,null,-4]]",
+      "expected": "[-1,-3,-4]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,null,4]]",
+      "expected": "[1,3,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]]",
+      "expected": "[1,3,7,15]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<Integer> rightSideView(TreeNode root) {\n        List<Integer> res = new ArrayList<>();\n        if (root == null) return res;\n        Queue<TreeNode> q = new LinkedList<>();\n        q.add(root);\n        while (!q.isEmpty()) {\n            int n = q.size();\n            for (int i = 0; i < n; i++) {\n                TreeNode node = q.poll();\n                if (i == n - 1) res.add(node.val);\n                if (node.left != null) q.add(node.left);\n                if (node.right != null) q.add(node.right);\n            }\n        }\n        return res;\n    }\n}"
+}

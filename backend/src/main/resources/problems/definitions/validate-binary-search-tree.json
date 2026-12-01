@@ -1,0 +1,105 @@
+{
+  "topic": "BST: bounds on every node",
+  "title": "Validate Binary Search Tree",
+  "spokenPrompt": "Given a binary tree, I'd like you to decide whether it is a valid binary search tree. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree. Return `true` if it is a valid binary search tree, otherwise `false`.\n\nIn a valid binary search tree, for every node, every value in its left subtree is strictly less than the node's value and every value in its right subtree is strictly greater. This must hold for whole subtrees, not just a node's direct children.",
+  "examples": [
+    {
+      "input": "root = [8,4,12,2,6,10,14]",
+      "output": "true",
+      "explanation": "Every left subtree holds smaller values and every right subtree larger ones.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "[8,4,12,2,6,10,14]"
+      }
+    },
+    {
+      "input": "root = [8,4,12,2,9]",
+      "output": "false",
+      "explanation": "9 is in the left subtree of 8 but is larger than 8, even though it is a valid right child of 4.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "[8,4,12,2,9]"
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 1 and 10^4 nodes",
+    "-2^31 <= Node.val <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isValidBST",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[8,4,12,2,6,10,14]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[8,4,12,2,9]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1,3]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[5,1,4,null,null,3,6]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,6,null,null,3,7]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[2147483647]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[-2147483648,null,2147483647]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[3,1,5,0,2,4,6]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[10,5,15,null,null,6,20]]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean isValidBST(TreeNode root) {\n        return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);\n    }\n\n    private boolean valid(TreeNode node, long low, long high) {\n        if (node == null) return true;\n        if (node.val <= low || node.val >= high) return false;\n        return valid(node.left, low, node.val) && valid(node.right, node.val, high);\n    }\n}"
+}

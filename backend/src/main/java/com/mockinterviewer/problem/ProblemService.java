@@ -66,13 +66,15 @@ public class ProblemService
     private final CodeRunner codeRunner;
     private final ObjectMapper json;
     private final Resource catalogFile;
+    private final Resource[] bundledDefinitions;
 
     /** The catalog file's slugs, read when seeding. */
     private volatile Set<String> activeSlugs;
 
     public ProblemService(ProblemRepository problems, ProblemDefinitionRepository definitions,
             ProblemAttemptRepository attempts, InterviewAi ai, CodeRunner codeRunner, ObjectMapper json,
-            @Value("${app.problems.catalog:classpath:problems/catalog.json}") Resource catalogFile)
+            @Value("${app.problems.catalog:classpath:problems/catalog.json}") Resource catalogFile,
+            @Value("${app.problems.definitions:classpath*:problems/definitions/*.json}") Resource[] bundledDefinitions)
     {
         this.problems = problems;
         this.definitions = definitions;
@@ -81,6 +83,7 @@ public class ProblemService
         this.codeRunner = codeRunner;
         this.json = json;
         this.catalogFile = catalogFile;
+        this.bundledDefinitions = bundledDefinitions;
     }
 
     /** One line of the catalog file. */
@@ -149,7 +152,50 @@ public class ProblemService
                             : e.companies().stream().map(ProblemService::tagKey).collect(Collectors.toSet()));
             problems.save(p);
         }
-        log.info("Problem catalog: {} problems ({} new), {} written up", entries.size(), added, definitions.count());
+        int bundled = loadBundledDefinitions(problems.findAll().stream()
+                .collect(Collectors.toMap(Problem::getSlug, p -> p)));
+        log.info("Problem catalog: {} problems ({} new), {} written up ({} from bundled files)", entries.size(), added,
+                definitions.count(), bundled);
+    }
+
+    /**
+     * Stores the write-ups shipped with the app ({@code problems/definitions/<slug>.json}) for catalog problems that
+     * have none yet, so their first pick costs no AI call. They are stored unverified and checked on first use, like
+     * any other; a write-up already in the database is kept. An unreadable file is skipped with a warning.
+     */
+    private int loadBundledDefinitions(Map<String, Problem> bySlug)
+    {
+        int stored = 0;
+        for (Resource file : bundledDefinitions)
+        {
+            String name = file.getFilename();
+            Problem p = name == null ? null : bySlug.get(name.replaceFirst("\\.json$", ""));
+            if (p == null)
+            {
+                log.warn("Bundled problem write-up {} names no catalog problem; skipped", name);
+                continue;
+            }
+            if (definitions.existsById(p.getId()))
+            {
+                continue;
+            }
+            try (InputStream in = file.getInputStream())
+            {
+                CodingProblem definition = json.readValue(in, CodingProblem.class);
+                if (definition == null || !definition.hasTests() || definition.referenceSolution() == null)
+                {
+                    log.warn("Bundled problem write-up {} is incomplete; skipped", name);
+                    continue;
+                }
+                definitions.save(new ProblemDefinition(p.getId(), definition, false));
+                stored++;
+            }
+            catch (IOException e)
+            {
+                log.warn("Bundled problem write-up {} can't be read ({}); skipped", name, e.getMessage());
+            }
+        }
+        return stored;
     }
 
     /** What one coding slot asks for: its focus topic (null for none) and the difficulties it may have. */

@@ -1,0 +1,101 @@
+{
+  "topic": "Intervals: sort and sweep",
+  "title": "Merge Intervals",
+  "spokenPrompt": "You're given a list of intervals, and I'd like you to merge every group of overlapping ones. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array `intervals` where `intervals[i] = [start, end]` describes the closed range from `start` to `end`, with `start <= end`. The intervals may be in any order.\n\nMerge all intervals that overlap, treating intervals that only touch (one ends where the next starts) as overlapping, and return the resulting non-overlapping intervals sorted by their start.",
+  "examples": [
+    {
+      "input": "intervals = [[1,4],[2,5],[7,9],[8,8],[12,15]]",
+      "output": "[[1,5],[7,9],[12,15]]",
+      "explanation": "[1,4] and [2,5] overlap and become [1,5]; [8,8] lies inside [7,9].",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "intervals = [[5,6],[1,2],[2,3]]",
+      "output": "[[1,3],[5,6]]",
+      "explanation": "After sorting, [1,2] and [2,3] touch at 2, so they merge into [1,3].",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= intervals.length <= 10^4",
+    "intervals[i].length == 2",
+    "0 <= start <= end <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "merge",
+        "parameters": [
+          {
+            "name": "intervals",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT_MATRIX"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,4],[2,5],[7,9],[8,8],[12,15]]]",
+      "expected": "[[1,5],[7,9],[12,15]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[5,6],[1,2],[2,3]]]",
+      "expected": "[[1,3],[5,6]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,1]]]",
+      "expected": "[[1,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,10],[2,3],[4,5]]]",
+      "expected": "[[1,10]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[3,4]]]",
+      "expected": "[[1,2],[3,4]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,4],[1,2]]]",
+      "expected": "[[1,2],[3,4]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[0,0]]]",
+      "expected": "[[0,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,4],[0,4]]]",
+      "expected": "[[0,4]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[2,3],[4,5],[6,7],[8,9],[1,10]]]",
+      "expected": "[[1,10]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,3],[3,5],[5,7]]]",
+      "expected": "[[1,7]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int[][] merge(int[][] intervals) {\n        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));\n        List<int[]> merged = new ArrayList<>();\n        for (int[] interval : intervals) {\n            if (!merged.isEmpty() && merged.get(merged.size() - 1)[1] >= interval[0]) {\n                int[] last = merged.get(merged.size() - 1);\n                last[1] = Math.max(last[1], interval[1]);\n            } else {\n                merged.add(new int[] {interval[0], interval[1]});\n            }\n        }\n        return merged.toArray(new int[0][]);\n    }\n}"
+}

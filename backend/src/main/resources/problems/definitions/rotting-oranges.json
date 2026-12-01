@@ -1,0 +1,107 @@
+{
+  "topic": "Multi-source BFS",
+  "title": "Rotting Oranges",
+  "spokenPrompt": "A grid holds fresh and rotten oranges, and rot spreads to neighbours every minute; I'd like to know how long until nothing fresh is left. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` grid where each cell is `0` (empty), `1` (a fresh orange) or `2` (a rotten orange).\n\nEvery minute, each fresh orange that is horizontally or vertically adjacent to a rotten orange becomes rotten. Return the minimum number of minutes until no fresh orange remains, or `-1` if some fresh orange can never rot.",
+  "examples": [
+    {
+      "input": "grid = [[2,1,0],[1,1,0],[0,1,1]]",
+      "output": "4",
+      "explanation": "The rot spreads from the top-left corner and reaches the bottom-right orange after four minutes.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"2\",\"1\",\"0\"],[\"1\",\"1\",\"0\"],[\"0\",\"1\",\"1\"]],\"highlight\":[[0,0]]}"
+      }
+    },
+    {
+      "input": "grid = [[1,0,2]]",
+      "output": "-1",
+      "explanation": "The empty cell separates the fresh orange from the rotten one.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "m == grid.length",
+    "n == grid[i].length",
+    "1 <= m, n <= 10",
+    "grid[i][j] is 0, 1 or 2"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "orangesRotting",
+        "parameters": [
+          {
+            "name": "grid",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[2,1,0],[1,1,0],[0,1,1]]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,0,2]]]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[2]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[[2,1]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,2,0]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[2,1,1],[0,1,1],[1,0,1]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[[2,1,1],[1,1,1],[1,1,2]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[2,0,1]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,1,2]]]",
+      "expected": "3",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int orangesRotting(int[][] grid) {\n        int rows = grid.length, cols = grid[0].length, fresh = 0;\n        ArrayDeque<int[]> queue = new ArrayDeque<>();\n        for (int r = 0; r < rows; r++) {\n            for (int c = 0; c < cols; c++) {\n                if (grid[r][c] == 2) queue.add(new int[] {r, c});\n                else if (grid[r][c] == 1) fresh++;\n            }\n        }\n        int minutes = 0;\n        int[][] moves = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        while (fresh > 0 && !queue.isEmpty()) {\n            minutes++;\n            for (int size = queue.size(); size > 0; size--) {\n                int[] cell = queue.poll();\n                for (int[] m : moves) {\n                    int nr = cell[0] + m[0], nc = cell[1] + m[1];\n                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 1) {\n                        grid[nr][nc] = 2;\n                        fresh--;\n                        queue.add(new int[] {nr, nc});\n                    }\n                }\n            }\n        }\n        return fresh == 0 ? minutes : -1;\n    }\n}"
+}

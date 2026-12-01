@@ -1,0 +1,105 @@
+{
+  "topic": "Sliding window",
+  "title": "Longest Substring Without Repeating Characters",
+  "spokenPrompt": "Given a string, I'd like the length of the longest stretch of it in which no character appears twice. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s`. Return the length of the longest substring of `s` in which every character is distinct.\n\nA substring is a contiguous, non-empty run of characters of `s`; the answer for an empty string is `0`.",
+  "examples": [
+    {
+      "input": "s = \"abcabcd\"",
+      "output": "4",
+      "explanation": "The substring \"abcd\" at the end has no repeated character; no longer one exists.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"aaaa\"",
+      "output": "1",
+      "explanation": "Any substring longer than one character repeats \"a\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= s.length <= 5 * 10^4",
+    "s consists of English letters, digits, symbols and spaces"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "lengthOfLongestSubstring",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"abcabcd\"]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[\"aaaa\"]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[\"\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"abba\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"dvdf\"]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"tmmzuxt\"]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[\" \"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcdefghij\"]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[\"a b c a\"]",
+      "expected": "3",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int lengthOfLongestSubstring(String s) {\n        Map<Character, Integer> last = new HashMap<>();\n        int best = 0, start = 0;\n        for (int i = 0; i < s.length(); i++) {\n            Integer seen = last.get(s.charAt(i));\n            if (seen != null && seen >= start) start = seen + 1;\n            last.put(s.charAt(i), i);\n            best = Math.max(best, i - start + 1);\n        }\n        return best;\n    }\n}"
+}

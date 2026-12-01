@@ -1,0 +1,115 @@
+{
+  "topic": "Minimum spanning tree",
+  "title": "Min Cost to Connect All Points",
+  "spokenPrompt": "You're given a set of points on a 2D plane and you need to link them all together with the smallest possible total cost, where the cost of a link depends on how far apart two points are. Please read the statement and examples on screen, talk me through your approach, and then code it up.",
+  "statement": "You are given a list `points`, where `points[i] = [xi, yi]` are the coordinates of the i-th point on a 2D plane.\n\nThe cost of directly connecting two points `[xi, yi]` and `[xj, yj]` is their Manhattan distance: `|xi - xj| + |yi - yj|`.\n\nYou must choose a set of direct connections so that every point can reach every other point through the chosen connections, and there is exactly one simple path between any two points (no cycles).\n\nReturn the minimum total cost of the connections needed.",
+  "examples": [
+    {
+      "input": "points = [[0,0],[1,1],[1,0],[-1,1]]",
+      "output": "4",
+      "explanation": "Connect (0,0)-(1,0) for 1, (1,1)-(1,0) for 1, and (-1,1)-(0,0) for 2. The total is 4.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "points = [[5,5]]",
+      "output": "0",
+      "explanation": "A single point is already connected, so the cost is 0.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "points = [[-3,4],[2,-1]]",
+      "output": "10",
+      "explanation": "The two points are |-3-2| + |4-(-1)| = 10 apart, and one connection is needed.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= points.length <= 1000",
+    "-10^6 <= points[i][0], points[i][1] <= 10^6",
+    "Points may repeat; duplicate points are at distance 0 from each other"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minCostConnectPoints",
+        "parameters": [
+          {
+            "name": "points",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[0,0],[1,1],[1,0],[-1,1]]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[[5,5]]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[[-3,4],[2,-1]]]",
+      "expected": "10",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,0],[0,0]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[0,5],[5,0],[5,5]]]",
+      "expected": "15",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[10,0],[3,0],[7,0]]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[2,2],[3,10],[5,2],[7,0]]]",
+      "expected": "20",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,12],[-2,5],[-4,1]]]",
+      "expected": "18",
+      "hidden": true
+    },
+    {
+      "input": "[[[-1000000,-1000000],[1000000,1000000]]]",
+      "expected": "4000000",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,9]]]",
+      "expected": "18",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]]]",
+      "expected": "8",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int minCostConnectPoints(int[][] points) {\n        int n = points.length;\n        int[] dist = new int[n];\n        boolean[] used = new boolean[n];\n        java.util.Arrays.fill(dist, Integer.MAX_VALUE);\n        dist[0] = 0;\n        int total = 0;\n        for (int it = 0; it < n; it++) {\n            int u = -1;\n            for (int i = 0; i < n; i++) {\n                if (!used[i] && (u == -1 || dist[i] < dist[u])) u = i;\n            }\n            used[u] = true;\n            total += dist[u];\n            for (int v = 0; v < n; v++) {\n                if (!used[v]) {\n                    int d = Math.abs(points[u][0] - points[v][0]) + Math.abs(points[u][1] - points[v][1]);\n                    if (d < dist[v]) dist[v] = d;\n                }\n            }\n        }\n        return total;\n    }\n}"
+}

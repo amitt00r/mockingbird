@@ -1,0 +1,115 @@
+{
+  "topic": "Parsing with overflow checks",
+  "title": "String to Integer (atoi)",
+  "spokenPrompt": "I'd like you to write a function that reads an integer from the start of a string, following a precise set of rules. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s`. Convert it to a 32-bit signed integer by following these rules in order:\n\nFirst, skip any leading space characters (`' '`). Next, if the next character is `'+'` or `'-'`, read it as the sign; with neither, the number is positive. Then read consecutive digits until a non-digit character or the end of the string; everything after that is ignored. Leading zeros do not matter.\n\nIf no digits were read, the result is `0`. If the number is outside the range `[-2^31, 2^31 - 1]`, clamp it: return `-2^31` when it is too small and `2^31 - 1` when it is too large. Do not use the language's built-in integer parsing.",
+  "examples": [
+    {
+      "input": "s = \"   -0042abc\"",
+      "output": "-42",
+      "explanation": "Spaces are skipped, the sign is read, then the digits 0042; reading stops at \"a\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"words 12\"",
+      "output": "0",
+      "explanation": "The first character after spaces is not a sign or digit, so no digits are read.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= s.length <= 200",
+    "s consists of English letters, digits, ' ', '+', '-' and '.'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "myAtoi",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"   -0042abc\"]",
+      "expected": "-42",
+      "hidden": false
+    },
+    {
+      "input": "[\"words 12\"]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[\"42\"]",
+      "expected": "42",
+      "hidden": true
+    },
+    {
+      "input": "[\"+7\"]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[\"-\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"+-12\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"2147483648\"]",
+      "expected": "2147483647",
+      "hidden": true
+    },
+    {
+      "input": "[\"-91283472332\"]",
+      "expected": "-2147483648",
+      "hidden": true
+    },
+    {
+      "input": "[\"  0000000000012345678\"]",
+      "expected": "12345678",
+      "hidden": true
+    },
+    {
+      "input": "[\"3.14\"]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"-2147483648\"]",
+      "expected": "-2147483648",
+      "hidden": true
+    },
+    {
+      "input": "[\"   +0 123\"]",
+      "expected": "0",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int myAtoi(String s) {\n        int i = 0, n = s.length();\n        while (i < n && s.charAt(i) == ' ') i++;\n        int sign = 1;\n        if (i < n && (s.charAt(i) == '+' || s.charAt(i) == '-')) {\n            if (s.charAt(i) == '-') sign = -1;\n            i++;\n        }\n        long value = 0;\n        while (i < n && Character.isDigit(s.charAt(i))) {\n            value = value * 10 + (s.charAt(i) - '0');\n            if (sign * value > Integer.MAX_VALUE) return Integer.MAX_VALUE;\n            if (sign * value < Integer.MIN_VALUE) return Integer.MIN_VALUE;\n            i++;\n        }\n        return (int) (sign * value);\n    }\n}"
+}

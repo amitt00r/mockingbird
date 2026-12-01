@@ -1,0 +1,122 @@
+{
+  "topic": "Shortest paths with a hop limit",
+  "title": "Cheapest Flights Within K Stops",
+  "spokenPrompt": "You're given a set of one-way flights with prices, and I'd like the cheapest way from one city to another with a limit on the number of stops. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "There are `n` cities labeled from `0` to `n - 1`. You are given an array `flights` where `flights[i] = [from, to, price]` is a one-way flight from city `from` to city `to` costing `price`.\n\nGiven cities `src` and `dst` and an integer `k`, return the cheapest total price to travel from `src` to `dst` with at most `k` stops in between (so at most `k + 1` flights). Return `-1` if no such route exists.",
+  "examples": [
+    {
+      "input": "n = 4, flights = [[0,1,100],[1,2,100],[2,3,100],[0,2,500],[1,3,600]], src = 0, dst = 3, k = 1",
+      "output": "600",
+      "explanation": "With one stop allowed, 0 -> 2 -> 3 costs 600 and 0 -> 1 -> 3 costs 700. The cheaper 0 -> 1 -> 2 -> 3 needs two stops.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\",\"100\"],[\"1\",\"2\",\"100\"],[\"2\",\"3\",\"100\"],[\"0\",\"2\",\"500\"],[\"1\",\"3\",\"600\"]],\"directed\":true}"
+      }
+    },
+    {
+      "input": "n = 3, flights = [[0,1,50]], src = 0, dst = 2, k = 1",
+      "output": "-1",
+      "explanation": "No flight reaches city 2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 100",
+    "0 <= flights.length <= n * (n - 1) / 2",
+    "flights[i].length == 3",
+    "0 <= from, to < n, from != to",
+    "1 <= price <= 10^4",
+    "No two flights share the same from and to",
+    "0 <= src, dst, k < n",
+    "src != dst"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findCheapestPrice",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "flights",
+            "type": "INT_MATRIX"
+          },
+          {
+            "name": "src",
+            "type": "INT"
+          },
+          {
+            "name": "dst",
+            "type": "INT"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[4,[[0,1,100],[1,2,100],[2,3,100],[0,2,500],[1,3,600]],0,3,1]",
+      "expected": "600",
+      "hidden": false
+    },
+    {
+      "input": "[3,[[0,1,50]],0,2,1]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[2,[[0,1,7]],0,1,0]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[2,[[0,1,7]],1,0,0]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[3,[[0,1,100],[1,2,100],[0,2,500]],0,2,1]",
+      "expected": "200",
+      "hidden": true
+    },
+    {
+      "input": "[3,[[0,1,100],[1,2,100],[0,2,500]],0,2,0]",
+      "expected": "500",
+      "hidden": true
+    },
+    {
+      "input": "[4,[[0,1,100],[1,2,100],[2,3,100],[0,2,500],[1,3,600]],0,3,0]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[4,[[0,1,100],[1,2,100],[2,3,100],[0,2,500],[1,3,600]],0,3,2]",
+      "expected": "300",
+      "hidden": true
+    },
+    {
+      "input": "[5,[[0,1,5],[1,2,5],[0,3,2],[3,1,2],[1,4,1]],0,4,1]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[5,[[0,1,5],[1,2,5],[0,3,2],[3,1,2],[1,4,1]],0,4,2]",
+      "expected": "5",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {\n        int[] cost = new int[n];\n        Arrays.fill(cost, Integer.MAX_VALUE);\n        cost[src] = 0;\n        for (int round = 0; round <= k; round++) {\n            int[] next = cost.clone();\n            for (int[] f : flights) {\n                if (cost[f[0]] != Integer.MAX_VALUE && cost[f[0]] + f[2] < next[f[1]]) {\n                    next[f[1]] = cost[f[0]] + f[2];\n                }\n            }\n            cost = next;\n        }\n        return cost[dst] == Integer.MAX_VALUE ? -1 : cost[dst];\n    }\n}"
+}

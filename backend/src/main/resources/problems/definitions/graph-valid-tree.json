@@ -1,0 +1,113 @@
+{
+  "topic": "Union-find",
+  "title": "Graph Valid Tree",
+  "spokenPrompt": "You're given a number of nodes and a list of undirected edges, and I'd like to know whether they form a tree. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given `n` nodes labeled from `0` to `n - 1` and an array `edges` where `edges[i] = [a, b]` is an undirected edge between nodes `a` and `b`. There are no repeated edges and no edge from a node to itself.\n\nReturn `true` if these edges form a valid tree: every node is connected to every other, and there are no cycles. Otherwise return `false`.",
+  "examples": [
+    {
+      "input": "n = 5, edges = [[0,1],[0,2],[0,3],[1,4]]",
+      "output": "true",
+      "explanation": "All five nodes are connected and there is no cycle.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"0\",\"3\"],[\"1\",\"4\"]],\"directed\":false}"
+      }
+    },
+    {
+      "input": "n = 4, edges = [[0,1],[1,2],[2,0]]",
+      "output": "false",
+      "explanation": "Nodes 0, 1 and 2 form a cycle, and node 3 is not connected.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"1\",\"2\"],[\"2\",\"0\"]],\"directed\":false}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 2000",
+    "0 <= edges.length <= 5000",
+    "edges[i].length == 2",
+    "0 <= a, b < n",
+    "a != b",
+    "No edge appears twice"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "validTree",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "edges",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[5,[[0,1],[0,2],[0,3],[1,4]]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[4,[[0,1],[1,2],[2,0]]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[1,[]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[2,[]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[2,[[0,1]]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[3,[[0,1]]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[4,[[0,1],[2,3]]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[5,[[0,1],[1,2],[2,3],[1,3],[1,4]]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[4,[[0,1],[1,2],[2,3]]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[6,[[0,1],[0,2],[2,3],[2,4],[4,5]]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[3,[[0,1],[1,2],[0,2]]]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    private int[] parent;\n\n    public boolean validTree(int n, int[][] edges) {\n        if (edges.length != n - 1) return false;\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n        for (int[] e : edges) {\n            int a = find(e[0]), b = find(e[1]);\n            if (a == b) return false;\n            parent[a] = b;\n        }\n        return true;\n    }\n\n    private int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n}"
+}

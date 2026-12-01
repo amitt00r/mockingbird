@@ -50,6 +50,7 @@ app:
     dir: ./data/uploads
   problems:
     catalog: classpath:problems/catalog.json   # coding problem catalog, seeded into the DB at startup
+    definitions: classpath*:problems/definitions/*.json   # bundled write-ups (<slug>.json), stored for problems without one
   code-runner:
     mode: ${CODE_RUNNER_MODE:auto}       # auto (Docker when running, else local processes) | docker | local | off
     java-image: eclipse-temurin:21-jdk

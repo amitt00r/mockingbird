@@ -1,0 +1,106 @@
+{
+  "topic": "Prefix and suffix products",
+  "title": "Product of Array Except Self",
+  "spokenPrompt": "For each position in an array, I'd like the product of every other element, without using division. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums`. Return an array `answer` of the same length where `answer[i]` is the product of all elements of `nums` except `nums[i]`.\n\nDo not use the division operator, and aim for a solution that runs in linear time. Every such product is guaranteed to fit in a 32-bit signed integer.",
+  "examples": [
+    {
+      "input": "nums = [2,3,4,5]",
+      "output": "[60,40,30,24]",
+      "explanation": "For index 0 the product is 3 * 4 * 5 = 60, and so on.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = [-1,2,0,3]",
+      "output": "[0,0,-6,0]",
+      "explanation": "Every product that includes the 0 is 0; skipping it gives -1 * 2 * 3 = -6.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "2 <= nums.length <= 10^5",
+    "-30 <= nums[i] <= 30",
+    "The product of any prefix or suffix of nums fits in a 32-bit signed integer"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "productExceptSelf",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[2,3,4,5]]",
+      "expected": "[60,40,30,24]",
+      "hidden": false
+    },
+    {
+      "input": "[[-1,2,0,3]]",
+      "expected": "[0,0,-6,0]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,1]]",
+      "expected": "[1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0]]",
+      "expected": "[0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,0]]",
+      "expected": "[0,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,-2]]",
+      "expected": "[-2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5]]",
+      "expected": "[120,60,40,30,24]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1,-1,-1]]",
+      "expected": "[1,1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2,2,2]]",
+      "expected": "[8,8,8,8]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,4,0,2]]",
+      "expected": "[0,0,0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[10,-3,2]]",
+      "expected": "[-6,20,-30]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int[] productExceptSelf(int[] nums) {\n        int n = nums.length;\n        int[] answer = new int[n];\n        int left = 1;\n        for (int i = 0; i < n; i++) {\n            answer[i] = left;\n            left *= nums[i];\n        }\n        int right = 1;\n        for (int i = n - 1; i >= 0; i--) {\n            answer[i] *= right;\n            right *= nums[i];\n        }\n        return answer;\n    }\n}"
+}

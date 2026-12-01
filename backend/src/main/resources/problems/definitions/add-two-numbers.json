@@ -1,0 +1,105 @@
+{
+  "topic": "Linked lists: digit-by-digit addition",
+  "title": "Add Two Numbers",
+  "spokenPrompt": "You're given two numbers stored as linked lists of digits, lowest digit first, and I'd like their sum as a list in the same form. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two non-empty linked lists `l1` and `l2`, each representing a non-negative integer. Each node holds one digit, and the digits are stored in reverse order: the head is the ones digit, the next node the tens digit, and so on.\n\nReturn the sum of the two integers as a linked list in the same reversed form. Neither input has leading zeros, except the number `0` itself, which is the single node `0`; the result must not have leading zeros either. The numbers can be too long to fit in any built-in integer type.",
+  "examples": [
+    {
+      "input": "l1 = [9,4], l2 = [3,7,1]",
+      "output": "[2,2,2]",
+      "explanation": "49 + 173 = 222.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"values\":[9,4],\"cycleTo\":-1}"
+      }
+    },
+    {
+      "input": "l1 = [9,9,9], l2 = [1]",
+      "output": "[0,0,0,1]",
+      "explanation": "999 + 1 = 1000; the final carry adds a new node.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "Each list has between 1 and 100 nodes",
+    "0 <= Node.val <= 9",
+    "Neither number has leading zeros"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "addTwoNumbers",
+        "parameters": [
+          {
+            "name": "l1",
+            "type": "LIST_NODE"
+          },
+          {
+            "name": "l2",
+            "type": "LIST_NODE"
+          }
+        ],
+        "returnType": "LIST_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[9,4],[3,7,1]]",
+      "expected": "[2,2,2]",
+      "hidden": false
+    },
+    {
+      "input": "[[9,9,9],[1]]",
+      "expected": "[0,0,0,1]",
+      "hidden": false
+    },
+    {
+      "input": "[[0],[0]]",
+      "expected": "[0]",
+      "hidden": true
+    },
+    {
+      "input": "[[5],[5]]",
+      "expected": "[0,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1],[9,9]]",
+      "expected": "[0,0,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,4,3],[5,6,4]]",
+      "expected": "[7,0,8]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3],[0]]",
+      "expected": "[1,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[0],[7,3]]",
+      "expected": "[7,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[9,9,9,9,9,9,9],[9,9,9,9]]",
+      "expected": "[8,9,9,9,0,0,0,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[6],[7]]",
+      "expected": "[3,1]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n        ListNode dummy = new ListNode(0), tail = dummy;\n        int carry = 0;\n        while (l1 != null || l2 != null || carry != 0) {\n            int sum = carry;\n            if (l1 != null) {\n                sum += l1.val;\n                l1 = l1.next;\n            }\n            if (l2 != null) {\n                sum += l2.val;\n                l2 = l2.next;\n            }\n            tail.next = new ListNode(sum % 10);\n            tail = tail.next;\n            carry = sum / 10;\n        }\n        return dummy.next;\n    }\n}"
+}
