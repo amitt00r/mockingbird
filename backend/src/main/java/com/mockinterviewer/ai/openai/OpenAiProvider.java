@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockinterviewer.ai.AiAction;
 import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.common.AiResponseException;
-import com.mockinterviewer.config.AiActionSettings;
 import com.mockinterviewer.config.AiProviderSettings;
 import com.openai.client.OpenAIClient;
 import com.openai.core.JsonValue;
@@ -55,7 +54,6 @@ public class OpenAiProvider implements AiProvider {
 
     private final OpenAIClient client;
     private final AiProviderSettings settings;
-    private final AiActionSettings actions;
 
     @Override
     public String displayName() {
@@ -113,16 +111,16 @@ public class OpenAiProvider implements AiProvider {
     }
 
     private ReasoningEffort reasoningEffort(AiAction action) {
-        return ReasoningEffort.of(actions.reasoningDepth(action).getEffort());
+        return ReasoningEffort.of(action.getReasoningDepth().getEffort());
     }
 
     /** The configured model for the tier {@code action} runs on. */
     private String model(AiAction action) {
-        return settings.model(actions.modelTier(action));
+        return settings.model(action.getModelTier());
     }
 
     private RequestOptions options(AiAction action) {
-        return RequestOptions.builder().timeout(settings.timeout(actions.reasoningDepth(action))).build();
+        return RequestOptions.builder().timeout(settings.timeout(action.getReasoningDepth())).build();
     }
 
     /** OpenAI counts cached tokens inside the prompt tokens and caches automatically, so writes aren't reported. */

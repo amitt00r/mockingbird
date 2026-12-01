@@ -15,7 +15,7 @@ public enum AiAction {
     WRITE_STUDY_GUIDE(ModelTier.MAIN, ReasoningDepth.THOROUGH, 16_000),
     WRITE_CODING_PROBLEMS(ModelTier.MAIN, ReasoningDepth.THOROUGH, 16_000);
 
-    private final ModelTier defaultModelTier;
-    private final ReasoningDepth defaultReasoningDepth;
+    private final ModelTier modelTier;
+    private final ReasoningDepth reasoningDepth;
     private final long maxReplyTokens;
 }

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Keeps a system design problem's phases legal, as {@link InterviewService#resolveAction} does for actions: the
+ * Keeps a system design problem's phases legal, as {@link TurnFlow#resolveAction} does for actions: the
  * AI says when to move on ({@link TurnDecision#advancePhase}), code makes sure the problem only moves one phase
  * forward at a time, never finishes before {@link DesignPhase#WRAP_UP}, and does not stay in a phase long past its
  * time. When code overrides the AI it asks the transition line itself ({@link DesignScript#transition}).

@@ -28,7 +28,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.mockinterviewer.ai.AiAction;
 import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.common.AiResponseException;
-import com.mockinterviewer.config.AiActionSettings;
 import com.mockinterviewer.config.AiProviderSettings;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -54,7 +53,6 @@ public class AnthropicProvider implements AiProvider {
 
     private final AnthropicClient client;
     private final AiProviderSettings settings;
-    private final AiActionSettings actions;
 
     @Override
     public String displayName() {
@@ -70,7 +68,7 @@ public class AnthropicProvider implements AiProvider {
     public <T> Result<T> structured(Class<T> type, AiAction action, String system, List<Content> content,
             String label) {
         StructuredOutputConfig.Builder<T> output = StructuredOutputConfig.<T>builder().format(type);
-        output.effort(OutputConfig.Effort.of(actions.reasoningDepth(action).getEffort()));
+        output.effort(OutputConfig.Effort.of(action.getReasoningDepth().getEffort()));
         String model = model(action);
         MessageCreateParams.Builder params = MessageCreateParams.builder()
                 .model(model)
@@ -117,11 +115,11 @@ public class AnthropicProvider implements AiProvider {
 
     /** The configured model for the tier {@code action} runs on. */
     private String model(AiAction action) {
-        return settings.model(actions.modelTier(action));
+        return settings.model(action.getModelTier());
     }
 
     private RequestOptions options(AiAction action) {
-        return RequestOptions.builder().timeout(settings.timeout(actions.reasoningDepth(action))).build();
+        return RequestOptions.builder().timeout(settings.timeout(action.getReasoningDepth())).build();
     }
 
     private static Usage usage(com.anthropic.models.messages.Usage u) {
@@ -226,7 +224,7 @@ public class AnthropicProvider implements AiProvider {
                     .cacheControl(CacheControlEphemeral.builder().build());
             withRefusalFallback(params, model);
             params.outputConfig(OutputConfig.builder()
-                    .effort(OutputConfig.Effort.of(actions.reasoningDepth(action).getEffort())).build());
+                    .effort(OutputConfig.Effort.of(action.getReasoningDepth().getEffort())).build());
             long started = System.nanoTime();
             Message response = client.messages().create(params.build(), options(action));
             Usage usage = usage(response.usage());

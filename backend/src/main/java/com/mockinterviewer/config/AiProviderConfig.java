@@ -16,11 +16,9 @@ public class AiProviderConfig {
     @Bean
     public AiProvider aiProvider(AiProperties props) {
         AiProviderSettings settings = props.selected();
-        AiActionSettings actions = props.actionSettings();
-        AiProvider provider = settings.createProvider(actions);
+        AiProvider provider = settings.createProvider();
         log.info("AI provider: {} (main model {}, efficiency model {})", provider.displayName(),
                 settings.mainModel(), settings.efficiencyModel());
-        log.info("AI actions (model tier/reasoning depth): {}", actions.describe());
         return provider;
     }
 }

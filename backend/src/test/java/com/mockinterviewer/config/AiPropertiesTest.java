@@ -18,8 +18,6 @@ import org.springframework.boot.context.properties.source.MapConfigurationProper
 /** Binds {@code app.ai.*} through Spring's real binder, the way application.yml is bound. */
 class AiPropertiesTest {
 
-    private static final AiActionSettings NO_OVERRIDES = new AiActionSettings(null);
-
     private static AiProperties bind(Map<String, String> props) {
         return new Binder(new MapConfigurationPropertySource(props))
                 .bind("app.ai", AiProperties.class)
@@ -64,31 +62,6 @@ class AiPropertiesTest {
     }
 
     @Test
-    void actionsRunOnTheirDefaultsUnlessOverridden() {
-        AiActionSettings actions = bind(Map.of(
-                "app.ai.actions.evaluate-answer.model-tier", "efficiency",
-                "app.ai.actions.evaluate-answer.reasoning-depth", "thorough",
-                "app.ai.actions.choose-panel.model-tier", "main")).actionSettings();
-
-        assertThat(actions.modelTier(AiAction.EVALUATE_ANSWER)).isEqualTo(ModelTier.EFFICIENCY);
-        assertThat(actions.reasoningDepth(AiAction.EVALUATE_ANSWER)).isEqualTo(ReasoningDepth.THOROUGH);
-        assertThat(actions.modelTier(AiAction.CHOOSE_PANEL)).isEqualTo(ModelTier.MAIN);
-        assertThat(actions.reasoningDepth(AiAction.CHOOSE_PANEL)).as("not overridden").isEqualTo(ReasoningDepth.QUICK);
-        assertThat(actions.modelTier(AiAction.PLAN_QUESTIONS)).isEqualTo(AiAction.PLAN_QUESTIONS.getDefaultModelTier());
-        assertThat(actions.reasoningDepth(AiAction.PLAN_QUESTIONS))
-                .isEqualTo(AiAction.PLAN_QUESTIONS.getDefaultReasoningDepth());
-        assertThat(actions.describe()).contains("EVALUATE_ANSWER efficiency/thorough", "CHOOSE_PANEL main/quick");
-    }
-
-    @Test
-    void unknownActionsAndValuesFailAtStartup() {
-        assertThatThrownBy(() -> bind(Map.of("app.ai.actions.write-poems.model-tier", "main")))
-                .isInstanceOf(BindException.class);
-        assertThatThrownBy(() -> bind(Map.of("app.ai.actions.evaluate-answer.reasoning-depth", "deep")))
-                .isInstanceOf(BindException.class);
-    }
-
-    @Test
     void openAiEfficiencyModelDefaultsToItsMainModel() {
         AiProperties props = bind(Map.of("app.ai.provider", "openai", "app.ai.openai.main-model", "gpt-x",
                 "app.ai.openai.max-retries", "-1"));
@@ -101,16 +74,15 @@ class AiPropertiesTest {
                 .isEqualTo(Duration.ofSeconds(AiProviderSettings.DEFAULT_QUICK_TIMEOUT_SECONDS));
     }
 
-    /** With no overrides, every action resolves to a model, a timeout and an effort both providers accept. */
+    /** Every action resolves to a model, a timeout and an effort both providers accept. */
     @Test
     void everyActionResolvesToAModelTimeoutAndEffort() {
         AiProviderSettings s = anthropic("k", null);
-        AiActionSettings actions = new AiActionSettings(null);
         for (AiAction action : AiAction.values()) {
-            assertThat(s.model(actions.modelTier(action))).as(action.name()).isNotBlank();
-            assertThat(s.timeout(actions.reasoningDepth(action))).as(action.name()).isPositive();
+            assertThat(s.model(action.getModelTier())).as(action.name()).isNotBlank();
+            assertThat(s.timeout(action.getReasoningDepth())).as(action.name()).isPositive();
             assertThat(action.getMaxReplyTokens()).as(action.name()).isBetween(1L, 16_000L);
-            assertThat(actions.reasoningDepth(action).getEffort()).as(action.name()).isIn("low", "medium");
+            assertThat(action.getReasoningDepth().getEffort()).as(action.name()).isIn("low", "medium");
         }
     }
 
@@ -148,18 +120,18 @@ class AiPropertiesTest {
         assumeTrue(System.getenv("ANTHROPIC_API_KEY") == null, "ANTHROPIC_API_KEY is set in this environment");
         assumeTrue(System.getenv("OPENAI_API_KEY") == null, "OPENAI_API_KEY is set in this environment");
 
-        assertThatThrownBy(() -> anthropic(null, null).createProvider(NO_OVERRIDES))
+        assertThatThrownBy(() -> anthropic(null, null).createProvider())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("ANTHROPIC_API_KEY").hasMessageContaining("app.ai.anthropic.api-key");
-        assertThatThrownBy(() -> openAi("", null, null).createProvider(NO_OVERRIDES))
+        assertThatThrownBy(() -> openAi("", null, null).createProvider())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("OPENAI_API_KEY").hasMessageContaining("app.ai.openai.api-key");
     }
 
     @Test
     void eachProviderBuildsItsOwnImplementation() {
-        AiProvider anthropic = anthropic("k", null).createProvider(NO_OVERRIDES);
-        AiProvider openai = openAi("k", "http://localhost:1/v1", "org").createProvider(NO_OVERRIDES);
+        AiProvider anthropic = anthropic("k", null).createProvider();
+        AiProvider openai = openAi("k", "http://localhost:1/v1", "org").createProvider();
 
         assertThat(anthropic.displayName()).isEqualTo("Claude");
         assertThat(openai.displayName()).isEqualTo("OpenAI");

@@ -15,7 +15,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 class InterviewerAssignerTest {
 
-    private static final AiProperties PROPS = new AiProperties(AiProperties.Provider.ANTHROPIC, 5, 2, 3, 0, null, null, null);
+    private static final AiProperties PROPS = new AiProperties(AiProperties.Provider.ANTHROPIC, 5, 2, 3, 0, null, null);
     private static final Interviewer A = interviewer(1L), B = interviewer(2L), C = interviewer(3L), D = interviewer(4L);
     private static final List<Interviewer> ROSTER = List.of(A, B, C, D);
 
