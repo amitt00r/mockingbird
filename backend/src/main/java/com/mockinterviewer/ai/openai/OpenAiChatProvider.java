@@ -10,13 +10,15 @@ import lombok.RequiredArgsConstructor;
 
 /** Starts chats with OpenAI ({@link OpenAiChat}). */
 @RequiredArgsConstructor
-public class OpenAiChatProvider implements ChatProvider {
+public class OpenAiChatProvider implements ChatProvider
+{
 
     private final OpenAIClient client;
     private final OpenAiRequests requests;
 
     @Override
-    public Chat newChat(AiAction action, String system, List<ChatTool> tools) {
+    public Chat newChat(AiAction action, String system, List<ChatTool> tools)
+    {
         return new OpenAiChat(client, requests, action, system, tools.stream().map(OpenAiTools::toParam).toList());
     }
 }

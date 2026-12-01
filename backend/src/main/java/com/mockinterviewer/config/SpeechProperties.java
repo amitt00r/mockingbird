@@ -10,9 +10,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param region Speech resource region, e.g. "eastus"
  */
 @ConfigurationProperties(prefix = "app.speech")
-public record SpeechProperties(String key, String region) {
+public record SpeechProperties(String key, String region)
+{
 
-    public boolean enabled() {
+    public boolean enabled()
+    {
         return key != null && !key.isBlank() && region != null && !region.isBlank();
     }
 }

@@ -13,7 +13,8 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-class InterviewerAssignerTest {
+class InterviewerAssignerTest
+{
 
     private static final AiProperties PROPS = new AiProperties(AiProperties.Provider.ANTHROPIC, 5, 2, 3, 0, null, null);
     private static final Interviewer A = interviewer(1L), B = interviewer(2L), C = interviewer(3L), D = interviewer(4L);
@@ -22,7 +23,8 @@ class InterviewerAssignerTest {
     private final InterviewerAssigner assigner = new InterviewerAssigner(PROPS, new Random(42));
 
     @Test
-    void honoursAValidChoice() {
+    void honoursAValidChoice()
+    {
         Assignment a = assigner.resolve(choice(List.of(3L, 1L, 4L), List.of(3L, 1L, 1L, 4L, 3L, 4L)),
                 ROSTER, InterviewMode.PANEL, 6);
 
@@ -31,7 +33,8 @@ class InterviewerAssignerTest {
     }
 
     @Test
-    void theIntroductionsAskerLeadsThePanel() {
+    void theIntroductionsAskerLeadsThePanel()
+    {
         Assignment a = assigner.resolve(choice(List.of(1L, 2L, 3L), List.of(2L, 1L, 2L, 3L, 1L, 3L)),
                 ROSTER, InterviewMode.PANEL, 6);
 
@@ -39,7 +42,8 @@ class InterviewerAssignerTest {
     }
 
     @Test
-    void unknownAndRepeatedIdsAreDroppedAndTheShortPanelIsFilledFromTheCompany() {
+    void unknownAndRepeatedIdsAreDroppedAndTheShortPanelIsFilledFromTheCompany()
+    {
         Assignment a = assigner.resolve(choice(List.of(99L, 2L, 2L), List.of()), ROSTER, InterviewMode.PANEL, 6);
 
         assertThat(a.panel()).hasSize(3).doesNotHaveDuplicates().contains(B).isSubsetOf(ROSTER);
@@ -47,7 +51,8 @@ class InterviewerAssignerTest {
     }
 
     @Test
-    void tooManyPicksAreCutToTheFormatsSize() {
+    void tooManyPicksAreCutToTheFormatsSize()
+    {
         Assignment a = assigner.resolve(choice(List.of(1L, 2L, 3L, 4L), List.of(1L, 1L, 1L, 1L, 1L, 1L)),
                 ROSTER, InterviewMode.ONE_ON_ONE, 6);
 
@@ -56,7 +61,8 @@ class InterviewerAssignerTest {
     }
 
     @Test
-    void aSlotAskedBySomeoneOffThePanelFallsBackToRotation() {
+    void aSlotAskedBySomeoneOffThePanelFallsBackToRotation()
+    {
         Assignment a = assigner.resolve(choice(List.of(1L), List.of(1L, 2L, 1L)), List.of(A, B),
                 InterviewMode.ONE_ON_ONE, 3);
 
@@ -65,7 +71,8 @@ class InterviewerAssignerTest {
     }
 
     @Test
-    void everyPanelistAsksAtLeastOneMainQuestion() {
+    void everyPanelistAsksAtLeastOneMainQuestion()
+    {
         Assignment a = assigner.resolve(choice(List.of(1L, 2L, 3L), List.of(1L, 1L, 1L, 2L, 1L, 2L)),
                 ROSTER, InterviewMode.PANEL, 6);
 
@@ -74,17 +81,20 @@ class InterviewerAssignerTest {
     }
 
     @Test
-    void withoutAChoiceItIsARandomPanelAskingInRotation() {
+    void withoutAChoiceItIsARandomPanelAskingInRotation()
+    {
         Assignment a = assigner.resolve(null, ROSTER, InterviewMode.PANEL, 6);
 
         assertThat(a.panel()).hasSize(3).doesNotHaveDuplicates().isSubsetOf(ROSTER);
-        for (int slot = 0; slot < 6; slot++) {
+        for (int slot = 0; slot < 6; slot++)
+        {
             assertThat(a.askers().get(slot)).isEqualTo(a.panel().get(slot % 3));
         }
     }
 
     @Test
-    void panelShrinksToCompanySizeButNeedsTwo() {
+    void panelShrinksToCompanySizeButNeedsTwo()
+    {
         assertThat(assigner.resolve(null, List.of(A, B), InterviewMode.PANEL, 6).panel()).hasSize(2);
         assertThat(assigner.panelSize(InterviewMode.PANEL, 10)).isEqualTo(3);
         assertThat(assigner.panelSize(InterviewMode.ONE_ON_ONE, 10)).isEqualTo(1);
@@ -94,16 +104,19 @@ class InterviewerAssignerTest {
     }
 
     @Test
-    void companyWithoutInterviewersIsRejected() {
+    void companyWithoutInterviewersIsRejected()
+    {
         assertThatThrownBy(() -> assigner.resolve(null, List.of(), InterviewMode.ONE_ON_ONE, 6))
                 .isInstanceOf(BadRequestException.class);
     }
 
-    private static PanelAssignment choice(List<Long> panel, List<Long> slots) {
+    private static PanelAssignment choice(List<Long> panel, List<Long> slots)
+    {
         return new PanelAssignment("fit", panel, slots);
     }
 
-    private static Interviewer interviewer(Long id) {
+    private static Interviewer interviewer(Long id)
+    {
         Interviewer i = new Interviewer("I" + id, "Engineer", 5, "", "", null, null);
         ReflectionTestUtils.setField(i, "id", id);
         return i;

@@ -28,47 +28,55 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/interviewers")
 @RequiredArgsConstructor
-public class InterviewerController {
+public class InterviewerController
+{
 
     private final InterviewerService service;
 
     /** All interviewers, or one company's panel with {@code companyId}. */
     @GetMapping
-    public List<InterviewerResponse> list(@RequestParam(required = false) Long companyId) {
+    public List<InterviewerResponse> list(@RequestParam(required = false) Long companyId)
+    {
         return service.list(companyId);
     }
 
     @GetMapping("/{id}")
-    public InterviewerResponse get(@PathVariable Long id) {
+    public InterviewerResponse get(@PathVariable Long id)
+    {
         return service.get(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public InterviewerResponse create(@Valid @RequestBody InterviewerRequest req) {
+    public InterviewerResponse create(@Valid @RequestBody InterviewerRequest req)
+    {
         return service.create(req);
     }
 
     @PutMapping("/{id}")
-    public InterviewerResponse update(@PathVariable Long id, @Valid @RequestBody InterviewerRequest req) {
+    public InterviewerResponse update(@PathVariable Long id, @Valid @RequestBody InterviewerRequest req)
+    {
         return service.update(id, req);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable Long id)
+    {
         service.delete(id);
     }
 
     /** Uploads or replaces the interviewer's photo. */
     @PostMapping(path = "/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public InterviewerResponse uploadPhoto(@PathVariable Long id, @RequestPart MultipartFile photo)
-            throws IOException {
+            throws IOException
+    {
         return service.uploadPhoto(id, photo.getBytes());
     }
 
     @GetMapping("/{id}/photo")
-    public ResponseEntity<byte[]> photo(@PathVariable Long id) {
+    public ResponseEntity<byte[]> photo(@PathVariable Long id)
+    {
         Photo photo = service.photo(id);
         // Safe to cache: a new upload gets a new file name and therefore a new URL.
         return ResponseEntity.ok()
@@ -78,7 +86,8 @@ public class InterviewerController {
     }
 
     @DeleteMapping("/{id}/photo")
-    public InterviewerResponse removePhoto(@PathVariable Long id) {
+    public InterviewerResponse removePhoto(@PathVariable Long id)
+    {
         return service.removePhoto(id);
     }
 }

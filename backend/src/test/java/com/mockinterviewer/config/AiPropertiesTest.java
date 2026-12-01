@@ -17,16 +17,19 @@ import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 
 /** Binds {@code app.ai.*} through Spring's real binder, the way application.yml is bound. */
-class AiPropertiesTest {
+class AiPropertiesTest
+{
 
-    private static AiProperties bind(Map<String, String> props) {
+    private static AiProperties bind(Map<String, String> props)
+    {
         return new Binder(new MapConfigurationPropertySource(props))
                 .bind("app.ai", AiProperties.class)
                 .get();
     }
 
     @Test
-    void providerSelectsTheAnthropicBlock() {
+    void providerSelectsTheAnthropicBlock()
+    {
         AiProperties props = bind(Map.of(
                 "app.ai.max-questions", "5",
                 "app.ai.provider", "anthropic",
@@ -38,16 +41,19 @@ class AiPropertiesTest {
         assertThat(props.selected()).isEqualTo(anthropic("sk-ant", 45));
     }
 
-    private static AiProviderSettings.Anthropic anthropic(String key, Integer quickTimeoutSeconds) {
+    private static AiProviderSettings.Anthropic anthropic(String key, Integer quickTimeoutSeconds)
+    {
         return new AiProviderSettings.Anthropic(key, null, null, null, quickTimeoutSeconds, null, null);
     }
 
-    private static AiProviderSettings.OpenAi openAi(String key, String baseUrl, String organization) {
+    private static AiProviderSettings.OpenAi openAi(String key, String baseUrl, String organization)
+    {
         return new AiProviderSettings.OpenAi(key, baseUrl, organization, null, null, null, null, null);
     }
 
     @Test
-    void eachTierAndDepthResolvesToItsConfiguredModelAndTimeout() {
+    void eachTierAndDepthResolvesToItsConfiguredModelAndTimeout()
+    {
         AiProperties props = bind(Map.of(
                 "app.ai.anthropic.main-model", "claude-opus-5-5",
                 "app.ai.anthropic.quick-timeout-seconds", "30",
@@ -63,7 +69,8 @@ class AiPropertiesTest {
     }
 
     @Test
-    void openAiEfficiencyModelDefaultsToItsMainModel() {
+    void openAiEfficiencyModelDefaultsToItsMainModel()
+    {
         AiProperties props = bind(Map.of("app.ai.provider", "openai", "app.ai.openai.main-model", "gpt-x",
                 "app.ai.openai.max-retries", "-1"));
         AiProviderSettings s = props.selected();
@@ -77,9 +84,11 @@ class AiPropertiesTest {
 
     /** Every action resolves to a model, a timeout and an effort both providers accept. */
     @Test
-    void everyActionResolvesToAModelTimeoutAndEffort() {
+    void everyActionResolvesToAModelTimeoutAndEffort()
+    {
         AiProviderSettings s = anthropic("k", null);
-        for (AiAction action : AiAction.values()) {
+        for (AiAction action : AiAction.values())
+        {
             assertThat(s.model(action.getModelTier())).as(action.name()).isNotBlank();
             assertThat(s.timeout(action.getReasoningDepth())).as(action.name()).isPositive();
             assertThat(action.getMaxReplyTokens()).as(action.name()).isBetween(1L, 16_000L);
@@ -88,14 +97,16 @@ class AiPropertiesTest {
     }
 
     @Test
-    void providerSelectsTheOpenAiBlockWithItsOwnKeys() {
+    void providerSelectsTheOpenAiBlockWithItsOwnKeys()
+    {
         AiProperties props = bind(Map.of(
                 "app.ai.provider", "openai",
                 "app.ai.openai.organization", "org-1",
                 "app.ai.openai.base-url", "http://localhost:11434/v1",
                 "app.ai.openai.main-model", ""));
 
-        assertThat(props.selected()).isInstanceOfSatisfying(AiProviderSettings.OpenAi.class, s -> {
+        assertThat(props.selected()).isInstanceOfSatisfying(AiProviderSettings.OpenAi.class, s ->
+        {
             assertThat(s.organization()).isEqualTo("org-1");
             assertThat(s.baseUrl()).isEqualTo("http://localhost:11434/v1");
             assertThat(s.mainModel()).isEqualTo(AiProviderSettings.OpenAi.DEFAULT_MAIN_MODEL);
@@ -103,7 +114,8 @@ class AiPropertiesTest {
     }
 
     @Test
-    void missingProviderAndBlocksDefaultToAnthropic() {
+    void missingProviderAndBlocksDefaultToAnthropic()
+    {
         AiProperties props = bind(Map.of("app.ai.max-questions", "5"));
 
         assertThat(props.selected()).isEqualTo(anthropic(null, null));
@@ -111,13 +123,15 @@ class AiPropertiesTest {
     }
 
     @Test
-    void unknownProviderFailsAtStartup() {
+    void unknownProviderFailsAtStartup()
+    {
         assertThatThrownBy(() -> bind(Map.of("app.ai.provider", "gemini")))
                 .isInstanceOf(BindException.class);
     }
 
     @Test
-    void eachProviderFailsFastWithItsOwnMessageWhenTheKeyIsMissing() {
+    void eachProviderFailsFastWithItsOwnMessageWhenTheKeyIsMissing()
+    {
         assumeTrue(System.getenv("ANTHROPIC_API_KEY") == null, "ANTHROPIC_API_KEY is set in this environment");
         assumeTrue(System.getenv("OPENAI_API_KEY") == null, "OPENAI_API_KEY is set in this environment");
 
@@ -130,7 +144,8 @@ class AiPropertiesTest {
     }
 
     @Test
-    void eachProviderBuildsItsOwnImplementation() {
+    void eachProviderBuildsItsOwnImplementation()
+    {
         AiProviders anthropic = anthropic("k", null).createProviders();
         AiProviders openai = openAi("k", "http://localhost:1/v1", "org").createProviders();
 

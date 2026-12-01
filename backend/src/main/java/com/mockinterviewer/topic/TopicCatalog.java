@@ -10,7 +10,8 @@ import java.util.Map;
  * can type any topic. Its other job is keeping names consistent, so "spring boot", "SpringBoot" and "Spring Boot"
  * all become the same topic and per-topic results line up across interviews ({@link #canonical}).
  */
-public final class TopicCatalog {
+public final class TopicCatalog
+{
 
     /** Most focus topics a round can have; also capped by the number of main questions. */
     public static final int MAX_TOPICS = 8;
@@ -125,33 +126,39 @@ public final class TopicCatalog {
             Map.entry("behavioral", "Behavioural (STAR)"));
     private static final Map<String, String> BY_KEY = new HashMap<>();
 
-    public record Category(String name, List<String> topics) {
+    public record Category(String name, List<String> topics)
+    {
     }
 
-    static {
+    static
+    {
         CATEGORIES.forEach(c -> c.topics().forEach(t -> BY_KEY.put(key(t), t)));
         ALIASES.forEach(BY_KEY::putIfAbsent);
     }
 
-    private TopicCatalog() {
+    private TopicCatalog()
+    {
     }
 
     /**
      * The catalog name for {@code topic} when it matches one (ignoring case, spacing and punctuation, or via a
      * common alias such as "DSA" or "k8s"); otherwise the topic as typed, trimmed with whitespace collapsed.
      */
-    public static String canonical(String topic) {
+    public static String canonical(String topic)
+    {
         String cleaned = topic.strip().replaceAll("\\s+", " ");
         return BY_KEY.getOrDefault(key(cleaned), cleaned);
     }
 
     /** Matching key: lower case, letters and digits only, except '+' and '#' so C++ and C# stay distinct. */
-    public static String key(String topic) {
+    public static String key(String topic)
+    {
         return topic.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}+#]", "");
     }
 
     /** Topics a round may focus on: never more than one per main question. */
-    public static int maxTopics(int mainQuestions) {
+    public static int maxTopics(int mainQuestions)
+    {
         return Math.max(1, Math.min(MAX_TOPICS, mainQuestions));
     }
 }

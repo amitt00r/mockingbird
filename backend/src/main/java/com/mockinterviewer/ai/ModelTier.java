@@ -1,6 +1,7 @@
 package com.mockinterviewer.ai;
 
-public enum ModelTier {
+public enum ModelTier
+{
     MAIN,
     EFFICIENCY
 }

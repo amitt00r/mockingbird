@@ -13,13 +13,16 @@ import com.openai.models.chat.completions.ChatCompletionCreateParams;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class OpenAiProviderTest {
+class OpenAiProviderTest
+{
 
     /** OpenAI's strict structured outputs reject some schemas; the SDK checks them locally when building params. */
     @Test
-    void everyStructuredOutputRecordIsAValidOpenAiSchema() {
+    void everyStructuredOutputRecordIsAValidOpenAiSchema()
+    {
         for (Class<?> type : List.of(InterviewPlan.class, PanelAssignment.class, TurnDecision.class, StudyGuide.class,
-                FinalEvaluation.class, ProblemSet.class, AiOutputs.ProblemTestSet.class)) {
+                FinalEvaluation.class, ProblemSet.class, AiOutputs.ProblemTestSet.class))
+        {
             assertThat(ChatCompletionCreateParams.builder()
                     .model("m")
                     .addUserMessage("x")

@@ -21,24 +21,28 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @RequiredArgsConstructor
-public class OpenAiProvider implements AiProvider {
+public class OpenAiProvider implements AiProvider
+{
 
     private final OpenAIClient client;
     private final OpenAiRequests requests;
 
     @Override
-    public String displayName() {
+    public String displayName()
+    {
         return "OpenAI";
     }
 
     @Override
-    public String apiKeyVariable() {
+    public String apiKeyVariable()
+    {
         return "OPENAI_API_KEY";
     }
 
     @Override
     public <T> AiResult<T> structured(Class<T> type, AiAction action, String system, List<AiContent> content,
-            String label) {
+            String label)
+    {
         String model = requests.model(action);
         StructuredChatCompletionCreateParams.Builder<T> params = ChatCompletionCreateParams.builder()
                 .model(model)
@@ -51,7 +55,8 @@ public class OpenAiProvider implements AiProvider {
         long startedNanos = System.nanoTime();
         StructuredChatCompletion<T> response = client.chat().completions().create(params.build(),
                 requests.options(action));
-        if (response.choices().isEmpty()) {
+        if (response.choices().isEmpty())
+        {
             throw new AiResponseException("The AI returned no usable output.");
         }
         var choice = response.choices().getFirst();
@@ -60,18 +65,25 @@ public class OpenAiProvider implements AiProvider {
         OpenAiRequests.logCall(label, model, startedNanos, usage, finish);
 
         if (choice.message().refusal().filter(r -> !r.isBlank()).isPresent()
-                || FinishReason.CONTENT_FILTER.equals(finish)) {
+                || FinishReason.CONTENT_FILTER.equals(finish))
+        {
             throw new AiResponseException("The AI declined to continue this interview.");
         }
-        if (FinishReason.LENGTH.equals(finish)) {
+        if (FinishReason.LENGTH.equals(finish))
+        {
             throw new AiResponseException("The AI response was cut off. Please try again.");
         }
-        try {
+        try
+        {
             return new AiResult<>(choice.message().content()
                     .orElseThrow(() -> new AiResponseException("The AI returned no usable output.")), usage);
-        } catch (AiResponseException e) {
+        }
+        catch (AiResponseException e)
+        {
             throw e;
-        } catch (RuntimeException e) {
+        }
+        catch (RuntimeException e)
+        {
             log.warn("Could not parse {} output: {}", label, e.getMessage());
             throw new AiResponseException("The AI returned output in an unexpected shape. Please try again.");
         }

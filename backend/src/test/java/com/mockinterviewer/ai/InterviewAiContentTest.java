@@ -21,13 +21,15 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
 
 /** The shape of every interview request: what is cached, and where the parts that change go. */
-class InterviewAiContentTest {
+class InterviewAiContentTest
+{
 
     private final Company company = new Company("Acme", "Tech", "", "", null);
     private final Interviewer priya = new Interviewer("Priya", "Staff Engineer", 12, "Java", "", null, company);
 
     @Test
-    void eachTurnIsItsOwnBlockAndTheTaskComesAfterTheLastBreakpoint() {
+    void eachTurnIsItsOwnBlockAndTheTaskComesAfterTheLastBreakpoint()
+    {
         Interview interview = interview("cv.txt", "text/plain", "Alex, Java engineer".getBytes(StandardCharsets.UTF_8));
         var intro = interview.plan(priya, "Introduction", "Tell me about yourself.");
         var design = interview.plan(priya, "System design", "Design a URL shortener on the whiteboard.", true);
@@ -54,7 +56,8 @@ class InterviewAiContentTest {
 
     /** What makes the cache hit: the request for the next turn starts with exactly this request's blocks. */
     @Test
-    void theNextTurnsRequestRepeatsThisOnesBlocksUpToItsBreakpoint() {
+    void theNextTurnsRequestRepeatsThisOnesBlocksUpToItsBreakpoint()
+    {
         Interview interview = interview("cv.txt", "text/plain", "Alex".getBytes(StandardCharsets.UTF_8));
         var intro = interview.plan(priya, "Introduction", "Tell me about yourself.");
         var second = interview.plan(priya, "Java", "How does the JVM collect garbage?");
@@ -66,11 +69,15 @@ class InterviewAiContentTest {
 
         int breakpoint = before.size() - 2;
         assertThat(((Text) before.get(breakpoint)).cacheBreakpoint()).isTrue();
-        for (int i = 0; i <= breakpoint; i++) {
+        for (int i = 0; i <= breakpoint; i++)
+        {
             AiContent a = before.get(i), b = after.get(i);
-            if (a instanceof Text ta && b instanceof Text tb) {
+            if (a instanceof Text ta && b instanceof Text tb)
+            {
                 assertThat(tb.text()).as("block %d", i).isEqualTo(ta.text());
-            } else {
+            }
+            else
+            {
                 assertThat(b).as("block %d", i).isEqualTo(a);
             }
         }
@@ -78,7 +85,8 @@ class InterviewAiContentTest {
     }
 
     @Test
-    void withNoTranscriptYetOnlyTheSetupIsABreakpoint() {
+    void withNoTranscriptYetOnlyTheSetupIsABreakpoint()
+    {
         Interview interview = interview("cv.txt", "text/plain", "Alex".getBytes(StandardCharsets.UTF_8));
 
         List<AiContent> content = InterviewAi.content(interview, 2, "TASK");
@@ -88,7 +96,8 @@ class InterviewAiContentTest {
     }
 
     @Test
-    void aPdfResumeIsSentAsItsTextUnlessItHasNone() throws Exception {
+    void aPdfResumeIsSentAsItsTextUnlessItHasNone() throws Exception
+    {
         String line = "Alex Doe - Staff Engineer. ".repeat(12);
         Document text = (Document) InterviewAi.resume(interview("cv.pdf", "application/pdf", pdf(line)));
         assertThat(text.pdf()).isFalse();
@@ -100,18 +109,23 @@ class InterviewAiContentTest {
         assertThat(pdf.data()).isEqualTo(scanned);
     }
 
-    private Interview interview(String fileName, String contentType, byte[] resume) {
+    private Interview interview(String fileName, String contentType, byte[] resume)
+    {
         return new Interview("Alex", null, null, company, InterviewMode.ONE_ON_ONE, List.of(priya), fileName,
                 contentType, resume);
     }
 
     /** A one-page PDF with {@code line} on it (or an empty page). */
-    private static byte[] pdf(String line) throws Exception {
-        try (PDDocument doc = new PDDocument()) {
+    private static byte[] pdf(String line) throws Exception
+    {
+        try (PDDocument doc = new PDDocument())
+        {
             PDPage page = new PDPage();
             doc.addPage(page);
-            if (line != null) {
-                try (PDPageContentStream stream = new PDPageContentStream(doc, page)) {
+            if (line != null)
+            {
+                try (PDPageContentStream stream = new PDPageContentStream(doc, page))
+                {
                     stream.beginText();
                     stream.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 8);
                     stream.newLineAtOffset(20, 700);

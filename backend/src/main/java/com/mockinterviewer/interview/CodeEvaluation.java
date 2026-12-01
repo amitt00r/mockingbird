@@ -17,7 +17,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-class CodeEvaluation {
+class CodeEvaluation
+{
 
     private final CodeRunner codeRunner;
 
@@ -25,19 +26,24 @@ class CodeEvaluation {
      * Revised code for a coding problem is run again on the inputs the interviewer checked earlier in the question
      * (like tests of their own), so a fix, or a regression, is shown to them without asking. Returns the inputs run.
      */
-    List<String> recheckOnSubmit(Interview interview, InterviewTurn current, TurnCode code) {
+    List<String> recheckOnSubmit(Interview interview, InterviewTurn current, TurnCode code)
+    {
         InterviewQuestion question = current.getPlannedQuestion();
-        if (code == null || question == null || question.getProblem() == null) {
+        if (code == null || question == null || question.getProblem() == null)
+        {
             return List.of();
         }
         List<String> earlier = new ArrayList<>();
-        for (InterviewTurn t : interview.getTurns()) {
-            if (t != current && t.getPlannedQuestion() == question) {
+        for (InterviewTurn t : interview.getTurns())
+        {
+            if (t != current && t.getPlannedQuestion() == question)
+            {
                 t.getCheckInputs().stream().filter(i -> !earlier.contains(i)).forEach(earlier::add);
             }
         }
         List<String> inputs = codeRunner.usableInputs(question.getProblem(), earlier);
-        if (inputs.isEmpty()) {
+        if (inputs.isEmpty())
+        {
             return List.of();
         }
         List<CaseResult> checks = codeRunner.check(question.getProblem(), code.getLanguage(), code.getSource(), inputs,
@@ -50,20 +56,25 @@ class CodeEvaluation {
      * The turn holding the latest code for the question {@code current} belongs to, when the interviewer could run
      * it on inputs of their own: a coding problem with a signature, code in Java or Python, and a sandbox to run in.
      */
-    Optional<InterviewTurn> checkableCode(Interview interview, InterviewTurn current) {
+    Optional<InterviewTurn> checkableCode(Interview interview, InterviewTurn current)
+    {
         InterviewQuestion question = current.getPlannedQuestion();
         if (question == null || question.getProblem() == null || question.getProblem().signature() == null
-                || codeRunner.cannotCheck() != null) {
+                || codeRunner.cannotCheck() != null)
+        {
             return Optional.empty();
         }
         InterviewTurn latest = null;
-        for (InterviewTurn t : interview.getTurns()) {
-            if (!t.isDropped() && t.hasCode() && t.getPlannedQuestion() == question) {
+        for (InterviewTurn t : interview.getTurns())
+        {
+            if (!t.isDropped() && t.hasCode() && t.getPlannedQuestion() == question)
+            {
                 latest = t;
             }
         }
         if (latest == null || (latest.getCode().getLanguage() != CodeLanguage.JAVA
-                && latest.getCode().getLanguage() != CodeLanguage.PYTHON)) {
+                && latest.getCode().getLanguage() != CodeLanguage.PYTHON))
+        {
             return Optional.empty();
         }
         return Optional.of(latest);
@@ -73,14 +84,17 @@ class CodeEvaluation {
      * Code submitted for a coding problem is run against all its tests (hidden ones included) before Claude reads
      * it, so the interviewer knows whether it works. Nothing is recorded when it can't be run.
      */
-    void runTestsOnSubmit(InterviewTurn turn, TurnCode code) {
+    void runTestsOnSubmit(InterviewTurn turn, TurnCode code)
+    {
         InterviewQuestion question = turn.getPlannedQuestion();
-        if (code == null || question == null || question.getProblem() == null) {
+        if (code == null || question == null || question.getProblem() == null)
+        {
             return;
         }
         RunResult result = codeRunner.run(question.getProblem(), code.getLanguage(), code.getSource(), true);
         String summary = CodeRunner.summary(result);
-        if (summary != null) {
+        if (summary != null)
+        {
             code.recordTests(result.ran() ? result.passed() : null, result.ran() ? result.total() : null, summary);
         }
     }
@@ -90,8 +104,10 @@ class CodeEvaluation {
      * asked about ({@code requested}), together with those already re-run this turn ({@code rechecked}), and records
      * the results on {@code current}. False when nothing new ran, so the interviewer's first decision stands.
      */
-    boolean runChecks(InterviewTurn current, InterviewTurn latest, List<String> requested, List<String> rechecked) {
-        if (requested.isEmpty()) {
+    boolean runChecks(InterviewTurn current, InterviewTurn latest, List<String> requested, List<String> rechecked)
+    {
+        if (requested.isEmpty())
+        {
             return false;
         }
         TurnCode code = latest.getCode();
@@ -101,7 +117,8 @@ class CodeEvaluation {
         List<CaseResult> checks = inputs.size() > rechecked.size()
                 ? codeRunner.check(problem, code.getLanguage(), code.getSource(), inputs, inputs.size())
                 : List.of();
-        if (checks.isEmpty()) {
+        if (checks.isEmpty())
+        {
             return false;
         }
         current.recordCodeChecks(inputs, checks);

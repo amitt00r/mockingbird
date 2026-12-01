@@ -5,7 +5,8 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-public interface InterviewerRepository extends JpaRepository<Interviewer, Long> {
+public interface InterviewerRepository extends JpaRepository<Interviewer, Long>
+{
 
     @EntityGraph(attributePaths = "company")
     @Query("select i from Interviewer i order by i.name")

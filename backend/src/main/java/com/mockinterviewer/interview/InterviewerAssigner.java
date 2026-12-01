@@ -25,17 +25,20 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class InterviewerAssigner {
+public class InterviewerAssigner
+{
 
     private final AiProperties props;
     private final Random random;
 
     /** The panel (lead first, who asks slot 1: the introduction, if any) and who asks each slot, slot 1 first. */
-    public record Assignment(List<Interviewer> panel, List<Interviewer> askers) {
+    public record Assignment(List<Interviewer> panel, List<Interviewer> askers)
+    {
     }
 
     /** How many interviewers the format needs from a company with {@code rosterSize} of them. */
-    public int panelSize(InterviewMode mode, int rosterSize) {
+    public int panelSize(InterviewMode mode, int rosterSize)
+    {
         return mode == InterviewMode.ONE_ON_ONE ? 1 : Math.min(Math.max(2, props.panelSize()), rosterSize);
     }
 
@@ -44,17 +47,21 @@ public class InterviewerAssigner {
      * @param roster    all of the company's interviewers
      * @param slotCount the introduction plus the main questions
      */
-    public Assignment resolve(PanelAssignment choice, List<Interviewer> roster, InterviewMode mode, int slotCount) {
+    public Assignment resolve(PanelAssignment choice, List<Interviewer> roster, InterviewMode mode, int slotCount)
+    {
         return resolve(choice, roster, mode, slotCount, true);
     }
 
     /** As above; {@code introduction} says whether slot 1 is the introduction rather than a main question. */
     public Assignment resolve(PanelAssignment choice, List<Interviewer> roster, InterviewMode mode, int slotCount,
-            boolean introduction) {
-        if (roster.isEmpty()) {
+            boolean introduction)
+    {
+        if (roster.isEmpty())
+        {
             throw new BadRequestException("This company has no interviewers yet. Add one on its company page.");
         }
-        if (mode == InterviewMode.PANEL && roster.size() < 2) {
+        if (mode == InterviewMode.PANEL && roster.size() < 2)
+        {
             throw new BadRequestException(
                     "A panel interview needs at least 2 interviewers. Add another on the company page.");
         }
@@ -64,16 +71,19 @@ public class InterviewerAssigner {
 
         // The panel: the AI's valid, distinct picks in its order, topped up at random.
         List<Interviewer> panel = new ArrayList<>();
-        for (Long id : choice == null || choice.panel() == null ? List.<Long>of() : choice.panel()) {
+        for (Long id : choice == null || choice.panel() == null ? List.<Long>of() : choice.panel())
+        {
             Interviewer i = byId.get(id);
-            if (i != null && !panel.contains(i) && panel.size() < size) {
+            if (i != null && !panel.contains(i) && panel.size() < size)
+            {
                 panel.add(i);
             }
         }
         List<Interviewer> rest = new ArrayList<>(roster);
         rest.removeAll(panel);
         Collections.shuffle(rest, random);
-        while (panel.size() < size) {
+        while (panel.size() < size)
+        {
             panel.add(rest.removeFirst());
         }
 
@@ -81,7 +91,8 @@ public class InterviewerAssigner {
         List<Long> picks = choice == null || choice.slotInterviewerIds() == null
                 ? List.of() : choice.slotInterviewerIds();
         List<Interviewer> askers = new ArrayList<>();
-        for (int slot = 0; slot < slotCount; slot++) {
+        for (int slot = 0; slot < slotCount; slot++)
+        {
             Interviewer pick = slot < picks.size() ? byId.get(picks.get(slot)) : null;
             askers.add(pick != null && panel.contains(pick) ? pick : panel.get(slot % size));
         }
@@ -96,9 +107,12 @@ public class InterviewerAssigner {
 
     /** A panelist with no main question takes the last one of whoever has the most (while anyone has 2+). */
     private static void giveEveryPanelistAMainQuestion(List<Interviewer> panel, List<Interviewer> askers,
-            int firstMain) {
-        for (Interviewer idle : panel) {
-            if (askers.subList(firstMain, askers.size()).contains(idle)) {
+            int firstMain)
+    {
+        for (Interviewer idle : panel)
+        {
+            if (askers.subList(firstMain, askers.size()).contains(idle))
+            {
                 continue;
             }
             Map<Interviewer, Integer> counts = new HashMap<>();
@@ -108,11 +122,14 @@ public class InterviewerAssigner {
                     .max(Map.Entry.comparingByValue())
                     .map(Map.Entry::getKey)
                     .orElse(null);
-            if (busiest == null) {
+            if (busiest == null)
+            {
                 return; // fewer main questions than panelists
             }
-            for (int slot = askers.size() - 1; slot >= firstMain; slot--) {
-                if (Objects.equals(askers.get(slot), busiest)) {
+            for (int slot = askers.size() - 1; slot >= firstMain; slot--)
+            {
+                if (Objects.equals(askers.get(slot), busiest))
+                {
                     askers.set(slot, idle);
                     break;
                 }

@@ -22,7 +22,8 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/nikolai")
 @RequiredArgsConstructor
-public class NikolaiController {
+public class NikolaiController
+{
 
     public static final long MAX_RESUME_BYTES = 10L * 1024 * 1024;
     public static final int MAX_MESSAGE_CHARS = 8_000;
@@ -32,11 +33,14 @@ public class NikolaiController {
     @PostMapping(path = "/chat", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ChatReply chat(@RequestParam(required = false) String conversationId,
             @RequestParam(required = false) String message,
-            @RequestPart(required = false) MultipartFile resume) throws IOException {
-        if ((message == null || message.isBlank()) && resume == null) {
+            @RequestPart(required = false) MultipartFile resume) throws IOException
+    {
+        if ((message == null || message.isBlank()) && resume == null)
+        {
             throw new BadRequestException("Say something to Nikolai.");
         }
-        if (message != null && message.length() > MAX_MESSAGE_CHARS) {
+        if (message != null && message.length() > MAX_MESSAGE_CHARS)
+        {
             throw new BadRequestException("That message is too long (max " + MAX_MESSAGE_CHARS + " characters).");
         }
         return nikolai.chat(conversationId, message, resume == null ? null : upload(resume));
@@ -45,18 +49,22 @@ public class NikolaiController {
     /** Ends a conversation so a new chat starts fresh. */
     @DeleteMapping("/chat/{conversationId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void forget(@PathVariable String conversationId) {
+    public void forget(@PathVariable String conversationId)
+    {
         nikolai.forget(conversationId);
     }
 
     /** Same rules as the start form: a PDF or a .txt/.md file up to 10 MB. */
-    private static ResumeUpload upload(MultipartFile file) throws IOException {
+    private static ResumeUpload upload(MultipartFile file) throws IOException
+    {
         String name = file.getOriginalFilename() == null ? "resume" : file.getOriginalFilename();
         String lower = name.toLowerCase(Locale.ROOT);
-        if (file.getSize() > MAX_RESUME_BYTES) {
+        if (file.getSize() > MAX_RESUME_BYTES)
+        {
             throw new BadRequestException("Resume must be 10 MB or smaller.");
         }
-        if (!lower.endsWith(".pdf") && !lower.endsWith(".txt") && !lower.endsWith(".md")) {
+        if (!lower.endsWith(".pdf") && !lower.endsWith(".txt") && !lower.endsWith(".md"))
+        {
             throw new BadRequestException("Resume must be a PDF or a .txt/.md file.");
         }
         String type = lower.endsWith(".pdf") ? "application/pdf" : "text/plain";

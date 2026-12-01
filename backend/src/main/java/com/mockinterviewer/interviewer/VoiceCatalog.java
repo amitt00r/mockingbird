@@ -16,7 +16,8 @@ import java.util.stream.Collectors;
  * English, which gives the accent (as Nikolai's Russian voice does). Mirrored by hand in the frontend's
  * {@code src/voices.ts}; every id was checked against Azure's voice list.
  */
-public final class VoiceCatalog {
+public final class VoiceCatalog
+{
 
     public static final List<Voice> VOICES = List.of(
             // US English
@@ -136,29 +137,35 @@ public final class VoiceCatalog {
 
     public enum Gender { MALE, FEMALE }
 
-    public record Voice(String id, String accent, Gender gender) {
+    public record Voice(String id, String accent, Gender gender)
+    {
     }
 
-    private VoiceCatalog() {
+    private VoiceCatalog()
+    {
     }
 
-    private static Voice v(String id, String accent, Gender gender) {
+    private static Voice v(String id, String accent, Gender gender)
+    {
         return new Voice(id, accent, gender);
     }
 
-    public static Optional<Voice> find(String id) {
+    public static Optional<Voice> find(String id)
+    {
         return VOICES.stream().filter(v -> v.id().equalsIgnoreCase(id)).findFirst();
     }
 
     /** The catalog as compact text for a tool description: one line per accent, male and female ids. */
-    public static String describe() {
+    public static String describe()
+    {
         Map<String, List<Voice>> byAccent = VOICES.stream()
                 .collect(Collectors.groupingBy(Voice::accent, LinkedHashMap::new, Collectors.toList()));
         return byAccent.entrySet().stream().map(e -> e.getKey() + ": male " + ids(e.getValue(), MALE)
                 + "; female " + ids(e.getValue(), FEMALE)).collect(Collectors.joining("\n"));
     }
 
-    private static String ids(List<Voice> voices, Gender gender) {
+    private static String ids(List<Voice> voices, Gender gender)
+    {
         return voices.stream().filter(v -> v.gender() == gender).map(Voice::id).collect(Collectors.joining(", "));
     }
 }

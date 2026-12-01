@@ -83,7 +83,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @RequiredArgsConstructor
-class InterviewFlowTest {
+class InterviewFlowTest
+{
 
     private static final List<String> PLAN = List.of("Tell me about yourself.", "Design a cache?", "Lead a migration?");
     private static final String MAX_DEPTH = """
@@ -109,7 +110,8 @@ class InterviewFlowTest {
     @MockitoBean InterviewAi ai;
 
     @BeforeEach
-    void setUp() {
+    void setUp()
+    {
         interviews.deleteAll();
         problemAttempts.deleteAll();
         problemDefinitions.deleteAll();
@@ -130,7 +132,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void startPlansEveryQuestionUpFrontAndAsksTheFirst() throws Exception {
+    void startPlansEveryQuestionUpFrontAndAsksTheFirst() throws Exception
+    {
         Interview started = start(InterviewMode.PANEL);
 
         assertThat(started.getPlan()).extracting(InterviewQuestion::getText).containsExactlyElementsOf(PLAN);
@@ -148,7 +151,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void startReportsEveryInvalidFieldAtOnceWithoutPlanning() throws Exception {
+    void startReportsEveryInvalidFieldAtOnceWithoutPlanning() throws Exception
+    {
         mvc.perform(multipart("/api/interviews")
                         .file(new MockMultipartFile("resume", "cv.pdf", "application/pdf", "not a pdf".getBytes()))
                         .param("candidateName", "  ")
@@ -174,7 +178,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void followUpsHangOffTheirQuestionAndMainQuestionsComeFromThePlan() throws Exception {
+    void followUpsHangOffTheirQuestionAndMainQuestionsComeFromThePlan() throws Exception
+    {
         Long id = start(InterviewMode.PANEL).getId();
 
         // A follow-up on the introduction, asked by whoever asked it.
@@ -221,7 +226,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void skippingMovesToTheNextPlannedQuestionWithoutAnyAiCall() {
+    void skippingMovesToTheNextPlannedQuestionWithoutAnyAiCall()
+    {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
 
         Interview i = service.skip(id, null, 5);
@@ -241,7 +247,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void endingEarlyLeavesTheRestNotAttemptedAndReattemptsReplayThePlan() throws Exception {
+    void endingEarlyLeavesTheRestNotAttemptedAndReattemptsReplayThePlan() throws Exception
+    {
         Long originalId = start(InterviewMode.PANEL).getId();
         decide(NextAction.NEXT_QUESTION, 4, "");
         service.answer(originalId, AnswerCommand.of("Hi, I'm Alex.", 30));
@@ -279,7 +286,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void studyGuidesAreGeneratedOnceAfterTheInterviewAndStoredPerQuestion() throws Exception {
+    void studyGuidesAreGeneratedOnceAfterTheInterviewAndStoredPerQuestion() throws Exception
+    {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         Long firstId = service.get(id).getPlan().get(0).getId();
         Long secondId = service.get(id).getPlan().get(1).getId();
@@ -329,7 +337,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void answerPauseIsSavedCopiedToReattemptsAndValidated() throws Exception {
+    void answerPauseIsSavedCopiedToReattemptsAndValidated() throws Exception
+    {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         Interview started = service.start(new StartCommand(
                 "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
@@ -348,7 +357,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void skippingTheIntroductionPlansOnlyMainQuestionsAndReattemptsKeepIt() throws Exception {
+    void skippingTheIntroductionPlansOnlyMainQuestionsAndReattemptsKeepIt() throws Exception
+    {
         when(ai.planInterview(any(), any())).thenReturn(List.of(
                 new PlannedQuestion("Caching", "Design a cache?"),
                 new PlannedQuestion("Queues", "Kafka vs SQS?"),
@@ -376,9 +386,11 @@ class InterviewFlowTest {
     }
 
     @Test
-    void questionCountIsChosenPerInterviewAndValidated() {
+    void questionCountIsChosenPerInterviewAndValidated()
+    {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
-        when(ai.planInterview(any(), any())).thenAnswer(inv -> {
+        when(ai.planInterview(any(), any())).thenAnswer(inv ->
+        {
             List<PlanSlot> s = inv.getArgument(1);
             return s.stream().map(slot -> new PlannedQuestion("T", "Q?")).toList();
         });
@@ -404,7 +416,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void aCodingRoundHasTwoProblemsByDefaultEachInTheCodeEditor() throws Exception {
+    void aCodingRoundHasTwoProblemsByDefaultEachInTheCodeEditor() throws Exception
+    {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         Interview started = service.start(new StartCommand(
                 "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
@@ -474,7 +487,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void olderCodingRoundsGetTheirProblemsWrittenOnceForTheOriginalAndEveryAttempt() {
+    void olderCodingRoundsGetTheirProblemsWrittenOnceForTheOriginalAndEveryAttempt()
+    {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         Long id = service.start(new StartCommand(
                 "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
@@ -508,14 +522,16 @@ class InterviewFlowTest {
     }
 
     @Test
-    void aCandidateIsNotAskedACodingProblemTheySolvedWellOrSawThisWeek() {
+    void aCandidateIsNotAskedACodingProblemTheySolvedWellOrSawThisWeek()
+    {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         FormatRequest oneProblem = new FormatRequest(RoundType.CODING, 1, null);
 
         // Alex scores 6/10 on the company's tagged medium problem: solved well.
         Interview first = playOneProblem("Alex", 6);
         assertThat(first.getPlan().getFirst().getProblem().title()).isEqualTo("Alpha Trees");
-        assertThat(problems.attemptsOf("alex")).singleElement().satisfies(a -> {
+        assertThat(problems.attemptsOf("alex")).singleElement().satisfies(a ->
+        {
             assertThat(a.getProblem().getSlug()).isEqualTo("alpha-trees");
             assertThat(a.getStatus()).isEqualTo(AttemptStatus.ANSWERED);
             assertThat(a.getScore()).isEqualTo(6);
@@ -547,7 +563,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void codingRoundsFromBeforeTheCatalogAreLinkedToItByTitleAndCountAsPractice() {
+    void codingRoundsFromBeforeTheCatalogAreLinkedToItByTitleAndCountAsPractice()
+    {
         Interview done = playOneProblem("Alex", 8);
         // As if played before the catalog existed: no link, no attempts, no stored write-up.
         Interview legacy = service.get(done.getId());
@@ -567,7 +584,8 @@ class InterviewFlowTest {
     }
 
     /** Starts a one-problem coding round for {@code name}, answers it in 60 s and ends it with {@code score}. */
-    private Interview playOneProblem(String name, int score) {
+    private Interview playOneProblem(String name, int score)
+    {
         Long id = service.start(new StartCommand(
                 name, null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
                 new FormatRequest(RoundType.CODING, 1, null), new ResumeUpload("cv.txt", "text/plain", resumeBytes()),
@@ -579,15 +597,18 @@ class InterviewFlowTest {
     }
 
     /** What the mocked AI writes up for a catalog problem: titled as asked, spoken "Spoken <title>.". */
-    private static List<CodingProblem> writeUps(List<InterviewAi.CatalogRequest> requests) {
-        return requests.stream().map(r -> {
+    private static List<CodingProblem> writeUps(List<InterviewAi.CatalogRequest> requests)
+    {
+        return requests.stream().map(r ->
+        {
             CodingProblem p = problem(r.title(), "Spoken " + r.title() + ".", ProblemLanguage.JAVA);
             return new CodingProblem(p.topic(), r.title(), p.spokenPrompt(), p.statement(), p.examples(),
                     p.constraints(), p.signature(), p.language(), p.tests(), p.compare(), p.referenceSolution());
         }).toList();
     }
 
-    private static CodingProblem problem(String topic, String spoken, ProblemLanguage language) {
+    private static CodingProblem problem(String topic, String spoken, ProblemLanguage language)
+    {
         return new CodingProblem(topic, topic + " problem", spoken, "Given `root`, return its depth.",
                 List.of(new ProblemExample("root = [3,9,20]", "2", "",
                         new Diagram(DiagramKind.BINARY_TREE, "[3,9,20]"))),
@@ -599,7 +620,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void submittedCodeIsRunAgainstEveryTestAndRunOnlyUsesTheExamples() throws Exception {
+    void submittedCodeIsRunAgainstEveryTestAndRunOnlyUsesTheExamples() throws Exception
+    {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         Interview started = service.start(new StartCommand(
                 "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
@@ -629,7 +651,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void theInterviewerRunsTheCodeOnItsOwnInputsBeforeClaimingABug() {
+    void theInterviewerRunsTheCodeOnItsOwnInputsBeforeClaimingABug()
+    {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         Interview started = service.start(new StartCommand(
                 "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
@@ -646,7 +669,8 @@ class InterviewFlowTest {
                 new InterviewService.CodeUpload(CodeLanguage.JAVA, MAX_DEPTH)));
 
         InterviewTurn answered = after.getTurns().getFirst();
-        assertThat(answered.getCodeChecks()).singleElement().satisfies(c -> {
+        assertThat(answered.getCodeChecks()).singleElement().satisfies(c ->
+        {
             assertThat(c.input()).isEqualTo("root = [-3,-9,-20]");
             assertThat(c.output()).isEqualTo("2");
             assertThat(c.expected()).as("from the reference solution").isEqualTo("2");
@@ -666,7 +690,8 @@ class InterviewFlowTest {
         // Revised code is run again on the inputs checked earlier, without being asked: here it broke them.
         Interview revised = service.answer(started.getId(), new AnswerCommand(null, "Iterative now.", 30, null,
                 new InterviewService.CodeUpload(CodeLanguage.JAVA, MAX_DEPTH.replace("1 +", "2 +"))));
-        assertThat(revised.getTurns().get(2).getCodeChecks()).singleElement().satisfies(c -> {
+        assertThat(revised.getTurns().get(2).getCodeChecks()).singleElement().satisfies(c ->
+        {
             assertThat(c.input()).isEqualTo("root = [-3,-9,-20]");
             assertThat(c.output()).isEqualTo("4");
             assertThat(c.status()).isEqualTo(com.mockinterviewer.code.CodeResults.CaseStatus.WRONG_ANSWER);
@@ -675,7 +700,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void aRepeatedAnswerIsAppliedOnceAndAnOutOfDateOneConflicts() throws Exception {
+    void aRepeatedAnswerIsAppliedOnceAndAnOutOfDateOneConflicts() throws Exception
+    {
         Interview started = start(InterviewMode.ONE_ON_ONE);
         Long id = started.getId();
         Long intro = started.getTurns().getFirst().getId();
@@ -703,29 +729,37 @@ class InterviewFlowTest {
 
     /** Hands-free auto-submit and a click at once, or a second tab: only one answer is ever scored and applied. */
     @Test
-    void aSecondAnswerWhileTheFirstIsBeingScoredIsRefused() throws Exception {
+    void aSecondAnswerWhileTheFirstIsBeingScoredIsRefused() throws Exception
+    {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         CountDownLatch scoring = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenAnswer(inv -> {
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenAnswer(inv ->
+        {
             scoring.countDown();
             release.await(30, TimeUnit.SECONDS);
             return new TurnDecision(6, "ok", NextAction.FOLLOW_UP, "Why Java?");
         });
         ExecutorService pool = Executors.newSingleThreadExecutor();
-        try {
+        try
+        {
             Future<Interview> first = pool.submit(() -> service.answer(id, AnswerCommand.of("I'm Alex.", 20)));
             assertThat(scoring.await(10, TimeUnit.SECONDS)).isTrue();
-            try {
+            try
+            {
                 mvc.perform(post("/api/interviews/" + id + "/answers").contentType(MediaType.APPLICATION_JSON)
                                 .content("{\"answer\":\"I'm Alex.\"}"))
                         .andExpect(status().isConflict())
                         .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("still processing")));
-            } finally {
+            }
+            finally
+            {
                 release.countDown();
             }
             assertThat(first.get(10, TimeUnit.SECONDS).getTurns()).hasSize(2);
-        } finally {
+        }
+        finally
+        {
             pool.shutdownNow();
         }
         verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean());
@@ -733,10 +767,12 @@ class InterviewFlowTest {
     }
 
     @Test
-    void anInterviewOverTheTokenCapEndsWithTheFinalEvaluation() {
+    void anInterviewOverTheTokenCapEndsWithTheFinalEvaluation()
+    {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         // As InterviewAi does after each call: this one pushes the interview past app.ai.max-tokens-per-interview.
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenAnswer(inv -> {
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenAnswer(inv ->
+        {
             inv.getArgument(0, Interview.class).recordAiUsage(new TokenUsage(1_000, 500, 4_999_000, 0));
             return new TurnDecision(7, "ok", NextAction.FOLLOW_UP, "Tell me more?");
         });
@@ -750,12 +786,14 @@ class InterviewFlowTest {
         verify(ai).finalEvaluation(any());
     }
 
-    private static String json(String s) throws Exception {
+    private static String json(String s) throws Exception
+    {
         return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(s);
     }
 
     @Test
-    void anInterviewAbandonedAtTheFirstQuestionCanStillBeReattempted() {
+    void anInterviewAbandonedAtTheFirstQuestionCanStillBeReattempted()
+    {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         assertThatThrownBy(() -> service.reattempt(id)).as("still in progress").isInstanceOf(BadRequestException.class);
 
@@ -771,7 +809,8 @@ class InterviewFlowTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void focusTopicsAreNormalisedAndEachMainQuestionIsAssignedOne() throws Exception {
+    void focusTopicsAreNormalisedAndEachMainQuestionIsAssignedOne() throws Exception
+    {
         // "dsa" and "DSA" are the same catalog topic; "spring  boot" matches the catalog's "Spring Boot".
         Interview started = start(InterviewMode.ONE_ON_ONE,
                 new RoundRequest(" Round 2 ", "Deep dive, no puzzles.", List.of("dsa", "spring  boot", "DSA", " ")));
@@ -814,7 +853,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void aRoundWithoutTopicsLeavesTheAreasToClaude() {
+    void aRoundWithoutTopicsLeavesTheAreasToClaude()
+    {
         Interview started = start(InterviewMode.ONE_ON_ONE, new RoundRequest("System design round", null, null));
 
         assertThat(started.getRoundName()).isEqualTo("System design round");
@@ -824,7 +864,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void roundProblemsAreReportedWithTheOtherFieldErrors() throws Exception {
+    void roundProblemsAreReportedWithTheOtherFieldErrors() throws Exception
+    {
         // max-questions=2 here, so at most 2 topics.
         mvc.perform(multipart("/api/interviews")
                         .file(new MockMultipartFile("resume", "cv.txt", "text/plain", resumeBytes()))
@@ -840,7 +881,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void aSingleTopicContainingCommasStaysOneTopic() throws Exception {
+    void aSingleTopicContainingCommasStaysOneTopic() throws Exception
+    {
         mvc.perform(multipart("/api/interviews")
                         .file(new MockMultipartFile("resume", "cv.txt", "text/plain", resumeBytes()))
                         .param("candidateName", "Alex")
@@ -853,7 +895,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void slotTopicsAreContiguousBlocksWithEarlierTopicsTakingTheRemainder() {
+    void slotTopicsAreContiguousBlocksWithEarlierTopicsTakingTheRemainder()
+    {
         assertThat(InterviewService.slotTopics(List.of("A", "B", "C"), 5)).containsExactly("A", "A", "B", "B", "C");
         assertThat(InterviewService.slotTopics(List.of("A"), 3)).containsExactly("A", "A", "A");
         assertThat(InterviewService.slotTopics(List.of(), 3)).isEmpty();
@@ -861,7 +904,8 @@ class InterviewFlowTest {
 
     /** Through HTTP, so the response is built after the transaction, as in production. */
     @Test
-    void endingAndSkippingWithoutAnyAiCallStillReturnTheInterview() throws Exception {
+    void endingAndSkippingWithoutAnyAiCallStillReturnTheInterview() throws Exception
+    {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         mvc.perform(post("/api/interviews/" + id + "/end"))
                 .andExpect(status().isOk())
@@ -877,7 +921,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void whiteboardQuestionsAreFlaggedInThePlanAndCopiedByReattempts() throws Exception {
+    void whiteboardQuestionsAreFlaggedInThePlanAndCopiedByReattempts() throws Exception
+    {
         when(ai.planInterview(any(), any())).thenReturn(List.of(
                 new PlannedQuestion("Hello", PLAN.get(0), true), // never on the introduction
                 new PlannedQuestion("Caching", PLAN.get(1), true),
@@ -898,7 +943,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void answersCarryTheWhiteboardAndADrawingAloneIsAnAnswer() throws Exception {
+    void answersCarryTheWhiteboardAndADrawingAloneIsAnAnswer() throws Exception
+    {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean()))
                 .thenReturn(new TurnDecision(6, "ok", NextAction.FOLLOW_UP, "Add a cache to your diagram?", true));
@@ -935,7 +981,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void codeQuestionsAreFlaggedInThePlanAndCopiedByReattempts() throws Exception {
+    void codeQuestionsAreFlaggedInThePlanAndCopiedByReattempts() throws Exception
+    {
         when(ai.planInterview(any(), any())).thenReturn(List.of(
                 new PlannedQuestion("Hello", PLAN.get(0), false, CodeEditor.PYTHON), // never on the introduction
                 new PlannedQuestion("Caching", PLAN.get(1), false, CodeEditor.SQL),
@@ -959,7 +1006,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void answersCarryCodeAndCodeAloneIsAnAnswer() throws Exception {
+    void answersCarryCodeAndCodeAloneIsAnAnswer() throws Exception
+    {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenReturn(new TurnDecision(6, "ok",
                 NextAction.FOLLOW_UP, "Can you make it O(n)?", false, CodeEditor.PYTHON));
@@ -995,7 +1043,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void theAiChoosesThePanelAndWhoAsksEachSlotFromTheWholeCompany() {
+    void theAiChoosesThePanelAndWhoAsksEachSlotFromTheWholeCompany()
+    {
         Interviewer kai = interviewers.save(new Interviewer("Kai", "Principal Engineer", 15, "Kafka, streaming", "",
                 null, company));
         when(ai.assignPanel(any(), any(), anyInt(), any())).thenReturn(new PanelAssignment("Kafka round",
@@ -1012,7 +1061,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void aCompanyWithOneInterviewerLeavesNothingForTheAiToChoose() {
+    void aCompanyWithOneInterviewerLeavesNothingForTheAiToChoose()
+    {
         Company solo = companies.save(new Company("Solo " + System.nanoTime(), "", "", "", null));
         interviewers.save(new Interviewer("Lee", "Engineer", 5, "", "", null, solo));
 
@@ -1025,7 +1075,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void aCodingRoundCanBeGivenChosenProblems() throws Exception {
+    void aCodingRoundCanBeGivenChosenProblems() throws Exception
+    {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         // Delta Arrays is easy, so it would never be picked first; chosen, it is asked anyway, one problem only.
         Interview started = service.start(new StartCommand(
@@ -1049,7 +1100,8 @@ class InterviewFlowTest {
     }
 
     @Test
-    void theCodingCatalogListsProblemsAndWritesAStatementOnRequest() throws Exception {
+    void theCodingCatalogListsProblemsAndWritesAStatementOnRequest() throws Exception
+    {
         mvc.perform(get("/api/problems"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(4))
@@ -1070,22 +1122,26 @@ class InterviewFlowTest {
         mvc.perform(get("/api/problems/" + id + "/statement")).andExpect(status().isOk());
     }
 
-    private Interview start(InterviewMode mode) {
+    private Interview start(InterviewMode mode)
+    {
         return start(mode, RoundRequest.NONE);
     }
 
-    private Interview start(InterviewMode mode, RoundRequest round) {
+    private Interview start(InterviewMode mode, RoundRequest round)
+    {
         // With the introduction (no longer the default), as most of these tests were written for.
         return service.start(new StartCommand("Alex", "Backend Engineer", null, company.getId(), mode, round,
                 new FormatRequest(null, null, true), new ResumeUpload("cv.txt", "text/plain", resumeBytes()), null));
     }
 
-    private void decide(NextAction action, int score, String followUp) {
+    private void decide(NextAction action, int score, String followUp)
+    {
         when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean()))
                 .thenReturn(new TurnDecision(score, "ok", action, followUp));
     }
 
-    private static byte[] resumeBytes() {
+    private static byte[] resumeBytes()
+    {
         return "Alex - backend engineer, 5 years of Java and Spring, built payment APIs and led a migration."
                 .getBytes(StandardCharsets.UTF_8);
     }

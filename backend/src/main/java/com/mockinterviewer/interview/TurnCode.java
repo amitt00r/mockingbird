@@ -7,7 +7,8 @@ import jakarta.persistence.Enumerated;
 
 /** Code the candidate wrote in the room's code editor and submitted with an answer. */
 @Embeddable
-public class TurnCode {
+public class TurnCode
+{
 
     public static final int MAX_SOURCE_CHARS = 50_000;
 
@@ -27,21 +28,25 @@ public class TurnCode {
     @Column(name = "code_test_summary", columnDefinition = "TEXT")
     private String testSummary;
 
-    protected TurnCode() {
+    protected TurnCode()
+    {
     }
 
-    public TurnCode(CodeLanguage language, String source) {
+    public TurnCode(CodeLanguage language, String source)
+    {
         this.language = language;
         this.source = source;
     }
 
     /** Hibernate leaves an all-null embeddable as an instance on some paths; treat that as absent. */
-    static boolean present(TurnCode code) {
+    static boolean present(TurnCode code)
+    {
         return code != null && code.language != null && code.source != null && !code.source.isBlank();
     }
 
     /** Records the result of running the submitted code against the problem's tests. */
-    public void recordTests(Integer passed, Integer total, String summary) {
+    public void recordTests(Integer passed, Integer total, String summary)
+    {
         this.testsPassed = passed;
         this.testsTotal = total;
         this.testSummary = summary;

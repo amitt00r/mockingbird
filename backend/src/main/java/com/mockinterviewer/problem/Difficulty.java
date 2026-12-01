@@ -1,6 +1,7 @@
 package com.mockinterviewer.problem;
 
-public enum Difficulty {
+public enum Difficulty
+{
     EASY,
     MEDIUM,
     HARD

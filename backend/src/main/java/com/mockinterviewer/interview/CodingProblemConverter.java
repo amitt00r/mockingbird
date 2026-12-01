@@ -9,31 +9,42 @@ import jakarta.persistence.Converter;
 
 /** Stores a coding round's problem as one JSON text column: it is only ever read and written whole. */
 @Converter
-public class CodingProblemConverter implements AttributeConverter<CodingProblem, String> {
+public class CodingProblemConverter implements AttributeConverter<CodingProblem, String>
+{
 
     private static final ObjectMapper JSON = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
     @Override
-    public String convertToDatabaseColumn(CodingProblem problem) {
-        if (problem == null) {
+    public String convertToDatabaseColumn(CodingProblem problem)
+    {
+        if (problem == null)
+        {
             return null;
         }
-        try {
+        try
+        {
             return JSON.writeValueAsString(problem);
-        } catch (JsonProcessingException e) {
+        }
+        catch (JsonProcessingException e)
+        {
             throw new IllegalStateException("Could not store a coding problem", e);
         }
     }
 
     @Override
-    public CodingProblem convertToEntityAttribute(String json) {
-        if (json == null || json.isBlank()) {
+    public CodingProblem convertToEntityAttribute(String json)
+    {
+        if (json == null || json.isBlank())
+        {
             return null;
         }
-        try {
+        try
+        {
             return JSON.readValue(json, CodingProblem.class);
-        } catch (JsonProcessingException e) {
+        }
+        catch (JsonProcessingException e)
+        {
             return null; // an unreadable problem falls back to the question text, as on rows from before problems
         }
     }

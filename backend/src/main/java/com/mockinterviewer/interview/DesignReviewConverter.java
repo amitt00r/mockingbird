@@ -3,9 +3,11 @@ package com.mockinterviewer.interview;
 import jakarta.persistence.Converter;
 
 @Converter
-public class DesignReviewConverter extends JsonColumn<DesignReview> {
+public class DesignReviewConverter extends JsonColumn<DesignReview>
+{
 
-    public DesignReviewConverter() {
+    public DesignReviewConverter()
+    {
         super(DesignReview.class);
     }
 }

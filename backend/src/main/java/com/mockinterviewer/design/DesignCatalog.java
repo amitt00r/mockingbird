@@ -17,33 +17,42 @@ import org.springframework.stereotype.Component;
  * catalog there is nothing to seed or write up: every problem's brief is in the file.
  */
 @Component
-public class DesignCatalog {
+public class DesignCatalog
+{
 
     public static final String RESOURCE = "designs/catalog.json";
 
     private final Map<String, DesignProblem> bySlug = new LinkedHashMap<>();
 
-    public DesignCatalog() {
+    public DesignCatalog()
+    {
         this(load(RESOURCE));
     }
 
-    DesignCatalog(List<DesignProblem> problems) {
+    DesignCatalog(List<DesignProblem> problems)
+    {
         problems.forEach(p -> bySlug.put(p.slug(), p));
     }
 
-    static List<DesignProblem> load(String resource) {
-        try (InputStream in = new ClassPathResource(resource).getInputStream()) {
+    static List<DesignProblem> load(String resource)
+    {
+        try (InputStream in = new ClassPathResource(resource).getInputStream())
+        {
             return new ObjectMapper().readValue(in, new TypeReference<>() { });
-        } catch (IOException e) {
+        }
+        catch (IOException e)
+        {
             throw new UncheckedIOException("Could not read the system design catalog " + resource, e);
         }
     }
 
-    public List<DesignProblem> all() {
+    public List<DesignProblem> all()
+    {
         return List.copyOf(bySlug.values());
     }
 
-    public Optional<DesignProblem> find(String slug) {
+    public Optional<DesignProblem> find(String slug)
+    {
         return Optional.ofNullable(bySlug.get(slug));
     }
 }

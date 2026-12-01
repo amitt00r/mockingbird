@@ -16,7 +16,8 @@ import java.util.Locale;
  * solved in the code editor; {@code SYSTEM_DESIGN} poses one problem from the design catalog (chosen by the candidate, or
  * picked on a focus topic), run through the four {@link DesignPhase}s on the whiteboard.
  */
-public enum RoundType {
+public enum RoundType
+{
 
     STANDARD(new RoundFormat("Standard",
             "Questions of any kind, chosen from the round, your resume and the company; some may still ask for a "
@@ -34,7 +35,8 @@ public enum RoundType {
             "problem", 1, 1, 1, 30, 60, Planning.CATALOG, List.of(), List.of(DesignPhase.values())));
 
     /** How a round's main questions are written. */
-    public enum Planning {
+    public enum Planning
+    {
         /** The AI picks the panel, then one planning call writes every question. */
         AI,
         /** Questions are picked from a catalog in code and the panel rotates at random: no AI call at start. */
@@ -58,23 +60,28 @@ public enum RoundType {
     public record RoundFormat(String label, String summary, String unit, int minQuestions, int maxQuestions,
             Integer defaultQuestions, Integer followUpCap, int minutesPerQuestion, Planning planning,
             List<String> topicCategories,
-            List<DesignPhase> phases) {
+            List<DesignPhase> phases)
+    {
 
-        public RoundFormat {
+        public RoundFormat
+        {
             topicCategories = List.copyOf(topicCategories);
             phases = List.copyOf(phases);
         }
 
-        public int defaultQuestions(int configured) {
+        public int defaultQuestions(int configured)
+        {
             return defaultQuestions != null ? defaultQuestions : Math.clamp(configured, minQuestions, maxQuestions);
         }
 
-        public int maxFollowUps(int configured) {
+        public int maxFollowUps(int configured)
+        {
             return followUpCap == null ? configured : Math.max(configured, followUpCap);
         }
 
         /** How long a round of this many main questions is meant to take. */
-        public int minutes(int mainQuestions) {
+        public int minutes(int mainQuestions)
+        {
             return mainQuestions * minutesPerQuestion;
         }
 
@@ -82,37 +89,44 @@ public enum RoundType {
          * The most main questions that fit in {@code minutes}, within the type's range: at least the minimum even
          * when that runs over (a system design round is always its one 60-minute problem).
          */
-        public int questionsFor(int minutes) {
+        public int questionsFor(int minutes)
+        {
             return Math.clamp(minutes / minutesPerQuestion, minQuestions, maxQuestions);
         }
 
         /** Whether the AI decides how many follow-ups a question gets, rather than a fixed maximum. */
-        public boolean openEndedFollowUps() {
+        public boolean openEndedFollowUps()
+        {
             return followUpCap != null;
         }
 
-        public String units() {
+        public String units()
+        {
             return unit + "s";
         }
     }
 
     private final RoundFormat format;
 
-    RoundType(RoundFormat format) {
+    RoundType(RoundFormat format)
+    {
         this.format = format;
     }
 
-    public RoundFormat format() {
+    public RoundFormat format()
+    {
         return format;
     }
 
     /** The type named (case ignored); {@link #STANDARD} for null or blank; IllegalArgumentException if unknown. */
-    public static RoundType parse(String name) {
+    public static RoundType parse(String name)
+    {
         return name == null || name.isBlank() ? STANDARD : valueOf(name.strip().toUpperCase(Locale.ROOT));
     }
 
     /** "STANDARD, CODING or ...", for messages and tool descriptions. */
-    public static String names() {
+    public static String names()
+    {
         List<String> names = Arrays.stream(values()).map(Enum::name).toList();
         return names.size() == 1 ? names.getFirst()
                 : String.join(", ", names.subList(0, names.size() - 1)) + " or " + names.getLast();

@@ -18,7 +18,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @RequiredArgsConstructor
-class AnthropicRequests {
+class AnthropicRequests
+{
 
     /** Server-side refusal fallback: a declined request is retried on Anthropic's recommended model. */
     public static final String FALLBACK_BETA = "server-side-fallback-2026-07-01";
@@ -26,15 +27,18 @@ class AnthropicRequests {
     private final AiProviderSettings settings;
 
     /** The configured model for the tier {@code action} runs on. */
-    String model(AiAction action) {
+    String model(AiAction action)
+    {
         return settings.model(action.getModelTier());
     }
 
-    OutputConfig.Effort effort(AiAction action) {
+    OutputConfig.Effort effort(AiAction action)
+    {
         return OutputConfig.Effort.of(action.getReasoningDepth().getEffort());
     }
 
-    RequestOptions options(AiAction action) {
+    RequestOptions options(AiAction action)
+    {
         return RequestOptions.builder().timeout(settings.timeout(action.getReasoningDepth())).build();
     }
 
@@ -42,19 +46,23 @@ class AnthropicRequests {
      * Server-side refusal fallback: a declined request is retried on Anthropic's recommended model. Claude Haiku has
      * none (a list of fallback models is rejected and "default" does nothing), so it is only sent to other models.
      */
-    static void withRefusalFallback(MessageCreateParams.Builder params, String model) {
-        if (!model.startsWith("claude-haiku")) {
+    static void withRefusalFallback(MessageCreateParams.Builder params, String model)
+    {
+        if (!model.startsWith("claude-haiku"))
+        {
             params.putAdditionalHeader("anthropic-beta", FALLBACK_BETA)
                     .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"));
         }
     }
 
-    static TokenUsage usage(Usage u) {
+    static TokenUsage usage(Usage u)
+    {
         return new TokenUsage(u.inputTokens(), u.outputTokens(), u.cacheReadInputTokens().orElse(0L),
                 u.cacheCreationInputTokens().orElse(0L));
     }
 
-    static void logCall(String label, String model, long startedNanos, TokenUsage usage, StopReason stop) {
+    static void logCall(String label, String model, long startedNanos, TokenUsage usage, StopReason stop)
+    {
         log.info("Claude {} ({}) took {} ms ({}, stop {})", label, model,
                 (System.nanoTime() - startedNanos) / 1_000_000, usage, stop == null ? "none" : stop);
     }

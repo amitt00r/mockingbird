@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/design-problems")
 @RequiredArgsConstructor
-public class DesignController {
+public class DesignController
+{
 
     private final DesignService designs;
 
@@ -23,17 +24,21 @@ public class DesignController {
      * {@code lastAttempt} is the given candidate's most recent go at it (null when none, or no candidate given).
      */
     public record DesignProblemSummary(String slug, String title, String description, String prompt, List<String> aliases,
-            List<String> topics, List<String> companies, LastAttempt lastAttempt) {
+            List<String> topics, List<String> companies, LastAttempt lastAttempt)
+    {
     }
 
     /** When the candidate last reached a problem, and how it went (score null when not scored). */
-    public record LastAttempt(Instant at, String status, Integer score) {
+    public record LastAttempt(Instant at, String status, Integer score)
+    {
     }
 
     @GetMapping
-    public List<DesignProblemSummary> list(@RequestParam(required = false) String candidate) {
+    public List<DesignProblemSummary> list(@RequestParam(required = false) String candidate)
+    {
         Map<String, DesignAttempt> last = designs.lastAttempts(candidate);
-        return designs.catalog().stream().map(p -> {
+        return designs.catalog().stream().map(p ->
+        {
             DesignAttempt a = last.get(p.slug());
             return new DesignProblemSummary(p.slug(), p.title(), p.description(), p.prompt(), p.aliases(),
                     p.topics().stream().filter(t -> !t.equals(DesignService.EVERY_PROBLEM_TOPIC)).toList(),

@@ -33,7 +33,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class InterviewAi {
+public class InterviewAi
+{
 
     public static final String RESUME_TITLE = "Candidate resume";
 
@@ -45,10 +46,12 @@ public class InterviewAi {
      * (null for the introduction and for slots the AI chooses the area of).
      */
     /** Where a system design problem stands when the candidate answers: its phase and how long it has run. */
-    public record PhaseStatus(DesignPhase phase, long secondsInPhase) {
+    public record PhaseStatus(DesignPhase phase, long secondsInPhase)
+    {
     }
 
-    public record PlanSlot(Interviewer askedBy, String topic) {
+    public record PlanSlot(Interviewer askedBy, String topic)
+    {
     }
 
     /**
@@ -59,7 +62,8 @@ public class InterviewAi {
      * @param slotTopics the main slots' topics in order, empty when the round has no focus topics
      */
     public PanelAssignment assignPanel(Interview interview, List<Interviewer> roster, int panelSize,
-            List<String> slotTopics) {
+            List<String> slotTopics)
+    {
         return request(PanelAssignment.class, AiAction.CHOOSE_PANEL, interview, InterviewPrompts.panelTask(roster,
                 interview.getMode(), panelSize, interview.mainQuestions(), interview.hasIntroduction(), slotTopics));
     }
@@ -69,37 +73,43 @@ public class InterviewAi {
      * (slot 1 is the introduction, when the interview has one). Returns exactly {@code slots.size()} questions or
      * throws.
      */
-    public List<PlannedQuestion> planInterview(Interview interview, List<PlanSlot> slots) {
+    public List<PlannedQuestion> planInterview(Interview interview, List<PlanSlot> slots)
+    {
         InterviewPlan plan = request(InterviewPlan.class, AiAction.PLAN_QUESTIONS, interview,
                 InterviewPrompts.planTask(slots, interview.getMode(),
                         interview.hasIntroduction() ? randomIntroductionAngle() : null));
         List<PlannedQuestion> questions = plan.questions() == null ? List.of() : plan.questions();
         if (questions.size() < slots.size()
-                || questions.stream().limit(slots.size()).anyMatch(q -> q.question() == null || q.question().isBlank())) {
+                || questions.stream().limit(slots.size()).anyMatch(q -> q.question() == null || q.question().isBlank()))
+        {
             throw new AiResponseException("The AI returned an incomplete interview plan. Please try again.");
         }
         return questions.subList(0, slots.size());
     }
 
     /** A catalog problem to write up: its classic title, difficulty, concepts (labels) and kind (FUNCTION/DESIGN). */
-    public record CatalogRequest(String title, String difficulty, List<String> concepts, String kind) {
+    public record CatalogRequest(String title, String difficulty, List<String> concepts, String kind)
+    {
     }
 
     /**
      * Writes up catalog problems in one lean call: no resume, setup or transcript, since the result is stored and
      * reused by every interview. Returns one problem per request, in order, titled as requested, or throws.
      */
-    public List<CodingProblem> writeCatalogProblems(List<CatalogRequest> requests) {
+    public List<CodingProblem> writeCatalogProblems(List<CatalogRequest> requests)
+    {
         ProblemSet set = provider.structured(ProblemSet.class, AiAction.WRITE_CODING_PROBLEMS,
                 InterviewPrompts.CATALOG_SYSTEM,
                 List.of(new AiContent.Text(InterviewPrompts.catalogProblemsTask(requests))),
                 "ProblemSet for the problem catalog (" + requests.size() + ")").value();
         List<CodingProblem> problems = set == null || set.problems() == null ? List.of() : set.problems();
-        if (incomplete(problems, requests.size())) {
+        if (incomplete(problems, requests.size()))
+        {
             throw new AiResponseException("The AI returned incomplete problems. Please try again.");
         }
         List<CodingProblem> titled = new ArrayList<>();
-        for (int i = 0; i < requests.size(); i++) {
+        for (int i = 0; i < requests.size(); i++)
+        {
             CodingProblem p = problems.get(i);
             titled.add(new CodingProblem(p.topic(), requests.get(i).title(), p.spokenPrompt(), p.statement(),
                     p.examples(), p.constraints(), p.signature(), p.language() == null ? ProblemLanguage.JAVA : p.language(),
@@ -108,7 +118,8 @@ public class InterviewAi {
         return titled;
     }
 
-    private static boolean incomplete(List<CodingProblem> problems, int count) {
+    private static boolean incomplete(List<CodingProblem> problems, int count)
+    {
         return problems.size() < count || problems.stream().limit(count).anyMatch(p -> blank(p.spokenPrompt())
                 || blank(p.statement()) || p.signature() == null || p.signature().methods() == null
                 || p.signature().methods().isEmpty());
@@ -118,37 +129,43 @@ public class InterviewAi {
      * Writes up coding problems that an older round posed only as spoken text, keeping each problem as it was.
      * Returns exactly one problem per question, in order, or throws.
      */
-    public List<CodingProblem> describeProblems(Interview interview, List<InterviewQuestion> questions) {
+    public List<CodingProblem> describeProblems(Interview interview, List<InterviewQuestion> questions)
+    {
         ProblemSet set = request(ProblemSet.class, AiAction.WRITE_CODING_PROBLEMS, interview,
                 InterviewPrompts.describeProblemsTask(questions));
         List<CodingProblem> problems = set.problems() == null ? List.of() : set.problems();
         if (problems.size() < questions.size() || problems.stream().limit(questions.size()).anyMatch(p ->
                 blank(p.statement()) || blank(p.spokenPrompt()) || p.signature() == null
-                        || p.signature().methods() == null || p.signature().methods().isEmpty())) {
+                        || p.signature().methods() == null || p.signature().methods().isEmpty()))
+        {
             throw new AiResponseException("The AI returned incomplete problems. Please try again.");
         }
         return problems.subList(0, questions.size());
     }
 
     /** Tests and a reference solution for problems written before problems had them, one per question, in order. */
-    public List<ProblemTests> writeTests(Interview interview, List<InterviewQuestion> questions) {
+    public List<ProblemTests> writeTests(Interview interview, List<InterviewQuestion> questions)
+    {
         ProblemTestSet set = request(ProblemTestSet.class, AiAction.WRITE_CODING_PROBLEMS, interview,
                 InterviewPrompts.writeTestsTask(questions));
         List<ProblemTests> tests = set.problems() == null ? List.of() : set.problems();
         if (tests.size() < questions.size() || tests.stream().limit(questions.size())
-                .anyMatch(t -> t.tests() == null || t.tests().isEmpty())) {
+                .anyMatch(t -> t.tests() == null || t.tests().isEmpty()))
+        {
             throw new AiResponseException("The AI returned incomplete tests. Please try again.");
         }
         return tests.subList(0, questions.size());
     }
 
-    private static boolean blank(String s) {
+    private static boolean blank(String s)
+    {
         return s == null || s.isBlank();
     }
 
     /** Scores the latest answer and decides whether to probe it with a follow-up or move to the next planned question. */
     public TurnDecision nextTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
-            boolean morePlanned) {
+            boolean morePlanned)
+    {
         return nextTurn(interview, followUpSpeaker, followUpAllowed, morePlanned, false);
     }
 
@@ -157,7 +174,8 @@ public class InterviewAi {
      * ({@link TurnDecision#checkInputs}) before deciding, when it suspects a bug.
      */
     public TurnDecision nextTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
-            boolean morePlanned, boolean canCheckCode) {
+            boolean morePlanned, boolean canCheckCode)
+    {
         return request(TurnDecision.class, AiAction.EVALUATE_ANSWER, interview,
                 InterviewPrompts.turnTask(followUpSpeaker, followUpAllowed, morePlanned, interview.getRoundType(),
                         canCheckCode));
@@ -165,13 +183,15 @@ public class InterviewAi {
 
     /** A system design turn: as above, told the problem's phase and how long it has run. */
     public TurnDecision nextDesignTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
-            boolean morePlanned, PhaseStatus phase) {
+            boolean morePlanned, PhaseStatus phase)
+    {
         return request(TurnDecision.class, AiAction.EVALUATE_ANSWER, interview,
                 InterviewPrompts.turnTask(followUpSpeaker, followUpAllowed, morePlanned, interview.getRoundType(),
                         false, phase));
     }
 
-    public FinalEvaluation finalEvaluation(Interview interview) {
+    public FinalEvaluation finalEvaluation(Interview interview)
+    {
         return request(FinalEvaluation.class, AiAction.EVALUATE_INTERVIEW, interview,
                 InterviewPrompts.finalTask(interview));
     }
@@ -180,7 +200,8 @@ public class InterviewAi {
      * A model answer and reading list for one planned question of an ended interview. {@code outcome} is
      * "answered", "skipped" or "not reached".
      */
-    public StudyGuide studyGuide(Interview interview, InterviewQuestion question, String outcome) {
+    public StudyGuide studyGuide(Interview interview, InterviewQuestion question, String outcome)
+    {
         return studyGuideCall(interview, InterviewPrompts.studyGuideTask(
                 question.getPosition(), question.getTopic(), InterviewPrompts.questionText(question), outcome));
     }
@@ -189,15 +210,18 @@ public class InterviewAi {
      * The same for a follow-up: {@code number} is its 1-based index among the follow-ups to its planned question.
      * {@code outcome} is "answered" or "skipped".
      */
-    public StudyGuide followUpStudyGuide(Interview interview, InterviewTurn followUp, int number, String outcome) {
+    public StudyGuide followUpStudyGuide(Interview interview, InterviewTurn followUp, int number, String outcome)
+    {
         InterviewQuestion question = followUp.getPlannedQuestion();
         return studyGuideCall(interview, InterviewPrompts.followUpStudyGuideTask(
                 question.getPosition(), question.getTopic(), number, followUp.getQuestion(), outcome));
     }
 
-    private StudyGuide studyGuideCall(Interview interview, String task) {
+    private StudyGuide studyGuideCall(Interview interview, String task)
+    {
         StudyGuide guide = request(StudyGuide.class, AiAction.WRITE_STUDY_GUIDE, interview, task);
-        if (guide.modelAnswer() == null || guide.modelAnswer().isBlank()) {
+        if (guide.modelAnswer() == null || guide.modelAnswer().isBlank())
+        {
             throw new AiResponseException("The AI returned no model answer. Please try again.");
         }
         return guide;
@@ -207,7 +231,8 @@ public class InterviewAi {
      * One call with the interview's full context; its usage is added to the interview's totals, which persist with
      * the rest of the request's changes (and roll back with them if the request fails).
      */
-    private <T> T request(Class<T> type, AiAction action, Interview interview, String taskText) {
+    private <T> T request(Class<T> type, AiAction action, Interview interview, String taskText)
+    {
         List<AiContent> content = content(interview, interview.maxFollowUps(props.maxFollowUps()), taskText);
         AiResult<T> result = provider.structured(type, action, InterviewPrompts.SYSTEM, content,
                 type.getSimpleName() + (interview.getId() == null ? " for a new interview" : " for interview " + interview.getId()));
@@ -223,7 +248,8 @@ public class InterviewAi {
      * 20 blocks for a cached boundary) and pays full price only for what is new. The task always differs, so it
      * comes after the last breakpoint.
      */
-    static List<AiContent> content(Interview interview, int maxFollowUps, String taskText) {
+    static List<AiContent> content(Interview interview, int maxFollowUps, String taskText)
+    {
         List<AiContent> content = new ArrayList<>();
         content.add(resume(interview));
         content.add(new AiContent.Text(InterviewPrompts.setup(interview, interview.mainQuestions(), maxFollowUps),
@@ -231,28 +257,35 @@ public class InterviewAi {
         StringBuilder text = new StringBuilder();
         int lastTurnBlock = -1;
         for (InterviewPrompts.Part part : InterviewPrompts.transcriptParts(interview.getTurns(),
-                interview.hasIntroduction())) {
-            switch (part) {
+                interview.hasIntroduction()))
+        {
+            switch (part)
+            {
                 case InterviewPrompts.Text(String t) -> text.append(t);
-                case InterviewPrompts.Image(var board) -> {
+                case InterviewPrompts.Image(var board) ->
+                {
                     flush(content, text);
                     content.add(new AiContent.Image(board.getPng()));
                 }
-                case InterviewPrompts.TurnEnd() -> {
+                case InterviewPrompts.TurnEnd() ->
+                {
                     flush(content, text);
                     lastTurnBlock = content.size() - 1;
                 }
             }
         }
-        if (lastTurnBlock >= 0 && content.get(lastTurnBlock) instanceof AiContent.Text(String t, boolean ignored)) {
+        if (lastTurnBlock >= 0 && content.get(lastTurnBlock) instanceof AiContent.Text(String t, boolean ignored))
+        {
             content.set(lastTurnBlock, new AiContent.Text(t, true));
         }
         content.add(new AiContent.Text(text + "\n\n" + taskText));
         return content;
     }
 
-    private static void flush(List<AiContent> content, StringBuilder text) {
-        if (!text.isEmpty()) {
+    private static void flush(List<AiContent> content, StringBuilder text)
+    {
+        if (!text.isEmpty())
+        {
             content.add(new AiContent.Text(text.toString()));
             text.setLength(0);
         }
@@ -262,11 +295,14 @@ public class InterviewAi {
      * The resume as text: a PDF's extracted text costs far fewer tokens than the PDF (pages are read as images
      * too) and is the same on every call. A PDF with too little text (scanned) is sent as the PDF.
      */
-    static AiContent resume(Interview interview) {
+    static AiContent resume(Interview interview)
+    {
         byte[] data = interview.getResumeData();
-        if (interview.isPdfResume()) {
+        if (interview.isPdfResume())
+        {
             String text = PdfText.usableText(data);
-            if (text == null) {
+            if (text == null)
+            {
                 return new AiContent.Document(RESUME_TITLE, data, true);
             }
             data = text.getBytes(StandardCharsets.UTF_8);
@@ -274,7 +310,8 @@ public class InterviewAi {
         return new AiContent.Document(RESUME_TITLE, data, false);
     }
 
-    private static String randomIntroductionAngle() {
+    private static String randomIntroductionAngle()
+    {
         List<String> angles = InterviewPrompts.INTRODUCTION_ANGLES;
         return angles.get(ThreadLocalRandom.current().nextInt(angles.size()));
     }

@@ -16,16 +16,19 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties(prefix = "app.code-runner")
 public record CodeRunnerProperties(Mode mode, String docker, String javaImage, String pythonImage, String python,
-        Integer timeoutSeconds, Integer memoryMb, String workDir) {
+        Integer timeoutSeconds, Integer memoryMb, String workDir)
+{
 
-    public enum Mode {
+    public enum Mode
+    {
         AUTO,
         DOCKER,
         LOCAL,
         OFF
     }
 
-    public CodeRunnerProperties {
+    public CodeRunnerProperties
+    {
         mode = mode == null ? Mode.AUTO : mode;
         docker = blank(docker) ? "docker" : docker;
         javaImage = blank(javaImage) ? "eclipse-temurin:21-jdk" : javaImage;
@@ -36,7 +39,8 @@ public record CodeRunnerProperties(Mode mode, String docker, String javaImage, S
         workDir = blank(workDir) ? "./data/code-runs" : workDir;
     }
 
-    private static boolean blank(String s) {
+    private static boolean blank(String s)
+    {
         return s == null || s.isBlank();
     }
 }

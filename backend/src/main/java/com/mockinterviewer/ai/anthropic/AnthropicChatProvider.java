@@ -10,13 +10,15 @@ import lombok.RequiredArgsConstructor;
 
 /** Starts chats with Claude ({@link AnthropicChat}). */
 @RequiredArgsConstructor
-public class AnthropicChatProvider implements ChatProvider {
+public class AnthropicChatProvider implements ChatProvider
+{
 
     private final AnthropicClient client;
     private final AnthropicRequests requests;
 
     @Override
-    public Chat newChat(AiAction action, String system, List<ChatTool> tools) {
+    public Chat newChat(AiAction action, String system, List<ChatTool> tools)
+    {
         return new AnthropicChat(client, requests, action, system,
                 tools.stream().map(AnthropicTools::toParam).toList());
     }

@@ -15,31 +15,36 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/problems")
 @RequiredArgsConstructor
-class ProblemController {
+class ProblemController
+{
 
     private final ProblemService problems;
 
     /** The coding catalog for the start form's catalog browser; {@code candidate} adds their last attempts. */
     @GetMapping
-    List<ProblemService.CatalogItem> list(@RequestParam(required = false) String candidate) {
+    List<ProblemService.CatalogItem> list(@RequestParam(required = false) String candidate)
+    {
         return problems.catalogItems(candidate);
     }
 
     /** A problem's statement, examples and constraints as the candidate will see them; 204 when not written yet. */
     @GetMapping("/{id}/statement")
-    ResponseEntity<CodingProblem> statement(@PathVariable Long id) {
+    ResponseEntity<CodingProblem> statement(@PathVariable Long id)
+    {
         return problems.statement(id).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
     }
 
     /** Writes the problem up if it has no write-up yet (one AI call), and returns its statement. */
     @PostMapping("/{id}/statement")
-    CodingProblem writeStatement(@PathVariable Long id) {
+    CodingProblem writeStatement(@PathVariable Long id)
+    {
         return problems.writeStatement(id);
     }
 
     /** Drops a catalog problem's stored write-up (e.g. its tests are wrong); the next pick writes a new one. */
     @DeleteMapping("/{id}/definition")
-    ResponseEntity<Void> resetDefinition(@PathVariable Long id) {
+    ResponseEntity<Void> resetDefinition(@PathVariable Long id)
+    {
         problems.resetDefinition(id);
         return ResponseEntity.noContent().build();
     }

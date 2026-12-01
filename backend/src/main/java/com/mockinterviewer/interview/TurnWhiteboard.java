@@ -14,7 +14,8 @@ import org.hibernate.type.SqlTypes;
  * from the scene) that helps Claude read the image. Kept in its own table so loading turns doesn't load images.
  */
 @Entity
-public class TurnWhiteboard {
+public class TurnWhiteboard
+{
 
     public static final int MAX_PNG_BYTES = 5 * 1024 * 1024;
     public static final int MAX_SCENE_CHARS = 2_000_000;
@@ -35,10 +36,12 @@ public class TurnWhiteboard {
     @Column(columnDefinition = "TEXT")
     private String outline;
 
-    protected TurnWhiteboard() {
+    protected TurnWhiteboard()
+    {
     }
 
-    public TurnWhiteboard(byte[] png, String scene, String outline) {
+    public TurnWhiteboard(byte[] png, String scene, String outline)
+    {
         this.png = png;
         this.scene = scene;
         this.outline = outline;

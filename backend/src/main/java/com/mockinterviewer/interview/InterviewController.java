@@ -38,19 +38,22 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/interviews")
 @RequiredArgsConstructor
-public class InterviewController {
+public class InterviewController
+{
 
     private final InterviewService service;
 
     /** Past interviews by default; pass {@code status=IN_PROGRESS} to find unfinished sessions. */
     @GetMapping
     public List<InterviewSummary> list(
-            @RequestParam(defaultValue = "COMPLETED,ABANDONED") List<InterviewStatus> status) {
+            @RequestParam(defaultValue = "COMPLETED,ABANDONED") List<InterviewStatus> status)
+    {
         return service.list(status).stream().map(InterviewSummary::from).toList();
     }
 
     @GetMapping("/{id}")
-    public InterviewDetail get(@PathVariable Long id) {
+    public InterviewDetail get(@PathVariable Long id)
+    {
         return InterviewDetail.from(service.get(id));
     }
 
@@ -70,7 +73,8 @@ public class InterviewController {
             @RequestParam(required = false) Integer questionCount,
             @RequestParam(required = false) Boolean includeIntroduction,
             @RequestPart(required = false) MultipartFile resume,
-            WebRequest request) throws IOException {
+            WebRequest request) throws IOException
+    {
         // Repeated "topics" parts, in priority order. Read raw: binding a List would split a lone value on commas.
         String[] topicValues = request.getParameterValues("topics");
         List<String> topics = topicValues == null ? List.of() : List.of(topicValues);
@@ -87,7 +91,8 @@ public class InterviewController {
     }
 
     @PostMapping("/{id}/answers")
-    public InterviewDetail answer(@PathVariable Long id, @Valid @RequestBody AnswerRequest req) {
+    public InterviewDetail answer(@PathVariable Long id, @Valid @RequestBody AnswerRequest req)
+    {
         var board = req.whiteboard() == null ? null : new InterviewService.WhiteboardUpload(
                 req.whiteboard().png(), req.whiteboard().scene(), req.whiteboard().outline());
         var code = req.code() == null ? null
@@ -98,7 +103,8 @@ public class InterviewController {
 
     /** The whiteboard a turn's answer was submitted with, as an image. Never changes once stored. */
     @GetMapping(value = "/{id}/turns/{turnId}/whiteboard.png", produces = MediaType.IMAGE_PNG_VALUE)
-    public ResponseEntity<byte[]> whiteboardImage(@PathVariable Long id, @PathVariable Long turnId) {
+    public ResponseEntity<byte[]> whiteboardImage(@PathVariable Long id, @PathVariable Long turnId)
+    {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePrivate().immutable())
                 .body(service.whiteboard(id, turnId).getPng());
@@ -106,7 +112,8 @@ public class InterviewController {
 
     /** The Excalidraw scene (JSON) of a turn's whiteboard, so the room can reopen the board after a reload. */
     @GetMapping(value = "/{id}/turns/{turnId}/whiteboard/scene", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> whiteboardScene(@PathVariable Long id, @PathVariable Long turnId) {
+    public ResponseEntity<String> whiteboardScene(@PathVariable Long id, @PathVariable Long turnId)
+    {
         String scene = service.whiteboard(id, turnId).getScene();
         return scene == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(scene);
     }
@@ -114,53 +121,62 @@ public class InterviewController {
     /** Starts a new attempt that asks exactly the same questions as the original interview. */
     @PostMapping("/{id}/reattempt")
     @ResponseStatus(HttpStatus.CREATED)
-    public InterviewDetail reattempt(@PathVariable Long id) {
+    public InterviewDetail reattempt(@PathVariable Long id)
+    {
         return InterviewDetail.from(service.reattempt(id));
     }
 
     /** Older coding rounds: writes the full problem for each question, on the original and every attempt. */
     @PostMapping("/{id}/coding-problems")
-    public InterviewDetail addCodingProblems(@PathVariable Long id) {
+    public InterviewDetail addCodingProblems(@PathVariable Long id)
+    {
         return InterviewDetail.from(service.addCodingProblems(id));
     }
 
     @GetMapping("/{id}/attempts")
-    public List<AttemptSummary> attempts(@PathVariable Long id) {
+    public List<AttemptSummary> attempts(@PathVariable Long id)
+    {
         return service.attempts(id).stream().map(AttemptSummary::from).toList();
     }
 
     /** Runs the editor's code against a coding problem's examples (the Run button); nothing is stored. */
     @PostMapping("/{id}/questions/{questionId}/run")
     public RunResult runTests(@PathVariable Long id, @PathVariable Long questionId,
-            @Valid @RequestBody CodeRequest code) {
+            @Valid @RequestBody CodeRequest code)
+    {
         return service.runTests(id, questionId, new InterviewService.CodeUpload(code.language(), code.source()));
     }
 
     @PostMapping("/{id}/skip")
-    public InterviewDetail skip(@PathVariable Long id, @Valid @RequestBody(required = false) SkipRequest req) {
+    public InterviewDetail skip(@PathVariable Long id, @Valid @RequestBody(required = false) SkipRequest req)
+    {
         return InterviewDetail.from(req == null ? service.skip(id, null, null)
                 : service.skip(id, req.turnId(), req.responseSeconds()));
     }
 
     /** "Ask AI" on a main question of an ended interview: model answer and reading list, generated once then stored. */
     @PostMapping("/{id}/questions/{questionId}/study-guide")
-    public StudyGuideResponse studyGuide(@PathVariable Long id, @PathVariable Long questionId) {
+    public StudyGuideResponse studyGuide(@PathVariable Long id, @PathVariable Long questionId)
+    {
         return StudyGuideResponse.from(service.studyGuide(id, questionId));
     }
 
     /** "Ask AI" on an answered or skipped follow-up of an ended interview. */
     @PostMapping("/{id}/turns/{turnId}/study-guide")
-    public StudyGuideResponse followUpStudyGuide(@PathVariable Long id, @PathVariable Long turnId) {
+    public StudyGuideResponse followUpStudyGuide(@PathVariable Long id, @PathVariable Long turnId)
+    {
         return StudyGuideResponse.from(service.followUpStudyGuide(id, turnId));
     }
 
     @PostMapping("/{id}/end")
-    public InterviewDetail end(@PathVariable Long id) {
+    public InterviewDetail end(@PathVariable Long id)
+    {
         return InterviewDetail.from(service.end(id));
     }
 
     @GetMapping("/{id}/resume")
-    public ResponseEntity<byte[]> resume(@PathVariable Long id) {
+    public ResponseEntity<byte[]> resume(@PathVariable Long id)
+    {
         Interview interview = service.get(id);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(interview.getResumeContentType()))
@@ -173,7 +189,8 @@ public class InterviewController {
     /** Deletes the whole interview, all attempts included, even when {@code id} is a reattempt. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable Long id)
+    {
         service.delete(id);
     }
 }

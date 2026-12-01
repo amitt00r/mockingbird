@@ -8,7 +8,8 @@ import java.util.Random;
  * problem, the introduction question, and the move into the next phase when code moves the problem on (the AI
  * tried to finish a problem early, or a phase ran well over its time). The greeting is the coding round's.
  */
-final class DesignScript {
+final class DesignScript
+{
 
     public static final List<String> INTRODUCTIONS = List.of(
             "To start, tell me a little about yourself.",
@@ -28,10 +29,12 @@ final class DesignScript {
             "Let's wrap up. What could fail in this design, how would you notice, and how would it recover?",
             "Before we finish: what would change in your design at ten times this scale, and what would you monitor?");
 
-    private DesignScript() {
+    private DesignScript()
+    {
     }
 
-    static String introduction(Random random) {
+    static String introduction(Random random)
+    {
         return INTRODUCTIONS.get(random.nextInt(INTRODUCTIONS.size()));
     }
 
@@ -39,8 +42,10 @@ final class DesignScript {
      * What is said before design problem {@code index} (0-based): the greeting when it opens the interview, else
      * a short transition, with a hand-off when a different panelist asks it.
      */
-    static String lead(int index, boolean afterIntroduction, boolean newSpeaker, String greeting) {
-        if (index == 0 && !afterIntroduction) {
+    static String lead(int index, boolean afterIntroduction, boolean newSpeaker, String greeting)
+    {
+        if (index == 0 && !afterIntroduction)
+        {
             return greeting + " ";
         }
         String handOff = newSpeaker ? "I'll take this one. " : "";
@@ -49,8 +54,10 @@ final class DesignScript {
     }
 
     /** Said when code moves the problem into {@code phase}. */
-    static String transition(DesignPhase phase, Random random) {
-        List<String> lines = switch (phase) {
+    static String transition(DesignPhase phase, Random random)
+    {
+        List<String> lines = switch (phase)
+        {
             case SCOPE -> List.of("Let's start with the requirements. What would you like to know?");
             case HIGH_LEVEL -> TO_HIGH_LEVEL;
             case DEEP_DIVE -> TO_DEEP_DIVE;

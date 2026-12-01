@@ -10,7 +10,8 @@ import java.util.Set;
  * The fixed list of concepts catalog problems are tagged with (one or more each). Focus topics map onto them
  * ({@link #forTopic}), so a round on "Graphs" draws only graph problems.
  */
-public enum Concept {
+public enum Concept
+{
     ARRAY("Arrays"),
     STRING("Strings"),
     HASHING("Hashing"),
@@ -45,12 +46,14 @@ public enum Concept {
 
     private final String label;
 
-    Concept(String label) {
+    Concept(String label)
+    {
         this.label = label;
     }
 
     /** How the concept is shown, e.g. as a question's topic. */
-    public String label() {
+    public String label()
+    {
         return label;
     }
 
@@ -77,31 +80,38 @@ public enum Concept {
      * was typed (e.g. "Union Find", "DP"); empty means any concept (no topic, "Data Structures & Algorithms",
      * "Complexity Analysis", or a topic we can't place).
      */
-    public static Set<Concept> forTopic(String topic) {
-        if (topic == null || topic.isBlank()) {
+    public static Set<Concept> forTopic(String topic)
+    {
+        if (topic == null || topic.isBlank())
+        {
             return Set.of();
         }
         Set<Concept> known = BY_TOPIC.get(TopicCatalog.canonical(topic));
-        if (known != null) {
+        if (known != null)
+        {
             return known;
         }
         String key = key(topic);
-        if (key.equals("dp")) {
+        if (key.equals("dp"))
+        {
             return EnumSet.of(DP_1D, DP_2D);
         }
         Set<Concept> matched = EnumSet.noneOf(Concept.class);
-        for (Concept c : values()) {
+        for (Concept c : values())
+        {
             String name = key(c.name());
             String label = key(c.label);
             if (key.equals(name) || key.equals(label) || (key.length() >= 4 && (name.startsWith(key)
-                    || label.startsWith(key) || key.startsWith(label)))) {
+                    || label.startsWith(key) || key.startsWith(label))))
+            {
                 matched.add(c);
             }
         }
         return matched;
     }
 
-    private static String key(String s) {
+    private static String key(String s)
+    {
         return s.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 }

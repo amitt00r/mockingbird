@@ -12,7 +12,8 @@ import java.time.Instant;
 
 /** An AI interviewer persona on a company's interview panel. Interviews draw only from that company's interviewers. */
 @Entity
-public class Interviewer {
+public class Interviewer
+{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,16 +44,19 @@ public class Interviewer {
     private Company company;
     private Instant createdAt = Instant.now();
 
-    protected Interviewer() {
+    protected Interviewer()
+    {
     }
 
     public Interviewer(String name, String title, int yearsOfExperience, String expertise, String background,
-            String voice, Company company) {
+            String voice, Company company)
+    {
         update(name, title, yearsOfExperience, expertise, background, voice, company);
     }
 
     public void update(String name, String title, int yearsOfExperience, String expertise, String background,
-            String voice, Company company) {
+            String voice, Company company)
+    {
         this.name = name;
         this.title = title;
         this.yearsOfExperience = yearsOfExperience;
@@ -81,7 +85,8 @@ public class Interviewer {
     public void setPhotoFile(String photoFile) { this.photoFile = photoFile; }
 
     /** Where the browser loads the photo from; the file name in the query busts caches after a re-upload. */
-    public String getPhotoUrl() {
+    public String getPhotoUrl()
+    {
         return photoFile == null ? null : "/api/interviewers/" + id + "/photo?v=" + photoFile;
     }
 

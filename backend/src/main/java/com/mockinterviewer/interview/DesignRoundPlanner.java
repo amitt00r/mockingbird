@@ -17,12 +17,14 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-class DesignRoundPlanner implements RoundPlanner {
+class DesignRoundPlanner implements RoundPlanner
+{
 
     private final DesignService designs;
 
     @Override
-    public void plan(Interview interview, List<PlanSlot> slots, boolean introduction, List<String> requestedProblems) {
+    public void plan(Interview interview, List<PlanSlot> slots, boolean introduction, List<String> requestedProblems)
+    {
         int intro = introduction ? 1 : 0;
         List<PlanSlot> designSlots = slots.subList(intro, slots.size());
         List<DesignProblem> picked = designs.pick(interview.getCandidateName(), interview.getCompany().getName(),
@@ -30,12 +32,14 @@ class DesignRoundPlanner implements RoundPlanner {
         Interviewer opener = slots.getFirst().askedBy();
         String greeting = CodingScript.greeting(interview.getCandidateName(), opener, interview.getInterviewers(),
                 interview.getMode());
-        if (introduction) {
+        if (introduction)
+        {
             interview.plan(opener, "Introduction",
                     greeting + " " + DesignScript.introduction(ThreadLocalRandom.current()), false, null);
         }
         Interviewer previous = introduction ? opener : null;
-        for (int i = 0; i < designSlots.size(); i++) {
+        for (int i = 0; i < designSlots.size(); i++)
+        {
             PlanSlot slot = designSlots.get(i);
             DesignProblem problem = picked.get(i);
             boolean newSpeaker = previous != null && !previous.getId().equals(slot.askedBy().getId());

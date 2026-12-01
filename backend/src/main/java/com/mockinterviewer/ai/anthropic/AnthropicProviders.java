@@ -7,9 +7,11 @@ import lombok.experimental.UtilityClass;
 
 /** Builds Claude's structured and chat providers around one client. */
 @UtilityClass
-public class AnthropicProviders {
+public class AnthropicProviders
+{
 
-    public static AiProviders create(AnthropicClient client, AiProviderSettings settings) {
+    public static AiProviders create(AnthropicClient client, AiProviderSettings settings)
+    {
         AnthropicRequests requests = new AnthropicRequests(settings);
         return new AiProviders(new AnthropicProvider(client, requests), new AnthropicChatProvider(client, requests));
     }

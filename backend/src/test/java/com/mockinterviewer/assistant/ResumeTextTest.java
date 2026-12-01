@@ -13,10 +13,12 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
 
-class ResumeTextTest {
+class ResumeTextTest
+{
 
     @Test
-    void readsTextFilesAndPdfs() throws Exception {
+    void readsTextFilesAndPdfs() throws Exception
+    {
         var text = new ResumeUpload("cv.txt", "text/plain", "Alex, Java engineer".getBytes(StandardCharsets.UTF_8));
         assertThat(ResumeText.isPdf(text)).isFalse();
         assertThat(ResumeText.extract(text)).isEqualTo("Alex, Java engineer");
@@ -28,7 +30,8 @@ class ResumeTextTest {
     }
 
     @Test
-    void explainsUnreadablePdfs() throws Exception {
+    void explainsUnreadablePdfs() throws Exception
+    {
         var scanned = new ResumeUpload("scan.pdf", "application/pdf", pdf(null));
         assertThat(assertThrows(IllegalArgumentException.class, () -> ResumeText.extract(scanned)).getMessage())
                 .contains("without text");
@@ -38,12 +41,16 @@ class ResumeTextTest {
     }
 
     /** A one-page PDF with {@code line} on it (or an empty page). */
-    private static byte[] pdf(String line) throws Exception {
-        try (PDDocument doc = new PDDocument()) {
+    private static byte[] pdf(String line) throws Exception
+    {
+        try (PDDocument doc = new PDDocument())
+        {
             PDPage page = new PDPage();
             doc.addPage(page);
-            if (line != null) {
-                try (PDPageContentStream content = new PDPageContentStream(doc, page)) {
+            if (line != null)
+            {
+                try (PDPageContentStream content = new PDPageContentStream(doc, page))
+                {
                     content.beginText();
                     content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
                     content.newLineAtOffset(72, 700);

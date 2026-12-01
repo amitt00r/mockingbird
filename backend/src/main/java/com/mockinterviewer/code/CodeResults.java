@@ -3,19 +3,23 @@ package com.mockinterviewer.code;
 import java.util.List;
 
 /** What checking and running code returns; sent to the browser as is. */
-public final class CodeResults {
+public final class CodeResults
+{
 
-    private CodeResults() {
+    private CodeResults()
+    {
     }
 
     /**
      * A compile or syntax error. {@code line} and {@code column} are 1-based; {@code from}/{@code to} are character
      * offsets into the source when known, else -1.
      */
-    public record Diagnostic(int line, int column, int from, int to, String message) {
+    public record Diagnostic(int line, int column, int from, int to, String message)
+    {
     }
 
-    public enum RunStatus {
+    public enum RunStatus
+    {
         /** Every test passed. */
         PASSED,
         /** It ran, and at least one test failed. */
@@ -27,7 +31,8 @@ public final class CodeResults {
         UNAVAILABLE
     }
 
-    public enum CaseStatus {
+    public enum CaseStatus
+    {
         PASSED,
         WRONG_ANSWER,
         ERROR,
@@ -39,23 +44,28 @@ public final class CodeResults {
 
     /** One test: {@code input} as parameter assignments, values as JSON. */
     public record CaseResult(int index, boolean hidden, String input, String expected, String output,
-            CaseStatus status, String error, String stdout, Double millis) {
+            CaseStatus status, String error, String stdout, Double millis)
+    {
     }
 
     public record RunResult(RunStatus status, String message, List<Diagnostic> diagnostics, List<CaseResult> cases,
-            int passed, int total) {
+            int passed, int total)
+    {
 
-        static RunResult unavailable(String message) {
+        static RunResult unavailable(String message)
+        {
             return new RunResult(RunStatus.UNAVAILABLE, message, List.of(), List.of(), 0, 0);
         }
 
-        static RunResult compileError(List<Diagnostic> diagnostics) {
+        static RunResult compileError(List<Diagnostic> diagnostics)
+        {
             return new RunResult(RunStatus.COMPILE_ERROR, diagnostics.size() == 1 ? "1 compile error"
                     : diagnostics.size() + " compile errors", diagnostics, List.of(), 0, 0);
         }
 
         /** Whether the tests ran (so {@code passed}/{@code total} mean something). */
-        public boolean ran() {
+        public boolean ran()
+        {
             return status == RunStatus.PASSED || status == RunStatus.FAILED;
         }
     }

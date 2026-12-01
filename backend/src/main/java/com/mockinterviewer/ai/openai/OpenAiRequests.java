@@ -18,26 +18,32 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @RequiredArgsConstructor
-class OpenAiRequests {
+class OpenAiRequests
+{
 
     private final AiProviderSettings settings;
 
     /** The configured model for the tier {@code action} runs on. */
-    String model(AiAction action) {
+    String model(AiAction action)
+    {
         return settings.model(action.getModelTier());
     }
 
-    ReasoningEffort reasoningEffort(AiAction action) {
+    ReasoningEffort reasoningEffort(AiAction action)
+    {
         return ReasoningEffort.of(action.getReasoningDepth().getEffort());
     }
 
-    RequestOptions options(AiAction action) {
+    RequestOptions options(AiAction action)
+    {
         return RequestOptions.builder().timeout(settings.timeout(action.getReasoningDepth())).build();
     }
 
     /** OpenAI counts cached tokens inside the prompt tokens and caches automatically, so writes aren't reported. */
-    static TokenUsage usage(Optional<CompletionUsage> usage) {
-        if (usage.isEmpty()) {
+    static TokenUsage usage(Optional<CompletionUsage> usage)
+    {
+        if (usage.isEmpty())
+        {
             return TokenUsage.NONE;
         }
         CompletionUsage u = usage.get();
@@ -45,7 +51,8 @@ class OpenAiRequests {
         return new TokenUsage(u.promptTokens() - cached, u.completionTokens(), cached, 0);
     }
 
-    static void logCall(String label, String model, long startedNanos, TokenUsage usage, FinishReason finish) {
+    static void logCall(String label, String model, long startedNanos, TokenUsage usage, FinishReason finish)
+    {
         log.info("OpenAI {} ({}) took {} ms ({}, finish {})", label, model,
                 (System.nanoTime() - startedNanos) / 1_000_000, usage, finish);
     }

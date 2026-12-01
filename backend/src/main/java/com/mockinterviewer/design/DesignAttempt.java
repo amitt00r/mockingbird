@@ -19,7 +19,8 @@ import java.time.Instant;
  */
 @Entity
 @Table(indexes = {@Index(columnList = "candidateKey"), @Index(columnList = "interviewId")})
-public class DesignAttempt {
+public class DesignAttempt
+{
 
     /** A design counts as done well at this overall score (0-10). */
     public static final int WELL_DONE_SCORE = 6;
@@ -44,11 +45,13 @@ public class DesignAttempt {
     @Column(nullable = false)
     private Instant attemptedAt;
 
-    protected DesignAttempt() {
+    protected DesignAttempt()
+    {
     }
 
     DesignAttempt(String slug, Long interviewId, String candidateKey, AttemptStatus status, Integer score,
-            Instant attemptedAt) {
+            Instant attemptedAt)
+    {
         this.slug = slug;
         this.interviewId = interviewId;
         this.candidateKey = candidateKey;
@@ -57,7 +60,8 @@ public class DesignAttempt {
         this.attemptedAt = attemptedAt;
     }
 
-    public boolean doneWell() {
+    public boolean doneWell()
+    {
         return status == AttemptStatus.ANSWERED && score != null && score >= WELL_DONE_SCORE;
     }
 

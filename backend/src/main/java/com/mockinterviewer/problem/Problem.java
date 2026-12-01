@@ -23,7 +23,8 @@ import java.util.Set;
  * whole catalog, stays light.
  */
 @Entity
-public class Problem {
+public class Problem
+{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -53,16 +54,19 @@ public class Problem {
     @Column(name = "company_tag", length = 40)
     private Set<String> companies = new HashSet<>();
 
-    protected Problem() {
+    protected Problem()
+    {
     }
 
-    Problem(String slug) {
+    Problem(String slug)
+    {
         this.slug = slug;
     }
 
     /** Copies the catalog fields (the definition and its state are kept). */
     void update(String title, Difficulty difficulty, ProblemKind kind, Concept mainConcept, Set<Concept> concepts,
-            Set<String> companies) {
+            Set<String> companies)
+    {
         this.title = title;
         this.mainConcept = mainConcept;
         this.difficulty = difficulty;

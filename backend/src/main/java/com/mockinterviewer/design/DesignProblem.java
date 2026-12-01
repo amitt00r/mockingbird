@@ -26,9 +26,11 @@ public record DesignProblem(String slug, String title, List<String> aliases, Str
         List<String> topics,
         List<String> companies,
         List<String> functional, List<String> outOfScope, List<String> scale, List<String> nonFunctional,
-        List<String> components, List<String> deepDives, List<String> pitfalls) {
+        List<String> components, List<String> deepDives, List<String> pitfalls)
+{
 
-    public DesignProblem {
+    public DesignProblem
+    {
         aliases = orEmpty(aliases);
         topics = orEmpty(topics);
         companies = orEmpty(companies);
@@ -42,12 +44,14 @@ public record DesignProblem(String slug, String title, List<String> aliases, Str
     }
 
     /** What the candidate may see while the interview is running: the title and the prompt, no brief. */
-    public DesignProblem forCandidate() {
+    public DesignProblem forCandidate()
+    {
         return new DesignProblem(slug, title, List.of(), description, prompt, topics, List.of(), List.of(), List.of(), List.of(),
                 List.of(), List.of(), List.of(), List.of());
     }
 
-    private static List<String> orEmpty(List<String> list) {
+    private static List<String> orEmpty(List<String> list)
+    {
         return list == null ? List.of() : List.copyOf(list);
     }
 }

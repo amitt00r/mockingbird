@@ -7,7 +7,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface ProblemAttemptRepository extends JpaRepository<ProblemAttempt, Long> {
+public interface ProblemAttemptRepository extends JpaRepository<ProblemAttempt, Long>
+{
 
     /** Every attempt by one candidate, newest first, with its problem. */
     @Query("select a from ProblemAttempt a join fetch a.problem where a.candidateKey = :key order by a.attemptedAt desc")

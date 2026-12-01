@@ -26,7 +26,8 @@ import org.junit.jupiter.api.Test;
  * Runs real code: local processes always (the backend's JDK and the local python3), and Docker too when it is
  * running (its images must already be pulled).
  */
-class CodeRunnerTest {
+class CodeRunnerTest
+{
 
     private static final CodeRunner LOCAL = runner(CodeRunnerProperties.Mode.LOCAL, 15);
     static final String JAVA_TWO_SUM = """
@@ -57,20 +58,23 @@ class CodeRunnerTest {
                     return []
             """;
 
-    private static CodeRunner runner(CodeRunnerProperties.Mode mode, int timeout) {
+    private static CodeRunner runner(CodeRunnerProperties.Mode mode, int timeout)
+    {
         CodeSandbox sandbox = new CodeSandbox(new CodeRunnerProperties(mode, null, null, null, null, timeout, null,
                 "./target/code-runs"));
         return new CodeRunner(sandbox, new CodeChecker(sandbox));
     }
 
-    static Stream<Arguments> backends() {
+    static Stream<Arguments> backends()
+    {
         CodeRunner docker = runner(CodeRunnerProperties.Mode.DOCKER, 30);
         boolean dockerReady = docker.cannotRun(twoSum(ProblemLanguage.JAVA), CodeLanguage.JAVA) == null;
         return dockerReady ? Stream.of(Arguments.of("local", runner(CodeRunnerProperties.Mode.LOCAL, 15)),
                 Arguments.of("docker", docker)) : Stream.of(Arguments.of("local", runner(CodeRunnerProperties.Mode.LOCAL, 15)));
     }
 
-    static CodingProblem twoSum(ProblemLanguage language) {
+    static CodingProblem twoSum(ProblemLanguage language)
+    {
         return new CodingProblem("Hashing", "Two Sum", "", "", List.of(), List.of(),
                 new CodeSignature("Solution", List.of(new CodeMethod("twoSum",
                         List.of(new CodeParameter("nums", ValueType.INT_ARRAY), new CodeParameter("target", ValueType.INT)),
@@ -84,7 +88,8 @@ class CodeRunnerTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("backends")
-    void aCorrectSolutionPassesInBothLanguages(String name, CodeRunner runner) {
+    void aCorrectSolutionPassesInBothLanguages(String name, CodeRunner runner)
+    {
         RunResult java = runner.run(twoSum(ProblemLanguage.JAVA), CodeLanguage.JAVA, JAVA_TWO_SUM, true);
         assertThat(java.status()).as(java.message()).isEqualTo(RunStatus.PASSED);
         assertThat(java.passed()).isEqualTo(3);
@@ -98,7 +103,8 @@ class CodeRunnerTest {
     }
 
     @Test
-    void wrongAnswersErrorsAndPrintsAreReportedPerTest() {
+    void wrongAnswersErrorsAndPrintsAreReportedPerTest()
+    {
         String code = JAVA_TWO_SUM.replace("return new int[] {i, j};",
                 "{ if (nums.length == 2) throw new IllegalStateException(\"boom\"); return new int[] {i, i}; }");
         RunResult r = LOCAL.run(twoSum(ProblemLanguage.JAVA), CodeLanguage.JAVA, code, true);
@@ -111,18 +117,21 @@ class CodeRunnerTest {
     }
 
     @Test
-    void compileErrorsComeWithTheirLine() {
+    void compileErrorsComeWithTheirLine()
+    {
         RunResult r = LOCAL.run(twoSum(ProblemLanguage.JAVA), CodeLanguage.JAVA,
                 JAVA_TWO_SUM.replace("seen.put(nums[i], i);", "seen.put(nums[i], i)"), false);
         assertThat(r.status()).isEqualTo(RunStatus.COMPILE_ERROR);
-        assertThat(r.diagnostics()).first().satisfies(d -> {
+        assertThat(r.diagnostics()).first().satisfies(d ->
+        {
             assertThat(d.line()).isEqualTo(9);
             assertThat(d.message()).contains("';' expected");
         });
     }
 
     @Test
-    void anInfiniteLoopHitsTheTimeLimit() {
+    void anInfiniteLoopHitsTheTimeLimit()
+    {
         CodeRunner fast = runner(CodeRunnerProperties.Mode.LOCAL, 4);
         RunResult r = fast.run(twoSum(ProblemLanguage.JAVA), CodeLanguage.JAVA,
                 JAVA_TWO_SUM.replace("Map<Integer, Integer> seen", "while (nums.length == 3) { } Map<Integer, Integer> seen"),
@@ -133,7 +142,8 @@ class CodeRunnerTest {
     }
 
     @Test
-    void treeNodesGivenByValueAreFoundInTheTree() {
+    void treeNodesGivenByValueAreFoundInTheTree()
+    {
         CodingProblem lca = new CodingProblem("Trees", "LCA", "", "", List.of(), List.of(),
                 new CodeSignature("Solution", List.of(new CodeMethod("lowestCommonAncestor",
                         List.of(new CodeParameter("root", ValueType.TREE_NODE), new CodeParameter("p", ValueType.TREE_NODE),
@@ -156,7 +166,8 @@ class CodeRunnerTest {
     }
 
     @Test
-    void designProblemsRunTheirCallsInOrder() {
+    void designProblemsRunTheirCallsInOrder()
+    {
         CodingProblem stack = new CodingProblem("Design", "Min Stack", "", "", List.of(), List.of(),
                 new CodeSignature("MinStack", List.of(new CodeMethod("MinStack", List.of(), ValueType.VOID),
                         new CodeMethod("push", List.of(new CodeParameter("val", ValueType.INT)), ValueType.VOID),
@@ -193,7 +204,8 @@ class CodeRunnerTest {
     }
 
     @Test
-    void theReferenceSolutionCorrectsHiddenExpectedOutputs() {
+    void theReferenceSolutionCorrectsHiddenExpectedOutputs()
+    {
         CodingProblem wrongHidden = twoSum(ProblemLanguage.JAVA).withTests(List.of(
                 new ProblemTest("[[2,7,11,15],9]", "[0,1]", false),
                 new ProblemTest("[[1,5,3],8]", "[0,2]", true)), CompareMode.ANY_ORDER, JAVA_TWO_SUM);
@@ -207,7 +219,8 @@ class CodeRunnerTest {
     }
 
     @Test
-    void anInterviewersCheckComparesTheCandidateWithTheReferenceOnItsOwnInputs() {
+    void anInterviewersCheckComparesTheCandidateWithTheReferenceOnItsOwnInputs()
+    {
         String max = """
                 class Solution {
                     public int largest(int[] nums) {
@@ -238,7 +251,8 @@ class CodeRunnerTest {
         // Without a reference there is nothing to compare with: the output alone.
         CodingProblem noReference = problem.withTests(problem.tests(), problem.compare(), null);
         assertThat(LOCAL.check(noReference, CodeLanguage.JAVA, max.formatted("0"), List.of("[[-3,-1]]")))
-                .singleElement().satisfies(c -> {
+                .singleElement().satisfies(c ->
+                {
                     assertThat(c.status()).isEqualTo(CaseStatus.RAN);
                     assertThat(c.output()).isEqualTo("0");
                 });
@@ -247,7 +261,8 @@ class CodeRunnerTest {
     }
 
     @Test
-    void theCheckerFindsJavaErrorsWithoutRunningAnything() {
+    void theCheckerFindsJavaErrorsWithoutRunningAnything()
+    {
         CodeSandbox sandbox = new CodeSandbox(new CodeRunnerProperties(CodeRunnerProperties.Mode.OFF, null, null, null,
                 null, null, null, null));
         CodeChecker checker = new CodeChecker(sandbox);
@@ -255,7 +270,8 @@ class CodeRunnerTest {
         assertThat(checker.check(CodeLanguage.JAVA, "// class TreeNode {}\nclass Solution { int depth(TreeNode n) { return n.val; } }"))
                 .as("node classes are provided").isEmpty();
         assertThat(checker.check(CodeLanguage.JAVA, "class Solution { int f() { return x; } }"))
-                .singleElement().satisfies(d -> {
+                .singleElement().satisfies(d ->
+                {
                     assertThat(d.message()).contains("cannot find symbol").contains("variable x");
                     assertThat(d.from()).isEqualTo(34);
                 });

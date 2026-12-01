@@ -18,19 +18,22 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class InterviewerService {
+public class InterviewerService
+{
 
     private final InterviewerRepository interviewers;
     private final CompanyService companies;
     private final PhotoStorage photos;
 
     /** A stored photo and its content type. */
-    public record Photo(byte[] data, String contentType) {
+    public record Photo(byte[] data, String contentType)
+    {
     }
 
     /** All interviewers, or one company's panel when {@code companyId} is given. */
     @Transactional(readOnly = true)
-    public List<InterviewerResponse> list(Long companyId) {
+    public List<InterviewerResponse> list(Long companyId)
+    {
         List<Interviewer> found = companyId == null
                 ? interviewers.findAllWithCompany()
                 : interviewers.findByCompanyIdOrderByName(companyId);
@@ -38,19 +41,22 @@ public class InterviewerService {
     }
 
     @Transactional(readOnly = true)
-    public InterviewerResponse get(Long id) {
+    public InterviewerResponse get(Long id)
+    {
         return InterviewerResponse.from(find(id));
     }
 
     @Transactional
-    public InterviewerResponse create(InterviewerRequest req) {
+    public InterviewerResponse create(InterviewerRequest req)
+    {
         Interviewer i = new Interviewer(req.name().trim(), req.title(), req.yearsOfExperience(), req.expertise(),
                 req.background(), blankToNull(req.voice()), resolveCompany(req.companyId()));
         return InterviewerResponse.from(interviewers.save(i));
     }
 
     @Transactional
-    public InterviewerResponse update(Long id, InterviewerRequest req) {
+    public InterviewerResponse update(Long id, InterviewerRequest req)
+    {
         Interviewer i = find(id);
         i.update(req.name().trim(), req.title(), req.yearsOfExperience(), req.expertise(), req.background(),
                 blankToNull(req.voice()), resolveCompany(req.companyId()));
@@ -58,12 +64,16 @@ public class InterviewerService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id)
+    {
         Interviewer i = find(id);
-        try {
+        try
+        {
             interviewers.delete(i);
             interviewers.flush();
-        } catch (DataIntegrityViolationException e) {
+        }
+        catch (DataIntegrityViolationException e)
+        {
             throw new BadRequestException("Interviewer took part in past interviews and cannot be deleted");
         }
         photos.delete(i.getPhotoFile());
@@ -71,7 +81,8 @@ public class InterviewerService {
 
     /** Uploads or replaces the interviewer's photo. */
     @Transactional
-    public InterviewerResponse uploadPhoto(Long id, byte[] data) {
+    public InterviewerResponse uploadPhoto(Long id, byte[] data)
+    {
         Interviewer i = find(id);
         String previous = i.getPhotoFile();
         i.setPhotoFile(photos.save(id, data));
@@ -80,16 +91,19 @@ public class InterviewerService {
     }
 
     @Transactional(readOnly = true)
-    public Photo photo(Long id) {
+    public Photo photo(Long id)
+    {
         String file = find(id).getPhotoFile();
-        if (file == null || !photos.exists(file)) {
+        if (file == null || !photos.exists(file))
+        {
             throw new NotFoundException("Photo for interviewer", id);
         }
         return new Photo(photos.read(file), PhotoStorage.ImageType.ofFileName(file).getContentType());
     }
 
     @Transactional
-    public InterviewerResponse removePhoto(Long id) {
+    public InterviewerResponse removePhoto(Long id)
+    {
         Interviewer i = find(id);
         photos.delete(i.getPhotoFile());
         i.setPhotoFile(null);
@@ -98,25 +112,30 @@ public class InterviewerService {
 
     /** A company's interviewers as entities, by name, for other services. */
     @Transactional(readOnly = true)
-    public List<Interviewer> forCompany(Long companyId) {
+    public List<Interviewer> forCompany(Long companyId)
+    {
         return interviewers.findByCompanyIdOrderByName(companyId);
     }
 
     @Transactional(readOnly = true)
-    public long countForCompany(Long companyId) {
+    public long countForCompany(Long companyId)
+    {
         return interviewers.countByCompanyId(companyId);
     }
 
-    private Interviewer find(Long id) {
+    private Interviewer find(Long id)
+    {
         return interviewers.findById(id).orElseThrow(() -> new NotFoundException("Interviewer", id));
     }
 
-    private Company resolveCompany(Long id) {
+    private Company resolveCompany(Long id)
+    {
         return companies.findById(id)
                 .orElseThrow(() -> new BadRequestException("Company " + id + " does not exist"));
     }
 
-    private static String blankToNull(String s) {
+    private static String blankToNull(String s)
+    {
         return s == null || s.isBlank() ? null : s.strip();
     }
 }

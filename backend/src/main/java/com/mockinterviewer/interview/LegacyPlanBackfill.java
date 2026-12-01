@@ -12,12 +12,14 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-class LegacyPlanBackfill implements ApplicationRunner {
+class LegacyPlanBackfill implements ApplicationRunner
+{
 
     private final InterviewService interviews;
 
     @Override
-    public void run(ApplicationArguments args) {
+    public void run(ApplicationArguments args)
+    {
         interviews.backfillLegacyPlans();
         interviews.backfillProblemAttempts();
     }

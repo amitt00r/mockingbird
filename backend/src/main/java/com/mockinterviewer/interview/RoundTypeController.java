@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/round-types")
 @RequiredArgsConstructor
-public class RoundTypeController {
+public class RoundTypeController
+{
 
     private final AiProperties props;
     private final DesignService designs;
@@ -29,16 +30,20 @@ public class RoundTypeController {
     public record RoundTypeResponse(RoundType type, String label, String summary, String unit, String units,
             int minQuestions, int maxQuestions, int defaultQuestions, int minutesPerQuestion, boolean openEndedFollowUps,
             RoundType.Planning planning,
-            List<String> topicCategories, List<String> topics, List<PhaseInfo> phases) {
+            List<String> topicCategories, List<String> topics, List<PhaseInfo> phases)
+    {
     }
 
     /** A step each main question of the round goes through, with its share of the time. */
-    public record PhaseInfo(DesignPhase phase, String label, int budgetMinutes) {
+    public record PhaseInfo(DesignPhase phase, String label, int budgetMinutes)
+    {
     }
 
     /** Focus topics to suggest beyond the categories: a catalog-picked type suggests what its catalog covers. */
-    private List<String> suggestedTopics(RoundType type) {
-        return switch (type) {
+    private List<String> suggestedTopics(RoundType type)
+    {
+        return switch (type)
+        {
             case STANDARD, CODING -> List.of();
             case SYSTEM_DESIGN -> designs.suggestedTopics();
         };
@@ -46,8 +51,10 @@ public class RoundTypeController {
 
     /** In declaration order, {@link RoundType#STANDARD} (the default) first. */
     @GetMapping
-    public List<RoundTypeResponse> list() {
-        return Arrays.stream(RoundType.values()).map(t -> {
+    public List<RoundTypeResponse> list()
+    {
+        return Arrays.stream(RoundType.values()).map(t ->
+        {
             RoundType.RoundFormat f = t.format();
             return new RoundTypeResponse(t, f.label(), f.summary(), f.unit(), f.units(), f.minQuestions(),
                     f.maxQuestions(), f.defaultQuestions(props.maxQuestions()), f.minutesPerQuestion(), f.openEndedFollowUps(), f.planning(),

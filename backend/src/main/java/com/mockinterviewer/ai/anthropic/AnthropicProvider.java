@@ -19,24 +19,28 @@ import lombok.RequiredArgsConstructor;
 
 /** Structured requests to Claude through the Messages API, with explicit prompt caching at the breakpoints. */
 @RequiredArgsConstructor
-public class AnthropicProvider implements AiProvider {
+public class AnthropicProvider implements AiProvider
+{
 
     private final AnthropicClient client;
     private final AnthropicRequests requests;
 
     @Override
-    public String displayName() {
+    public String displayName()
+    {
         return "Claude";
     }
 
     @Override
-    public String apiKeyVariable() {
+    public String apiKeyVariable()
+    {
         return "ANTHROPIC_API_KEY";
     }
 
     @Override
     public <T> AiResult<T> structured(Class<T> type, AiAction action, String system, List<AiContent> content,
-            String label) {
+            String label)
+    {
         String model = requests.model(action);
         MessageCreateParams.Builder params = MessageCreateParams.builder()
                 .model(model)
@@ -52,10 +56,12 @@ public class AnthropicProvider implements AiProvider {
         TokenUsage usage = AnthropicRequests.usage(response.usage());
         StopReason stop = response.stopReason().orElse(null);
         AnthropicRequests.logCall(label, model, startedNanos, usage, stop);
-        if (StopReason.REFUSAL.equals(stop)) {
+        if (StopReason.REFUSAL.equals(stop))
+        {
             throw new AiResponseException("The AI declined to continue this interview.");
         }
-        if (StopReason.MAX_TOKENS.equals(stop)) {
+        if (StopReason.MAX_TOKENS.equals(stop))
+        {
             throw new AiResponseException("The AI response was cut off. Please try again.");
         }
         T value = response.content().stream()

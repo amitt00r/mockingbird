@@ -50,7 +50,8 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class AssistantTools {
+public class AssistantTools
+{
 
     public static final int MAX_RESUME_TEXT_CHARS = 100_000;
 
@@ -62,29 +63,35 @@ public class AssistantTools {
     private final ObjectMapper json;
 
     /** A tool's name, description and JSON input schema. */
-    public record ToolDef(String name, String description, Map<String, Object> inputSchema) {
+    public record ToolDef(String name, String description, Map<String, Object> inputSchema)
+    {
     }
 
     /**
      * What a tool returned: JSON (or an error message) for the model, plus where the app should go next when the
      * action has a page (e.g. the new interview's room), for clients that can navigate.
      */
-    public record ToolResult(String text, boolean error, String navigateTo, String linkLabel) {
+    public record ToolResult(String text, boolean error, String navigateTo, String linkLabel)
+    {
 
-        static ToolResult ok(String json) {
+        static ToolResult ok(String json)
+        {
             return new ToolResult(json, false, null, null);
         }
 
-        static ToolResult ok(String json, String navigateTo, String linkLabel) {
+        static ToolResult ok(String json, String navigateTo, String linkLabel)
+        {
             return new ToolResult(json, false, navigateTo, linkLabel);
         }
 
-        static ToolResult error(String message) {
+        static ToolResult error(String message)
+        {
             return new ToolResult(message, true, null, null);
         }
     }
 
-    public List<ToolDef> definitions() {
+    public List<ToolDef> definitions()
+    {
         return List.of(
                 new ToolDef("list_companies",
                         "List the companies set up for mock interviews, with how many interviewers each has.",
@@ -184,10 +191,13 @@ public class AssistantTools {
     }
 
     /** Runs a tool. {@code attachedResume} is a resume uploaded in Nikolai's chat, if any (MCP clients: null). */
-    public ToolResult call(String name, Map<String, Object> args, ResumeUpload attachedResume) {
+    public ToolResult call(String name, Map<String, Object> args, ResumeUpload attachedResume)
+    {
         Map<String, Object> a = args == null ? Map.of() : args;
-        try {
-            ToolResult result = switch (name) {
+        try
+        {
+            ToolResult result = switch (name)
+            {
                 case "list_companies" -> ToolResult.ok(write(companies.list().stream().map(this::companySummary).toList()));
                 case "add_company" -> addCompany(a);
                 case "list_interviewers" -> listInterviewers(a);
@@ -201,15 +211,20 @@ public class AssistantTools {
             };
             log.info("Assistant tool {} -> {}", name, result.error() ? "error: " + result.text() : "ok");
             return result;
-        } catch (ValidationException e) {
+        }
+        catch (ValidationException e)
+        {
             return ToolResult.error("Please fix: " + e.getErrors().entrySet().stream()
                     .map(en -> en.getKey() + ": " + en.getValue()).collect(Collectors.joining("; ")));
-        } catch (BadRequestException | NotFoundException | AiResponseException | IllegalArgumentException e) {
+        }
+        catch (BadRequestException | NotFoundException | AiResponseException | IllegalArgumentException e)
+        {
             return ToolResult.error(e.getMessage());
         }
     }
 
-    private ToolResult addCompany(Map<String, Object> a) {
+    private ToolResult addCompany(Map<String, Object> a)
+    {
         CompanyRequest req = new CompanyRequest(string(a, "name"), string(a, "industry"), string(a, "description"),
                 string(a, "interviewFocus"), string(a, "logoUrl"));
         validate(req);
@@ -217,18 +232,21 @@ public class AssistantTools {
         return ToolResult.ok(write(companySummary(c)), "/companies/" + c.id(), "Open " + c.name());
     }
 
-    private ToolResult listInterviewers(Map<String, Object> a) {
+    private ToolResult listInterviewers(Map<String, Object> a)
+    {
         CompanyResponse c = resolveCompany(string(a, "company"));
         List<Map<String, Object>> panel = interviewers.list(c.id()).stream().map(this::interviewerSummary).toList();
         return ToolResult.ok(write(Map.of("company", c.name(), "interviewers", panel)));
     }
 
-    private ToolResult addInterviewer(Map<String, Object> a) {
+    private ToolResult addInterviewer(Map<String, Object> a)
+    {
         CompanyResponse c = resolveCompany(string(a, "company"));
         Integer years = integerArg(a, "yearsOfExperience");
         String voice = string(a, "voice");
         VoiceCatalog.Voice chosen = voice == null ? null : VoiceCatalog.find(voice).orElse(null);
-        if (chosen == null) {
+        if (chosen == null)
+        {
             return ToolResult.error("Choose a voice matching the interviewer's gender and origin from:\n"
                     + VoiceCatalog.describe());
         }
@@ -239,16 +257,19 @@ public class AssistantTools {
         return ToolResult.ok(write(interviewerSummary(i)), "/companies/" + c.id(), "Open " + c.name());
     }
 
-    private ToolResult listInterviews(Map<String, Object> a) {
+    private ToolResult listInterviews(Map<String, Object> a)
+    {
         String status = string(a, "status");
-        List<InterviewStatus> statuses = switch (status == null ? "all" : status.toLowerCase(Locale.ROOT)) {
+        List<InterviewStatus> statuses = switch (status == null ? "all" : status.toLowerCase(Locale.ROOT))
+        {
             case "in_progress" -> List.of(InterviewStatus.IN_PROGRESS);
             case "finished" -> List.of(InterviewStatus.COMPLETED, InterviewStatus.ABANDONED);
             default -> List.of(InterviewStatus.values());
         };
         Integer limit = integerArg(a, "limit");
         int max = limit == null ? 10 : Math.max(1, Math.min(50, limit));
-        List<Map<String, Object>> rows = interviews.list(statuses).stream().limit(max).map(i -> {
+        List<Map<String, Object>> rows = interviews.list(statuses).stream().limit(max).map(i ->
+        {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", i.getId());
             row.put("company", i.getCompany().getName());
@@ -264,12 +285,14 @@ public class AssistantTools {
         return ToolResult.ok(write(rows));
     }
 
-    private ToolResult listDesignProblems(Map<String, Object> a) {
+    private ToolResult listDesignProblems(Map<String, Object> a)
+    {
         String topic = string(a, "topic");
         String wanted = topic == null ? null : TopicCatalog.canonical(topic);
         List<Map<String, Object>> list = designs.catalog().stream()
                 .filter(p -> wanted == null || p.topics().stream().anyMatch(t -> t.equalsIgnoreCase(wanted)))
-                .map(p -> {
+                .map(p ->
+                {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("title", p.title());
                     m.put("alsoKnownAs", p.aliases());
@@ -279,13 +302,16 @@ public class AssistantTools {
         return ToolResult.ok(write(list));
     }
 
-    private ToolResult listResumes(Map<String, Object> a) {
+    private ToolResult listResumes(Map<String, Object> a)
+    {
         Integer limit = integerArg(a, "limit");
         int max = limit == null ? 10 : Math.max(1, Math.min(50, limit));
         // Grouped by file content, in order of most recent use (the list is newest interview first).
         Map<String, Map<String, Object>> byFile = new LinkedHashMap<>();
-        for (var used : interviews.usedResumes()) {
-            Map<String, Object> row = byFile.computeIfAbsent(ResumeText.fingerprint(used.resume()), k -> {
+        for (var used : interviews.usedResumes())
+        {
+            Map<String, Object> row = byFile.computeIfAbsent(ResumeText.fingerprint(used.resume()), k ->
+            {
                 Map<String, Object> r = new LinkedHashMap<>();
                 r.put("latestInterviewId", used.interviewId());
                 r.put("fileName", used.resume().fileName());
@@ -304,10 +330,12 @@ public class AssistantTools {
         return ToolResult.ok(write(byFile.values().stream().limit(max).toList()));
     }
 
-    private ToolResult getResume(Map<String, Object> a) {
+    private ToolResult getResume(Map<String, Object> a)
+    {
         Integer id = integerArg(a, "interviewId");
         var used = interviews.resumeOf(id == null ? null : id.longValue());
-        if (used.isEmpty()) {
+        if (used.isEmpty())
+        {
             return ToolResult.error(id == null ? "There are no interviews yet, so no resume to read."
                     : "No interview with id " + id + ".");
         }
@@ -326,52 +354,69 @@ public class AssistantTools {
         return ToolResult.ok(write(out));
     }
 
-    private ToolResult startInterview(Map<String, Object> a, ResumeUpload attachedResume) {
+    private ToolResult startInterview(Map<String, Object> a, ResumeUpload attachedResume)
+    {
         CompanyResponse c = resolveCompany(string(a, "company"));
         var latest = interviews.latestProfile();
         String resumeText = string(a, "resumeText");
         ResumeUpload resume;
         String resumeSource;
-        if (resumeText != null && !resumeText.isBlank()) {
-            if (resumeText.length() > MAX_RESUME_TEXT_CHARS) {
+        if (resumeText != null && !resumeText.isBlank())
+        {
+            if (resumeText.length() > MAX_RESUME_TEXT_CHARS)
+            {
                 return ToolResult.error("resumeText is too long (max " + MAX_RESUME_TEXT_CHARS + " characters).");
             }
             resume = new ResumeUpload("resume.txt", "text/plain", resumeText.getBytes(StandardCharsets.UTF_8));
             resumeSource = "resume text given";
-        } else if (attachedResume != null) {
+        }
+        else if (attachedResume != null)
+        {
             resume = attachedResume;
             resumeSource = "attached " + attachedResume.fileName();
-        } else if (latest.isPresent()) {
+        }
+        else if (latest.isPresent())
+        {
             resume = latest.get().resume();
             resumeSource = "reused " + resume.fileName() + " from the last interview";
-        } else {
+        }
+        else
+        {
             return ToolResult.error("No resume available: there are no earlier interviews to reuse one from. Ask "
                     + "the candidate to attach a resume (PDF or .txt) or provide it as text.");
         }
         String candidate = string(a, "candidateName");
-        if ((candidate == null || candidate.isBlank()) && latest.isPresent()) {
+        if ((candidate == null || candidate.isBlank()) && latest.isPresent())
+        {
             candidate = latest.get().candidateName();
         }
         String mode = string(a, "mode");
         InterviewMode interviewMode;
-        try {
+        try
+        {
             interviewMode = mode == null ? InterviewMode.ONE_ON_ONE : InterviewMode.valueOf(mode.toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
+        }
+        catch (IllegalArgumentException e)
+        {
             return ToolResult.error("mode must be ONE_ON_ONE or PANEL.");
         }
         String type = string(a, "roundType");
         String designProblem = string(a, "designProblem");
         RoundType roundType;
-        try {
+        try
+        {
             // Naming a system to design is asking for a system design round.
             roundType = type == null && designProblem != null ? RoundType.SYSTEM_DESIGN : RoundType.parse(type);
-        } catch (IllegalArgumentException e) {
+        }
+        catch (IllegalArgumentException e)
+        {
             return ToolResult.error("roundType must be " + RoundType.names() + ".");
         }
         // A time limit becomes a question count (an explicit count wins).
         Integer questionCount = integerArg(a, "questionCount");
         Integer durationMinutes = integerArg(a, "durationMinutes");
-        if (questionCount == null && durationMinutes != null) {
+        if (questionCount == null && durationMinutes != null)
+        {
             questionCount = roundType.format().questionsFor(durationMinutes);
         }
         Interview started = interviews.start(new StartCommand(
@@ -401,30 +446,36 @@ public class AssistantTools {
     }
 
     /** A company by id or by name: exact (case-insensitive) first, then a unique partial match. */
-    private CompanyResponse resolveCompany(String ref) {
-        if (ref == null || ref.isBlank()) {
+    private CompanyResponse resolveCompany(String ref)
+    {
+        if (ref == null || ref.isBlank())
+        {
             throw new IllegalArgumentException("Say which company (id or name).");
         }
         String r = ref.strip();
-        if (r.matches("\\d+")) {
+        if (r.matches("\\d+"))
+        {
             return companies.get(Long.parseLong(r));
         }
         List<CompanyResponse> all = companies.list();
         String lower = r.toLowerCase(Locale.ROOT);
         var exact = all.stream().filter(c -> c.name().equalsIgnoreCase(r)).findFirst();
-        if (exact.isPresent()) {
+        if (exact.isPresent())
+        {
             return exact.get();
         }
         List<CompanyResponse> partial = all.stream()
                 .filter(c -> c.name().toLowerCase(Locale.ROOT).contains(lower)).toList();
-        if (partial.size() == 1) {
+        if (partial.size() == 1)
+        {
             return partial.get(0);
         }
         throw new IllegalArgumentException((partial.isEmpty() ? "No company matches '" : "Several companies match '")
                 + r + "'. Companies: " + all.stream().map(CompanyResponse::name).collect(Collectors.joining(", ")));
     }
 
-    private Map<String, Object> companySummary(CompanyResponse c) {
+    private Map<String, Object> companySummary(CompanyResponse c)
+    {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", c.id());
         m.put("name", c.name());
@@ -434,7 +485,8 @@ public class AssistantTools {
         return m;
     }
 
-    private Map<String, Object> interviewerSummary(InterviewerResponse i) {
+    private Map<String, Object> interviewerSummary(InterviewerResponse i)
+    {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", i.id());
         m.put("name", i.name());
@@ -447,58 +499,76 @@ public class AssistantTools {
     }
 
     /** Bean Validation on a request record, as @Valid does for the REST API. */
-    private void validate(Object request) {
+    private void validate(Object request)
+    {
         Set<ConstraintViolation<Object>> violations = validator.validate(request);
-        if (!violations.isEmpty()) {
+        if (!violations.isEmpty())
+        {
             Map<String, String> errors = new LinkedHashMap<>();
             violations.forEach(v -> errors.put(v.getPropertyPath().toString(), v.getMessage()));
             throw new ValidationException(errors);
         }
     }
 
-    private String write(Object value) {
-        try {
+    private String write(Object value)
+    {
+        try
+        {
             return json.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        }
+        catch (JsonProcessingException e)
+        {
             throw new IllegalStateException(e);
         }
     }
 
-    private static String string(Map<String, Object> a, String key) {
+    private static String string(Map<String, Object> a, String key)
+    {
         Object v = a.get(key);
         return v == null ? null : v.toString();
     }
 
-    private static Integer integerArg(Map<String, Object> a, String key) {
+    private static Integer integerArg(Map<String, Object> a, String key)
+    {
         Object v = a.get(key);
-        if (v == null) {
+        if (v == null)
+        {
             return null;
         }
-        if (v instanceof Number n) {
+        if (v instanceof Number n)
+        {
             return n.intValue();
         }
-        try {
+        try
+        {
             return Integer.parseInt(v.toString().trim());
-        } catch (NumberFormatException e) {
+        }
+        catch (NumberFormatException e)
+        {
             throw new IllegalArgumentException(key + " must be a whole number.");
         }
     }
 
-    private static Boolean booleanArg(Map<String, Object> a, String key) {
+    private static Boolean booleanArg(Map<String, Object> a, String key)
+    {
         Object v = a.get(key);
-        if (v == null || v instanceof Boolean) {
+        if (v == null || v instanceof Boolean)
+        {
             return (Boolean) v;
         }
-        return switch (v.toString().trim().toLowerCase(Locale.ROOT)) {
+        return switch (v.toString().trim().toLowerCase(Locale.ROOT))
+        {
             case "true", "yes" -> true;
             case "false", "no" -> false;
             default -> throw new IllegalArgumentException(key + " must be true or false.");
         };
     }
 
-    private static List<String> stringList(Map<String, Object> a, String key) {
+    private static List<String> stringList(Map<String, Object> a, String key)
+    {
         Object v = a.get(key);
-        if (v instanceof List<?> list) {
+        if (v instanceof List<?> list)
+        {
             List<String> out = new ArrayList<>();
             list.forEach(item -> out.add(String.valueOf(item)));
             return out;
@@ -508,7 +578,8 @@ public class AssistantTools {
 
     // --- JSON schema helpers ---
 
-    private static Map<String, Object> object(Map<String, Object> properties, List<String> required) {
+    private static Map<String, Object> object(Map<String, Object> properties, List<String> required)
+    {
         Map<String, Object> schema = new LinkedHashMap<>();
         schema.put("type", "object");
         schema.put("properties", properties);
@@ -518,44 +589,53 @@ public class AssistantTools {
     }
 
     /** Ordered properties from name/schema pairs. */
-    private static Map<String, Object> props(Object... pairs) {
+    private static Map<String, Object> props(Object... pairs)
+    {
         Map<String, Object> m = new LinkedHashMap<>();
-        for (int i = 0; i < pairs.length; i += 2) {
+        for (int i = 0; i < pairs.length; i += 2)
+        {
             m.put((String) pairs[i], pairs[i + 1]);
         }
         return m;
     }
 
     /** Each round type with what it is, from its format, so a new type needs no change here. */
-    private static String roundTypesDescription() {
+    private static String roundTypesDescription()
+    {
         return Arrays.stream(RoundType.values()).map(t -> t.name() + (t == RoundType.STANDARD ? " (default)" : "")
                 + ": " + t.format().label() + ". " + t.format().summary()).collect(Collectors.joining(" "));
     }
 
-    private static String durationDescription() {
+    private static String durationDescription()
+    {
         return "How long the interview should take, in minutes, when the user asks for a time limit; leave "
                 + "questionCount out and the most questions that fit are asked: " + Arrays.stream(RoundType.values())
                 .map(t -> t.name() + " " + t.format().minutesPerQuestion() + " minutes per " + t.format().unit())
                 .collect(Collectors.joining(", ")) + ". SYSTEM_DESIGN is always one problem, 60 minutes.";
     }
 
-    private static String questionCountDescription() {
-        return "Main questions, the introduction not counted: " + Arrays.stream(RoundType.values()).map(t -> {
+    private static String questionCountDescription()
+    {
+        return "Main questions, the introduction not counted: " + Arrays.stream(RoundType.values()).map(t ->
+        {
             RoundType.RoundFormat f = t.format();
             return f.minQuestions() + "-" + f.maxQuestions() + " " + f.units() + " (default "
                     + (f.defaultQuestions() == null ? "set by the server" : f.defaultQuestions()) + ") for " + t.name();
         }).collect(Collectors.joining(", ")) + ".";
     }
 
-    private static Map<String, Object> str(String description) {
+    private static Map<String, Object> str(String description)
+    {
         return Map.of("type", "string", "description", description);
     }
 
-    private static Map<String, Object> integer(String description, int min, int max) {
+    private static Map<String, Object> integer(String description, int min, int max)
+    {
         return Map.of("type", "integer", "description", description, "minimum", min, "maximum", max);
     }
 
-    private static Map<String, Object> enumeration(String description, String... values) {
+    private static Map<String, Object> enumeration(String description, String... values)
+    {
         return Map.of("type", "string", "description", description, "enum", List.of(values));
     }
 }

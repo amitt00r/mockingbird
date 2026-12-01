@@ -15,24 +15,29 @@ import org.springframework.transaction.annotation.Transactional;
 /** Companies: the only class that touches {@link CompanyRepository}. Requests arrive already Bean-validated. */
 @Service
 @RequiredArgsConstructor
-public class CompanyService {
+public class CompanyService
+{
 
     private final CompanyRepository companies;
 
     @Transactional(readOnly = true)
-    public List<CompanyResponse> list() {
+    public List<CompanyResponse> list()
+    {
         return companies.findAll(Sort.by("name")).stream().map(this::response).toList();
     }
 
     @Transactional(readOnly = true)
-    public CompanyResponse get(Long id) {
+    public CompanyResponse get(Long id)
+    {
         return response(find(id));
     }
 
     @Transactional
-    public CompanyResponse create(CompanyRequest req) {
+    public CompanyResponse create(CompanyRequest req)
+    {
         String name = req.name().trim();
-        if (companies.existsByNameIgnoreCase(name)) {
+        if (companies.existsByNameIgnoreCase(name))
+        {
             throw new BadRequestException("A company named '" + name + "' already exists");
         }
         Company c = new Company(name, req.industry(), req.description(), req.interviewFocus(),
@@ -41,7 +46,8 @@ public class CompanyService {
     }
 
     @Transactional
-    public CompanyResponse update(Long id, CompanyRequest req) {
+    public CompanyResponse update(Long id, CompanyRequest req)
+    {
         Company c = find(id);
         c.update(req.name().trim(), req.industry(), req.description(), req.interviewFocus(),
                 blankToNull(req.logoUrl()));
@@ -49,11 +55,15 @@ public class CompanyService {
     }
 
     @Transactional
-    public void delete(Long id) {
-        try {
+    public void delete(Long id)
+    {
+        try
+        {
             companies.delete(find(id));
             companies.flush();
-        } catch (DataIntegrityViolationException e) {
+        }
+        catch (DataIntegrityViolationException e)
+        {
             throw new BadRequestException(
                     "Company still has interviewers or past interviews. Delete its interviewers first.");
         }
@@ -61,21 +71,25 @@ public class CompanyService {
 
     /** The entity, for other services. */
     @Transactional(readOnly = true)
-    public Optional<Company> findById(Long id) {
+    public Optional<Company> findById(Long id)
+    {
         return id == null ? Optional.empty() : companies.findById(id);
     }
 
     /** The entity, for other services; {@link NotFoundException} when missing. */
     @Transactional(readOnly = true)
-    public Company find(Long id) {
+    public Company find(Long id)
+    {
         return findById(id).orElseThrow(() -> new NotFoundException("Company", id));
     }
 
-    private CompanyResponse response(Company c) {
+    private CompanyResponse response(Company c)
+    {
         return CompanyResponse.from(c, companies.countInterviewers(c.getId()));
     }
 
-    private static String blankToNull(String s) {
+    private static String blankToNull(String s)
+    {
         return s == null || s.isBlank() ? null : s.strip();
     }
 }

@@ -13,10 +13,13 @@ import lombok.experimental.UtilityClass;
  * images as data URLs. OpenAI caches long prompt prefixes automatically, so cache breakpoints are ignored.
  */
 @UtilityClass
-class OpenAiContentParts {
+class OpenAiContentParts
+{
 
-    static ChatCompletionContentPart of(AiContent content) {
-        return switch (content) {
+    static ChatCompletionContentPart of(AiContent content)
+    {
+        return switch (content)
+        {
             case AiContent.Text(String text, boolean ignoredBreakpoint) -> text(text);
             case AiContent.Document(String title, byte[] data, boolean pdf) -> pdf
                     ? ChatCompletionContentPart.ofFile(ChatCompletionContentPart.File.builder()
@@ -36,7 +39,8 @@ class OpenAiContentParts {
         };
     }
 
-    private static ChatCompletionContentPart text(String text) {
+    private static ChatCompletionContentPart text(String text)
+    {
         return ChatCompletionContentPart.ofText(ChatCompletionContentPartText.builder().text(text).build());
     }
 }

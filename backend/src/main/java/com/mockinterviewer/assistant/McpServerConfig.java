@@ -21,7 +21,8 @@ import org.springframework.context.annotation.Configuration;
  * off untrusted networks.
  */
 @Configuration
-public class McpServerConfig {
+public class McpServerConfig
+{
 
     /** Starting an interview waits for Claude to plan every question. */
     public static final Duration REQUEST_TIMEOUT = Duration.ofMinutes(3);
@@ -31,7 +32,8 @@ public class McpServerConfig {
             "127.0.0.1");
 
     @Bean
-    HttpServletStatelessServerTransport mcpTransport(ObjectMapper objectMapper) {
+    HttpServletStatelessServerTransport mcpTransport(ObjectMapper objectMapper)
+    {
         return HttpServletStatelessServerTransport.builder()
                 .jsonMapper(new JacksonMcpJsonMapper(objectMapper))
                 .messageEndpoint("/mcp")
@@ -43,13 +45,15 @@ public class McpServerConfig {
     }
 
     @Bean
-    ServletRegistrationBean<HttpServletStatelessServerTransport> mcpServlet(HttpServletStatelessServerTransport transport) {
+    ServletRegistrationBean<HttpServletStatelessServerTransport> mcpServlet(HttpServletStatelessServerTransport transport)
+    {
         return new ServletRegistrationBean<>(transport, "/mcp");
     }
 
     @Bean(destroyMethod = "close")
     McpStatelessSyncServer mcpServer(HttpServletStatelessServerTransport transport, AssistantTools tools,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper)
+    {
         List<SyncToolSpecification> specs = tools.definitions().stream()
                 .map(def -> new SyncToolSpecification(
                         McpSchema.Tool.builder()
@@ -57,7 +61,8 @@ public class McpServerConfig {
                                 .description(def.description())
                                 .inputSchema(def.inputSchema())
                                 .build(),
-                        (context, request) -> {
+                        (context, request) ->
+                        {
                             AssistantTools.ToolResult result = tools.call(def.name(), request.arguments(), null);
                             return McpSchema.CallToolResult.builder()
                                     .addTextContent(result.text())

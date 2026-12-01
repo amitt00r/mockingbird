@@ -29,7 +29,8 @@ import java.util.Map;
  * this class gathers the values each template needs, and formats the transcript, problems and design briefs, which
  * are data rather than instructions.
  */
-final class InterviewPrompts {
+final class InterviewPrompts
+{
 
     public static final String SYSTEM = PromptTemplates.text("interview/system");
 
@@ -46,11 +47,13 @@ final class InterviewPrompts {
     public static final String PROBLEM_BODY_FIELDS = PromptTemplates.text("problems/problem-body-fields");
     public static final String STUDY_GUIDE_STEPS = PromptTemplates.text("interview/study-guide-steps");
 
-    private InterviewPrompts() {
+    private InterviewPrompts()
+    {
     }
 
     /** Stable per-interview context; sits before the transcript so it can be prompt-cached. */
-    static String setup(Interview interview, int maxQuestions, int maxFollowUps) {
+    static String setup(Interview interview, int maxQuestions, int maxFollowUps)
+    {
         Company company = interview.getCompany();
         RoundPrompts round = RoundPrompts.of(interview.getRoundType());
         boolean topics = interview.hasFocusTopics();
@@ -87,29 +90,37 @@ final class InterviewPrompts {
      * A piece of the transcript: text, the whiteboard image submitted with an answer, or the end of a turn (where a
      * request may be split into blocks so later requests find the turns so far in the prompt cache).
      */
-    sealed interface Part permits Text, Image, TurnEnd {
+    sealed interface Part permits Text, Image, TurnEnd
+    {
     }
 
-    record Text(String text) implements Part {
+    record Text(String text) implements Part
+    {
     }
 
-    record Image(TurnWhiteboard whiteboard) implements Part {
+    record Image(TurnWhiteboard whiteboard) implements Part
+    {
     }
 
     /** Everything before this is a finished turn, rendered the same in the next request unless revised. */
-    record TurnEnd() implements Part {
+    record TurnEnd() implements Part
+    {
     }
 
     /** The transcript as plain text, whiteboard images left out (their outlines stay). */
-    static String transcript(List<InterviewTurn> turns) {
+    static String transcript(List<InterviewTurn> turns)
+    {
         return transcript(turns, true);
     }
 
     /** As above; {@code introduction} says whether question 1 is the candidate's introduction. */
-    static String transcript(List<InterviewTurn> turns, boolean introduction) {
+    static String transcript(List<InterviewTurn> turns, boolean introduction)
+    {
         StringBuilder sb = new StringBuilder();
-        for (Part part : transcriptParts(turns, introduction)) {
-            if (part instanceof Text(String text)) {
+        for (Part part : transcriptParts(turns, introduction))
+        {
+            if (part instanceof Text(String text))
+            {
                 sb.append(text);
             }
         }
@@ -122,14 +133,17 @@ final class InterviewPrompts {
      * ends with a {@link TurnEnd}, and the closing tag comes last on its own, so a turn's text doesn't change when
      * later turns are added.
      */
-    static List<Part> transcriptParts(List<InterviewTurn> turns) {
+    static List<Part> transcriptParts(List<InterviewTurn> turns)
+    {
         return transcriptParts(turns, true);
     }
 
     /** As above; {@code introduction} says whether question 1 is the candidate's introduction. */
-    static List<Part> transcriptParts(List<InterviewTurn> turns, boolean introduction) {
+    static List<Part> transcriptParts(List<InterviewTurn> turns, boolean introduction)
+    {
         List<Part> parts = new ArrayList<>();
-        if (turns.isEmpty()) {
+        if (turns.isEmpty())
+        {
             parts.add(new Text("<transcript>\n(no questions asked yet)\n</transcript>"));
             return parts;
         }
@@ -137,25 +151,33 @@ final class InterviewPrompts {
         Map<Object, InterviewTurn> latestDrawing = new HashMap<>();
         // Likewise the last turn with code: code is revised over a question, so only its latest version is shown.
         Map<Object, InterviewTurn> latestCode = new HashMap<>();
-        for (InterviewTurn t : turns) {
-            if (!t.isDropped() && t.hasWhiteboard()) {
+        for (InterviewTurn t : turns)
+        {
+            if (!t.isDropped() && t.hasWhiteboard())
+            {
                 latestDrawing.put(drawingKey(t), t);
             }
-            if (!t.isDropped() && t.hasCode()) {
+            if (!t.isDropped() && t.hasCode())
+            {
                 latestCode.put(drawingKey(t), t);
             }
         }
         StringBuilder sb = new StringBuilder("<transcript>\n");
         int main = 0;
-        for (InterviewTurn t : turns) {
-            if (t.isDropped()) {
+        for (InterviewTurn t : turns)
+        {
+            if (t.isDropped())
+            {
                 continue; // left waiting when the interview ended; not part of what is evaluated
             }
             String label;
-            if (t.isFollowUp()) {
+            if (t.isFollowUp())
+            {
                 label = "Follow-up to question " + main
                         + (t.getPhase() == null ? "" : " (phase: " + t.getPhase().label() + ")");
-            } else {
+            }
+            else
+            {
                 main++;
                 String topic = t.getPlannedQuestion() == null ? null : t.getPlannedQuestion().getTopic();
                 label = main == 1 && introduction ? "Question 1 (introduction)"
@@ -163,29 +185,38 @@ final class InterviewPrompts {
             }
             sb.append(label).append(", asked by ").append(t.getAskedBy().getName()).append(":\n")
                     .append(t.getQuestion()).append('\n');
-            if (!t.isFollowUp() && t.getPlannedQuestion() != null && t.getPlannedQuestion().getProblem() != null) {
+            if (!t.isFollowUp() && t.getPlannedQuestion() != null && t.getPlannedQuestion().getProblem() != null)
+            {
                 sb.append("The problem on the candidate's screen:\n")
                         .append(problemText(t.getPlannedQuestion().getProblem())).append('\n');
             }
-            if (!t.isFollowUp() && t.getPlannedQuestion() != null && t.getPlannedQuestion().getDesign() != null) {
+            if (!t.isFollowUp() && t.getPlannedQuestion() != null && t.getPlannedQuestion().getDesign() != null)
+            {
                 sb.append("(Phase: ").append(DesignPhase.SCOPE.label()).append(".)\n")
                         .append(designBrief(t.getPlannedQuestion().getDesign())).append('\n');
             }
-            if (t.isWhiteboardRequested()) {
+            if (t.isWhiteboardRequested())
+            {
                 sb.append("(The interviewer asked the candidate to use the whiteboard.)\n");
             }
-            if (t.getCodeRequested() != null) {
+            if (t.getCodeRequested() != null)
+            {
                 sb.append("(The interviewer asked the candidate to write ").append(t.getCodeRequested().label())
                         .append(" in the code editor.)\n");
             }
-            if (t.isSkipped()) {
+            if (t.isSkipped())
+            {
                 sb.append("(The candidate skipped this question.)\n");
-            } else if (t.isAnswered()) {
+            }
+            else if (t.isAnswered())
+            {
                 sb.append("<candidate_answer>\n").append(t.getAnswer()).append("\n</candidate_answer>\n");
                 appendCode(sb, t, latestCode);
                 appendChecks(sb, t);
-                if (t.hasWhiteboard()) {
-                    if (latestDrawing.get(drawingKey(t)) == t) {
+                if (t.hasWhiteboard())
+                {
+                    if (latestDrawing.get(drawingKey(t)) == t)
+                    {
                         sb.append("The candidate's whiteboard as submitted with this answer:\n");
                         parts.add(new Text(sb.toString()));
                         sb.setLength(0);
@@ -194,7 +225,9 @@ final class InterviewPrompts {
                         sb.append("\n<whiteboard_outline>\n")
                                 .append(notBlank(outline) ? outline.strip() : "(no labels)")
                                 .append("\n</whiteboard_outline>\n");
-                    } else {
+                    }
+                    else
+                    {
                         sb.append("(The candidate drew on the whiteboard with this answer; the board was changed ")
                                 .append("later in this question and its latest version is shown further on.)\n");
                     }
@@ -209,11 +242,14 @@ final class InterviewPrompts {
         return parts;
     }
 
-    private static void appendCode(StringBuilder sb, InterviewTurn t, Map<Object, InterviewTurn> latestCode) {
-        if (!t.hasCode()) {
+    private static void appendCode(StringBuilder sb, InterviewTurn t, Map<Object, InterviewTurn> latestCode)
+    {
+        if (!t.hasCode())
+        {
             return;
         }
-        if (latestCode.get(drawingKey(t)) != t) {
+        if (latestCode.get(drawingKey(t)) != t)
+        {
             sb.append("(The candidate wrote code with this answer; it was changed later in this question and its ")
                     .append("latest version is shown further on.)\n");
             return;
@@ -223,14 +259,17 @@ final class InterviewPrompts {
                 .append(code.getLanguage().label()).append("\">\n")
                 .append(code.getSource().stripTrailing())
                 .append("\n</candidate_code>\n");
-        if (notBlank(code.getTestSummary())) {
+        if (notBlank(code.getTestSummary()))
+        {
             sb.append("Running this code against the problem's tests (examples and hidden tests):\n<test_results>\n")
                     .append(code.getTestSummary().strip()).append("\n</test_results>\n");
         }
     }
 
-    private static void appendChecks(StringBuilder sb, InterviewTurn t) {
-        if (t.getCodeChecks().isEmpty()) {
+    private static void appendChecks(StringBuilder sb, InterviewTurn t)
+    {
+        if (t.getCodeChecks().isEmpty())
+        {
             return;
         }
         sb.append("After this answer the interviewer had the candidate's latest code run on inputs of their own ")
@@ -240,7 +279,8 @@ final class InterviewPrompts {
                 .append("\n</code_checks>\n");
     }
 
-    private static Object drawingKey(InterviewTurn t) {
+    private static Object drawingKey(InterviewTurn t)
+    {
         InterviewQuestion q = t.getPlannedQuestion();
         return q == null ? t : q.getId() == null ? q : q.getId();
     }
@@ -250,22 +290,26 @@ final class InterviewPrompts {
      * {@code slotTopics} are the main slots' topics in order (empty when the round has no focus topics).
      */
     static String panelTask(List<Interviewer> roster, InterviewMode mode, int panelSize, int mainQuestions,
-            List<String> slotTopics) {
+            List<String> slotTopics)
+    {
         return panelTask(roster, mode, panelSize, mainQuestions, true, slotTopics);
     }
 
     /** As above; {@code introduction} says whether slot 1 is the candidate's introduction. */
     static String panelTask(List<Interviewer> roster, InterviewMode mode, int panelSize, int mainQuestions,
-            boolean introduction, List<String> slotTopics) {
+            boolean introduction, List<String> slotTopics)
+    {
         int first = introduction ? 2 : 1;
         List<Map<String, Object>> mainSlots = new ArrayList<>();
-        for (int i = 0; i < mainQuestions; i++) {
+        for (int i = 0; i < mainQuestions; i++)
+        {
             mainSlots.add(model("number", i + first, "topic", slotTopics.isEmpty() ? "" : slotTopics.get(i)));
         }
         return PromptTemplates.render("interview/panel-task", model(
                 "panel", mode == InterviewMode.PANEL,
                 "panelSize", panelSize,
-                "roster", roster.stream().map(i -> {
+                "roster", roster.stream().map(i ->
+                {
                     Map<String, Object> m = interviewerModel(i);
                     m.put("id", String.valueOf(i.getId()));
                     return m;
@@ -280,10 +324,12 @@ final class InterviewPrompts {
      * @param introductionAngle how slot 1 asks the candidate to introduce themselves; null when the interview has
      *                          no introduction (every slot is a main question)
      */
-    static String planTask(List<InterviewAi.PlanSlot> slots, InterviewMode mode, String introductionAngle) {
+    static String planTask(List<InterviewAi.PlanSlot> slots, InterviewMode mode, String introductionAngle)
+    {
         boolean introduction = introductionAngle != null;
         List<Map<String, Object>> slotModels = new ArrayList<>();
-        for (int i = 0; i < slots.size(); i++) {
+        for (int i = 0; i < slots.size(); i++)
+        {
             InterviewAi.PlanSlot slot = slots.get(i);
             boolean introductionSlot = i == 0 && introduction;
             slotModels.add(model("number", i + 1, "askedBy", describe(slot.askedBy()),
@@ -302,9 +348,11 @@ final class InterviewPrompts {
      * Writes up catalog problems, each named by its classic title, with its difficulty, concepts and kind. The
      * result is stored and reused, so nothing in it may depend on an interview.
      */
-    static String catalogProblemsTask(List<InterviewAi.CatalogRequest> requests) {
+    static String catalogProblemsTask(List<InterviewAi.CatalogRequest> requests)
+    {
         List<Map<String, Object>> items = new ArrayList<>();
-        for (int i = 0; i < requests.size(); i++) {
+        for (int i = 0; i < requests.size(); i++)
+        {
             InterviewAi.CatalogRequest r = requests.get(i);
             items.add(model("number", i + 1, "title", r.title(), "difficulty", r.difficulty(),
                     "design", r.kind().equals("DESIGN"), "concepts", String.join(", ", r.concepts())));
@@ -314,9 +362,11 @@ final class InterviewPrompts {
     }
 
     /** Problems written before problems had tests: write tests and a reference solution for each. */
-    static String writeTestsTask(List<InterviewQuestion> questions) {
+    static String writeTestsTask(List<InterviewQuestion> questions)
+    {
         List<Map<String, Object>> items = new ArrayList<>();
-        for (int i = 0; i < questions.size(); i++) {
+        for (int i = 0; i < questions.size(); i++)
+        {
             CodingProblem p = questions.get(i).getProblem();
             items.add(model("number", i + 1, "language", p.language() == null ? "JAVA" : p.language().name(),
                     "text", problemText(p)));
@@ -328,9 +378,11 @@ final class InterviewPrompts {
     /**
      * Older coding rounds posed each problem as spoken text only: write each up in full, keeping it the same problem.
      */
-    static String describeProblemsTask(List<InterviewQuestion> questions) {
+    static String describeProblemsTask(List<InterviewQuestion> questions)
+    {
         List<Map<String, Object>> items = new ArrayList<>();
-        for (int i = 0; i < questions.size(); i++) {
+        for (int i = 0; i < questions.size(); i++)
+        {
             InterviewQuestion q = questions.get(i);
             items.add(model("number", i + 1, "askedBy", q.getAskedBy().getName(),
                     "language", q.getCodeLanguage() == null ? "Java" : q.getCodeLanguage().label(),
@@ -341,9 +393,11 @@ final class InterviewPrompts {
     }
 
     /** A planned question as Claude should read it: for a coding problem, what was said plus the problem on screen. */
-    static String questionText(InterviewQuestion question) {
+    static String questionText(InterviewQuestion question)
+    {
         CodingProblem problem = question.getProblem();
-        if (question.getDesign() != null) {
+        if (question.getDesign() != null)
+        {
             return question.getText() + "\n" + designBrief(question.getDesign());
         }
         return problem == null ? question.getText()
@@ -351,7 +405,8 @@ final class InterviewPrompts {
     }
 
     /** A design problem's interviewer brief, inside <design_brief> tags; the candidate never sees it. */
-    static String designBrief(DesignProblem d) {
+    static String designBrief(DesignProblem d)
+    {
         StringBuilder sb = new StringBuilder("<design_brief title=\"").append(orDefault(d.title(), "Design problem"))
                 .append("\">\n");
         briefSection(sb, "In scope", d.functional());
@@ -364,8 +419,10 @@ final class InterviewPrompts {
         return sb.append("</design_brief>").toString();
     }
 
-    private static void briefSection(StringBuilder sb, String heading, List<String> items) {
-        if (items.isEmpty()) {
+    private static void briefSection(StringBuilder sb, String heading, List<String> items)
+    {
+        if (items.isEmpty())
+        {
             return;
         }
         sb.append(heading).append(":\n");
@@ -373,31 +430,38 @@ final class InterviewPrompts {
     }
 
     /** The coding problem as shown to the candidate, as text inside <problem> tags. */
-    static String problemText(CodingProblem p) {
+    static String problemText(CodingProblem p)
+    {
         StringBuilder sb = new StringBuilder("<problem title=\"").append(orDefault(p.title(), "Problem")).append("\">\n");
         sb.append(orDefault(p.statement(), "").strip()).append('\n');
         List<ProblemExample> examples = p.examples() == null ? List.of() : p.examples();
-        for (int i = 0; i < examples.size(); i++) {
+        for (int i = 0; i < examples.size(); i++)
+        {
             ProblemExample e = examples.get(i);
             sb.append("\nExample ").append(i + 1).append(":\nInput: ").append(e.input())
                     .append("\nOutput: ").append(e.output()).append('\n');
-            if (notBlank(e.explanation())) {
+            if (notBlank(e.explanation()))
+            {
                 sb.append("Explanation: ").append(e.explanation().strip()).append('\n');
             }
             if (e.diagram() != null && e.diagram().kind() != null && e.diagram().kind() != DiagramKind.NONE
-                    && notBlank(e.diagram().data())) {
+                    && notBlank(e.diagram().data()))
+            {
                 sb.append("(Drawn as a ").append(e.diagram().kind().name().toLowerCase().replace('_', ' '))
                         .append(": ").append(e.diagram().data().strip()).append(")\n");
             }
         }
-        if (p.constraints() != null && !p.constraints().isEmpty()) {
+        if (p.constraints() != null && !p.constraints().isEmpty())
+        {
             sb.append("\nConstraints:\n");
             p.constraints().forEach(c -> sb.append("- ").append(c).append('\n'));
         }
-        if (p.signature() != null && p.signature().methods() != null) {
+        if (p.signature() != null && p.signature().methods() != null)
+        {
             sb.append("\nTo implement: class ").append(orDefault(p.signature().className(), "Solution")).append(" with ");
             List<String> methods = new ArrayList<>();
-            for (CodeMethod m : p.signature().methods()) {
+            for (CodeMethod m : p.signature().methods())
+            {
                 List<String> params = m.parameters() == null ? List.of()
                         : m.parameters().stream().map(x -> x.name() + ": " + x.type()).toList();
                 methods.add(m.name() + "(" + String.join(", ", params) + ") -> " + m.returnType());
@@ -407,13 +471,15 @@ final class InterviewPrompts {
         return sb.append("</problem>").toString();
     }
 
-    static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned) {
+    static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned)
+    {
         return turnTask(followUpSpeaker, followUpAllowed, morePlanned, RoundType.STANDARD);
     }
 
     /** As above, for a round of {@code type} (whose follow-ups may have their own rules). */
     static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
-            RoundType type) {
+            RoundType type)
+    {
         return turnTask(followUpSpeaker, followUpAllowed, morePlanned, type, false);
     }
 
@@ -422,13 +488,15 @@ final class InterviewPrompts {
      * choosing before replying (the decision's checkInputs).
      */
     static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
-            RoundType type, boolean canCheckCode) {
+            RoundType type, boolean canCheckCode)
+    {
         return turnTask(followUpSpeaker, followUpAllowed, morePlanned, type, canCheckCode, null);
     }
 
     /** As above; {@code phase} is where a system design problem stands (null for other rounds). */
     static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
-            RoundType type, boolean canCheckCode, PhaseStatus phase) {
+            RoundType type, boolean canCheckCode, PhaseStatus phase)
+    {
         RoundPrompts rules = RoundPrompts.of(type);
         return PromptTemplates.render("interview/turn-task", model(
                 "followUpAllowed", followUpAllowed,
@@ -442,7 +510,8 @@ final class InterviewPrompts {
     }
 
     /** Where the design problem stands, so the interviewer knows what this phase is for and how long it has run. */
-    private static Map<String, Object> phaseModel(PhaseStatus status) {
+    private static Map<String, Object> phaseModel(PhaseStatus status)
+    {
         DesignPhase phase = status.phase();
         long minutes = Math.round(status.secondsInPhase() / 60.0);
         return model(
@@ -458,7 +527,8 @@ final class InterviewPrompts {
                 "nextLabel", phase.isLast() ? "" : phase.next().label());
     }
 
-    static String finalTask(Interview interview) {
+    static String finalTask(Interview interview)
+    {
         int planned = interview.getPlannedQuestions();
         int answered = interview.attemptedQuestions();
         int skipped = interview.skippedQuestions();
@@ -475,7 +545,8 @@ final class InterviewPrompts {
      * Coaching after the interview: a model answer to one planned question and what to study. {@code outcome}
      * says what the candidate did with it ("answered", "skipped" or "not reached").
      */
-    static String studyGuideTask(int position, String topic, String question, String outcome) {
+    static String studyGuideTask(int position, String topic, String question, String outcome)
+    {
         return PromptTemplates.render("interview/study-guide-task", model(
                 "position", position,
                 "topic", blankToEmpty(topic),
@@ -490,7 +561,8 @@ final class InterviewPrompts {
      * Coaching on one follow-up: {@code number} is its 1-based index among the follow-ups to question
      * {@code position}. {@code outcome} is "answered" or "skipped".
      */
-    static String followUpStudyGuideTask(int position, String topic, int number, String followUp, String outcome) {
+    static String followUpStudyGuideTask(int position, String topic, int number, String followUp, String outcome)
+    {
         return PromptTemplates.render("interview/follow-up-study-guide-task", model(
                 "position", position,
                 "number", number,
@@ -501,28 +573,33 @@ final class InterviewPrompts {
     }
 
     /** An interviewer as the templates list them: the description line, expertise and background. */
-    private static Map<String, Object> interviewerModel(Interviewer i) {
+    private static Map<String, Object> interviewerModel(Interviewer i)
+    {
         return model("description", describe(i), "expertise", blankToEmpty(i.getExpertise()),
                 "background", blankToEmpty(i.getBackground()));
     }
 
     /** "Priya (Staff Engineer, 12 years of experience)". */
-    private static String describe(Interviewer i) {
+    private static String describe(Interviewer i)
+    {
         return PromptTemplates.render("interview/interviewer", model(
                 "name", i.getName(),
                 "title", blankToEmpty(i.getTitle()),
                 "years", i.getYearsOfExperience() > 0 ? String.valueOf(i.getYearsOfExperience()) : ""));
     }
 
-    private static String blankToEmpty(String s) {
+    private static String blankToEmpty(String s)
+    {
         return notBlank(s) ? s : "";
     }
 
-    private static boolean notBlank(String s) {
+    private static boolean notBlank(String s)
+    {
         return s != null && !s.isBlank();
     }
 
-    private static String orDefault(String s, String fallback) {
+    private static String orDefault(String s, String fallback)
+    {
         return notBlank(s) ? s : fallback;
     }
 }

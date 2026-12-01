@@ -7,15 +7,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.mockinterviewer.interview.RoundType;
 import org.junit.jupiter.api.Test;
 
-class PromptTemplatesTest {
+class PromptTemplatesTest
+{
 
     @Test
-    void aBackslashAtTheEndOfALineJoinsItAndTrailingNewlinesAreDropped() {
+    void aBackslashAtTheEndOfALineJoinsItAndTrailingNewlinesAreDropped()
+    {
         assertThat(PromptTemplates.text("test/fixed")).isEqualTo("One long line.\nSecond line.");
     }
 
     @Test
-    void valuesAreInsertedAsTheyAreAndEmptyOnesCountAsFalse() {
+    void valuesAreInsertedAsTheyAreAndEmptyOnesCountAsFalse()
+    {
         assertThat(PromptTemplates.render("test/greeting", model("name", "<Alex & co>", "extra", "")))
                 .isEqualTo("Hello <Alex & co>, welcome.");
         assertThat(PromptTemplates.render("test/greeting", model("name", "Alex", "extra", "remote")))
@@ -25,7 +28,8 @@ class PromptTemplatesTest {
     }
 
     @Test
-    void aMissingValueOrFileIsAnError() {
+    void aMissingValueOrFileIsAnError()
+    {
         assertThatThrownBy(() -> PromptTemplates.render("test/greeting", model("extra", "")))
                 .hasMessageContaining("name");
         assertThatThrownBy(() -> PromptTemplates.text("test/nope")).hasMessageContaining("prompts/test/nope.txt");
@@ -33,8 +37,10 @@ class PromptTemplatesTest {
     }
 
     @Test
-    void everyRoundTypeHasItsPrompts() {
-        for (RoundType type : RoundType.values()) {
+    void everyRoundTypeHasItsPrompts()
+    {
+        for (RoundType type : RoundType.values())
+        {
             assertThat(RoundPrompts.of(type).unit()).as(type.name()).isNotBlank();
         }
         assertThat(RoundPrompts.of(RoundType.SYSTEM_DESIGN).guidance()).contains("1. Scope (about 7 minutes)")

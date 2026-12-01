@@ -20,7 +20,8 @@ import java.util.List;
 
 /** One question (main or follow-up) and the candidate's answer to it, with the AI's per-answer score. */
 @Entity
-public class InterviewTurn {
+public class InterviewTurn
+{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -107,11 +108,13 @@ public class InterviewTurn {
     @Embedded
     private StudyGuideNotes studyGuide;
 
-    protected InterviewTurn() {
+    protected InterviewTurn()
+    {
     }
 
     InterviewTurn(Interview interview, InterviewQuestion plannedQuestion, Interviewer askedBy, int sequence,
-            String question, boolean followUp, boolean whiteboardRequested, CodeLanguage codeRequested) {
+            String question, boolean followUp, boolean whiteboardRequested, CodeLanguage codeRequested)
+    {
         this.interview = interview;
         this.plannedQuestion = plannedQuestion;
         this.askedBy = askedBy;
@@ -123,12 +126,14 @@ public class InterviewTurn {
     }
 
     /** {@code whiteboard} is null when the candidate didn't draw. */
-    public void recordAnswer(String answer, Integer responseSeconds, TurnWhiteboard whiteboard) {
+    public void recordAnswer(String answer, Integer responseSeconds, TurnWhiteboard whiteboard)
+    {
         recordAnswer(answer, responseSeconds, whiteboard, null);
     }
 
     /** As above; {@code code} is null when the candidate wrote no code. */
-    public void recordAnswer(String answer, Integer responseSeconds, TurnWhiteboard whiteboard, TurnCode code) {
+    public void recordAnswer(String answer, Integer responseSeconds, TurnWhiteboard whiteboard, TurnCode code)
+    {
         this.answer = answer;
         this.answeredAt = Instant.now();
         this.responseSeconds = responseSeconds;
@@ -137,25 +142,29 @@ public class InterviewTurn {
     }
 
     /** {@code inputs} are the JSON inputs the checks ran, in the same order. */
-    public void recordCodeChecks(List<String> inputs, List<CaseResult> checks) {
+    public void recordCodeChecks(List<String> inputs, List<CaseResult> checks)
+    {
         boolean none = checks == null || checks.isEmpty();
         this.codeChecks = none ? null : List.copyOf(checks);
         this.checkInputs = none || inputs == null ? null : String.join("\n", inputs);
     }
 
-    public List<String> getCheckInputs() {
+    public List<String> getCheckInputs()
+    {
         return checkInputs == null || checkInputs.isBlank() ? List.of() : checkInputs.lines().toList();
     }
 
     public List<CaseResult> getCodeChecks() { return codeChecks == null ? List.of() : codeChecks; }
 
-    public void recordEvaluation(int score, String feedback) {
+    public void recordEvaluation(int score, String feedback)
+    {
         this.score = score;
         this.feedback = feedback;
     }
 
     /** Skipping scores 0 without asking the AI. */
-    public void recordSkip(Integer responseSeconds) {
+    public void recordSkip(Integer responseSeconds)
+    {
         this.skipped = true;
         this.responseSeconds = responseSeconds;
         this.answeredAt = Instant.now();
@@ -163,33 +172,40 @@ public class InterviewTurn {
         this.feedback = "Skipped.";
     }
 
-    public boolean isAnswered() {
+    public boolean isAnswered()
+    {
         return answer != null;
     }
 
-    public boolean isSkipped() {
+    public boolean isSkipped()
+    {
         return Boolean.TRUE.equals(skipped);
     }
 
-    public void drop() {
+    public void drop()
+    {
         this.dropped = true;
     }
 
-    public boolean isDropped() {
+    public boolean isDropped()
+    {
         return Boolean.TRUE.equals(dropped);
     }
 
     /** Answered or skipped: no longer waiting on the candidate. */
-    public boolean isResolved() {
+    public boolean isResolved()
+    {
         return isAnswered() || isSkipped();
     }
 
-    void recordStudyGuide(StudyGuideNotes notes) {
+    void recordStudyGuide(StudyGuideNotes notes)
+    {
         this.studyGuide = notes;
     }
 
     /** The stored guide, if the candidate has asked for one. */
-    public StudyGuideNotes getStudyGuide() {
+    public StudyGuideNotes getStudyGuide()
+    {
         return StudyGuideNotes.present(studyGuide) ? studyGuide : null;
     }
 

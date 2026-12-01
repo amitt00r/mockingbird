@@ -11,7 +11,8 @@ import org.springframework.web.client.RestClientException;
 @RequestMapping("/api/speech")
 @RequiredArgsConstructor
 @Slf4j
-public class SpeechController {
+public class SpeechController
+{
 
     private final SpeechTokenService tokens;
 
@@ -20,19 +21,25 @@ public class SpeechController {
      * @param reason  why speech is unavailable, for display
      * @param expiresInSeconds how long the token stays valid; the browser must not reuse it past that
      */
-    public record SpeechToken(boolean enabled, String token, String region, String reason, Long expiresInSeconds) {
+    public record SpeechToken(boolean enabled, String token, String region, String reason, Long expiresInSeconds)
+    {
     }
 
     @GetMapping("/token")
-    public SpeechToken token() {
-        if (!tokens.enabled()) {
+    public SpeechToken token()
+    {
+        if (!tokens.enabled())
+        {
             return new SpeechToken(false, null, null,
                     "Voice is off: set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION for the backend.", null);
         }
-        try {
+        try
+        {
             SpeechTokenService.IssuedToken issued = tokens.issue();
             return new SpeechToken(true, issued.token(), tokens.region(), null, issued.expiresInSeconds());
-        } catch (RestClientException e) {
+        }
+        catch (RestClientException e)
+        {
             log.warn("Azure Speech token request failed", e);
             return new SpeechToken(false, null, null,
                     "Voice is unavailable: Azure Speech rejected the token request. Check the key and region.", null);

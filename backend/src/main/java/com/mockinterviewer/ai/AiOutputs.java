@@ -6,9 +6,11 @@ import com.mockinterviewer.interview.DesignPhase;
 import java.util.List;
 
 /** Structured-output shapes Claude returns. The JSON schema sent to the API is derived from these records. */
-public final class AiOutputs {
+public final class AiOutputs
+{
 
-    private AiOutputs() {
+    private AiOutputs()
+    {
     }
 
     public record PanelAssignment(
@@ -17,7 +19,8 @@ public final class AiOutputs {
             @JsonPropertyDescription("Ids of the chosen interviewers, the lead interviewer (who asks the introduction) first. Exactly as many as the format requires, each from the company's list, no repeats.")
             List<Long> panel,
             @JsonPropertyDescription("For each slot in order, the id of the panel interviewer who asks it. Exactly one entry per slot, each id from the chosen panel.")
-            List<Long> slotInterviewerIds) {
+            List<Long> slotInterviewerIds)
+    {
     }
 
     public record PlannedQuestion(
@@ -28,39 +31,46 @@ public final class AiOutputs {
             @JsonPropertyDescription("True when the candidate should sketch their answer on the shared whiteboard (system design, architecture, data flow, data models), and the question then asks them to. False for questions answered by talking.")
             boolean whiteboard,
             @JsonPropertyDescription("JAVA, PYTHON or SQL when the candidate should write code or a query in the shared code editor, and the question then asks them to; NONE otherwise. Never together with whiteboard.")
-            CodeEditor code) {
+            CodeEditor code)
+    {
 
-        public PlannedQuestion(String topic, String question) {
+        public PlannedQuestion(String topic, String question)
+        {
             this(topic, question, false);
         }
 
-        public PlannedQuestion(String topic, String question, boolean whiteboard) {
+        public PlannedQuestion(String topic, String question, boolean whiteboard)
+        {
             this(topic, question, whiteboard, CodeEditor.NONE);
         }
     }
 
     /** Whether the candidate answers in the code editor, and in which language. */
-    public enum CodeEditor {
+    public enum CodeEditor
+    {
         NONE,
         JAVA,
         PYTHON,
         SQL;
 
         /** The language, or null for NONE (or a missing value). */
-        public static CodeLanguage language(CodeEditor choice) {
+        public static CodeLanguage language(CodeEditor choice)
+        {
             return choice == null || choice == NONE ? null : CodeLanguage.valueOf(choice.name());
         }
     }
 
     public record InterviewPlan(
             @JsonPropertyDescription("One entry per slot, in slot order. Exactly as many entries as there are slots.")
-            List<PlannedQuestion> questions) {
+            List<PlannedQuestion> questions)
+    {
     }
 
     /** Older coding rounds: their spoken problems written up in full, one per question, in order. */
     public record ProblemSet(
             @JsonPropertyDescription("One entry per problem listed, in the same order.")
-            List<CodingProblem> problems) {
+            List<CodingProblem> problems)
+    {
     }
 
     public record CodingProblem(
@@ -85,21 +95,25 @@ public final class AiOutputs {
             @JsonPropertyDescription("How a returned value is compared with the expected one: EXACT; ANY_ORDER when the statement says the returned list may be in any order; ANY_ORDER_DEEP when the order inside its inner lists does not matter either (e.g. groups or triplets); FLOAT for decimals compared to within 1e-5.")
             CompareMode compare,
             @JsonPropertyDescription("A correct, efficient solution in the problem's language: the complete class from the signature (no main method, no node class definitions: the platform defines TreeNode, ListNode and Node). It is run against the tests to check their expected outputs and is never shown to the candidate.")
-            String referenceSolution) {
+            String referenceSolution)
+    {
 
         /** The problem as the candidate may see it: no reference solution and no hidden tests. */
-        public CodingProblem forCandidate() {
+        public CodingProblem forCandidate()
+        {
             return new CodingProblem(topic, title, spokenPrompt, statement, examples, constraints, signature, language,
                     tests == null ? null : tests.stream().filter(t -> !t.hidden()).toList(), compare, null);
         }
 
         /** This problem with other tests, comparison and reference solution. */
-        public CodingProblem withTests(List<ProblemTest> tests, CompareMode compare, String referenceSolution) {
+        public CodingProblem withTests(List<ProblemTest> tests, CompareMode compare, String referenceSolution)
+        {
             return new CodingProblem(topic, title, spokenPrompt, statement, examples, constraints, signature, language,
                     tests, compare, referenceSolution);
         }
 
-        public boolean hasTests() {
+        public boolean hasTests()
+        {
             return tests != null && !tests.isEmpty() && signature != null && signature.methods() != null
                     && !signature.methods().isEmpty();
         }
@@ -120,10 +134,12 @@ public final class AiOutputs {
                     constructor and void methods, e.g. [null,null,1].""")
             String expected,
             @JsonPropertyDescription("False for the tests matching the examples (shown to the candidate), true for the rest.")
-            boolean hidden) {
+            boolean hidden)
+    {
     }
 
-    public enum CompareMode {
+    public enum CompareMode
+    {
         EXACT,
         ANY_ORDER,
         ANY_ORDER_DEEP,
@@ -133,7 +149,8 @@ public final class AiOutputs {
     /** Tests for problems written before problems had them, one entry per problem listed, in order. */
     public record ProblemTestSet(
             @JsonPropertyDescription("One entry per problem listed, in the same order.")
-            List<ProblemTests> problems) {
+            List<ProblemTests> problems)
+    {
     }
 
     public record ProblemTests(
@@ -142,7 +159,8 @@ public final class AiOutputs {
             @JsonPropertyDescription("EXACT, ANY_ORDER, ANY_ORDER_DEEP or FLOAT, as for a coding problem.")
             CompareMode compare,
             @JsonPropertyDescription("A correct, efficient solution in the problem's language: the complete class from the signature, no main method and no node class definitions.")
-            String referenceSolution) {
+            String referenceSolution)
+    {
     }
 
     public record ProblemExample(
@@ -153,7 +171,8 @@ public final class AiOutputs {
             @JsonPropertyDescription("One or two sentences on why this is the output; an empty string when it is obvious.")
             String explanation,
             @JsonPropertyDescription("A picture of this example's input when one helps (trees, linked lists, graphs, grids, heights drawn as bars, arrays with positions that matter); kind NONE otherwise.")
-            Diagram diagram) {
+            Diagram diagram)
+    {
     }
 
     /** A diagram described as data; the browser draws it, so no image is generated. */
@@ -172,10 +191,12 @@ public final class AiOutputs {
                     (water between the first and last highlighted bars up to the lower of the two) or RECTANGLE (outlines the \
                     rectangle spanning the first to last highlighted bar, as high as the lowest bar in that range). \
                     GRAPH: {"nodes":["0","1","2"],"edges":[["0","1"],["1","2","5"]],"directed":false}, an optional third edge entry being its weight.""")
-            String data) {
+            String data)
+    {
     }
 
-    public enum DiagramKind {
+    public enum DiagramKind
+    {
         NONE,
         BINARY_TREE,
         LINKED_LIST,
@@ -189,7 +210,8 @@ public final class AiOutputs {
             @JsonPropertyDescription("The class to implement: \"Solution\" for a function problem, or the class's name for a design problem such as \"LRUCache\".")
             String className,
             @JsonPropertyDescription("The methods to implement, in order. For a design problem the constructor comes first, named exactly like the class, with returnType VOID.")
-            List<CodeMethod> methods) {
+            List<CodeMethod> methods)
+    {
     }
 
     public record CodeMethod(
@@ -197,17 +219,20 @@ public final class AiOutputs {
             String name,
             List<CodeParameter> parameters,
             @JsonPropertyDescription("The return type; VOID when the method returns nothing (e.g. modifies its input in place).")
-            ValueType returnType) {
+            ValueType returnType)
+    {
     }
 
     public record CodeParameter(
             @JsonPropertyDescription("The parameter name in camelCase, matching the examples' input, e.g. \"nums\".")
             String name,
-            ValueType type) {
+            ValueType type)
+    {
     }
 
     /** The types a signature may use; the browser writes them out in Java or Python and adds node class definitions. */
-    public enum ValueType {
+    public enum ValueType
+    {
         VOID,
         INT,
         LONG,
@@ -235,12 +260,14 @@ public final class AiOutputs {
         LIST_NODE_ARRAY
     }
 
-    public enum ProblemLanguage {
+    public enum ProblemLanguage
+    {
         JAVA,
         PYTHON
     }
 
-    public enum NextAction {
+    public enum NextAction
+    {
         FOLLOW_UP,
         NEXT_QUESTION,
         END
@@ -262,36 +289,43 @@ public final class AiOutputs {
             @JsonPropertyDescription("FOLLOW_UP only: true when the follow-up asks the candidate to draw on the whiteboard or change their existing drawing. Otherwise false.")
             boolean whiteboard,
             @JsonPropertyDescription("FOLLOW_UP only: JAVA, PYTHON or SQL when the follow-up asks the candidate to write or change code in the code editor; NONE otherwise. Never together with whiteboard.")
-            CodeEditor code) {
+            CodeEditor code)
+    {
 
-        public TurnDecision(int score, String feedback, NextAction nextAction, String nextQuestion) {
+        public TurnDecision(int score, String feedback, NextAction nextAction, String nextQuestion)
+        {
             this(score, feedback, nextAction, nextQuestion, false);
         }
 
         public TurnDecision(int score, String feedback, NextAction nextAction, String nextQuestion,
-                boolean whiteboard) {
+                boolean whiteboard)
+        {
             this(score, feedback, nextAction, nextQuestion, whiteboard, CodeEditor.NONE);
         }
 
         public TurnDecision(int score, String feedback, NextAction nextAction, String nextQuestion,
-                boolean whiteboard, CodeEditor code) {
+                boolean whiteboard, CodeEditor code)
+        {
             this(List.of(), score, feedback, nextAction, nextQuestion, whiteboard, code);
         }
 
         public TurnDecision(List<String> checkInputs, int score, String feedback, NextAction nextAction,
-                String nextQuestion, boolean whiteboard, CodeEditor code) {
+                String nextQuestion, boolean whiteboard, CodeEditor code)
+        {
             this(checkInputs, score, feedback, nextAction, false, nextQuestion, whiteboard, code);
         }
 
         /** A system design follow-up: {@code advancePhase} moves the problem to its next phase. */
         public static TurnDecision design(int score, String feedback, NextAction nextAction, boolean advancePhase,
-                String nextQuestion) {
+                String nextQuestion)
+        {
             return new TurnDecision(List.of(), score, feedback, nextAction, advancePhase, nextQuestion, false,
                     CodeEditor.NONE);
         }
 
         /** The inputs asked for, blanks dropped; empty when none. */
-        public List<String> inputsToCheck() {
+        public List<String> inputsToCheck()
+        {
             return checkInputs == null ? List.of()
                     : checkInputs.stream().filter(i -> i != null && !i.isBlank()).map(String::strip).toList();
         }
@@ -301,14 +335,16 @@ public final class AiOutputs {
             @JsonPropertyDescription("A specific concept or skill to study, 2-8 words, e.g. \"Consistent hashing\" or \"STAR method for behavioural answers\".")
             String topic,
             @JsonPropertyDescription("One sentence on why: the gap in the candidate's answer it fixes, or what it would have added.")
-            String reason) {
+            String reason)
+    {
     }
 
     public record StudyGuide(
             @JsonPropertyDescription("A strong answer to the question, written in the first person as the candidate would say it aloud in the interview.")
             String modelAnswer,
             @JsonPropertyDescription("3-6 topics to read up on, most important first.")
-            List<StudyTopic> studyTopics) {
+            List<StudyTopic> studyTopics)
+    {
     }
 
     public record QuestionScore(
@@ -317,7 +353,8 @@ public final class AiOutputs {
             @JsonPropertyDescription("How well the candidate answered this question overall, 0 (no real answer) to 10 (exceptional), judging the main answer and its follow-ups together as one discussion.")
             int score,
             @JsonPropertyDescription("1-2 sentences, addressed to the candidate, on why the question got this overall score.")
-            String feedback) {
+            String feedback)
+    {
     }
 
     public record FinalEvaluation(
@@ -332,10 +369,12 @@ public final class AiOutputs {
             @JsonPropertyDescription("System design rounds only: one entry per phase (SCOPE, HIGH_LEVEL, DEEP_DIVE, WRAP_UP), in that order, across the round's problems. An empty list for other rounds.")
             List<PhaseScore> phaseScores,
             @JsonPropertyDescription("System design rounds only: the red flags the candidate showed, each one sentence naming the flag and where it showed (e.g. \"Jumped into the design before asking about scale\"), worst first; an empty list when there were none, and for other rounds.")
-            List<String> redFlags) {
+            List<String> redFlags)
+    {
 
         public FinalEvaluation(List<QuestionScore> questionScores, String summary, List<String> strengths,
-                List<String> improvements) {
+                List<String> improvements)
+        {
             this(questionScores, summary, strengths, improvements, List.of(), List.of());
         }
     }
@@ -346,6 +385,7 @@ public final class AiOutputs {
             @JsonPropertyDescription("How well the candidate did in this phase, 0-10; -1 when they never reached it.")
             int score,
             @JsonPropertyDescription("1-2 sentences, addressed to the candidate, on why.")
-            String feedback) {
+            String feedback)
+    {
     }
 }

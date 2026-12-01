@@ -43,7 +43,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:designflow;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 @RequiredArgsConstructor
-class SystemDesignFlowTest {
+class SystemDesignFlowTest
+{
 
     private final InterviewService service;
     private final InterviewRepository interviews;
@@ -58,7 +59,8 @@ class SystemDesignFlowTest {
     @MockitoBean InterviewAi ai;
 
     @BeforeEach
-    void setUp() {
+    void setUp()
+    {
         interviews.deleteAll();
         designAttempts.deleteAll();
         interviewers.deleteAll();
@@ -69,7 +71,8 @@ class SystemDesignFlowTest {
     }
 
     @Test
-    void startsFromTheCatalogWithNoAiCallAndKeepsTheBriefHidden() throws Exception {
+    void startsFromTheCatalogWithNoAiCallAndKeepsTheBriefHidden() throws Exception
+    {
         Interview started = start(RoundRequest.NONE);
 
         verify(ai, never()).planInterview(any(), any());
@@ -92,7 +95,8 @@ class SystemDesignFlowTest {
     }
 
     @Test
-    void runsThePhasesInOrderAndScoresByPhase() throws Exception {
+    void runsThePhasesInOrderAndScoresByPhase() throws Exception
+    {
         Interview started = start(RoundRequest.NONE);
         Long id = started.getId();
 
@@ -140,7 +144,8 @@ class SystemDesignFlowTest {
         assertThat(review.phases()).extracting(DesignReview.PhaseReview::score).containsExactly(8, 7, 6, null);
         assertThat(review.redFlags()).containsExactly("Skipped estimates");
         assertThat(designs.attemptsOf("Alex")).singleElement()
-                .satisfies(a -> {
+                .satisfies(a ->
+                {
                     assertThat(a.getStatus()).isEqualTo(AttemptStatus.ANSWERED);
                     assertThat(a.getScore()).isEqualTo(7);
                 });
@@ -163,14 +168,16 @@ class SystemDesignFlowTest {
     }
 
     @Test
-    void focusTopicsPickMatchingProblems() {
+    void focusTopicsPickMatchingProblems()
+    {
         Interview started = start(new RoundRequest(null, null, List.of("Caching")));
         assertThat(started.getPlan().getFirst().getTopic()).isEqualTo("Caching");
         assertThat(started.getPlan().getFirst().getDesign().topics()).contains("Caching");
     }
 
     @Test
-    void reattemptsAskTheSameProblem() {
+    void reattemptsAskTheSameProblem()
+    {
         Interview started = start(RoundRequest.NONE);
         service.end(started.getId());
         Interview again = service.reattempt(started.getId());
@@ -180,7 +187,8 @@ class SystemDesignFlowTest {
     }
 
     @Test
-    void theCandidateCanChooseTheProblemByName() {
+    void theCandidateCanChooseTheProblemByName()
+    {
         Interview named = start(RoundRequest.NONE, new FormatRequest(RoundType.SYSTEM_DESIGN, null, null,
                 List.of("Url Shorter")));
         assertThat(named.mainQuestions()).isEqualTo(1);
@@ -197,7 +205,8 @@ class SystemDesignFlowTest {
     }
 
     @Test
-    void unknownOrMisplacedProblemsAreReported() {
+    void unknownOrMisplacedProblemsAreReported()
+    {
         assertThat(problemsError(RoundRequest.NONE, RoundType.SYSTEM_DESIGN, List.of("a quantum teleporter")))
                 .contains("no system design problem called \"a quantum teleporter\"").contains("Closest:");
         assertThat(problemsError(RoundRequest.NONE, RoundType.SYSTEM_DESIGN, List.of("URL shortener", "WhatsApp")))
@@ -212,14 +221,16 @@ class SystemDesignFlowTest {
                 .as("one problem per interview").containsKey("questionCount");
     }
 
-    private String problemsError(RoundRequest round, RoundType type, List<String> problems) {
+    private String problemsError(RoundRequest round, RoundType type, List<String> problems)
+    {
         return org.assertj.core.api.Assertions.catchThrowableOfType(
                 com.mockinterviewer.common.ValidationException.class,
                 () -> start(round, new FormatRequest(type, null, null, problems))).getErrors().get("problems");
     }
 
     @Test
-    void roundTypesListTheDesignPhases() throws Exception {
+    void roundTypesListTheDesignPhases() throws Exception
+    {
         mvc.perform(get("/api/round-types"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[2].type").value("SYSTEM_DESIGN"))
@@ -243,11 +254,13 @@ class SystemDesignFlowTest {
                 .andExpect(jsonPath("$[0].lastAttempt").doesNotExist());
     }
 
-    private Interview start(RoundRequest round) {
+    private Interview start(RoundRequest round)
+    {
         return start(round, new FormatRequest(RoundType.SYSTEM_DESIGN, null, null));
     }
 
-    private Interview start(RoundRequest round, FormatRequest format) {
+    private Interview start(RoundRequest round, FormatRequest format)
+    {
         return service.start(new StartCommand(
                 "Alex", "Senior Backend Engineer", null, company.getId(), InterviewMode.ONE_ON_ONE,
                 round, format,
@@ -255,7 +268,8 @@ class SystemDesignFlowTest {
                         + "distributed systems in Java.").getBytes(StandardCharsets.UTF_8)), null));
     }
 
-    private void designTurn(TurnDecision decision) {
+    private void designTurn(TurnDecision decision)
+    {
         when(ai.nextDesignTurn(any(), any(), anyBoolean(), anyBoolean(), any())).thenReturn(decision);
     }
 }

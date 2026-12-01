@@ -32,7 +32,8 @@ import org.springframework.stereotype.Service;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class NikolaiService {
+public class NikolaiService
+{
 
     public static final int MAX_TOOL_ROUNDS = 8;
     public static final int MAX_CONVERSATIONS = 100;
@@ -46,20 +47,24 @@ public class NikolaiService {
     private final Map<String, Conversation> conversations = new ConcurrentHashMap<>();
 
     /** A link the chat window shows under Nikolai's reply. */
-    public record Link(String label, String to) {
+    public record Link(String label, String to)
+    {
     }
 
     /** Nikolai's reply; {@code navigateTo} asks the app to open a page (the room of a newly started interview). */
     public record ChatReply(String conversationId, String reply, List<Link> links, String navigateTo,
-            List<String> toolsUsed) {
+            List<String> toolsUsed)
+    {
     }
 
-    private static final class Conversation {
+    private static final class Conversation
+    {
         private final Chat chat;
         private ResumeUpload resume;
         private Instant lastUsed = Instant.now();
 
-        Conversation(Chat chat) {
+        Conversation(Chat chat)
+        {
             this.chat = chat;
         }
     }
@@ -68,17 +73,20 @@ public class NikolaiService {
      * Sends the user's message (and optional newly attached resume) and runs the model's tool calls until it replies.
      * A blank or unknown {@code conversationId} starts a new conversation.
      */
-    public ChatReply chat(String conversationId, String text, ResumeUpload attachment) {
+    public ChatReply chat(String conversationId, String text, ResumeUpload attachment)
+    {
         evictStale();
         String id = conversationId == null || !conversations.containsKey(conversationId)
                 ? UUID.randomUUID().toString() : conversationId;
         Conversation conversation = conversations.computeIfAbsent(id,
                 k -> new Conversation(chats.newChat(AiAction.ASSISTANT_CHAT, SYSTEM, toolParams())));
 
-        synchronized (conversation) {
+        synchronized (conversation)
+        {
             conversation.lastUsed = Instant.now();
             String userText = text == null || text.isBlank() ? "(no message)" : text.strip();
-            if (attachment != null) {
+            if (attachment != null)
+            {
                 conversation.resume = attachment;
                 userText += "\n\n[The user attached a resume: " + attachment.fileName()
                         + ". start_interview will use it instead of the last interview's resume.]";
@@ -90,30 +98,38 @@ public class NikolaiService {
             List<String> used = new ArrayList<>();
             String navigateTo = null;
             TokenUsage usage = TokenUsage.NONE;
-            try {
-                for (int round = 0; round < MAX_TOOL_ROUNDS; round++) {
+            try
+            {
+                for (int round = 0; round < MAX_TOOL_ROUNDS; round++)
+                {
                     ChatStep step = conversation.chat.send();
                     usage = usage.plus(step.usage());
-                    if (step.refused() || !step.wantsTools()) {
+                    if (step.refused() || !step.wantsTools())
+                    {
                         log.info("Nikolai replied after {} model call(s), tools {} ({})", round + 1, used, usage);
                     }
-                    if (step.refused()) {
+                    if (step.refused())
+                    {
                         return new ChatReply(id, "Izvini, my friend, I cannot help with that one. Let us talk "
                                 + "about your interviews instead.", links, navigateTo, used);
                     }
-                    if (!step.wantsTools()) {
+                    if (!step.wantsTools())
+                    {
                         return new ChatReply(id, step.text().isEmpty() ? "Da, done." : step.text(), links,
                                 navigateTo, used);
                     }
 
                     // Run every tool call in this response and return all results together.
                     List<ToolOutcome> results = new ArrayList<>();
-                    for (ToolCall call : step.toolCalls()) {
+                    for (ToolCall call : step.toolCalls())
+                    {
                         ToolResult result = tools.call(call.name(), call.arguments(), conversation.resume);
                         used.add(call.name());
-                        if (!result.error() && result.navigateTo() != null) {
+                        if (!result.error() && result.navigateTo() != null)
+                        {
                             links.add(new Link(result.linkLabel(), result.navigateTo()));
-                            if ("start_interview".equals(call.name())) {
+                            if ("start_interview".equals(call.name()))
+                            {
                                 navigateTo = result.navigateTo();
                             }
                         }
@@ -122,7 +138,9 @@ public class NikolaiService {
                     conversation.chat.addToolResults(results);
                 }
                 throw new AiResponseException("Nikolai got stuck in a loop of actions. Please try again.");
-            } catch (RuntimeException e) {
+            }
+            catch (RuntimeException e)
+            {
                 // Keep the history valid (and append-only from the model's point of view) by dropping this turn.
                 conversation.chat.rollback(rollbackTo);
                 throw e;
@@ -131,23 +149,28 @@ public class NikolaiService {
     }
 
     /** The app's actions as the tools Nikolai's chat may call. */
-    private List<ChatTool> toolParams() {
+    private List<ChatTool> toolParams()
+    {
         return tools.definitions().stream()
                 .map(def -> new ChatTool(def.name(), def.description(), def.inputSchema()))
                 .toList();
     }
 
     /** Forgets a conversation (the chat's "New chat"); unknown ids are ignored. */
-    public void forget(String conversationId) {
-        if (conversationId != null) {
+    public void forget(String conversationId)
+    {
+        if (conversationId != null)
+        {
             conversations.remove(conversationId);
         }
     }
 
-    private void evictStale() {
+    private void evictStale()
+    {
         Instant cutoff = Instant.now().minus(CONVERSATION_TTL);
         conversations.entrySet().removeIf(e -> e.getValue().lastUsed.isBefore(cutoff));
-        if (conversations.size() >= MAX_CONVERSATIONS) {
+        if (conversations.size() >= MAX_CONVERSATIONS)
+        {
             conversations.entrySet().stream()
                     .min((x, y) -> x.getValue().lastUsed.compareTo(y.getValue().lastUsed))
                     .ifPresent(oldest -> conversations.remove(oldest.getKey()));

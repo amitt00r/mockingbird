@@ -14,7 +14,8 @@ import org.springframework.web.client.RestClient;
  */
 @Service
 @RequiredArgsConstructor
-public class SpeechTokenService {
+public class SpeechTokenService
+{
 
     public static final Duration REUSE_FOR = Duration.ofMinutes(9);
 
@@ -29,27 +30,33 @@ public class SpeechTokenService {
     private Instant cachedUntil = Instant.MIN;
     private Instant issuedAt = Instant.MIN;
 
-    public boolean enabled() {
+    public boolean enabled()
+    {
         return props.enabled();
     }
 
-    public String region() {
+    public String region()
+    {
         return props.region();
     }
 
     /** A token and how long it stays valid, so the browser never keeps it past expiry. */
-    public record IssuedToken(String token, long expiresInSeconds) {
+    public record IssuedToken(String token, long expiresInSeconds)
+    {
     }
 
     /** Returns a token valid for at least one more minute. */
-    public String token() {
+    public String token()
+    {
         return issue().token();
     }
 
     /** Returns a token valid for at least one more minute, with its remaining lifetime. */
-    public synchronized IssuedToken issue() {
+    public synchronized IssuedToken issue()
+    {
         Instant now = clock.instant();
-        if (cachedToken == null || now.isAfter(cachedUntil)) {
+        if (cachedToken == null || now.isAfter(cachedUntil))
+        {
             cachedToken = http.build().post()
                     .uri("https://{region}.api.cognitive.microsoft.com/sts/v1.0/issueToken", props.region())
                     .header("Ocp-Apim-Subscription-Key", props.key())

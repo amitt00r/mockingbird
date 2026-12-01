@@ -22,7 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** A chat with OpenAI. The system prompt is the first message and is never rolled back. */
-class OpenAiChat implements Chat {
+class OpenAiChat implements Chat
+{
 
     private final OpenAIClient client;
     private final OpenAiRequests requests;
@@ -31,7 +32,8 @@ class OpenAiChat implements Chat {
     private final List<ChatCompletionMessageParam> messages = new ArrayList<>();
 
     OpenAiChat(OpenAIClient client, OpenAiRequests requests, AiAction action, String system,
-            List<ChatCompletionTool> tools) {
+            List<ChatCompletionTool> tools)
+    {
         this.client = client;
         this.requests = requests;
         this.action = action;
@@ -41,13 +43,16 @@ class OpenAiChat implements Chat {
     }
 
     @Override
-    public void addUserMessage(String text) {
+    public void addUserMessage(String text)
+    {
         messages.add(ChatCompletionMessageParam.ofUser(ChatCompletionUserMessageParam.builder().content(text).build()));
     }
 
     @Override
-    public void addToolResults(List<ToolOutcome> results) {
-        for (ToolOutcome r : results) {
+    public void addToolResults(List<ToolOutcome> results)
+    {
+        for (ToolOutcome r : results)
+        {
             messages.add(ChatCompletionMessageParam.ofTool(ChatCompletionToolMessageParam.builder()
                     .toolCallId(r.toolCallId())
                     .content(r.error() ? "Error: " + r.text() : r.text())
@@ -56,7 +61,8 @@ class OpenAiChat implements Chat {
     }
 
     @Override
-    public ChatStep send() {
+    public ChatStep send()
+    {
         String model = requests.model(action);
         ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
                 .model(model)
@@ -68,14 +74,16 @@ class OpenAiChat implements Chat {
 
         long started = System.nanoTime();
         ChatCompletion response = client.chat().completions().create(params, requests.options(action));
-        if (response.choices().isEmpty()) {
+        if (response.choices().isEmpty())
+        {
             throw new AiResponseException("The AI returned no usable output.");
         }
         ChatCompletion.Choice choice = response.choices().getFirst();
         FinishReason finish = choice.finishReason();
         TokenUsage usage = OpenAiRequests.usage(response.usage());
         OpenAiRequests.logCall("chat call", model, started, usage, finish);
-        if (FinishReason.LENGTH.equals(finish)) {
+        if (FinishReason.LENGTH.equals(finish))
+        {
             throw new AiResponseException("The reply was cut off. Please try again.");
         }
         ChatCompletionMessage message = choice.message();
@@ -92,12 +100,14 @@ class OpenAiChat implements Chat {
     }
 
     @Override
-    public int checkpoint() {
+    public int checkpoint()
+    {
         return messages.size();
     }
 
     @Override
-    public void rollback(int checkpoint) {
+    public void rollback(int checkpoint)
+    {
         messages.subList(Math.max(1, checkpoint), messages.size()).clear();
     }
 }

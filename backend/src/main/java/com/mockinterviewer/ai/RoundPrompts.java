@@ -24,29 +24,36 @@ import java.util.Map;
  * @param finalGuidance added to the final evaluation task
  */
 record RoundPrompts(String formatLabel, String unit, String followUps, String guidance, String followUpRules,
-        String turnRules, String moveOn, String finalGuidance) {
+        String turnRules, String moveOn, String finalGuidance)
+{
 
     private static final Map<RoundType, RoundPrompts> BY_TYPE = new EnumMap<>(RoundType.class);
 
-    static {
-        for (RoundType type : RoundType.values()) {
+    static
+    {
+        for (RoundType type : RoundType.values())
+        {
             BY_TYPE.put(type, load(type));
         }
     }
 
-    static RoundPrompts of(RoundType type) {
+    static RoundPrompts of(RoundType type)
+    {
         return BY_TYPE.get(type);
     }
 
-    private static RoundPrompts load(RoundType type) {
+    private static RoundPrompts load(RoundType type)
+    {
         String folder = "rounds/" + type.name().toLowerCase().replace('_', '-') + "/";
         return new RoundPrompts(part(folder + "format-label"), PromptTemplates.text(folder + "unit"),
                 part(folder + "follow-ups"), part(folder + "guidance"), part(folder + "follow-up-rules"),
                 part(folder + "turn-rules"), part(folder + "move-on"), part(folder + "final-guidance"));
     }
 
-    private static String part(String name) {
-        if (PromptTemplates.hasTemplate(name)) {
+    private static String part(String name)
+    {
+        if (PromptTemplates.hasTemplate(name))
+        {
             return PromptTemplates.render(name, model("phases", Arrays.stream(DesignPhase.values())
                     .map(p -> model("number", p.ordinal() + 1, "label", p.label(), "budgetMinutes", p.budgetMinutes(),
                             "goal", p.goal(), "interviewer", p.interviewer()))

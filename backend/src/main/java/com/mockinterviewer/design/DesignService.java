@@ -23,7 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @RequiredArgsConstructor
 @Slf4j
-public class DesignService {
+public class DesignService
+{
 
     /** Focus topics worth suggesting for a design round: those at least this many catalog problems cover. */
     public static final int MIN_PROBLEMS_PER_TOPIC = 3;
@@ -36,7 +37,8 @@ public class DesignService {
 
     /** The catalog's problems in file order, for the start form's and the assistant's problem lists. */
     @Transactional(readOnly = true)
-    public List<DesignProblem> catalog() {
+    public List<DesignProblem> catalog()
+    {
         return catalog.all();
     }
 
@@ -44,7 +46,8 @@ public class DesignService {
      * Focus topics that make sense for a design round: the ones at least {@link #MIN_PROBLEMS_PER_TOPIC} problems
      * exercise, most common first, without High-Level System Design (every problem is about that).
      */
-    public List<String> suggestedTopics() {
+    public List<String> suggestedTopics()
+    {
         Map<String, Integer> count = new HashMap<>();
         catalog.all().forEach(p -> p.topics().forEach(t -> count.merge(t, 1, Integer::sum)));
         return count.entrySet().stream()
@@ -55,24 +58,31 @@ public class DesignService {
     }
 
     /** Problems asked for by name: those found, in order (each once), and the names that matched none. */
-    public record Resolution(List<DesignProblem> found, List<Unknown> unknown) {
+    public record Resolution(List<DesignProblem> found, List<Unknown> unknown)
+    {
     }
 
     /** A name that matched no problem, with the closest titles to suggest instead. */
-    public record Unknown(String name, List<String> suggestions) {
+    public record Unknown(String name, List<String> suggestions)
+    {
     }
 
     /** Looks up problems asked for by name (title, alias or close to one: "url shorter" finds URL Shortener). */
-    public Resolution resolve(List<String> names) {
+    public Resolution resolve(List<String> names)
+    {
         DesignMatcher matcher = new DesignMatcher(catalog.all());
         List<DesignProblem> found = new ArrayList<>();
         List<Unknown> unknown = new ArrayList<>();
-        for (String name : names == null ? List.<String>of() : names) {
-            if (name == null || name.isBlank()) {
+        for (String name : names == null ? List.<String>of() : names)
+        {
+            if (name == null || name.isBlank())
+            {
                 continue;
             }
-            matcher.resolve(name).ifPresentOrElse(p -> {
-                if (!found.contains(p)) {
+            matcher.resolve(name).ifPresentOrElse(p ->
+            {
+                if (!found.contains(p))
+                {
                     found.add(p);
                 }
             }, () -> unknown.add(new Unknown(name.strip(), matcher.suggestions(name, 3))));
@@ -82,19 +92,22 @@ public class DesignService {
 
     /** One problem per slot ({@code slotTopics}: each slot's focus topic or null); see {@link DesignSelector}. */
     @Transactional(readOnly = true)
-    public List<DesignProblem> pick(String candidateName, String companyName, List<String> slotTopics) {
+    public List<DesignProblem> pick(String candidateName, String companyName, List<String> slotTopics)
+    {
         return pick(candidateName, companyName, slotTopics, List.of());
     }
 
     /** As above; {@code requiredSlugs} (asked for by name) fill the first slots, in order. */
     @Transactional(readOnly = true)
     public List<DesignProblem> pick(String candidateName, String companyName, List<String> slotTopics,
-            List<String> requiredSlugs) {
+            List<String> requiredSlugs)
+    {
         return pick(candidateName, companyName, slotTopics, requiredSlugs, ThreadLocalRandom.current());
     }
 
     List<DesignProblem> pick(String candidateName, String companyName, List<String> slotTopics,
-            List<String> requiredSlugs, Random random) {
+            List<String> requiredSlugs, Random random)
+    {
         List<DesignProblem> required = requiredSlugs.stream().map(catalog::find)
                 .flatMap(Optional::stream).toList();
         List<DesignProblem> all = catalog.all();
@@ -105,7 +118,8 @@ public class DesignService {
                 DesignSelector.history(attempts.findByCandidateKeyOrderByAttemptedAtDesc(
                         ProblemService.candidateKey(candidateName))),
                 tags, random, Instant.now()).pick(slotTopics, required);
-        if (picks.size() < slotTopics.size()) {
+        if (picks.size() < slotTopics.size())
+        {
             throw new IllegalStateException("The system design catalog is empty.");
         }
         log.info("Picked designs for {} at {} (tags {}): {}", candidateName, companyName, tags, picks.stream()
@@ -115,36 +129,46 @@ public class DesignService {
     }
 
     /** How the candidate did on one design problem in an ended interview. */
-    public record AttemptRecord(String slug, String candidateName, AttemptStatus status, Integer score) {
+    public record AttemptRecord(String slug, String candidateName, AttemptStatus status, Integer score)
+    {
     }
 
     /** Stores an ended interview's attempts, once per interview. */
-    public void recordAttempts(Long interviewId, Instant at, List<AttemptRecord> records) {
-        if (records.isEmpty() || attempts.existsByInterviewId(interviewId)) {
+    public void recordAttempts(Long interviewId, Instant at, List<AttemptRecord> records)
+    {
+        if (records.isEmpty() || attempts.existsByInterviewId(interviewId))
+        {
             return;
         }
-        for (AttemptRecord r : records) {
+        for (AttemptRecord r : records)
+        {
             attempts.save(new DesignAttempt(r.slug(), interviewId, ProblemService.candidateKey(r.candidateName()),
                     r.status(), r.score(), at));
         }
     }
 
-    public void deleteAttempts(Collection<Long> interviewIds) {
-        if (!interviewIds.isEmpty()) {
+    public void deleteAttempts(Collection<Long> interviewIds)
+    {
+        if (!interviewIds.isEmpty())
+        {
             attempts.deleteByInterviewIds(interviewIds);
         }
     }
 
     /** Each problem's most recent attempt the candidate reached (answered or skipped), by slug; empty without a name. */
     @Transactional(readOnly = true)
-    public Map<String, DesignAttempt> lastAttempts(String candidateName) {
+    public Map<String, DesignAttempt> lastAttempts(String candidateName)
+    {
         Map<String, DesignAttempt> last = new HashMap<>();
-        if (candidateName == null || candidateName.isBlank()) {
+        if (candidateName == null || candidateName.isBlank())
+        {
             return last;
         }
         for (DesignAttempt a : attempts.findByCandidateKeyOrderByAttemptedAtDesc(
-                ProblemService.candidateKey(candidateName))) {
-            if (a.getStatus() != AttemptStatus.NOT_REACHED) {
+                ProblemService.candidateKey(candidateName)))
+        {
+            if (a.getStatus() != AttemptStatus.NOT_REACHED)
+            {
                 last.putIfAbsent(a.getSlug(), a);
             }
         }
@@ -153,7 +177,8 @@ public class DesignService {
 
     /** The candidate's attempts, newest first (tests). */
     @Transactional(readOnly = true)
-    public List<DesignAttempt> attemptsOf(String candidateName) {
+    public List<DesignAttempt> attemptsOf(String candidateName)
+    {
         return attempts.findByCandidateKeyOrderByAttemptedAtDesc(ProblemService.candidateKey(candidateName));
     }
 }

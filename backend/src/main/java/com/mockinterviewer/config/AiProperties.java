@@ -24,16 +24,20 @@ public record AiProperties(
         int panelSize,
         @DefaultValue("5000000") long maxTokensPerInterview,
         @DefaultValue AiProviderSettings.Anthropic anthropic,
-        @DefaultValue AiProviderSettings.OpenAi openai) {
+        @DefaultValue AiProviderSettings.OpenAi openai)
+{
 
-    public enum Provider {
+    public enum Provider
+    {
         ANTHROPIC,
         OPENAI
     }
 
     /** The settings block of the selected provider. */
-    public AiProviderSettings selected() {
-        return switch (provider) {
+    public AiProviderSettings selected()
+    {
+        return switch (provider)
+        {
             case ANTHROPIC -> anthropic;
             case OPENAI -> openai;
         };

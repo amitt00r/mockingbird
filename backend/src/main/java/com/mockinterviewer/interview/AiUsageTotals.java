@@ -12,7 +12,8 @@ import lombok.NoArgsConstructor;
  */
 @Embeddable
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class AiUsageTotals {
+public class AiUsageTotals
+{
 
     @Column(name = "ai_input_tokens")
     private Long inputTokens;
@@ -23,7 +24,8 @@ public class AiUsageTotals {
     @Column(name = "ai_cache_write_tokens")
     private Long cacheWriteTokens;
 
-    static AiUsageTotals of(TokenUsage usage) {
+    static AiUsageTotals of(TokenUsage usage)
+    {
         AiUsageTotals totals = new AiUsageTotals();
         totals.inputTokens = usage.inputTokens();
         totals.outputTokens = usage.outputTokens();
@@ -32,11 +34,13 @@ public class AiUsageTotals {
         return totals;
     }
 
-    TokenUsage toUsage() {
+    TokenUsage toUsage()
+    {
         return new TokenUsage(zero(inputTokens), zero(outputTokens), zero(cacheReadTokens), zero(cacheWriteTokens));
     }
 
-    private static long zero(Long value) {
+    private static long zero(Long value)
+    {
         return value == null ? 0 : value;
     }
 }

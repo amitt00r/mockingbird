@@ -17,11 +17,13 @@ import lombok.experimental.UtilityClass;
 
 /** Translates tools between the vendor-neutral chat types and Chat Completions function tools. */
 @UtilityClass
-class OpenAiTools {
+class OpenAiTools
+{
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    static ChatCompletionTool toParam(ChatTool tool) {
+    static ChatCompletionTool toParam(ChatTool tool)
+    {
         FunctionParameters.Builder parameters = FunctionParameters.builder();
         tool.inputSchema().forEach((key, value) -> parameters.putAdditionalProperty(key, JsonValue.from(value)));
         parameters.putAdditionalProperty("additionalProperties", JsonValue.from(false));
@@ -34,14 +36,19 @@ class OpenAiTools {
                 .build());
     }
 
-    static ToolCall toCall(ChatCompletionMessageFunctionToolCall call) {
+    static ToolCall toCall(ChatCompletionMessageFunctionToolCall call)
+    {
         Map<String, Object> args;
-        try {
+        try
+        {
             String raw = call.function().arguments();
             args = raw == null || raw.isBlank() ? Map.of()
-                    : JSON.readValue(raw, new TypeReference<LinkedHashMap<String, Object>>() {
+                    : JSON.readValue(raw, new TypeReference<LinkedHashMap<String, Object>>()
+                    {
                     });
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             throw new AiResponseException("The AI sent malformed tool arguments. Please try again.");
         }
         return new ToolCall(call.id(), call.function().name(), args == null ? Map.of() : args);

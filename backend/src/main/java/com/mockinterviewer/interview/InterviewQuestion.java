@@ -21,7 +21,8 @@ import jakarta.persistence.ManyToOne;
  * through {@link InterviewTurn#getPlannedQuestion()}. Reattempts copy the plan, so they ask the same questions.
  */
 @Entity
-public class InterviewQuestion {
+public class InterviewQuestion
+{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -84,20 +85,24 @@ public class InterviewQuestion {
     @Embedded
     private StudyGuideNotes studyGuide;
 
-    protected InterviewQuestion() {
+    protected InterviewQuestion()
+    {
     }
 
-    void recordStudyGuide(StudyGuideNotes notes) {
+    void recordStudyGuide(StudyGuideNotes notes)
+    {
         this.studyGuide = notes;
     }
 
     /** The stored guide, if the candidate has asked for one. */
-    public StudyGuideNotes getStudyGuide() {
+    public StudyGuideNotes getStudyGuide()
+    {
         return StudyGuideNotes.present(studyGuide) ? studyGuide : null;
     }
 
     InterviewQuestion(Interview interview, int position, Interviewer askedBy, String topic, String text,
-            boolean whiteboard, CodeLanguage codeLanguage) {
+            boolean whiteboard, CodeLanguage codeLanguage)
+    {
         this.interview = interview;
         this.position = position;
         this.askedBy = askedBy;
@@ -107,22 +112,26 @@ public class InterviewQuestion {
         this.codeLanguage = codeLanguage;
     }
 
-    void recordOverall(Integer score, String feedback) {
+    void recordOverall(Integer score, String feedback)
+    {
         this.overallScore = score;
         this.overallFeedback = feedback;
     }
 
-    InterviewQuestion attachProblem(CodingProblem problem) {
+    InterviewQuestion attachProblem(CodingProblem problem)
+    {
         this.problem = problem;
         return this;
     }
 
-    InterviewQuestion attachDesign(DesignProblem design) {
+    InterviewQuestion attachDesign(DesignProblem design)
+    {
         this.design = design;
         return this;
     }
 
-    InterviewQuestion linkCatalog(Long problemId) {
+    InterviewQuestion linkCatalog(Long problemId)
+    {
         this.catalogProblemId = problemId;
         return this;
     }

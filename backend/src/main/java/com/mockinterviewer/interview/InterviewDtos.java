@@ -14,12 +14,15 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 
-public final class InterviewDtos {
+public final class InterviewDtos
+{
 
-    private InterviewDtos() {
+    private InterviewDtos()
+    {
     }
 
-    private static Long originalIdOf(Interview i) {
+    private static Long originalIdOf(Interview i)
+    {
         return i.isReattempt() ? i.getRetakeOf().getId() : null;
     }
 
@@ -31,12 +34,14 @@ public final class InterviewDtos {
      */
     public record AnswerRequest(Long turnId, @Size(max = 20000) String answer,
             @Min(0) @Max(86_400) Integer responseSeconds, @Valid WhiteboardRequest whiteboard,
-            @Valid CodeRequest code) {
+            @Valid CodeRequest code)
+    {
     }
 
     /** The code editor's contents at submit time. */
     public record CodeRequest(@NotNull CodeLanguage language,
-            @NotBlank @Size(max = TurnCode.MAX_SOURCE_CHARS) String source) {
+            @NotBlank @Size(max = TurnCode.MAX_SOURCE_CHARS) String source)
+    {
     }
 
     /**
@@ -45,9 +50,11 @@ public final class InterviewDtos {
      * {@code testSummary} says so).
      */
     public record CodeResponse(CodeLanguage language, String source, Integer testsPassed, Integer testsTotal,
-            String testSummary) {
+            String testSummary)
+    {
 
-        static CodeResponse from(InterviewTurn t) {
+        static CodeResponse from(InterviewTurn t)
+        {
             TurnCode code = t == null ? null : t.getCode();
             return code == null ? null : new CodeResponse(code.getLanguage(), code.getSource(), code.getTestsPassed(),
                     code.getTestsTotal(), code.getTestSummary());
@@ -58,16 +65,20 @@ public final class InterviewDtos {
      * The whiteboard at submit time: {@code png} is base64 (Spring decodes it into bytes), {@code scene} the
      * Excalidraw scene JSON, {@code outline} the browser's text summary of its labels and arrows.
      */
-    public record WhiteboardRequest(@NotNull byte[] png, String scene, String outline) {
+    public record WhiteboardRequest(@NotNull byte[] png, String scene, String outline)
+    {
     }
 
     /** {@code turnId}: the waiting turn being skipped, optional, as for {@link AnswerRequest}. */
-    public record SkipRequest(Long turnId, @Min(0) @Max(86_400) Integer responseSeconds) {
+    public record SkipRequest(Long turnId, @Min(0) @Max(86_400) Integer responseSeconds)
+    {
     }
 
-    public record InterviewerRef(Long id, String name, String title, String voice, String photoUrl) {
+    public record InterviewerRef(Long id, String name, String title, String voice, String photoUrl)
+    {
 
-        static InterviewerRef from(Interviewer i) {
+        static InterviewerRef from(Interviewer i)
+        {
             return new InterviewerRef(i.getId(), i.getName(), i.getTitle(), i.getVoice(), i.getPhotoUrl());
         }
     }
@@ -77,9 +88,11 @@ public final class InterviewDtos {
             boolean skipped, Integer score, String feedback, Instant askedAt, Instant answeredAt,
             Integer responseSeconds, StudyGuideResponse studyGuide, boolean whiteboardRequested,
             String whiteboardUrl, CodeLanguage codeRequested, CodeResponse code, List<CaseResult> codeChecks,
-            DesignPhase phase) {
+            DesignPhase phase)
+    {
 
-        static TurnResponse from(InterviewTurn t) {
+        static TurnResponse from(InterviewTurn t)
+        {
             return new TurnResponse(t.getId(), t.getSequence(), InterviewerRef.from(t.getAskedBy()), t.getQuestion(),
                     t.isFollowUp(), t.getAnswer(), t.isSkipped(), t.getScore(), t.getFeedback(), t.getAskedAt(),
                     t.getAnsweredAt(), t.getResponseSeconds(), StudyGuideResponse.from(t.getStudyGuide()),
@@ -89,18 +102,22 @@ public final class InterviewDtos {
     }
 
     /** Where the browser fetches the PNG of a turn's whiteboard; null when the candidate didn't draw. */
-    static String whiteboardUrlOf(InterviewTurn t) {
+    static String whiteboardUrlOf(InterviewTurn t)
+    {
         return t == null || !t.hasWhiteboard() ? null
                 : "/api/interviews/" + t.getInterview().getId() + "/turns/" + t.getId() + "/whiteboard.png";
     }
 
-    public record StudyTopicDto(String topic, String reason) {
+    public record StudyTopicDto(String topic, String reason)
+    {
     }
 
     /** "Ask AI" coaching for a main question or follow-up: a model answer and what to read up on. */
-    public record StudyGuideResponse(String modelAnswer, List<StudyTopicDto> studyTopics) {
+    public record StudyGuideResponse(String modelAnswer, List<StudyTopicDto> studyTopics)
+    {
 
-        static StudyGuideResponse from(StudyGuideNotes notes) {
+        static StudyGuideResponse from(StudyGuideNotes notes)
+        {
             return notes == null ? null : new StudyGuideResponse(notes.getModelAnswer(), notes.getStudyTopics().stream()
                     .map(t -> new StudyTopicDto(t[0], t[1])).toList());
         }
@@ -118,10 +135,13 @@ public final class InterviewDtos {
             String answer, Integer score, String feedback, Integer responseSeconds, List<TurnResponse> followUps,
             StudyGuideResponse studyGuide, String whiteboardUrl, CodeLanguage codeLanguage, CodeResponse code,
             CodingProblem problem, List<CaseResult> codeChecks, Integer overallScore, String overallFeedback,
-            DesignProblem design) {
+            DesignProblem design)
+    {
 
-        static List<QuestionResult> from(Interview i) {
-            return i.getPlan().stream().map(q -> {
+        static List<QuestionResult> from(Interview i)
+        {
+            return i.getPlan().stream().map(q ->
+            {
                 List<InterviewTurn> turns = i.getTurns().stream()
                         .filter(t -> t.getPlannedQuestion() != null && q.getId().equals(t.getPlannedQuestion().getId()))
                         .toList();
@@ -141,25 +161,31 @@ public final class InterviewDtos {
         }
 
         /** The design problem; its interviewer brief only once the interview has ended. */
-        private static DesignProblem designFor(Interview i, InterviewQuestion q) {
+        private static DesignProblem designFor(Interview i, InterviewQuestion q)
+        {
             DesignProblem d = q.getDesign();
             return d == null || i.getStatus() != InterviewStatus.IN_PROGRESS ? d : d.forCandidate();
         }
 
-        private static QuestionStatus status(Interview i, InterviewTurn main) {
-            if (main == null || main.isDropped()) {
+        private static QuestionStatus status(Interview i, InterviewTurn main)
+        {
+            if (main == null || main.isDropped())
+            {
                 return QuestionStatus.NOT_ATTEMPTED;
             }
-            if (main.isAnswered()) {
+            if (main.isAnswered())
+            {
                 return QuestionStatus.ANSWERED;
             }
-            if (main.isSkipped()) {
+            if (main.isSkipped())
+            {
                 return QuestionStatus.SKIPPED;
             }
             return isPending(i, main) ? QuestionStatus.CURRENT : QuestionStatus.NOT_ATTEMPTED;
         }
 
-        private static boolean isPending(Interview i, InterviewTurn t) {
+        private static boolean isPending(Interview i, InterviewTurn t)
+        {
             return i.pendingTurn().map(p -> p == t).orElse(false);
         }
     }
@@ -171,10 +197,13 @@ public final class InterviewDtos {
      * something on the topic is answered or skipped.
      */
     public record TopicResult(String topic, int questions, int answered, int skipped,
-                              Integer minScore, Integer maxScore, Integer lastScore) {
+                              Integer minScore, Integer maxScore, Integer lastScore)
+    {
 
-        static List<TopicResult> from(Interview i) {
-            return i.getFocusTopics().stream().map(topic -> {
+        static List<TopicResult> from(Interview i)
+        {
+            return i.getFocusTopics().stream().map(topic ->
+            {
                 List<InterviewQuestion> questions = i.getPlan().stream()
                         .filter(q -> topic.equals(q.getTopic())).toList();
                 List<InterviewTurn> mains = i.getTurns().stream()
@@ -202,9 +231,11 @@ public final class InterviewDtos {
             Instant completedAt, Long retakeOfId, int attempt, String companyLogoUrl, int attemptedQuestions,
             int skippedQuestions, int plannedQuestions, int answeringSeconds, Long durationSeconds,
             boolean reattemptable, String roundName, List<String> focusTopics, RoundType roundType,
-            boolean introduction) {
+            boolean introduction)
+    {
 
-        static InterviewSummary from(Interview i) {
+        static InterviewSummary from(Interview i)
+        {
             return new InterviewSummary(i.getId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
                     i.getCompany().getName(), i.getMode(), i.getStatus(), i.getOverallScore(),
                     i.getInterviewers().stream().map(InterviewerRef::from).toList(), i.getStartedAt(),
@@ -217,9 +248,11 @@ public final class InterviewDtos {
 
     /** One attempt in an interview's history, for comparing scores across reattempts. */
     public record AttemptSummary(Long id, int attempt, InterviewStatus status, Integer overallScore,
-            Instant startedAt, Instant completedAt) {
+            Instant startedAt, Instant completedAt)
+    {
 
-        static AttemptSummary from(Interview i) {
+        static AttemptSummary from(Interview i)
+        {
             return new AttemptSummary(i.getId(), i.getAttempt(), i.getStatus(), i.getOverallScore(),
                     i.getStartedAt(), i.getCompletedAt());
         }
@@ -234,9 +267,11 @@ public final class InterviewDtos {
             int plannedQuestions, boolean reattemptable, List<QuestionResult> questions, String roundName,
             String roundDescription, List<String> focusTopics, List<TopicResult> topicResults,
             int answerPauseSeconds, RoundType roundType, boolean introduction, DesignReview designReview,
-            int plannedMinutes) {
+            int plannedMinutes)
+    {
 
-        static InterviewDetail from(Interview i) {
+        static InterviewDetail from(Interview i)
+        {
             return new InterviewDetail(i.getId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
                     i.getCompany().getName(), i.getMode(), i.getStatus(), i.getJobDescription(),
                     i.getInterviewers().stream().map(InterviewerRef::from).toList(),
@@ -250,7 +285,8 @@ public final class InterviewDtos {
                     i.hasIntroduction(), i.getDesignReview(), i.plannedMinutes());
         }
 
-        private static List<String> lines(String s) {
+        private static List<String> lines(String s)
+        {
             return s == null || s.isBlank() ? List.of() : Arrays.asList(s.split("\n"));
         }
     }

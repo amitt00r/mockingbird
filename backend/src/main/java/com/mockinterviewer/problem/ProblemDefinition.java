@@ -14,7 +14,8 @@ import java.time.Instant;
  * solution's language; the candidate may code in either language. Keyed by the problem's id.
  */
 @Entity
-public class ProblemDefinition {
+public class ProblemDefinition
+{
 
     @Id
     private Long problemId;
@@ -27,17 +28,20 @@ public class ProblemDefinition {
     @Column(nullable = false)
     private Instant writtenAt;
 
-    protected ProblemDefinition() {
+    protected ProblemDefinition()
+    {
     }
 
-    ProblemDefinition(Long problemId, CodingProblem definition, boolean verified) {
+    ProblemDefinition(Long problemId, CodingProblem definition, boolean verified)
+    {
         this.problemId = problemId;
         this.definition = definition;
         this.verified = verified;
         this.writtenAt = Instant.now();
     }
 
-    void markVerified(CodingProblem checked) {
+    void markVerified(CodingProblem checked)
+    {
         this.definition = checked;
         this.verified = true;
     }

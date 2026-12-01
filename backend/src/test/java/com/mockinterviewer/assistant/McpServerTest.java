@@ -29,7 +29,8 @@ import org.springframework.web.client.RestClient;
         "app.ai.max-questions=2"
 })
 @RequiredArgsConstructor
-class McpServerTest {
+class McpServerTest
+{
 
     private final InterviewRepository interviews;
     private final InterviewerRepository interviewers;
@@ -44,7 +45,8 @@ class McpServerTest {
     @MockitoBean InterviewAi ai;
 
     @BeforeEach
-    void setUp() {
+    void setUp()
+    {
         interviews.deleteAll();
         interviewers.deleteAll();
         companies.deleteAll();
@@ -52,7 +54,8 @@ class McpServerTest {
     }
 
     @Test
-    void listsToolsAndManagesCompaniesAndInterviewers() throws Exception {
+    void listsToolsAndManagesCompaniesAndInterviewers() throws Exception
+    {
         rpc("initialize", Map.of("protocolVersion", "2025-06-18", "capabilities", Map.of(),
                 "clientInfo", Map.of("name", "test", "version", "1")));
         JsonNode tools = rpc("tools/list", Map.of()).get("tools");
@@ -86,7 +89,8 @@ class McpServerTest {
     }
 
     @Test
-    void startInterviewNeedsAResumeThenReusesTheLastOne() throws Exception {
+    void startInterviewNeedsAResumeThenReusesTheLastOne() throws Exception
+    {
         when(ai.planInterview(any(), any())).thenReturn(List.of(new PlannedQuestion("Hello", "Tell me about you."),
                 new PlannedQuestion("A", "Question A?"), new PlannedQuestion("B", "Question B?")));
         call("add_company", Map.of("name", "Acme"));
@@ -138,7 +142,8 @@ class McpServerTest {
     }
 
     @Test
-    void startsASystemDesignRoundOnANamedProblem() throws Exception {
+    void startsASystemDesignRoundOnANamedProblem() throws Exception
+    {
         call("add_company", Map.of("name", "Globex"));
         call("add_interviewer", Map.of("company", "Globex", "name", "Priya", "voice", "en-IN-Priya:MAI-Voice-2.1"));
 
@@ -163,7 +168,8 @@ class McpServerTest {
     }
 
     @Test
-    void rejectsForeignHosts() {
+    void rejectsForeignHosts()
+    {
         HttpClientErrorException e = org.junit.jupiter.api.Assertions.assertThrows(HttpClientErrorException.class,
                 () -> http.post().uri("/mcp").header("Host", "evil.example").header("Origin", "http://evil.example")
                         .contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
@@ -171,15 +177,18 @@ class McpServerTest {
         assertThat(e.getStatusCode().value()).isIn(403, 421);
     }
 
-    private JsonNode call(String tool, Map<String, Object> args) throws Exception {
+    private JsonNode call(String tool, Map<String, Object> args) throws Exception
+    {
         return rpc("tools/call", Map.of("name", tool, "arguments", args));
     }
 
-    private static String text(JsonNode callResult) {
+    private static String text(JsonNode callResult)
+    {
         return callResult.get("content").get(0).get("text").asText();
     }
 
-    private JsonNode rpc(String method, Map<String, Object> params) throws Exception {
+    private JsonNode rpc(String method, Map<String, Object> params) throws Exception
+    {
         String body = http.post().uri("/mcp")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON, MediaType.TEXT_EVENT_STREAM)

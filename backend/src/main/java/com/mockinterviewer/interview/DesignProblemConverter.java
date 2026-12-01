@@ -5,9 +5,11 @@ import jakarta.persistence.Converter;
 
 /** Stores a system design question's problem and brief as JSON. */
 @Converter
-public class DesignProblemConverter extends JsonColumn<DesignProblem> {
+public class DesignProblemConverter extends JsonColumn<DesignProblem>
+{
 
-    public DesignProblemConverter() {
+    public DesignProblemConverter()
+    {
         super(DesignProblem.class);
     }
 }

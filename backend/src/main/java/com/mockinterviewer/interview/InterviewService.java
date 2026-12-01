@@ -50,7 +50,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @Slf4j
 @RequiredArgsConstructor
-public class InterviewService {
+public class InterviewService
+{
 
     public static final long MAX_RESUME_BYTES = 10L * 1024 * 1024;
     public static final int MIN_RESUME_TEXT_CHARS = 50;
@@ -86,11 +87,13 @@ public class InterviewService {
     private final TurnFlow turns;
     private final InterviewCompletion completion;
 
-    public record ResumeUpload(String fileName, String contentType, byte[] data) {
+    public record ResumeUpload(String fileName, String contentType, byte[] data)
+    {
     }
 
     /** The round being practised; every part is optional. {@code topics} restricts the main questions. */
-    public record RoundRequest(String name, String description, List<String> topics) {
+    public record RoundRequest(String name, String description, List<String> topics)
+    {
 
         public static final RoundRequest NONE = new RoundRequest(null, null, List.of());
     }
@@ -101,15 +104,18 @@ public class InterviewService {
      * questions unless one is asked for). {@code problems} names catalog problems the candidate chose for a coding or
      * system design round ("URL shortener", "two-sum"); without any, the app picks them (on the focus topics, if any).
      */
-    public record FormatRequest(RoundType type, Integer questions, Boolean introduction, List<String> problems) {
+    public record FormatRequest(RoundType type, Integer questions, Boolean introduction, List<String> problems)
+    {
 
         public static final FormatRequest DEFAULT = new FormatRequest(null, null, null);
 
-        public FormatRequest(RoundType type, Integer questions, Boolean introduction) {
+        public FormatRequest(RoundType type, Integer questions, Boolean introduction)
+        {
             this(type, questions, introduction, List.of());
         }
 
-        public FormatRequest {
+        public FormatRequest
+        {
             problems = problems == null ? List.of()
                     : problems.stream().filter(p -> p != null && !p.isBlank()).map(String::strip).toList();
         }
@@ -122,9 +128,11 @@ public class InterviewService {
      */
     public record StartCommand(String candidateName, String targetRole, String jobDescription, Long companyId,
             InterviewMode mode, RoundRequest round, FormatRequest format, ResumeUpload resume,
-            Integer answerPauseSeconds) {
+            Integer answerPauseSeconds)
+    {
 
-        public StartCommand {
+        public StartCommand
+        {
             round = round == null ? RoundRequest.NONE : round;
             format = format == null ? FormatRequest.DEFAULT : format;
         }
@@ -137,7 +145,8 @@ public class InterviewService {
      * has focus topics, on one of them ({@link #slotTopics}). The plan is stored before the first question is
      * asked.
      */
-    public Interview start(StartCommand command) {
+    public Interview start(StartCommand command)
+    {
         String candidateName = command.candidateName();
         String targetRole = command.targetRole();
         String jobDescription = command.jobDescription();
@@ -152,62 +161,83 @@ public class InterviewService {
         boolean introduction = Boolean.TRUE.equals(format.introduction());
         int questionCount = questionCount(roundType, format.questions(), errors);
         List<String> requestedProblems = requestedProblems(roundType, format, round, errors);
-        if (format.questions() == null && !requestedProblems.isEmpty()) {
+        if (format.questions() == null && !requestedProblems.isEmpty())
+        {
             // Chosen problems without a count: one main question each.
             questionCount = requestedProblems.size();
         }
         if (answerPauseSeconds != null && (answerPauseSeconds < Interview.MIN_ANSWER_PAUSE_SECONDS
-                || answerPauseSeconds > Interview.MAX_ANSWER_PAUSE_SECONDS)) {
+                || answerPauseSeconds > Interview.MAX_ANSWER_PAUSE_SECONDS))
+        {
             errors.put("answerPauseSeconds", "Choose a pause between " + Interview.MIN_ANSWER_PAUSE_SECONDS + " and "
                     + Interview.MAX_ANSWER_PAUSE_SECONDS + " seconds.");
         }
         String name = Values.blankToNull(candidateName);
-        if (name == null) {
+        if (name == null)
+        {
             errors.put("candidateName", "Enter your name.");
-        } else if (name.length() > MAX_NAME_CHARS) {
+        }
+        else if (name.length() > MAX_NAME_CHARS)
+        {
             errors.put("candidateName", "Name must be " + MAX_NAME_CHARS + " characters or fewer.");
         }
         String role = Values.blankToNull(targetRole);
-        if (role != null && role.length() > MAX_ROLE_CHARS) {
+        if (role != null && role.length() > MAX_ROLE_CHARS)
+        {
             errors.put("targetRole", "Target role must be " + MAX_ROLE_CHARS + " characters or fewer.");
         }
         String jd = Values.blankToNull(jobDescription);
-        if (jd != null && jd.length() > MAX_JOB_DESCRIPTION_CHARS) {
+        if (jd != null && jd.length() > MAX_JOB_DESCRIPTION_CHARS)
+        {
             errors.put("jobDescription", "Job description must be " + MAX_JOB_DESCRIPTION_CHARS
                     + " characters or fewer.");
-        } else if (jd != null && jd.length() < MIN_JOB_DESCRIPTION_CHARS) {
+        }
+        else if (jd != null && jd.length() < MIN_JOB_DESCRIPTION_CHARS)
+        {
             errors.put("jobDescription", "That's too short to be a job description (at least "
                     + MIN_JOB_DESCRIPTION_CHARS + " characters). Paste the full posting or leave it empty.");
         }
         String roundName = Values.blankToNull(round.name());
-        if (roundName != null && roundName.length() > MAX_ROUND_NAME_CHARS) {
+        if (roundName != null && roundName.length() > MAX_ROUND_NAME_CHARS)
+        {
             errors.put("roundName", "Round name must be " + MAX_ROUND_NAME_CHARS + " characters or fewer.");
         }
         String roundDescription = Values.blankToNull(round.description());
-        if (roundDescription != null && roundDescription.length() > MAX_ROUND_DESCRIPTION_CHARS) {
+        if (roundDescription != null && roundDescription.length() > MAX_ROUND_DESCRIPTION_CHARS)
+        {
             errors.put("roundDescription", "Round description must be " + MAX_ROUND_DESCRIPTION_CHARS
                     + " characters or fewer.");
         }
         List<String> topics = focusTopics(round.topics(), questionCount, errors);
-        if (mode == null) {
+        if (mode == null)
+        {
             errors.put("mode", "Choose one-on-one or panel.");
         }
         Company company = companies.findById(companyId).orElse(null);
-        if (companyId == null) {
+        if (companyId == null)
+        {
             errors.put("companyId", "Choose a company.");
-        } else if (company == null) {
+        }
+        else if (company == null)
+        {
             errors.put("companyId", "That company no longer exists. Choose another.");
-        } else {
+        }
+        else
+        {
             long available = interviewers.countForCompany(companyId);
-            if (available == 0) {
+            if (available == 0)
+            {
                 errors.put("companyId", company.getName() + " has no interviewers yet. Add one on its company page.");
-            } else if (mode == InterviewMode.PANEL && available < 2) {
+            }
+            else if (mode == InterviewMode.PANEL && available < 2)
+            {
                 errors.put("companyId", company.getName() + " has only one interviewer, but a panel needs at "
                         + "least 2. Add another, or choose one-on-one.");
             }
         }
         String contentType = checkResume(resume, errors);
-        if (!errors.isEmpty()) {
+        if (!errors.isEmpty())
+        {
             throw new ValidationException(errors);
         }
 
@@ -227,14 +257,16 @@ public class InterviewService {
         PanelAssignment choice = roster.size() > 1 && roundType.format().planning() == RoundType.Planning.AI
                 ? ai.assignPanel(interview, roster, assigner.panelSize(mode, roster.size()), slotTopics)
                 : null;
-        if (choice != null) {
+        if (choice != null)
+        {
             log.debug("Panel choice for {} at {}: {}", name, company.getName(), choice.reasoning());
         }
         InterviewerAssigner.Assignment assignment = assigner.resolve(choice, roster, mode, slotCount, introduction);
         List<Interviewer> panel = assignment.panel();
         interview.assignPanel(panel);
         List<PlanSlot> slots = new ArrayList<>();
-        for (int i = 0; i < slotCount; i++) {
+        for (int i = 0; i < slotCount; i++)
+        {
             boolean introSlot = introduction && i == 0;
             slots.add(new PlanSlot(assignment.askers().get(i),
                     introSlot || slotTopics.isEmpty() ? null : slotTopics.get(i - intro)));
@@ -257,30 +289,38 @@ public class InterviewService {
      * {@code errors}.
      */
     private List<String> requestedProblems(RoundType type, FormatRequest format, RoundRequest round,
-            Map<String, String> errors) {
-        if (format.problems().isEmpty()) {
+            Map<String, String> errors)
+    {
+        if (format.problems().isEmpty())
+        {
             return List.of();
         }
         int max = format.questions() == null ? type.format().maxQuestions()
                 : Math.min(format.questions(), type.format().maxQuestions());
-        if (type.format().planning() != RoundType.Planning.CATALOG) {
+        if (type.format().planning() != RoundType.Planning.CATALOG)
+        {
             errors.put("problems", "Only coding and system design rounds take problems from the catalog.");
             return List.of();
         }
-        if (format.problems().size() > max) {
+        if (format.problems().size() > max)
+        {
             errors.put("problems", max == 1 ? "A " + type.format().label() + " interview has one problem. Choose one."
                     : "Choose at most " + max + " problems for this round.");
             return List.of();
         }
-        if (round != null && round.topics() != null && round.topics().stream().anyMatch(t -> t != null && !t.isBlank())) {
+        if (round != null && round.topics() != null && round.topics().stream().anyMatch(t -> t != null && !t.isBlank()))
+        {
             errors.put("problems", "Choose problems or topics to pick them on, not both.");
             return List.of();
         }
-        return switch (type) {
+        return switch (type)
+        {
             case STANDARD -> List.of();
-            case SYSTEM_DESIGN -> {
+            case SYSTEM_DESIGN ->
+            {
                 DesignService.Resolution found = designs.resolve(format.problems());
-                if (!found.unknown().isEmpty()) {
+                if (!found.unknown().isEmpty())
+                {
                     DesignService.Unknown u = found.unknown().getFirst();
                     errors.put("problems", "There's no system design problem called \"" + u.name()
                             + "\" in the catalog." + (u.suggestions().isEmpty() ? ""
@@ -289,9 +329,11 @@ public class InterviewService {
                 }
                 yield found.found().stream().map(DesignProblem::slug).toList();
             }
-            case CODING -> {
+            case CODING ->
+            {
                 ProblemService.Resolution found = problems.resolve(format.problems());
-                if (!found.unknown().isEmpty()) {
+                if (!found.unknown().isEmpty())
+                {
                     errors.put("problems", "There's no coding problem called \"" + found.unknown().getFirst()
                             + "\" in the catalog.");
                     yield List.of();
@@ -302,8 +344,10 @@ public class InterviewService {
     }
 
     /** Who writes a round type's plan; a new type does not compile until it is given one here. */
-    private RoundPlanner plannerFor(RoundType type) {
-        return switch (type) {
+    private RoundPlanner plannerFor(RoundType type)
+    {
+        return switch (type)
+        {
             case STANDARD -> standardPlanner;
             case CODING -> codingPlanner;
             case SYSTEM_DESIGN -> designPlanner;
@@ -311,23 +355,27 @@ public class InterviewService {
     }
 
     /** Name and resume from the most recent interview: the defaults the assistant uses to start a new one. */
-    public record LatestProfile(String candidateName, String targetRole, ResumeUpload resume) {
+    public record LatestProfile(String candidateName, String targetRole, ResumeUpload resume)
+    {
     }
 
     @Transactional(readOnly = true)
-    public Optional<LatestProfile> latestProfile() {
+    public Optional<LatestProfile> latestProfile()
+    {
         return interviews.findFirstByOrderByStartedAtDesc().map(i -> new LatestProfile(i.getCandidateName(),
                 i.getTargetRole(), new ResumeUpload(i.getResumeFileName(), i.getResumeContentType(), i.getResumeData())));
     }
 
     /** A resume as used by one interview, for the assistant's resume tools. */
     public record UsedResume(Long interviewId, String candidateName, String targetRole, String company,
-            java.time.Instant startedAt, ResumeUpload resume) {
+            java.time.Instant startedAt, ResumeUpload resume)
+    {
     }
 
     /** The resume an interview used: {@code interviewId}'s, or the most recent interview's when null. */
     @Transactional(readOnly = true)
-    public Optional<UsedResume> resumeOf(Long interviewId) {
+    public Optional<UsedResume> resumeOf(Long interviewId)
+    {
         Optional<Interview> found = interviewId == null ? interviews.findFirstByOrderByStartedAtDesc()
                 : interviews.findById(interviewId);
         return found.map(InterviewService::usedResume);
@@ -335,25 +383,30 @@ public class InterviewService {
 
     /** Every interview's resume, newest interview first (callers group identical files). */
     @Transactional(readOnly = true)
-    public List<UsedResume> usedResumes() {
+    public List<UsedResume> usedResumes()
+    {
         return interviews.findAllByOrderByStartedAtDesc().stream().map(InterviewService::usedResume).toList();
     }
 
-    private static UsedResume usedResume(Interview i) {
+    private static UsedResume usedResume(Interview i)
+    {
         return new UsedResume(i.getId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getName(),
                 i.getStartedAt(), new ResumeUpload(i.getResumeFileName(), i.getResumeContentType(), i.getResumeData()));
     }
 
     @Transactional(readOnly = true)
-    public Interview get(Long id) {
+    public Interview get(Long id)
+    {
         return initialised(find(id));
     }
 
     @Transactional(readOnly = true)
-    public List<Interview> list(List<InterviewStatus> statuses) {
+    public List<Interview> list(List<InterviewStatus> statuses)
+    {
         List<Interview> found = interviews.findByStatusIn(statuses);
         // The summaries count turns and the plan; load them while the session is open.
-        found.forEach(i -> {
+        found.forEach(i ->
+        {
             Hibernate.initialize(i.getTurns());
             Hibernate.initialize(i.getPlan());
             Hibernate.initialize(i.getFocusTopics());
@@ -366,11 +419,13 @@ public class InterviewService {
      * question always comes from the plan.
      */
     /** The whiteboard as drawn when the answer was submitted: PNG bytes, Excalidraw scene JSON and a text outline. */
-    public record WhiteboardUpload(byte[] png, String scene, String outline) {
+    public record WhiteboardUpload(byte[] png, String scene, String outline)
+    {
     }
 
     /** The code editor's contents when the answer was submitted. */
-    public record CodeUpload(CodeLanguage language, String source) {
+    public record CodeUpload(CodeLanguage language, String source)
+    {
     }
 
     /**
@@ -379,10 +434,12 @@ public class InterviewService {
      * {@code code} the spoken or typed {@code text} may be empty.
      */
     public record AnswerCommand(Long turnId, String text, Integer responseSeconds, WhiteboardUpload whiteboard,
-            CodeUpload code) {
+            CodeUpload code)
+    {
 
         /** A spoken or typed answer to whatever is waiting. */
-        public static AnswerCommand of(String text, Integer responseSeconds) {
+        public static AnswerCommand of(String text, Integer responseSeconds)
+        {
             return new AnswerCommand(null, text, responseSeconds, null, null);
         }
     }
@@ -393,14 +450,16 @@ public class InterviewService {
      * being applied to what this one leaves. A request naming a turn that is already answered with the same text is
      * a repeat (a retried POST whose response was lost) and returns the interview as it stands.
      */
-    public Interview answer(Long id, AnswerCommand command) {
+    public Interview answer(Long id, AnswerCommand command)
+    {
         Interview interview = lock(id);
         TurnWhiteboard board = whiteboard(command.whiteboard());
         TurnCode submitted = code(command.code());
         String text = answerText(command.text(), board, submitted);
         Optional<Interview> repeat = repeated(interview, command.turnId(),
                 t -> t.isAnswered() && text.equals(t.getAnswer()));
-        if (repeat.isPresent()) {
+        if (repeat.isPresent())
+        {
             return repeat.get();
         }
         requireInProgress(interview);
@@ -418,21 +477,25 @@ public class InterviewService {
      * room's Run button. Nothing is stored and the interviewer doesn't see it.
      */
     @Transactional(readOnly = true)
-    public RunResult runTests(Long id, Long questionId, CodeUpload upload) {
+    public RunResult runTests(Long id, Long questionId, CodeUpload upload)
+    {
         Interview interview = find(id);
         InterviewQuestion question = interview.getPlan().stream().filter(q -> questionId.equals(q.getId())).findFirst()
                 .orElseThrow(() -> new NotFoundException("Question", questionId));
         TurnCode code = code(upload);
-        if (code == null) {
+        if (code == null)
+        {
             throw new BadRequestException("Write some code to run.");
         }
         return codeRunner.run(question.getProblem(), code.getLanguage(), code.getSource(), false);
     }
 
     /** Starts a new attempt with the original's plan: the same main questions, in the same order. */
-    public Interview reattempt(Long id) {
+    public Interview reattempt(Long id)
+    {
         Interview original = originalOf(find(id));
-        if (!original.canBeReattempted()) {
+        if (!original.canBeReattempted())
+        {
             throw new BadRequestException(original.getStatus() == InterviewStatus.IN_PROGRESS
                     ? "Finish or end this interview before reattempting it."
                     : "This interview has no questions to replay.");
@@ -452,9 +515,11 @@ public class InterviewService {
      * from the class and methods. One AI call; nothing changes when every problem already has one.
      */
     @Transactional
-    public Interview addCodingProblems(Long id) {
+    public Interview addCodingProblems(Long id)
+    {
         Interview original = originalOf(find(id));
-        if (!original.isCodingRound()) {
+        if (!original.isCodingRound())
+        {
             throw new BadRequestException("Only coding rounds have coding problems.");
         }
         writeMissingProblems(original);
@@ -465,8 +530,10 @@ public class InterviewService {
      * See {@link #addCodingProblems}; attempts copy the plan's text, so their questions are matched by it. Problems
      * written before problems had tests get tests (one more AI call), checked against a reference solution.
      */
-    private void writeMissingProblems(Interview original) {
-        if (!original.isCodingRound()) {
+    private void writeMissingProblems(Interview original)
+    {
+        if (!original.isCodingRound())
+        {
             return;
         }
         List<Interview> family = new ArrayList<>();
@@ -474,9 +541,11 @@ public class InterviewService {
         family.addAll(interviews.findByRetakeOfOrderByAttempt(original));
         List<InterviewQuestion> missing = original.getPlan().stream()
                 .filter(q -> q.getCodeLanguage() != null && q.getProblem() == null).toList();
-        if (!missing.isEmpty()) {
+        if (!missing.isEmpty())
+        {
             List<CodingProblem> problems = ai.describeProblems(original, missing);
-            for (int i = 0; i < missing.size(); i++) {
+            for (int i = 0; i < missing.size(); i++)
+            {
                 attachEverywhere(family, missing.get(i).getText(), codeRunner.verify(problems.get(i)));
             }
             log.info("Interview {}: wrote {} coding problems for its plan ({} attempts)", original.getId(),
@@ -484,9 +553,11 @@ public class InterviewService {
         }
         List<InterviewQuestion> untested = original.getPlan().stream()
                 .filter(q -> q.getProblem() != null && !q.getProblem().hasTests()).toList();
-        if (!untested.isEmpty()) {
+        if (!untested.isEmpty())
+        {
             List<ProblemTests> tests = ai.writeTests(original, untested);
-            for (int i = 0; i < untested.size(); i++) {
+            for (int i = 0; i < untested.size(); i++)
+            {
                 ProblemTests t = tests.get(i);
                 CodingProblem problem = untested.get(i).getProblem();
                 attachEverywhere(family, untested.get(i).getText(),
@@ -497,7 +568,8 @@ public class InterviewService {
         }
     }
 
-    private static void attachEverywhere(List<Interview> family, String text, CodingProblem problem) {
+    private static void attachEverywhere(List<Interview> family, String text, CodingProblem problem)
+    {
         family.forEach(interview -> interview.getPlan().stream()
                 .filter(q -> text.equals(q.getText()) || (q.getProblem() != null && problem.title() != null
                         && problem.title().equals(q.getProblem().title())))
@@ -506,7 +578,8 @@ public class InterviewService {
 
     /** The original interview and all its reattempts, in attempt order. */
     @Transactional(readOnly = true)
-    public List<Interview> attempts(Long id) {
+    public List<Interview> attempts(Long id)
+    {
         Interview original = originalOf(find(id));
         List<Interview> all = new ArrayList<>();
         all.add(original);
@@ -519,10 +592,12 @@ public class InterviewService {
      * asked. No AI call is needed. {@code turnId}, when given, is the turn being skipped, as for
      * {@link #answer(Long, AnswerCommand)}.
      */
-    public Interview skip(Long id, Long turnId, Integer responseSeconds) {
+    public Interview skip(Long id, Long turnId, Integer responseSeconds)
+    {
         Interview interview = lock(id);
         Optional<Interview> repeat = repeated(interview, turnId, InterviewTurn::isSkipped);
-        if (repeat.isPresent()) {
+        if (repeat.isPresent())
+        {
             return repeat.get();
         }
         requireInProgress(interview);
@@ -540,12 +615,14 @@ public class InterviewService {
      * an interview to the controller must go through this: paths that never call the AI (abandoning, skipping in a
      * reattempt) otherwise leave the company and panel as proxies and the response fails after the commit.
      */
-    private static Interview initialised(Interview interview) {
+    private static Interview initialised(Interview interview)
+    {
         interview.getCompany().getName();
         interview.getInterviewers().size();
         interview.getFocusTopics().size();
         interview.getPlan().forEach(q -> q.getAskedBy().getName());
-        interview.getTurns().forEach(t -> {
+        interview.getTurns().forEach(t ->
+        {
             t.getAskedBy().getName();
             Hibernate.initialize(t.getPlannedQuestion());
         });
@@ -553,7 +630,8 @@ public class InterviewService {
     }
 
     /** The original interview, loaded (not a lazy proxy) so callers can use it after the transaction. */
-    private static Interview originalOf(Interview interview) {
+    private static Interview originalOf(Interview interview)
+    {
         return interview.isReattempt() ? (Interview) Hibernate.unproxy(interview.getRetakeOf()) : interview;
     }
 
@@ -561,13 +639,15 @@ public class InterviewService {
      * "Ask AI" for a main question of an ended interview: a model answer and reading list, generated on first request
      * and stored on the planned question (each attempt has its own plan rows, so each attempt gets its own).
      */
-    public StudyGuideNotes studyGuide(Long id, Long questionId) {
+    public StudyGuideNotes studyGuide(Long id, Long questionId)
+    {
         Interview interview = requireEnded(id);
         InterviewQuestion question = interview.getPlan().stream()
                 .filter(q -> q.getId().equals(questionId))
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("Question", questionId));
-        if (question.getStudyGuide() != null) {
+        if (question.getStudyGuide() != null)
+        {
             return question.getStudyGuide();
         }
         InterviewTurn main = interview.getTurns().stream()
@@ -586,16 +666,19 @@ public class InterviewService {
     }
 
     /** "Ask AI" for an answered or skipped follow-up of an ended interview; stored on the follow-up turn. */
-    public StudyGuideNotes followUpStudyGuide(Long id, Long turnId) {
+    public StudyGuideNotes followUpStudyGuide(Long id, Long turnId)
+    {
         Interview interview = requireEnded(id);
         InterviewTurn followUp = interview.getTurns().stream()
                 .filter(t -> t.getId().equals(turnId) && t.isFollowUp() && t.getPlannedQuestion() != null)
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("Follow-up", turnId));
-        if (followUp.getStudyGuide() != null) {
+        if (followUp.getStudyGuide() != null)
+        {
             return followUp.getStudyGuide();
         }
-        if (!followUp.isResolved()) {
+        if (!followUp.isResolved())
+        {
             throw new BadRequestException("This follow-up was never answered or skipped.");
         }
         InterviewQuestion question = followUp.getPlannedQuestion();
@@ -613,7 +696,8 @@ public class InterviewService {
         return notes;
     }
 
-    private static StudyGuideNotes notes(StudyGuide guide) {
+    private static StudyGuideNotes notes(StudyGuide guide)
+    {
         List<StudyTopic> topics = guide.studyTopics() == null ? List.of() : guide.studyTopics();
         return new StudyGuideNotes(guide.modelAnswer(), topics.stream()
                 .filter(t -> t.topic() != null && !t.topic().isBlank())
@@ -622,7 +706,8 @@ public class InterviewService {
     }
 
     /** Candidate ends the interview early. The unanswered question, if any, is dropped. */
-    public Interview end(Long id) {
+    public Interview end(Long id)
+    {
         Interview interview = lock(id);
         requireInProgress(interview);
         interview.dropPendingTurn();
@@ -634,7 +719,8 @@ public class InterviewService {
      * Deletes the whole interview: the original and every reattempt, whichever attempt's id is given. Single
      * attempts can't be deleted on their own.
      */
-    public void delete(Long id) {
+    public void delete(Long id)
+    {
         Interview original = originalOf(find(id));
         List<Interview> retakes = interviews.findByRetakeOfOrderByAttempt(original);
         List<Long> ids = new ArrayList<>(retakes.stream().map(Interview::getId).toList());
@@ -649,28 +735,35 @@ public class InterviewService {
      * Normalises the requested focus topics into {@code errors}: catalog names where they match, blanks and
      * duplicates dropped, order kept (it is the priority order).
      */
-    private List<String> focusTopics(List<String> requested, int questionCount, Map<String, String> errors) {
-        if (requested == null) {
+    private List<String> focusTopics(List<String> requested, int questionCount, Map<String, String> errors)
+    {
+        if (requested == null)
+        {
             return List.of();
         }
         List<String> topics = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        for (String raw : requested) {
+        for (String raw : requested)
+        {
             String t = Values.blankToNull(raw);
-            if (t == null) {
+            if (t == null)
+            {
                 continue;
             }
-            if (t.length() > TopicCatalog.MAX_TOPIC_CHARS) {
+            if (t.length() > TopicCatalog.MAX_TOPIC_CHARS)
+            {
                 errors.put("topics", "Each topic must be " + TopicCatalog.MAX_TOPIC_CHARS + " characters or fewer.");
                 return List.of();
             }
             String canonical = TopicCatalog.canonical(t);
-            if (seen.add(TopicCatalog.key(canonical))) {
+            if (seen.add(TopicCatalog.key(canonical)))
+            {
                 topics.add(canonical);
             }
         }
         int max = TopicCatalog.maxTopics(questionCount);
-        if (topics.size() > max) {
+        if (topics.size() > max)
+        {
             errors.put("topics", "Choose at most " + max + " topics: each one needs at least one of the "
                     + questionCount + " main questions.");
         }
@@ -681,13 +774,16 @@ public class InterviewService {
      * The number of main questions (introduction excluded): {@code requested}, or the round type's default.
      * Out of range is reported in {@code errors} and the default returned, so the other checks can still run.
      */
-    int questionCount(RoundType type, Integer requested, Map<String, String> errors) {
+    int questionCount(RoundType type, Integer requested, Map<String, String> errors)
+    {
         RoundType.RoundFormat format = type.format();
         int fallback = format.defaultQuestions(props.maxQuestions());
-        if (requested == null) {
+        if (requested == null)
+        {
             return fallback;
         }
-        if (requested < format.minQuestions() || requested > format.maxQuestions()) {
+        if (requested < format.minQuestions() || requested > format.maxQuestions())
+        {
             errors.put("questionCount", "A " + format.label() + " round has " + format.minQuestions() + " to "
                     + format.maxQuestions() + " " + format.units() + ".");
             return fallback;
@@ -700,42 +796,52 @@ public class InterviewService {
      * given, with earlier topics taking the extra questions when they don't divide evenly (5 questions over
      * 3 topics is A, A, B, B, C). Empty when there are no focus topics.
      */
-    static List<String> slotTopics(List<String> topics, int mainQuestions) {
+    static List<String> slotTopics(List<String> topics, int mainQuestions)
+    {
         List<String> slots = new ArrayList<>();
-        if (topics.isEmpty()) {
+        if (topics.isEmpty())
+        {
             return slots;
         }
         int n = Math.min(topics.size(), mainQuestions);
-        for (int t = 0; t < n; t++) {
+        for (int t = 0; t < n; t++)
+        {
             int count = mainQuestions / n + (t < mainQuestions % n ? 1 : 0);
-            for (int c = 0; c < count; c++) {
+            for (int c = 0; c < count; c++)
+            {
                 slots.add(topics.get(t));
             }
         }
         return slots;
     }
 
-    private Interview find(Long id) {
+    private Interview find(Long id)
+    {
         return interviews.findById(id).orElseThrow(() -> new NotFoundException("Interview", id));
     }
 
     /** Coaching is only for ended interviews, so it can't be used to look answers up mid-interview. */
-    private Interview requireEnded(Long id) {
+    private Interview requireEnded(Long id)
+    {
         Interview interview = find(id);
-        if (interview.getStatus() == InterviewStatus.IN_PROGRESS) {
+        if (interview.getStatus() == InterviewStatus.IN_PROGRESS)
+        {
             throw new BadRequestException("Ask AI is available once the interview has ended.");
         }
         return interview;
     }
 
-    private static void requireInProgress(Interview interview) {
-        if (interview.getStatus() != InterviewStatus.IN_PROGRESS) {
+    private static void requireInProgress(Interview interview)
+    {
+        if (interview.getStatus() != InterviewStatus.IN_PROGRESS)
+        {
             throw new BadRequestException("This interview has already ended.");
         }
     }
 
     /** The interview, row-locked until this transaction ends: for the requests that move it forward. */
-    private Interview lock(Long id) {
+    private Interview lock(Long id)
+    {
         return interviews.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Interview", id));
     }
 
@@ -743,12 +849,15 @@ public class InterviewService {
      * The stored text of an answer: what was said or typed, or a note that the drawing and/or code is the answer.
      * The same inputs always give the same text, which is how a repeated request is recognised.
      */
-    private static String answerText(String said, TurnWhiteboard board, TurnCode code) {
+    private static String answerText(String said, TurnWhiteboard board, TurnCode code)
+    {
         String text = said == null ? "" : said.strip();
-        if (!text.isEmpty()) {
+        if (!text.isEmpty())
+        {
             return text;
         }
-        if (board == null && code == null) {
+        if (board == null && code == null)
+        {
             throw new BadRequestException("Type or say an answer, draw it on the whiteboard or write it in the code editor.");
         }
         return code == null ? WHITEBOARD_ONLY_ANSWER : board == null ? CODE_ONLY_ANSWER : BOARD_AND_CODE_ANSWER;
@@ -761,16 +870,20 @@ public class InterviewService {
      * was resolved differently, or isn't this interview's): a conflict, nothing changes.
      */
     private static Optional<Interview> repeated(Interview interview, Long turnId,
-            java.util.function.Predicate<InterviewTurn> sameOutcome) {
-        if (turnId == null) {
+            java.util.function.Predicate<InterviewTurn> sameOutcome)
+    {
+        if (turnId == null)
+        {
             return Optional.empty();
         }
         InterviewTurn turn = interview.getTurns().stream().filter(t -> turnId.equals(t.getId())).findFirst()
                 .orElseThrow(() -> new ConflictException("That question isn't part of this interview."));
-        if (interview.pendingTurn().filter(t -> t == turn).isPresent()) {
+        if (interview.pendingTurn().filter(t -> t == turn).isPresent())
+        {
             return Optional.empty();
         }
-        if (turn.isResolved() && sameOutcome.test(turn)) {
+        if (turn.isResolved() && sameOutcome.test(turn))
+        {
             log.info("Interview {} question {}: repeated request, already applied", interview.getId(),
                     turn.getSequence());
             return Optional.of(initialised(interview));
@@ -779,33 +892,43 @@ public class InterviewService {
     }
 
     /** Validates the resume into {@code errors}; returns the normalised content type (null if invalid). */
-    private static String checkResume(ResumeUpload resume, Map<String, String> errors) {
-        if (resume == null || resume.data() == null || resume.data().length == 0) {
+    private static String checkResume(ResumeUpload resume, Map<String, String> errors)
+    {
+        if (resume == null || resume.data() == null || resume.data().length == 0)
+        {
             errors.put("resume", "Upload your resume.");
             return null;
         }
-        if (resume.data().length > MAX_RESUME_BYTES) {
+        if (resume.data().length > MAX_RESUME_BYTES)
+        {
             errors.put("resume", "Resume must be 10 MB or smaller.");
             return null;
         }
         String name = resume.fileName() == null ? "" : resume.fileName().toLowerCase();
         String type = resume.contentType() == null ? "" : resume.contentType().toLowerCase();
-        if (type.equals("application/pdf") || name.endsWith(".pdf")) {
-            if (!startsWith(resume.data(), "%PDF-")) {
+        if (type.equals("application/pdf") || name.endsWith(".pdf"))
+        {
+            if (!startsWith(resume.data(), "%PDF-"))
+            {
                 errors.put("resume", "That file isn't a valid PDF. Export your resume to PDF again, or upload text.");
                 return null;
             }
             return "application/pdf";
         }
-        if (type.startsWith("text/") || name.endsWith(".txt") || name.endsWith(".md")) {
+        if (type.startsWith("text/") || name.endsWith(".txt") || name.endsWith(".md"))
+        {
             String text;
-            try {
+            try
+            {
                 text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(resume.data())).toString();
-            } catch (CharacterCodingException e) {
+            }
+            catch (CharacterCodingException e)
+            {
                 errors.put("resume", "That text file isn't readable (it must be UTF-8 text).");
                 return null;
             }
-            if (text.replaceAll("\\s", "").length() < MIN_RESUME_TEXT_CHARS) {
+            if (text.replaceAll("\\s", "").length() < MIN_RESUME_TEXT_CHARS)
+            {
                 errors.put("resume", "That resume looks empty. Upload the full resume.");
                 return null;
             }
@@ -815,49 +938,63 @@ public class InterviewService {
         return null;
     }
 
-    private static boolean startsWith(byte[] data, String prefix) {
+    private static boolean startsWith(byte[] data, String prefix)
+    {
         byte[] p = prefix.getBytes(StandardCharsets.ISO_8859_1);
-        if (data.length < p.length) {
+        if (data.length < p.length)
+        {
             return false;
         }
-        for (int i = 0; i < p.length; i++) {
-            if (data[i] != p[i]) {
+        for (int i = 0; i < p.length; i++)
+        {
+            if (data[i] != p[i])
+            {
                 return false;
             }
         }
         return true;
     }
 
-    private static TurnCode code(CodeUpload upload) {
-        if (upload == null || upload.source() == null || upload.source().isBlank()) {
+    private static TurnCode code(CodeUpload upload)
+    {
+        if (upload == null || upload.source() == null || upload.source().isBlank())
+        {
             return null;
         }
-        if (upload.language() == null) {
+        if (upload.language() == null)
+        {
             throw new BadRequestException("Choose the code's language.");
         }
-        if (upload.source().length() > TurnCode.MAX_SOURCE_CHARS) {
+        if (upload.source().length() > TurnCode.MAX_SOURCE_CHARS)
+        {
             throw new BadRequestException("The code is too long (at most " + TurnCode.MAX_SOURCE_CHARS
                     + " characters).");
         }
         return new TurnCode(upload.language(), upload.source());
     }
 
-    private static TurnWhiteboard whiteboard(WhiteboardUpload upload) {
-        if (upload == null || upload.png() == null || upload.png().length == 0) {
+    private static TurnWhiteboard whiteboard(WhiteboardUpload upload)
+    {
+        if (upload == null || upload.png() == null || upload.png().length == 0)
+        {
             return null;
         }
-        if (upload.png().length > TurnWhiteboard.MAX_PNG_BYTES) {
+        if (upload.png().length > TurnWhiteboard.MAX_PNG_BYTES)
+        {
             throw new BadRequestException("The whiteboard image is too large. Simplify the drawing and try again.");
         }
-        if (!startsWith(upload.png(), "\u0089PNG\r\n\u001a\n")) {
+        if (!startsWith(upload.png(), "\u0089PNG\r\n\u001a\n"))
+        {
             throw new BadRequestException("The whiteboard image isn't a PNG.");
         }
         String scene = Values.blankToNull(upload.scene());
-        if (scene != null && scene.length() > TurnWhiteboard.MAX_SCENE_CHARS) {
+        if (scene != null && scene.length() > TurnWhiteboard.MAX_SCENE_CHARS)
+        {
             scene = null; // only used to reopen the board; the image is what counts
         }
         String outline = Values.blankToNull(upload.outline());
-        if (outline != null && outline.length() > TurnWhiteboard.MAX_OUTLINE_CHARS) {
+        if (outline != null && outline.length() > TurnWhiteboard.MAX_OUTLINE_CHARS)
+        {
             outline = outline.substring(0, TurnWhiteboard.MAX_OUTLINE_CHARS);
         }
         return new TurnWhiteboard(upload.png(), scene, outline);
@@ -865,7 +1002,8 @@ public class InterviewService {
 
     /** A turn's whiteboard, for the report image and for reopening the board in the room. */
     @Transactional(readOnly = true)
-    public TurnWhiteboard whiteboard(Long id, Long turnId) {
+    public TurnWhiteboard whiteboard(Long id, Long turnId)
+    {
         InterviewTurn turn = find(id).getTurns().stream()
                 .filter(t -> t.getId().equals(turnId) && t.hasWhiteboard())
                 .findFirst()
@@ -879,14 +1017,19 @@ public class InterviewService {
      * interviews whose plan is empty, so it is a no-op once everything has been backfilled.
      */
     @Transactional
-    public void backfillLegacyPlans() {
-        for (Interview interview : interviews.findAll()) {
-            if (!interview.getPlan().isEmpty() || interview.getTurns().isEmpty()) {
+    public void backfillLegacyPlans()
+    {
+        for (Interview interview : interviews.findAll())
+        {
+            if (!interview.getPlan().isEmpty() || interview.getTurns().isEmpty())
+            {
                 continue;
             }
             InterviewQuestion current = null;
-            for (InterviewTurn turn : interview.getTurns()) {
-                if (!turn.isFollowUp()) {
+            for (InterviewTurn turn : interview.getTurns())
+            {
+                if (!turn.isFollowUp())
+                {
                     // No topic: legacy questions weren't labelled (and some predate the introduction question).
                     current = interview.plan(turn.getAskedBy(), null, turn.getQuestion());
                 }
@@ -903,30 +1046,38 @@ public class InterviewService {
      * alone, so it is a no-op once done.
      */
     @Transactional
-    public void backfillProblemAttempts() {
+    public void backfillProblemAttempts()
+    {
         int linked = 0;
-        for (Interview interview : interviews.findAll()) {
-            if (!interview.isCodingRound()) {
+        for (Interview interview : interviews.findAll())
+        {
+            if (!interview.isCodingRound())
+            {
                 continue;
             }
             boolean changed = false;
-            for (InterviewQuestion q : interview.getPlan()) {
-                if (q.getCatalogProblemId() != null || q.getProblem() == null) {
+            for (InterviewQuestion q : interview.getPlan())
+            {
+                if (q.getCatalogProblemId() != null || q.getProblem() == null)
+                {
                     continue;
                 }
                 Optional<Long> id = problems.idForTitle(q.getProblem().title());
-                if (id.isPresent()) {
+                if (id.isPresent())
+                {
                     q.linkCatalog(id.get());
                     problems.offerDefinition(id.get(), q.getProblem());
                     changed = true;
                     linked++;
                 }
             }
-            if (changed && interview.getStatus() != InterviewStatus.IN_PROGRESS) {
+            if (changed && interview.getStatus() != InterviewStatus.IN_PROGRESS)
+            {
                 completion.recordAttempts(interview);
             }
         }
-        if (linked > 0) {
+        if (linked > 0)
+        {
             log.info("Linked {} earlier coding problems to the problem catalog", linked);
         }
     }

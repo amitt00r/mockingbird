@@ -18,22 +18,26 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 @RequiredArgsConstructor
 @Slf4j
-public class ApiExceptionHandler {
+public class ApiExceptionHandler
+{
 
     private final AiProvider provider;
 
     @ExceptionHandler(NotFoundException.class)
-    ProblemDetail notFound(NotFoundException e) {
+    ProblemDetail notFound(NotFoundException e)
+    {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(BadRequestException.class)
-    ProblemDetail badRequest(BadRequestException e) {
+    ProblemDetail badRequest(BadRequestException e)
+    {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     @ExceptionHandler(ConflictException.class)
-    ProblemDetail conflict(ConflictException e) {
+    ProblemDetail conflict(ConflictException e)
+    {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
@@ -42,7 +46,8 @@ public class ApiExceptionHandler {
      * instead of waiting for the AI call, and is never applied twice.
      */
     @ExceptionHandler(PessimisticLockingFailureException.class)
-    ProblemDetail busy(PessimisticLockingFailureException e) {
+    ProblemDetail busy(PessimisticLockingFailureException e)
+    {
         log.info("Request refused: another request holds the lock ({})", e.getClass().getSimpleName());
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "This interview is still processing your previous answer. Try again in a moment.");
@@ -50,14 +55,16 @@ public class ApiExceptionHandler {
 
     /** All field problems at once, as {@code errors: {field: message}}, so a form can mark every field. */
     @ExceptionHandler(ValidationException.class)
-    ProblemDetail validation(ValidationException e) {
+    ProblemDetail validation(ValidationException e)
+    {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
         problem.setProperty("errors", e.getErrors());
         return problem;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    ProblemDetail invalid(MethodArgumentNotValidException e) {
+    ProblemDetail invalid(MethodArgumentNotValidException e)
+    {
         String detail = e.getBindingResult().getFieldErrors().stream()
                 .map(err -> err.getField() + " " + err.getDefaultMessage())
                 .reduce((a, b) -> a + "; " + b)
@@ -67,31 +74,36 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler({UnauthorizedException.class, NoCredentialsException.class,
             com.openai.errors.UnauthorizedException.class})
-    ProblemDetail aiAuth(RuntimeException e) {
+    ProblemDetail aiAuth(RuntimeException e)
+    {
         log.error("{} API authentication failed", provider.displayName(), e);
         return aiAuthProblem();
     }
 
     @ExceptionHandler({RateLimitException.class, com.openai.errors.RateLimitException.class})
-    ProblemDetail aiRateLimit(RuntimeException e) {
+    ProblemDetail aiRateLimit(RuntimeException e)
+    {
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
                 "AI service is rate limited. Try again in a moment.");
     }
 
     @ExceptionHandler({AnthropicException.class, OpenAIException.class})
-    ProblemDetail aiFailure(RuntimeException e) {
+    ProblemDetail aiFailure(RuntimeException e)
+    {
         log.error("{} API call failed", provider.displayName(), e);
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
                 "AI service call failed: " + e.getMessage());
     }
 
-    private ProblemDetail aiAuthProblem() {
+    private ProblemDetail aiAuthProblem()
+    {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
                 "AI service rejected the credentials. Is " + provider.apiKeyVariable() + " set for the backend?");
     }
 
     @ExceptionHandler(AiResponseException.class)
-    ProblemDetail aiResponse(AiResponseException e) {
+    ProblemDetail aiResponse(AiResponseException e)
+    {
         log.warn("Unusable AI response: {}", e.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, e.getMessage());
     }

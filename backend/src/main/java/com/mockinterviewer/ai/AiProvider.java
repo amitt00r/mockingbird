@@ -9,7 +9,8 @@ import java.util.List;
  * output, and let their SDK's exceptions through for transport, auth and rate-limit failures
  * ({@code common.ApiExceptionHandler} maps both vendors').
  */
-public interface AiProvider {
+public interface AiProvider
+{
 
     /** Display name for logs and error messages, e.g. "Claude". */
     String displayName();

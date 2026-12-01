@@ -8,7 +8,8 @@ import jakarta.persistence.Id;
 import java.time.Instant;
 
 @Entity
-public class Company {
+public class Company
+{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,14 +28,17 @@ public class Company {
     private String logoUrl;
     private Instant createdAt = Instant.now();
 
-    protected Company() {
+    protected Company()
+    {
     }
 
-    public Company(String name, String industry, String description, String interviewFocus, String logoUrl) {
+    public Company(String name, String industry, String description, String interviewFocus, String logoUrl)
+    {
         update(name, industry, description, interviewFocus, logoUrl);
     }
 
-    public void update(String name, String industry, String description, String interviewFocus, String logoUrl) {
+    public void update(String name, String industry, String description, String interviewFocus, String logoUrl)
+    {
         this.name = name;
         this.industry = industry;
         this.description = description;

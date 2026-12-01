@@ -8,7 +8,8 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface InterviewRepository extends JpaRepository<Interview, Long> {
+public interface InterviewRepository extends JpaRepository<Interview, Long>
+{
 
     // Don't add "turns" here: fetch-joining it alongside "interviewers" multiplies each turn by the panel size.
     @EntityGraph(attributePaths = {"company", "interviewers"})

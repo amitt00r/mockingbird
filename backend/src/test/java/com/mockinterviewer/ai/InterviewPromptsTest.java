@@ -18,13 +18,15 @@ import com.mockinterviewer.interviewer.Interviewer;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class InterviewPromptsTest {
+class InterviewPromptsTest
+{
 
     private final Company company = new Company("Acme", "Tech", "", "", null);
     private final Interviewer priya = new Interviewer("Priya", "Staff Engineer", 12, "Java", "", null, company);
 
     @Test
-    void planNamesEachSlotsTopicAndKeepsQuestionsOnIt() {
+    void planNamesEachSlotsTopicAndKeepsQuestionsOnIt()
+    {
         String task = InterviewPrompts.planTask(
                 List.of(new PlanSlot(priya, null), new PlanSlot(priya, "Apache Kafka"), new PlanSlot(priya, "Redis")),
                 InterviewMode.ONE_ON_ONE, "an elevator pitch");
@@ -36,7 +38,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void panelTaskListsTheWholeCompanyByIdAndEachSlotsTopic() {
+    void panelTaskListsTheWholeCompanyByIdAndEachSlotsTopic()
+    {
         org.springframework.test.util.ReflectionTestUtils.setField(priya, "id", 7L);
         String task = InterviewPrompts.panelTask(List.of(priya), InterviewMode.PANEL, 2, 2,
                 List.of("Apache Kafka", "Redis"));
@@ -51,7 +54,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void planWithoutTopicsLetsClaudeChooseTheAreas() {
+    void planWithoutTopicsLetsClaudeChooseTheAreas()
+    {
         String task = InterviewPrompts.planTask(List.of(new PlanSlot(priya, null), new PlanSlot(priya, null)),
                 InterviewMode.ONE_ON_ONE, "an elevator pitch");
 
@@ -59,7 +63,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void planWithoutIntroductionMakesEverySlotAMainQuestion() {
+    void planWithoutIntroductionMakesEverySlotAMainQuestion()
+    {
         String task = InterviewPrompts.planTask(List.of(new PlanSlot(priya, null), new PlanSlot(priya, null)),
                 InterviewMode.ONE_ON_ONE, null);
 
@@ -70,7 +75,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void codingRoundPlansDsaProblemsInTheCodeEditor() {
+    void codingRoundPlansDsaProblemsInTheCodeEditor()
+    {
         String task = InterviewPrompts.catalogProblemsTask(List.of(
                 new InterviewAi.CatalogRequest("Two Sum", "EASY", List.of("Hashing", "Arrays"), "FUNCTION"),
                 new InterviewAi.CatalogRequest("LRU Cache", "MEDIUM", List.of("Design"), "DESIGN")));
@@ -100,7 +106,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void aCodingProblemIsDescribedInFullForClaude() {
+    void aCodingProblemIsDescribedInFullForClaude()
+    {
         var problem = new AiOutputs.CodingProblem("Trees", "Max Depth", "Find the depth.",
                 "Given the `root` of a binary tree, return its maximum depth.",
                 List.of(new AiOutputs.ProblemExample("root = [3,9,20,null,null,15,7]", "3", "",
@@ -125,7 +132,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void setupWrapsTheRoundInTagsAndOnlyRestrictsWhenThereAreTopics() {
+    void setupWrapsTheRoundInTagsAndOnlyRestrictsWhenThereAreTopics()
+    {
         Interview interview = interview();
         interview.defineRound("Round 2", "Trade-offs only.", List.of("Apache Kafka", "Redis"));
         assertThat(InterviewPrompts.setup(interview, 5, 2))
@@ -142,7 +150,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void transcriptShowsOnlyTheLatestDrawingOfEachQuestion() {
+    void transcriptShowsOnlyTheLatestDrawingOfEachQuestion()
+    {
         Interview interview = interview();
         var intro = interview.plan(priya, "Introduction", "Tell me about yourself.");
         var design = interview.plan(priya, "System design", "Design a URL shortener on the whiteboard.", true);
@@ -165,7 +174,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void transcriptShowsOnlyTheLatestCodeOfEachQuestion() {
+    void transcriptShowsOnlyTheLatestCodeOfEachQuestion()
+    {
         Interview interview = interview();
         var intro = interview.plan(priya, "Introduction", "Tell me about yourself.");
         var coding = interview.plan(priya, "Coding", "Write a function that reverses a list.", false,
@@ -188,7 +198,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void theInterviewersCodeChecksFollowTheAnswerAndCheckingIsOfferedOnlyWhenPossible() {
+    void theInterviewersCodeChecksFollowTheAnswerAndCheckingIsOfferedOnlyWhenPossible()
+    {
         Interview interview = interview();
         var coding = interview.plan(priya, "Coding", "Return the largest value.", false, CodeLanguage.JAVA);
         var turn = interview.ask(coding);
@@ -211,7 +222,8 @@ class InterviewPromptsTest {
     }
 
     @Test
-    void systemDesignRoundRunsFourPhasesFromAHiddenBrief() {
+    void systemDesignRoundRunsFourPhasesFromAHiddenBrief()
+    {
         Interview interview = interview();
         interview.defineFormat(RoundType.SYSTEM_DESIGN, 1, false);
         String setup = InterviewPrompts.setup(interview, interview.mainQuestions(), 3);
@@ -256,7 +268,8 @@ class InterviewPromptsTest {
         assertThat(InterviewPrompts.turnTask(priya, true, true)).doesNotContain("advancePhase");
     }
 
-    private Interview interview() {
+    private Interview interview()
+    {
         return new Interview("Alex", null, null, company, InterviewMode.ONE_ON_ONE, List.of(priya), "cv.txt",
                 "text/plain", new byte[0]);
     }

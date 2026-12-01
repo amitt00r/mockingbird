@@ -19,34 +19,40 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/companies")
 @RequiredArgsConstructor
-public class CompanyController {
+public class CompanyController
+{
 
     private final CompanyService service;
 
     @GetMapping
-    public List<CompanyResponse> list() {
+    public List<CompanyResponse> list()
+    {
         return service.list();
     }
 
     @GetMapping("/{id}")
-    public CompanyResponse get(@PathVariable Long id) {
+    public CompanyResponse get(@PathVariable Long id)
+    {
         return service.get(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CompanyResponse create(@Valid @RequestBody CompanyRequest req) {
+    public CompanyResponse create(@Valid @RequestBody CompanyRequest req)
+    {
         return service.create(req);
     }
 
     @PutMapping("/{id}")
-    public CompanyResponse update(@PathVariable Long id, @Valid @RequestBody CompanyRequest req) {
+    public CompanyResponse update(@PathVariable Long id, @Valid @RequestBody CompanyRequest req)
+    {
         return service.update(id, req);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable Long id)
+    {
         service.delete(id);
     }
 }

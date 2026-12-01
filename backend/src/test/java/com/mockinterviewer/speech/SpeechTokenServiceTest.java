@@ -18,7 +18,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
-class SpeechTokenServiceTest {
+class SpeechTokenServiceTest
+{
 
     private static final String ISSUE_URL = "https://eastus.api.cognitive.microsoft.com/sts/v1.0/issueToken";
 
@@ -26,7 +27,8 @@ class SpeechTokenServiceTest {
     private final MockRestServiceServer azure = MockRestServiceServer.bindTo(builder).build();
 
     @Test
-    void reportsDisabledWhenNotConfigured() {
+    void reportsDisabledWhenNotConfigured()
+    {
         SpeechController controller = new SpeechController(
                 new SpeechTokenService(new SpeechProperties("", ""), builder, Clock.systemUTC()));
 
@@ -38,7 +40,8 @@ class SpeechTokenServiceTest {
     }
 
     @Test
-    void cachesTokenUntilReuseWindowExpires() {
+    void cachesTokenUntilReuseWindowExpires()
+    {
         MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
         SpeechTokenService service = new SpeechTokenService(new SpeechProperties("secret", "eastus"), builder, clock);
         azure.expect(requestTo(ISSUE_URL)).andExpect(method(HttpMethod.POST))
@@ -55,7 +58,8 @@ class SpeechTokenServiceTest {
     }
 
     @Test
-    void reportsHowLongTheReusedTokenStaysValid() {
+    void reportsHowLongTheReusedTokenStaysValid()
+    {
         MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
         SpeechTokenService service = new SpeechTokenService(new SpeechProperties("secret", "eastus"), builder, clock);
         azure.expect(requestTo(ISSUE_URL)).andRespond(withSuccess("token-1", MediaType.TEXT_PLAIN));
@@ -71,7 +75,8 @@ class SpeechTokenServiceTest {
     }
 
     @Test
-    void azureRejectionDisablesVoiceInsteadOfFailing() {
+    void azureRejectionDisablesVoiceInsteadOfFailing()
+    {
         SpeechController controller = new SpeechController(
                 new SpeechTokenService(new SpeechProperties("bad", "eastus"), builder, Clock.systemUTC()));
         azure.expect(requestTo(ISSUE_URL)).andRespond(withUnauthorizedRequest());
@@ -82,14 +87,17 @@ class SpeechTokenServiceTest {
         assertThat(result.reason()).contains("rejected");
     }
 
-    private static final class MutableClock extends Clock {
+    private static final class MutableClock extends Clock
+    {
         private Instant now;
 
-        MutableClock(Instant start) {
+        MutableClock(Instant start)
+        {
             this.now = start;
         }
 
-        void advance(Duration d) {
+        void advance(Duration d)
+        {
             now = now.plus(d);
         }
 

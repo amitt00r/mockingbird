@@ -5,7 +5,8 @@ package com.mockinterviewer.interview;
  * with each one's share of a 45-minute problem. Code keeps them in order ({@link DesignFlow}): a problem starts in
  * {@link #SCOPE}, only ever moves one phase forward, and does not end before {@link #WRAP_UP}.
  */
-public enum DesignPhase {
+public enum DesignPhase
+{
 
     SCOPE("Scope", 7,
             "understand the problem and set the scope: the candidate asks about features, users and scale, "
@@ -44,38 +45,45 @@ public enum DesignPhase {
     private final String goal;
     private final String interviewer;
 
-    DesignPhase(String label, int budgetMinutes, String goal, String interviewer) {
+    DesignPhase(String label, int budgetMinutes, String goal, String interviewer)
+    {
         this.label = label;
         this.budgetMinutes = budgetMinutes;
         this.goal = goal;
         this.interviewer = interviewer;
     }
 
-    public String label() {
+    public String label()
+    {
         return label;
     }
 
     /** This phase's share of a 45-minute problem. */
-    public int budgetMinutes() {
+    public int budgetMinutes()
+    {
         return budgetMinutes;
     }
 
     /** What the phase is for, for prompts ("understand the problem and set the scope: ..."). */
-    public String goal() {
+    public String goal()
+    {
         return goal;
     }
 
     /** How the interviewer runs the phase, for prompts. */
-    public String interviewer() {
+    public String interviewer()
+    {
         return interviewer;
     }
 
     /** The phase after this one; {@link #WRAP_UP} stays. */
-    public DesignPhase next() {
+    public DesignPhase next()
+    {
         return this == WRAP_UP ? WRAP_UP : values()[ordinal() + 1];
     }
 
-    public boolean isLast() {
+    public boolean isLast()
+    {
         return this == WRAP_UP;
     }
 }

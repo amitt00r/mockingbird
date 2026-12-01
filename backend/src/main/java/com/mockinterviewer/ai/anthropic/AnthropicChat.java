@@ -27,7 +27,8 @@ import java.util.stream.Collectors;
  * A chat with Claude. Each response is stored with {@code toParam()}, so thinking blocks replay unchanged, and
  * automatic caching reads the system prompt, tools and history so far from the cache on every request.
  */
-class AnthropicChat implements Chat {
+class AnthropicChat implements Chat
+{
 
     private final AnthropicClient client;
     private final AnthropicRequests requests;
@@ -37,7 +38,8 @@ class AnthropicChat implements Chat {
     private final List<MessageParam> messages = new ArrayList<>();
 
     AnthropicChat(AnthropicClient client, AnthropicRequests requests, AiAction action, String system,
-            List<Tool> tools) {
+            List<Tool> tools)
+    {
         this.client = client;
         this.requests = requests;
         this.action = action;
@@ -46,12 +48,14 @@ class AnthropicChat implements Chat {
     }
 
     @Override
-    public void addUserMessage(String text) {
+    public void addUserMessage(String text)
+    {
         messages.add(MessageParam.ofUser(text));
     }
 
     @Override
-    public void addToolResults(List<ToolOutcome> results) {
+    public void addToolResults(List<ToolOutcome> results)
+    {
         messages.add(MessageParam.ofUserOfContentBlockParams(results.stream()
                 .map(r -> ContentBlockParam.ofToolResult(ToolResultBlockParam.builder()
                         .toolUseId(r.toolCallId())
@@ -62,7 +66,8 @@ class AnthropicChat implements Chat {
     }
 
     @Override
-    public ChatStep send() {
+    public ChatStep send()
+    {
         String model = requests.model(action);
         MessageCreateParams.Builder params = MessageCreateParams.builder()
                 .model(model)
@@ -78,7 +83,8 @@ class AnthropicChat implements Chat {
         TokenUsage usage = AnthropicRequests.usage(response.usage());
         StopReason stop = response.stopReason().orElse(null);
         AnthropicRequests.logCall("chat call", model, started, usage, stop);
-        if (StopReason.MAX_TOKENS.equals(stop)) {
+        if (StopReason.MAX_TOKENS.equals(stop))
+        {
             throw new AiResponseException("The reply was cut off. Please try again.");
         }
         messages.add(response.toParam());
@@ -96,12 +102,14 @@ class AnthropicChat implements Chat {
     }
 
     @Override
-    public int checkpoint() {
+    public int checkpoint()
+    {
         return messages.size();
     }
 
     @Override
-    public void rollback(int checkpoint) {
+    public void rollback(int checkpoint)
+    {
         messages.subList(checkpoint, messages.size()).clear();
     }
 }

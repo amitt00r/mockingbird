@@ -5,7 +5,8 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum ReasoningDepth {
+public enum ReasoningDepth
+{
 
     QUICK("low"),
     THOROUGH("medium");

@@ -17,15 +17,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/code")
 @RequiredArgsConstructor
-public class CodeController {
+public class CodeController
+{
 
     private final CodeChecker checker;
 
-    public record CheckRequest(@NotNull CodeLanguage language, @Size(max = TurnCode.MAX_SOURCE_CHARS) String source) {
+    public record CheckRequest(@NotNull CodeLanguage language, @Size(max = TurnCode.MAX_SOURCE_CHARS) String source)
+    {
     }
 
     @PostMapping("/check")
-    public List<Diagnostic> check(@Valid @RequestBody CheckRequest request) {
+    public List<Diagnostic> check(@Valid @RequestBody CheckRequest request)
+    {
         return checker.check(request.language(), request.source());
     }
 }

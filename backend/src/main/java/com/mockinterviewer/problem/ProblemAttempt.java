@@ -22,7 +22,8 @@ import java.time.Instant;
  */
 @Entity
 @Table(indexes = {@Index(columnList = "candidateKey"), @Index(columnList = "interviewId")})
-public class ProblemAttempt {
+public class ProblemAttempt
+{
 
     /** A problem counts as solved well at this overall score (0-10), or when every test passed. */
     public static final int WELL_SOLVED_SCORE = 6;
@@ -60,12 +61,14 @@ public class ProblemAttempt {
     @Column(nullable = false)
     private Instant attemptedAt;
 
-    protected ProblemAttempt() {
+    protected ProblemAttempt()
+    {
     }
 
     public ProblemAttempt(Problem problem, Long interviewId, Long questionId, String candidateKey,
             CodeLanguage language, AttemptStatus status, Integer score, Integer testsPassed, Integer testsTotal,
-            int followUps, Integer responseSeconds, Instant attemptedAt) {
+            int followUps, Integer responseSeconds, Instant attemptedAt)
+    {
         this.problem = problem;
         this.interviewId = interviewId;
         this.questionId = questionId;
@@ -81,7 +84,8 @@ public class ProblemAttempt {
     }
 
     /** Scored at least {@link #WELL_SOLVED_SCORE}, or passed every test. */
-    public boolean solvedWell() {
+    public boolean solvedWell()
+    {
         return (score != null && score >= WELL_SOLVED_SCORE)
                 || (testsTotal != null && testsTotal > 0 && testsTotal.equals(testsPassed));
     }

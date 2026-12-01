@@ -9,11 +9,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-class RoundTypeTest {
+class RoundTypeTest
+{
 
     @ParameterizedTest
     @EnumSource(RoundType.class)
-    void everyFormatIsUsable(RoundType type) {
+    void everyFormatIsUsable(RoundType type)
+    {
         RoundType.RoundFormat f = type.format();
         assertThat(f.label()).isNotBlank();
         assertThat(f.summary()).isNotBlank();
@@ -31,12 +33,14 @@ class RoundTypeTest {
     }
 
     @Test
-    void labelsAreDistinct() {
+    void labelsAreDistinct()
+    {
         assertThat(Arrays.stream(RoundType.values()).map(t -> t.format().label())).doesNotHaveDuplicates();
     }
 
     @Test
-    void parsesNamesIgnoringCase() {
+    void parsesNamesIgnoringCase()
+    {
         assertThat(RoundType.parse(null)).isEqualTo(RoundType.STANDARD);
         assertThat(RoundType.parse(" coding ")).isEqualTo(RoundType.CODING);
         assertThatThrownBy(() -> RoundType.parse("nope")).isInstanceOf(IllegalArgumentException.class);
@@ -44,13 +48,15 @@ class RoundTypeTest {
     }
 
     @Test
-    void openEndedFollowUpsUseTheCapOnlyAsALimit() {
+    void openEndedFollowUpsUseTheCapOnlyAsALimit()
+    {
         assertThat(RoundType.STANDARD.format().maxFollowUps(2)).isEqualTo(2);
         assertThat(RoundType.CODING.format().maxFollowUps(2)).isEqualTo(Interview.CODING_FOLLOW_UP_LIMIT);
     }
 
     @Test
-    void anHourIsFiveStandardQuestionsTwoCodingProblemsOrOneDesign() {
+    void anHourIsFiveStandardQuestionsTwoCodingProblemsOrOneDesign()
+    {
         assertThat(RoundType.STANDARD.format().minutes(5)).isEqualTo(60);
         assertThat(RoundType.CODING.format().minutes(2)).isEqualTo(60);
         assertThat(RoundType.SYSTEM_DESIGN.format().minutes(1)).isEqualTo(60);

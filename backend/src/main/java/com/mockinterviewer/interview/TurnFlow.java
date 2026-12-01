@@ -25,7 +25,8 @@ import org.springframework.stereotype.Component;
 @Component
 @Slf4j
 @RequiredArgsConstructor
-class TurnFlow {
+class TurnFlow
+{
 
     private final InterviewAi ai;
     private final AiProperties props;
@@ -37,14 +38,16 @@ class TurnFlow {
      * step among those code allows (a follow-up from whoever asked the question, the plan's next question, or the
      * end with the final evaluation). {@code rechecked} are the earlier check inputs the revised code already ran on.
      */
-    void advance(Interview interview, InterviewTurn current, List<String> rechecked) {
+    void advance(Interview interview, InterviewTurn current, List<String> rechecked)
+    {
         boolean followUpAllowed = interview.followUpsOnCurrentQuestion() < interview.maxFollowUps(props.maxFollowUps());
         Optional<InterviewQuestion> next = interview.nextPlannedQuestion();
         // Follow-ups come from whoever asked the planned question being discussed.
         Interviewer followUpSpeaker = interview.currentQuestion().map(InterviewQuestion::getAskedBy)
                 .orElse(current.getAskedBy());
 
-        if (current.getPlannedQuestion() != null && current.getPlannedQuestion().getDesign() != null) {
+        if (current.getPlannedQuestion() != null && current.getPlannedQuestion().getDesign() != null)
+        {
             answerDesign(interview, current, followUpSpeaker, followUpAllowed, next);
             return;
         }
@@ -52,7 +55,8 @@ class TurnFlow {
         Optional<InterviewTurn> checkable = code.checkableCode(interview, current);
         TurnDecision decision = ai.nextTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent(),
                 checkable.isPresent());
-        if (checkable.isPresent() && code.runChecks(current, checkable.get(), decision.inputsToCheck(), rechecked)) {
+        if (checkable.isPresent() && code.runChecks(current, checkable.get(), decision.inputsToCheck(), rechecked))
+        {
             // The interviewer wanted to see what the code does on some inputs before replying: let it decide again
             // with the real outputs in the transcript instead of its guess.
             decision = ai.nextTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent(), false);
@@ -62,7 +66,8 @@ class TurnFlow {
 
         NextAction action = overTokenBudget(interview) ? NextAction.END
                 : resolveAction(decision.nextAction(), followUpAllowed, next.isPresent());
-        switch (action) {
+        switch (action)
+        {
             case FOLLOW_UP -> interview.askFollowUp(followUpSpeaker, requireQuestion(decision), decision.whiteboard(),
                     decision.whiteboard() ? null : CodeEditor.language(decision.code()));
             case NEXT_QUESTION -> interview.ask(next.orElseThrow());
@@ -76,7 +81,8 @@ class TurnFlow {
      * move the problem on.
      */
     private void answerDesign(Interview interview, InterviewTurn current, Interviewer followUpSpeaker,
-            boolean followUpAllowed, Optional<InterviewQuestion> next) {
+            boolean followUpAllowed, Optional<InterviewQuestion> next)
+    {
         DesignFlow.Status status = DesignFlow.status(interview, Instant.now());
         TurnDecision decision = ai.nextDesignTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent(),
                 new PhaseStatus(status.phase(), status.secondsInPhase()));
@@ -84,15 +90,18 @@ class TurnFlow {
         logAnswered(interview, current);
         DesignFlow.Step step = DesignFlow.resolve(decision, status, followUpAllowed, next.isPresent(),
                 ThreadLocalRandom.current());
-        if (overTokenBudget(interview)) {
+        if (overTokenBudget(interview))
+        {
             completion.finish(interview);
             return;
         }
-        if (step.phase() != status.phase()) {
+        if (step.phase() != status.phase())
+        {
             log.info("Interview {} design problem moves to {} after {}{}", interview.getId(), step.phase(),
                     Values.seconds(status.secondsInPhase()), step.question() != null ? " (moved on by code)" : "");
         }
-        switch (step.action()) {
+        switch (step.action())
+        {
             case FOLLOW_UP -> interview.askDesignFollowUp(followUpSpeaker,
                     step.question() != null ? step.question() : requireQuestion(decision), step.whiteboard(),
                     step.phase());
@@ -105,10 +114,12 @@ class TurnFlow {
      * Whether the interview's AI calls have used up {@code app.ai.max-tokens-per-interview}; then the answer just
      * scored is its last and the final evaluation follows. A backstop against a runaway discussion, not a budget.
      */
-    private boolean overTokenBudget(Interview interview) {
+    private boolean overTokenBudget(Interview interview)
+    {
         long cap = props.maxTokensPerInterview();
         long used = interview.getAiUsage().totalTokens();
-        if (cap <= 0 || used < cap) {
+        if (cap <= 0 || used < cap)
+        {
             return false;
         }
         log.warn("Interview {} used {} AI tokens, over the cap of {}: ending it with the final evaluation",
@@ -117,22 +128,27 @@ class TurnFlow {
     }
 
     /** Claude must choose from the allowed actions; if it doesn't, fall back to the natural next step. */
-    static NextAction resolveAction(NextAction requested, boolean followUpAllowed, boolean nextQuestionAllowed) {
-        if (requested == NextAction.FOLLOW_UP && followUpAllowed) {
+    static NextAction resolveAction(NextAction requested, boolean followUpAllowed, boolean nextQuestionAllowed)
+    {
+        if (requested == NextAction.FOLLOW_UP && followUpAllowed)
+        {
             return NextAction.FOLLOW_UP;
         }
         return nextQuestionAllowed ? NextAction.NEXT_QUESTION : NextAction.END;
     }
 
-    private static String requireQuestion(TurnDecision decision) {
+    private static String requireQuestion(TurnDecision decision)
+    {
         String q = decision.nextQuestion();
-        if (q == null || q.isBlank()) {
+        if (q == null || q.isBlank())
+        {
             throw new AiResponseException("The AI did not provide the follow-up question. Please resubmit your answer.");
         }
         return q.strip();
     }
 
-    private static void logAnswered(Interview interview, InterviewTurn turn) {
+    private static void logAnswered(Interview interview, InterviewTurn turn)
+    {
         log.info("Interview {} question {}{} answered in {}, score {}/10", interview.getId(), turn.getSequence(),
                 turn.isFollowUp() ? " (follow-up)" : "", Values.seconds(turn.getResponseSeconds()), turn.getScore());
     }

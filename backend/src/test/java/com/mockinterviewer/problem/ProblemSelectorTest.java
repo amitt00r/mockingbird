@@ -13,7 +13,8 @@ import java.util.Random;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-class ProblemSelectorTest {
+class ProblemSelectorTest
+{
 
     private static final Instant NOW = Instant.parse("2026-11-28T12:00:00Z");
     private static final Set<Difficulty> MEDIUM = Set.of(Difficulty.MEDIUM);
@@ -25,7 +26,8 @@ class ProblemSelectorTest {
     private final List<Problem> catalog = List.of(trees, graphs, heaps, moreTrees);
 
     @Test
-    void solvedWellMeansSixOutOfTenOrEveryTestPassed() {
+    void solvedWellMeansSixOutOfTenOrEveryTestPassed()
+    {
         assertThat(attempt(trees, 6, null, null, 1).solvedWell()).isTrue();
         assertThat(attempt(trees, 5, null, null, 1).solvedWell()).isFalse();
         assertThat(attempt(trees, 3, 8, 8, 1).solvedWell()).as("working code counts").isTrue();
@@ -34,7 +36,8 @@ class ProblemSelectorTest {
     }
 
     @Test
-    void excludesProblemsSolvedWellWithinThreeMonthsAndAnyAskedWithinAWeek() {
+    void excludesProblemsSolvedWellWithinThreeMonthsAndAnyAskedWithinAWeek()
+    {
         Map<Long, ProblemSelector.History> history = ProblemSelector.history(List.of(
                 attempt(trees, 9, null, null, 80),       // solved well 80 days ago: still out
                 attempt(graphs, 2, null, null, 3),       // poor, but 3 days ago: cooling down
@@ -55,7 +58,8 @@ class ProblemSelectorTest {
     }
 
     @Test
-    void prefersTheCompanysProblemsThenUnseenOnesThenLowScores() {
+    void prefersTheCompanysProblemsThenUnseenOnesThenLowScores()
+    {
         assertThat(pick(Map.of(), Set.of("google"), slot(MEDIUM))).containsExactly(trees);
 
         Map<Long, ProblemSelector.History> history = ProblemSelector.history(List.of(
@@ -66,7 +70,8 @@ class ProblemSelectorTest {
     }
 
     @Test
-    void spreadsConceptsAndLoosensRatherThanComingUpEmpty() {
+    void spreadsConceptsAndLoosensRatherThanComingUpEmpty()
+    {
         // Two tree slots: the second widens past "a different main concept" only because it has to.
         assertThat(pick(Map.of(), Set.of("google"), new ProblemSelector.Slot(Set.of(Concept.TREE), MEDIUM),
                 new ProblemSelector.Slot(Set.of(Concept.TREE), MEDIUM))).containsExactly(trees, moreTrees);
@@ -85,38 +90,47 @@ class ProblemSelectorTest {
     }
 
     private List<Problem> pick(Map<Long, ProblemSelector.History> history, Set<String> tags,
-            ProblemSelector.Slot... slots) {
+            ProblemSelector.Slot... slots)
+    {
         return new ProblemSelector(catalog, history, tags, new Random(7)).pick(List.of(slots)).stream()
                 .map(ProblemSelector.Pick::problem).toList();
     }
 
-    private static ProblemSelector.Slot slot(Set<Difficulty> difficulties) {
+    private static ProblemSelector.Slot slot(Set<Difficulty> difficulties)
+    {
         return new ProblemSelector.Slot(Set.of(), difficulties);
     }
 
-    private static Problem problem(long id, String slug, Difficulty difficulty, Concept concept, String... companies) {
+    private static Problem problem(long id, String slug, Difficulty difficulty, Concept concept, String... companies)
+    {
         Problem p = new Problem(slug);
         p.update(slug, difficulty, ProblemKind.FUNCTION, concept, EnumSet.of(concept), Set.of(companies));
         set(p, "id", id);
         return p;
     }
 
-    private static ProblemAttempt attempt(Problem p, Integer score, Integer passed, Integer total, int daysAgo) {
+    private static ProblemAttempt attempt(Problem p, Integer score, Integer passed, Integer total, int daysAgo)
+    {
         return new ProblemAttempt(p, 1L, 1L, "alex", null, AttemptStatus.ANSWERED, score, passed, total, 0, null,
                 NOW.minus(Duration.ofDays(daysAgo)));
     }
 
-    private static ProblemAttempt withStatus(ProblemAttempt a, AttemptStatus status) {
+    private static ProblemAttempt withStatus(ProblemAttempt a, AttemptStatus status)
+    {
         set(a, "status", status);
         return a;
     }
 
-    private static void set(Object target, String field, Object value) {
-        try {
+    private static void set(Object target, String field, Object value)
+    {
+        try
+        {
             Field f = target.getClass().getDeclaredField(field);
             f.setAccessible(true);
             f.set(target, value);
-        } catch (ReflectiveOperationException e) {
+        }
+        catch (ReflectiveOperationException e)
+        {
             throw new IllegalStateException(e);
         }
     }

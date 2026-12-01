@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 /** Topic suggestions for the start-interview form. */
 @RestController
 @RequestMapping("/api/topics")
-public class TopicController {
+public class TopicController
+{
 
     /**
      * {@code maxTopics} is how many focus topics the longest round may have (never more than one per main
@@ -19,11 +20,13 @@ public class TopicController {
      * {@link TopicCatalog#key}) to its catalog topic, so the form can resolve "dsa" the way the server will.
      */
     public record TopicCatalogResponse(int maxTopics, int maxTopicChars, List<Category> categories,
-            Map<String, String> aliases) {
+            Map<String, String> aliases)
+    {
     }
 
     @GetMapping
-    public TopicCatalogResponse catalog() {
+    public TopicCatalogResponse catalog()
+    {
         return new TopicCatalogResponse(TopicCatalog.maxTopics(Interview.MAX_QUESTIONS), TopicCatalog.MAX_TOPIC_CHARS,
                 TopicCatalog.CATEGORIES, TopicCatalog.ALIASES);
     }

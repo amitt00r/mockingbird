@@ -11,12 +11,14 @@ import org.springframework.stereotype.Component;
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
-class ProblemCatalogSeeder implements ApplicationRunner {
+class ProblemCatalogSeeder implements ApplicationRunner
+{
 
     private final ProblemService problems;
 
     @Override
-    public void run(ApplicationArguments args) {
+    public void run(ApplicationArguments args)
+    {
         problems.seedCatalog();
     }
 }

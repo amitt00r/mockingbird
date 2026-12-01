@@ -12,10 +12,12 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @Slf4j
-public class AiProviderConfig {
+public class AiProviderConfig
+{
 
     @Bean
-    public AiProviders aiProviders(AiProperties props) {
+    public AiProviders aiProviders(AiProperties props)
+    {
         AiProviderSettings settings = props.selected();
         AiProviders providers = settings.createProviders();
         log.info("AI provider: {} (main model {}, efficiency model {})", providers.structured().displayName(),
@@ -24,12 +26,14 @@ public class AiProviderConfig {
     }
 
     @Bean
-    public AiProvider aiProvider(AiProviders providers) {
+    public AiProvider aiProvider(AiProviders providers)
+    {
         return providers.structured();
     }
 
     @Bean
-    public ChatProvider chatProvider(AiProviders providers) {
+    public ChatProvider chatProvider(AiProviders providers)
+    {
         return providers.chat();
     }
 }

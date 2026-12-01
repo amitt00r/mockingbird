@@ -9,41 +9,55 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 /** Plain text of a stored resume (PDFs via PDFBox, text files as UTF-8), for the assistant's resume tools. */
-final class ResumeText {
+final class ResumeText
+{
 
-    private ResumeText() {
+    private ResumeText()
+    {
     }
 
-    static boolean isPdf(ResumeUpload resume) {
+    static boolean isPdf(ResumeUpload resume)
+    {
         return PdfText.isPdf(resume.data());
     }
 
     /** The resume's text; throws IllegalArgumentException (shown to the model) when a PDF can't be read. */
-    static String extract(ResumeUpload resume) {
-        if (resume.data() == null || resume.data().length == 0) {
+    static String extract(ResumeUpload resume)
+    {
+        if (resume.data() == null || resume.data().length == 0)
+        {
             return "";
         }
-        if (!isPdf(resume)) {
+        if (!isPdf(resume))
+        {
             return new String(resume.data(), StandardCharsets.UTF_8);
         }
-        try {
+        try
+        {
             String text = PdfText.extract(resume.data());
-            if (text.isEmpty()) {
+            if (text.isEmpty())
+            {
                 throw new IllegalArgumentException("The resume " + resume.fileName() + " is a PDF without text "
                         + "(probably scanned images), so its text can't be read.");
             }
             return text;
-        } catch (IOException e) {
+        }
+        catch (IOException e)
+        {
             throw new IllegalArgumentException("The resume " + resume.fileName() + " couldn't be read as a PDF.");
         }
     }
 
     /** Identifies identical files, so a resume reused across interviews is listed once. */
-    static String fingerprint(ResumeUpload resume) {
-        try {
+    static String fingerprint(ResumeUpload resume)
+    {
+        try
+        {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(resume.data() == null ? new byte[0] : resume.data());
             return HexFormat.of().formatHex(hash, 0, 8);
-        } catch (NoSuchAlgorithmException e) {
+        }
+        catch (NoSuchAlgorithmException e)
+        {
             throw new IllegalStateException(e);
         }
     }

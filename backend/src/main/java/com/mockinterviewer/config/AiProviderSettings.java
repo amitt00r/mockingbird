@@ -23,7 +23,8 @@ import java.time.Duration;
  * {@code max-retries} times, so the longest a call can take is timeout × (max-retries + 1); interview calls run inside
  * a DB transaction, so this bounds how long one is held.
  */
-public sealed interface AiProviderSettings {
+public sealed interface AiProviderSettings
+{
 
     int DEFAULT_QUICK_TIMEOUT_SECONDS = 90;
     /** A coding problem write-up can be 16k tokens of output; this leaves room for that at ordinary speeds. */
@@ -49,16 +50,20 @@ public sealed interface AiProviderSettings {
     Integer maxRetries();
 
     /** The model configured for {@code tier}. */
-    default String model(ModelTier tier) {
-        return switch (tier) {
+    default String model(ModelTier tier)
+    {
+        return switch (tier)
+        {
             case MAIN -> mainModel();
             case EFFICIENCY -> efficiencyModel();
         };
     }
 
     /** How long one attempt of a request at {@code depth} may take. */
-    default Duration timeout(ReasoningDepth depth) {
-        return Duration.ofSeconds(switch (depth) {
+    default Duration timeout(ReasoningDepth depth)
+    {
+        return Duration.ofSeconds(switch (depth)
+        {
             case QUICK -> quickTimeoutSeconds();
             case THOROUGH -> thoroughTimeoutSeconds();
         });
@@ -78,13 +83,15 @@ public sealed interface AiProviderSettings {
      */
     record Anthropic(String apiKey, String baseUrl, String mainModel, String efficiencyModel,
             Integer quickTimeoutSeconds, Integer thoroughTimeoutSeconds, Integer maxRetries)
-            implements AiProviderSettings {
+            implements AiProviderSettings
+    {
 
         public static final String DEFAULT_MAIN_MODEL = "claude-sonnet-5-5";
         public static final String DEFAULT_EFFICIENCY_MODEL = "claude-haiku-5-5";
         public static final String KEY_VARIABLE = "ANTHROPIC_API_KEY";
 
-        public Anthropic {
+        public Anthropic
+        {
             mainModel = orDefault(mainModel, DEFAULT_MAIN_MODEL);
             efficiencyModel = orDefault(efficiencyModel, DEFAULT_EFFICIENCY_MODEL);
             quickTimeoutSeconds = positiveOr(quickTimeoutSeconds, DEFAULT_QUICK_TIMEOUT_SECONDS);
@@ -93,16 +100,20 @@ public sealed interface AiProviderSettings {
         }
 
         @Override
-        public AiProviders createProviders() {
-            if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE))) {
+        public AiProviders createProviders()
+        {
+            if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE)))
+            {
                 throw new IllegalStateException("The Anthropic AI provider needs an API key: set " + KEY_VARIABLE
                         + " (or app.ai.anthropic.api-key). Get one at https://console.anthropic.com/.");
             }
             AnthropicOkHttpClient.Builder client = AnthropicOkHttpClient.builder().fromEnv().maxRetries(maxRetries);
-            if (!isBlank(apiKey)) {
+            if (!isBlank(apiKey))
+            {
                 client.apiKey(apiKey);
             }
-            if (!isBlank(baseUrl)) {
+            if (!isBlank(baseUrl))
+            {
                 client.baseUrl(baseUrl);
             }
             return AnthropicProviders.create(client.build(), this);
@@ -116,12 +127,14 @@ public sealed interface AiProviderSettings {
      */
     record OpenAi(String apiKey, String baseUrl, String organization, String mainModel, String efficiencyModel,
             Integer quickTimeoutSeconds, Integer thoroughTimeoutSeconds, Integer maxRetries)
-            implements AiProviderSettings {
+            implements AiProviderSettings
+    {
 
         public static final String DEFAULT_MAIN_MODEL = "gpt-5.1";
         public static final String KEY_VARIABLE = "OPENAI_API_KEY";
 
-        public OpenAi {
+        public OpenAi
+        {
             mainModel = orDefault(mainModel, DEFAULT_MAIN_MODEL);
             efficiencyModel = orDefault(efficiencyModel, mainModel);
             quickTimeoutSeconds = positiveOr(quickTimeoutSeconds, DEFAULT_QUICK_TIMEOUT_SECONDS);
@@ -130,35 +143,43 @@ public sealed interface AiProviderSettings {
         }
 
         @Override
-        public AiProviders createProviders() {
-            if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE))) {
+        public AiProviders createProviders()
+        {
+            if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE)))
+            {
                 throw new IllegalStateException("The OpenAI AI provider needs an API key: set " + KEY_VARIABLE
                         + " (or app.ai.openai.api-key). OpenAI-compatible servers that don't check keys "
                         + "still need a placeholder value.");
             }
             OpenAIOkHttpClient.Builder client = OpenAIOkHttpClient.builder().fromEnv().maxRetries(maxRetries);
-            if (!isBlank(apiKey)) {
+            if (!isBlank(apiKey))
+            {
                 client.apiKey(apiKey);
             }
-            if (!isBlank(baseUrl)) {
+            if (!isBlank(baseUrl))
+            {
                 client.baseUrl(baseUrl);
             }
-            if (!isBlank(organization)) {
+            if (!isBlank(organization))
+            {
                 client.organization(organization);
             }
             return OpenAiProviders.create(client.build(), this);
         }
     }
 
-    private static boolean isBlank(String s) {
+    private static boolean isBlank(String s)
+    {
         return s == null || s.isBlank();
     }
 
-    private static int positiveOr(Integer value, int fallback) {
+    private static int positiveOr(Integer value, int fallback)
+    {
         return value == null || value <= 0 ? fallback : value;
     }
 
-    private static String orDefault(String value, String fallback) {
+    private static String orDefault(String value, String fallback)
+    {
         return isBlank(value) ? fallback : value;
     }
 }

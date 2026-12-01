@@ -6,9 +6,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public final class InterviewerDtos {
+public final class InterviewerDtos
+{
 
-    private InterviewerDtos() {
+    private InterviewerDtos()
+    {
     }
 
     public record InterviewerRequest(
@@ -18,14 +20,17 @@ public final class InterviewerDtos {
             @Size(max = 2000) String expertise,
             @Size(max = 4000) String background,
             @Size(max = 100) String voice,
-            @NotNull Long companyId) {
+            @NotNull Long companyId)
+    {
     }
 
     public record InterviewerResponse(
             Long id, String name, String title, int yearsOfExperience, String expertise, String background,
-            String voice, String photoUrl, Long companyId, String companyName) {
+            String voice, String photoUrl, Long companyId, String companyName)
+    {
 
-        public static InterviewerResponse from(Interviewer i) {
+        public static InterviewerResponse from(Interviewer i)
+        {
             return new InterviewerResponse(i.getId(), i.getName(), i.getTitle(), i.getYearsOfExperience(),
                     i.getExpertise(), i.getBackground(), i.getVoice(), i.getPhotoUrl(),
                     i.getCompany() == null ? null : i.getCompany().getId(),

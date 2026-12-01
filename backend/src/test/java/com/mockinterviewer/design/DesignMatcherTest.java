@@ -8,17 +8,20 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** Against the real catalog, as people will name its problems. */
-class DesignMatcherTest {
+class DesignMatcherTest
+{
 
     private final List<DesignProblem> catalog = DesignCatalog.load(DesignCatalog.RESOURCE);
     private final DesignMatcher matcher = new DesignMatcher(catalog);
 
-    private String resolve(String name) {
+    private String resolve(String name)
+    {
         return matcher.resolve(name).map(DesignProblem::slug).orElse(null);
     }
 
     @Test
-    void resolvesTitlesAliasesAndTypos() {
+    void resolvesTitlesAliasesAndTypos()
+    {
         assertThat(resolve("URL Shortener")).isEqualTo("url-shortener");
         assertThat(resolve("Url Shorter")).isEqualTo("url-shortener");
         assertThat(resolve("design a tinyurl clone")).isEqualTo("url-shortener");
@@ -32,15 +35,19 @@ class DesignMatcherTest {
     }
 
     @Test
-    void suggestsTheClosestTitlesForAnUnknownName() {
+    void suggestsTheClosestTitlesForAnUnknownName()
+    {
         assertThat(matcher.suggestions("hotel booking engine", 3)).contains("Hotel Reservation System");
     }
 
     @Test
-    void everyNameBelongsToOneProblem() {
+    void everyNameBelongsToOneProblem()
+    {
         Map<String, String> owner = new HashMap<>();
-        for (DesignProblem p : catalog) {
-            for (String n : p.aliases()) {
+        for (DesignProblem p : catalog)
+        {
+            for (String n : p.aliases())
+            {
                 String key = DesignMatcher.normalise(n);
                 assertThat(owner.put(key, p.slug())).as("alias " + n).isNull();
                 assertThat(resolve(n)).as("alias " + n).isEqualTo(p.slug());

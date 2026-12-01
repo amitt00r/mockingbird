@@ -11,12 +11,14 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /** Checks the real catalog file: every problem complete, topics from the topic catalog, enough of each. */
-class DesignCatalogTest {
+class DesignCatalogTest
+{
 
     private final List<DesignProblem> problems = DesignCatalog.load(DesignCatalog.RESOURCE);
 
     @Test
-    void hasEnoughDistinctProblems() {
+    void hasEnoughDistinctProblems()
+    {
         assertThat(problems).hasSizeGreaterThanOrEqualTo(40);
         assertThat(problems).extracting(DesignProblem::slug).doesNotHaveDuplicates()
                 .allMatch(s -> s.matches("[a-z0-9]+(-[a-z0-9]+)*"));
@@ -24,8 +26,10 @@ class DesignCatalogTest {
     }
 
     @Test
-    void everyBriefIsComplete() {
-        assertThat(problems).allSatisfy(p -> {
+    void everyBriefIsComplete()
+    {
+        assertThat(problems).allSatisfy(p ->
+        {
             assertThat(p.title()).isNotBlank();
             assertThat(p.prompt()).as(p.slug()).isNotBlank().endsWith(".");
             assertThat(p.functional()).as(p.slug()).hasSizeGreaterThanOrEqualTo(2);
@@ -40,28 +44,33 @@ class DesignCatalogTest {
     }
 
     @Test
-    void topicsComeFromTheTopicCatalog() {
+    void topicsComeFromTheTopicCatalog()
+    {
         Set<String> known = TopicCatalog.CATEGORIES.stream().flatMap(c -> c.topics().stream())
                 .collect(Collectors.toSet());
-        assertThat(problems).allSatisfy(p -> {
+        assertThat(problems).allSatisfy(p ->
+        {
             assertThat(p.topics()).as(p.slug()).contains("High-Level System Design");
             assertThat(p.topics()).as(p.slug()).isSubsetOf(known);
         });
     }
 
     @Test
-    void theMainSystemDesignTopicsEachHaveSeveralProblems() {
+    void theMainSystemDesignTopicsEachHaveSeveralProblems()
+    {
         Map<String, Integer> count = new HashMap<>();
         problems.forEach(p -> p.topics().forEach(t -> count.merge(t, 1, Integer::sum)));
         for (String topic : List.of("Scalability & Performance", "Caching", "Distributed Systems",
                 "Consistency & CAP", "Resilience & Fault Tolerance", "Rate Limiting & Load Balancing",
-                "Event-Driven Architecture", "Microservices Architecture", "API Design")) {
+                "Event-Driven Architecture", "Microservices Architecture", "API Design"))
+        {
             assertThat(count.getOrDefault(topic, 0)).as(topic).isGreaterThanOrEqualTo(3);
         }
     }
 
     @Test
-    void theBriefIsHiddenFromTheCandidate() {
+    void theBriefIsHiddenFromTheCandidate()
+    {
         DesignProblem p = problems.getFirst().forCandidate();
         assertThat(p.title()).isNotBlank();
         assertThat(p.scale()).isEmpty();

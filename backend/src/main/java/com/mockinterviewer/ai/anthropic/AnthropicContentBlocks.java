@@ -15,24 +15,33 @@ import lombok.experimental.UtilityClass;
 
 /** Turns the vendor-neutral {@link AiContent} parts into Messages API content blocks. */
 @UtilityClass
-class AnthropicContentBlocks {
+class AnthropicContentBlocks
+{
 
-    static ContentBlockParam of(AiContent part) {
-        return switch (part) {
-            case AiContent.Text(String text, boolean cacheBreakpoint) -> {
+    static ContentBlockParam of(AiContent part)
+    {
+        return switch (part)
+        {
+            case AiContent.Text(String text, boolean cacheBreakpoint) ->
+            {
                 TextBlockParam.Builder b = TextBlockParam.builder().text(text);
-                if (cacheBreakpoint) {
+                if (cacheBreakpoint)
+                {
                     // One hour: coding and design turns are often more than 5 minutes apart, and a cache read
                     // refreshes the entry, so the 2x write is paid once per prefix instead of 1.25x per long gap.
                     b.cacheControl(CacheControlEphemeral.builder().ttl(CacheControlEphemeral.Ttl.TTL_1H).build());
                 }
                 yield ContentBlockParam.ofText(b.build());
             }
-            case AiContent.Document(String title, byte[] data, boolean pdf) -> {
+            case AiContent.Document(String title, byte[] data, boolean pdf) ->
+            {
                 DocumentBlockParam.Builder doc = DocumentBlockParam.builder().title(title);
-                if (pdf) {
+                if (pdf)
+                {
                     doc.source(Base64PdfSource.builder().data(Base64.getEncoder().encodeToString(data)).build());
-                } else {
+                }
+                else
+                {
                     doc.source(PlainTextSource.builder().data(new String(data, StandardCharsets.UTF_8)).build());
                 }
                 yield ContentBlockParam.ofDocument(doc.build());

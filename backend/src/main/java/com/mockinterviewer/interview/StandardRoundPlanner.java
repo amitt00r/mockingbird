@@ -11,14 +11,17 @@ import org.springframework.stereotype.Component;
 /** {@link RoundType#STANDARD}: one planning call writes every question, introduction included. */
 @Component
 @RequiredArgsConstructor
-class StandardRoundPlanner implements RoundPlanner {
+class StandardRoundPlanner implements RoundPlanner
+{
 
     private final InterviewAi ai;
 
     @Override
-    public void plan(Interview interview, List<PlanSlot> slots, boolean introduction, List<String> requestedProblems) {
+    public void plan(Interview interview, List<PlanSlot> slots, boolean introduction, List<String> requestedProblems)
+    {
         List<PlannedQuestion> planned = ai.planInterview(interview, slots);
-        for (int i = 0; i < slots.size(); i++) {
+        for (int i = 0; i < slots.size(); i++)
+        {
             PlanSlot slot = slots.get(i);
             boolean introSlot = introduction && i == 0;
             PlannedQuestion q = planned.get(i);

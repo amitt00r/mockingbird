@@ -35,7 +35,8 @@ import org.hibernate.type.SqlTypes;
 
 /** One mock interview session. Completed and abandoned sessions make up the "past interviews" history. */
 @Entity
-public class Interview {
+public class Interview
+{
 
     public static final int DEFAULT_ANSWER_PAUSE_SECONDS = 10;
     public static final int MIN_ANSWER_PAUSE_SECONDS = 3;
@@ -168,12 +169,14 @@ public class Interview {
     private Instant startedAt = Instant.now();
     private Instant completedAt;
 
-    protected Interview() {
+    protected Interview()
+    {
     }
 
     public Interview(String candidateName, String targetRole, String jobDescription, Company company,
             InterviewMode mode, List<Interviewer> interviewers, String resumeFileName, String resumeContentType,
-            byte[] resumeData) {
+            byte[] resumeData)
+    {
         this.candidateName = candidateName;
         this.targetRole = targetRole;
         this.jobDescription = jobDescription;
@@ -186,7 +189,8 @@ public class Interview {
     }
 
     /** Seats the panel chosen for a new interview (lead first); before the plan is written. */
-    public void assignPanel(List<Interviewer> panel) {
+    public void assignPanel(List<Interviewer> panel)
+    {
         this.interviewers = new ArrayList<>(panel);
     }
 
@@ -195,7 +199,8 @@ public class Interview {
      * getters because {@code original} may be a lazy proxy (when reached through another attempt's
      * {@code retakeOf}).
      */
-    public static Interview reattempt(Interview original, int attempt) {
+    public static Interview reattempt(Interview original, int attempt)
+    {
         Interview copy = new Interview(original.getCandidateName(), original.getTargetRole(),
                 original.getJobDescription(), original.getCompany(), original.getMode(), original.getInterviewers(),
                 original.getResumeFileName(), original.getResumeContentType(), original.getResumeData());
@@ -216,7 +221,8 @@ public class Interview {
     }
 
     /** Sets the round being practised; all parts optional. */
-    public void defineRound(String name, String description, List<String> topics) {
+    public void defineRound(String name, String description, List<String> topics)
+    {
         this.roundName = name;
         this.roundDescription = description;
         this.focusTopics = new ArrayList<>(topics == null ? List.of() : topics);
@@ -226,23 +232,27 @@ public class Interview {
      * Sets the round's type, how many main questions it has and whether it opens with the candidate's
      * introduction; before the plan is written (the prompts that write it read these).
      */
-    public void defineFormat(RoundType roundType, int mainQuestions, boolean introduction) {
+    public void defineFormat(RoundType roundType, int mainQuestions, boolean introduction)
+    {
         this.roundType = roundType;
         this.introduction = introduction;
         this.plannedQuestions = mainQuestions + (introduction ? 1 : 0);
     }
 
     /** Main questions after the introduction (the whole plan when there is none). */
-    public int mainQuestions() {
+    public int mainQuestions()
+    {
         return Math.max(0, getPlannedQuestions() - (hasIntroduction() ? 1 : 0));
     }
 
     /** How long the interview is meant to take: its main questions at the round type's time per question. */
-    public int plannedMinutes() {
+    public int plannedMinutes()
+    {
         return getRoundType().format().minutes(mainQuestions());
     }
 
-    public boolean hasFocusTopics() {
+    public boolean hasFocusTopics()
+    {
         return !focusTopics.isEmpty();
     }
 
@@ -250,18 +260,21 @@ public class Interview {
      * Appends a question to the plan. The planned count follows the plan but never shrinks, so legacy rows keep
      * the count they were set up with when their partial plan is backfilled.
      */
-    public InterviewQuestion plan(Interviewer askedBy, String topic, String text) {
+    public InterviewQuestion plan(Interviewer askedBy, String topic, String text)
+    {
         return plan(askedBy, topic, text, false);
     }
 
     /** As above; {@code whiteboard} marks a question the candidate should sketch on the whiteboard. */
-    public InterviewQuestion plan(Interviewer askedBy, String topic, String text, boolean whiteboard) {
+    public InterviewQuestion plan(Interviewer askedBy, String topic, String text, boolean whiteboard)
+    {
         return plan(askedBy, topic, text, whiteboard, null);
     }
 
     /** As above; {@code code} marks a question answered in the code editor, in that language (null: not). */
     public InterviewQuestion plan(Interviewer askedBy, String topic, String text, boolean whiteboard,
-            CodeLanguage code) {
+            CodeLanguage code)
+    {
         InterviewQuestion q = new InterviewQuestion(this, plan.size() + 1, askedBy, topic, text, whiteboard, code);
         plan.add(q);
         plannedQuestions = plannedQuestions == null ? plan.size() : Math.max(plannedQuestions, plan.size());
@@ -269,59 +282,70 @@ public class Interview {
     }
 
     /** Asks a planned question (a main turn). */
-    public InterviewTurn ask(InterviewQuestion question) {
+    public InterviewTurn ask(InterviewQuestion question)
+    {
         InterviewTurn turn = addTurn(question, question.getAskedBy(), question.getText(), false,
                 question.isWhiteboard(), question.getCodeLanguage());
-        if (question.getDesign() != null) {
+        if (question.getDesign() != null)
+        {
             turn.setPhase(DesignPhase.SCOPE);
         }
         return turn;
     }
 
     /** A system design follow-up, asked in {@code phase} of the problem being discussed. */
-    public InterviewTurn askDesignFollowUp(Interviewer askedBy, String text, boolean whiteboard, DesignPhase phase) {
+    public InterviewTurn askDesignFollowUp(Interviewer askedBy, String text, boolean whiteboard, DesignPhase phase)
+    {
         InterviewTurn turn = askFollowUp(askedBy, text, whiteboard, null);
         turn.setPhase(phase);
         return turn;
     }
 
     /** Asks a follow-up on the planned question currently being discussed. */
-    public InterviewTurn askFollowUp(Interviewer askedBy, String text) {
+    public InterviewTurn askFollowUp(Interviewer askedBy, String text)
+    {
         return askFollowUp(askedBy, text, false);
     }
 
     /** As above; {@code whiteboard} asks the candidate to draw (or extend their drawing) on the whiteboard. */
-    public InterviewTurn askFollowUp(Interviewer askedBy, String text, boolean whiteboard) {
+    public InterviewTurn askFollowUp(Interviewer askedBy, String text, boolean whiteboard)
+    {
         return askFollowUp(askedBy, text, whiteboard, null);
     }
 
     /** As above; {@code code} asks the candidate to write (or change) code in that language (null: not). */
-    public InterviewTurn askFollowUp(Interviewer askedBy, String text, boolean whiteboard, CodeLanguage code) {
+    public InterviewTurn askFollowUp(Interviewer askedBy, String text, boolean whiteboard, CodeLanguage code)
+    {
         return addTurn(currentQuestion().orElse(null), askedBy, text, true, whiteboard, code);
     }
 
     /** The planned question being discussed: the one the latest turn belongs to. */
-    public Optional<InterviewQuestion> currentQuestion() {
+    public Optional<InterviewQuestion> currentQuestion()
+    {
         return turns.isEmpty() ? Optional.empty() : Optional.ofNullable(turns.getLast().getPlannedQuestion());
     }
 
     /** The next planned question after the current one, if any. */
-    public Optional<InterviewQuestion> nextPlannedQuestion() {
+    public Optional<InterviewQuestion> nextPlannedQuestion()
+    {
         int next = currentQuestion().map(InterviewQuestion::getPosition).orElse(0);
         return next < plan.size() ? Optional.of(plan.get(next)) : Optional.empty();
     }
 
-    public boolean isReattempt() {
+    public boolean isReattempt()
+    {
         return retakeOf != null;
     }
 
     /** Ended (completed or abandoned) with a plan to replay; any reattempt's original qualifies. */
-    public boolean canBeReattempted() {
+    public boolean canBeReattempted()
+    {
         return isReattempt() || (status != InterviewStatus.IN_PROGRESS && !plan.isEmpty());
     }
 
     private InterviewTurn addTurn(InterviewQuestion question, Interviewer askedBy, String text, boolean followUp,
-            boolean whiteboard, CodeLanguage code) {
+            boolean whiteboard, CodeLanguage code)
+    {
         InterviewTurn turn = new InterviewTurn(this, question, askedBy, turns.size() + 1, text, followUp, whiteboard,
                 code);
         turns.add(turn);
@@ -329,8 +353,10 @@ public class Interview {
     }
 
     /** The question currently waiting for the candidate's answer, if any. */
-    public Optional<InterviewTurn> pendingTurn() {
-        if (turns.isEmpty()) {
+    public Optional<InterviewTurn> pendingTurn()
+    {
+        if (turns.isEmpty())
+        {
             return Optional.empty();
         }
         InterviewTurn last = turns.getLast();
@@ -338,45 +364,54 @@ public class Interview {
     }
 
     /** Ending the interview: the waiting turn is kept (as dropped) but never answered or scored. */
-    public void dropPendingTurn() {
+    public void dropPendingTurn()
+    {
         pendingTurn().ifPresent(InterviewTurn::drop);
     }
 
     /** Main questions the candidate actually answered; follow-ups and skips don't count. */
-    public int attemptedQuestions() {
+    public int attemptedQuestions()
+    {
         return (int) turns.stream().filter(t -> !t.isFollowUp() && t.isAnswered()).count();
     }
 
-    public int skippedQuestions() {
+    public int skippedQuestions()
+    {
         return (int) turns.stream().filter(t -> !t.isFollowUp() && t.isSkipped()).count();
     }
 
     /** Follow-ups asked since the most recent main question. */
-    public int followUpsOnCurrentQuestion() {
+    public int followUpsOnCurrentQuestion()
+    {
         int count = 0;
-        for (int i = turns.size() - 1; i >= 0 && turns.get(i).isFollowUp(); i--) {
+        for (int i = turns.size() - 1; i >= 0 && turns.get(i).isFollowUp(); i--)
+        {
             count++;
         }
         return count;
     }
 
     /** Total time spent answering and skipping, from the per-question timings that were recorded. */
-    public int answeringSeconds() {
+    public int answeringSeconds()
+    {
         return turns.stream().map(InterviewTurn::getResponseSeconds).filter(Objects::nonNull)
                 .mapToInt(Integer::intValue).sum();
     }
 
     /** Wall-clock length of the session, start to finish; null while it is still in progress. */
-    public Long durationSeconds() {
+    public Long durationSeconds()
+    {
         return completedAt == null ? null : Duration.between(startedAt, completedAt).toSeconds();
     }
 
-    public boolean hasAnsweredTurns() {
+    public boolean hasAnsweredTurns()
+    {
         return turns.stream().anyMatch(InterviewTurn::isAnswered);
     }
 
     /** The plan's main questions: every planned question after the introduction. */
-    public List<InterviewQuestion> mainPlan() {
+    public List<InterviewQuestion> mainPlan()
+    {
         return hasIntroduction() && !plan.isEmpty() ? plan.subList(1, plan.size()) : plan;
     }
 
@@ -384,9 +419,11 @@ public class Interview {
      * The interview's total (0-100) from the main questions' overall scores: their average, with skipped and
      * unreached questions counting as 0. The introduction is scored but left out of the total.
      */
-    public int scoreFromQuestions() {
+    public int scoreFromQuestions()
+    {
         List<InterviewQuestion> main = mainPlan();
-        if (main.isEmpty()) {
+        if (main.isEmpty())
+        {
             return 0;
         }
         int sum = main.stream().map(InterviewQuestion::getOverallScore).filter(Objects::nonNull)
@@ -394,7 +431,8 @@ public class Interview {
         return (int) Math.round(sum * 10.0 / main.size());
     }
 
-    public void complete(int overallScore, String summary, List<String> strengths, List<String> improvements) {
+    public void complete(int overallScore, String summary, List<String> strengths, List<String> improvements)
+    {
         this.status = InterviewStatus.COMPLETED;
         this.overallScore = overallScore;
         this.summary = summary;
@@ -403,12 +441,14 @@ public class Interview {
         this.completedAt = Instant.now();
     }
 
-    public void abandon() {
+    public void abandon()
+    {
         this.status = InterviewStatus.ABANDONED;
         this.completedAt = Instant.now();
     }
 
-    public boolean isPdfResume() {
+    public boolean isPdfResume()
+    {
         return "application/pdf".equals(resumeContentType);
     }
 
@@ -426,7 +466,8 @@ public class Interview {
 
     public String getRoundDescription() { return roundDescription; }
 
-    public int getAnswerPauseSeconds() {
+    public int getAnswerPauseSeconds()
+    {
         return answerPauseSeconds == null ? DEFAULT_ANSWER_PAUSE_SECONDS : answerPauseSeconds;
     }
 
@@ -446,7 +487,8 @@ public class Interview {
      * Follow-ups allowed per main question: the configured maximum, except in a round type whose follow-ups are
      * open-ended (coding), where the AI decides and only the type's cap applies.
      */
-    public int maxFollowUps(int configured) {
+    public int maxFollowUps(int configured)
+    {
         return format().maxFollowUps(configured);
     }
 
@@ -476,7 +518,8 @@ public class Interview {
 
     public DesignReview getDesignReview() { return designReview; }
 
-    public void recordDesignReview(DesignReview review) {
+    public void recordDesignReview(DesignReview review)
+    {
         this.designReview = review == null || review.isEmpty() ? null : review;
     }
 
@@ -484,7 +527,8 @@ public class Interview {
     public TokenUsage getAiUsage() { return aiUsage == null ? TokenUsage.NONE : aiUsage.toUsage(); }
 
     /** Adds one AI call's usage (called by {@code InterviewAi} after each call). */
-    public void recordAiUsage(TokenUsage usage) {
+    public void recordAiUsage(TokenUsage usage)
+    {
         this.aiUsage = AiUsageTotals.of(getAiUsage().plus(usage));
     }
 
@@ -500,7 +544,8 @@ public class Interview {
      * The plan's size; legacy rows keep the count they were set up with, which can exceed their (backfilled)
      * plan because unasked questions were never written down then.
      */
-    public int getPlannedQuestions() {
+    public int getPlannedQuestions()
+    {
         return plannedQuestions != null ? Math.max(plannedQuestions, plan.size()) : plan.size();
     }
 }

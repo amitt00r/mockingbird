@@ -10,7 +10,8 @@ import java.util.List;
  * transaction, so a failing AI call stores nothing. Planners never touch a repository: what they need from another
  * feature goes through its service.
  */
-interface RoundPlanner {
+interface RoundPlanner
+{
 
     /**
      * {@code requestedProblems}: catalog problems (by slug) the round was asked for, to fill the first main slots in
@@ -19,7 +20,8 @@ interface RoundPlanner {
     void plan(Interview interview, List<PlanSlot> slots, boolean introduction, List<String> requestedProblems);
 
     /** Text with surrounding whitespace removed; null when there is none. */
-    static String blankToNull(String s) {
+    static String blankToNull(String s)
+    {
         return s == null || s.isBlank() ? null : s.strip();
     }
 }

@@ -8,5 +8,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param dir base directory; relative paths resolve against the backend's working directory
  */
 @ConfigurationProperties(prefix = "app.uploads")
-public record UploadProperties(String dir) {
+public record UploadProperties(String dir)
+{
 }
