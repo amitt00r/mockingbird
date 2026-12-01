@@ -28,10 +28,10 @@ app:
     max-follow-ups: 2
     panel-size: 3
     max-tokens-per-interview: 5000000   # runaway backstop: past this the next answer ends the interview; 0 = off
-    # Per-call overrides of the model tier (main | efficiency) and reasoning depth (quick | thorough). Calls left out
-    # keep their defaults (see AiCall): choose-panel, assistant-chat efficiency/quick; evaluate-answer main/quick;
+    # Per-action overrides of the model tier (main | efficiency) and reasoning depth (quick | thorough). Actions left
+    # out keep their defaults (see AiAction): choose-panel, assistant-chat efficiency/quick; evaluate-answer main/quick;
     # plan-questions, evaluate-interview, write-study-guide, write-coding-problems main/thorough.
-    # calls:
+    # actions:
     #   evaluate-answer:
     #     model-tier: main
     #     reasoning-depth: thorough

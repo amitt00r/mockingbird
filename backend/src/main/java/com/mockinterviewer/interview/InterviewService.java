@@ -1,14 +1,14 @@
 package com.mockinterviewer.interview;
 
 import com.mockinterviewer.ai.AiOutputs.CodingProblem;
-import com.mockinterviewer.ai.AiOutputs.ProblemTests;
-import com.mockinterviewer.code.CodeResults.RunResult;
-import com.mockinterviewer.code.CodeRunner;
 import com.mockinterviewer.ai.AiOutputs.PanelAssignment;
+import com.mockinterviewer.ai.AiOutputs.ProblemTests;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.StudyTopic;
 import com.mockinterviewer.ai.InterviewAi;
 import com.mockinterviewer.ai.InterviewAi.PlanSlot;
+import com.mockinterviewer.code.CodeResults.RunResult;
+import com.mockinterviewer.code.CodeRunner;
 import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.common.ConflictException;
 import com.mockinterviewer.common.NotFoundException;
@@ -33,9 +33,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,9 +48,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @Transactional
+@Slf4j
+@RequiredArgsConstructor
 public class InterviewService {
-
-    private static final Logger log = LoggerFactory.getLogger(InterviewService.class);
 
     private static final long MAX_RESUME_BYTES = 10L * 1024 * 1024;
     private static final int MIN_RESUME_TEXT_CHARS = 50;
@@ -76,28 +76,6 @@ public class InterviewService {
     private final CodeEvaluation code;
     private final TurnFlow turns;
     private final InterviewCompletion completion;
-
-    public InterviewService(InterviewRepository interviews, CompanyService companies,
-            InterviewerService interviewers, InterviewerAssigner assigner, InterviewAi ai, AiProperties props,
-            CodeRunner codeRunner, ProblemService problems, StandardRoundPlanner standardPlanner,
-            CodingRoundPlanner codingPlanner, DesignRoundPlanner designPlanner, DesignService designs,
-            CodeEvaluation code, TurnFlow turns, InterviewCompletion completion) {
-        this.code = code;
-        this.turns = turns;
-        this.completion = completion;
-        this.standardPlanner = standardPlanner;
-        this.codingPlanner = codingPlanner;
-        this.designPlanner = designPlanner;
-        this.designs = designs;
-        this.interviews = interviews;
-        this.companies = companies;
-        this.interviewers = interviewers;
-        this.assigner = assigner;
-        this.ai = ai;
-        this.props = props;
-        this.codeRunner = codeRunner;
-        this.problems = problems;
-    }
 
     public record ResumeUpload(String fileName, String contentType, byte[] data) {
     }

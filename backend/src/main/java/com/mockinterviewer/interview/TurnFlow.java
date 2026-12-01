@@ -12,8 +12,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
@@ -23,21 +23,14 @@ import org.springframework.stereotype.Component;
  * no repository.
  */
 @Component
+@Slf4j
+@RequiredArgsConstructor
 class TurnFlow {
-
-    private static final Logger log = LoggerFactory.getLogger(TurnFlow.class);
 
     private final InterviewAi ai;
     private final AiProperties props;
     private final CodeEvaluation code;
     private final InterviewCompletion completion;
-
-    TurnFlow(InterviewAi ai, AiProperties props, CodeEvaluation code, InterviewCompletion completion) {
-        this.ai = ai;
-        this.props = props;
-        this.code = code;
-        this.completion = completion;
-    }
 
     /**
      * Moves the interview on from the answer just recorded on {@code current}: the AI scores it and picks the next

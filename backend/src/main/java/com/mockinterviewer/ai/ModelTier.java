@@ -1,6 +1,6 @@
 package com.mockinterviewer.ai;
 
-/** Which of the two configured models answers an {@link AiCall}. */
+/** Which of the two configured models answers an {@link AiAction}. */
 public enum ModelTier {
 
     /**

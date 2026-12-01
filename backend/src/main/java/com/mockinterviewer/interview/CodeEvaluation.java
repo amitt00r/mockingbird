@@ -7,6 +7,7 @@ import com.mockinterviewer.code.CodeRunner;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -15,13 +16,10 @@ import org.springframework.stereotype.Component;
  * here calls the AI or touches a repository.
  */
 @Component
+@RequiredArgsConstructor
 class CodeEvaluation {
 
     private final CodeRunner codeRunner;
-
-    CodeEvaluation(CodeRunner codeRunner) {
-        this.codeRunner = codeRunner;
-    }
 
     /**
      * Revised code for a coding problem is run again on the inputs the interviewer checked earlier in the question

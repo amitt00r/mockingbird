@@ -1,6 +1,6 @@
 package com.mockinterviewer.config;
 
-import com.mockinterviewer.ai.AiCall;
+import com.mockinterviewer.ai.AiAction;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
@@ -15,8 +15,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param maxTokensPerInterview a runaway backstop, not a budget: once an interview's AI calls have sent and received
  *                      this many tokens (cached input included), the next answer ends it with the final evaluation;
  *                      0 turns it off
- * @param calls         {@code app.ai.calls.<call>.*}: per-call overrides of the model tier and reasoning depth
- *                      (see {@link AiCallSettings}); calls not listed keep their defaults
+ * @param actions       {@code app.ai.actions.<action>.*}: per-action overrides of the model tier and reasoning depth
+ *                      (see {@link AiActionSettings}); actions not listed keep their defaults
  * @param anthropic     {@code app.ai.anthropic.*}, used when {@code provider} is {@code anthropic}
  * @param openai        {@code app.ai.openai.*}, used when {@code provider} is {@code openai}
  */
@@ -27,7 +27,7 @@ public record AiProperties(
         int maxFollowUps,
         int panelSize,
         @DefaultValue("5000000") long maxTokensPerInterview,
-        Map<AiCall, AiCallSettings.CallOverride> calls,
+        Map<AiAction, AiActionSettings.ActionOverride> actions,
         @DefaultValue AiProviderSettings.Anthropic anthropic,
         @DefaultValue AiProviderSettings.OpenAi openai) {
 
@@ -36,9 +36,9 @@ public record AiProperties(
         OPENAI
     }
 
-    /** How each AI call is run: the overrides in {@code calls} over each call's defaults. */
-    public AiCallSettings callSettings() {
-        return new AiCallSettings(calls);
+    /** How each AI action is run: the overrides in {@code actions} over each action's defaults. */
+    public AiActionSettings actionSettings() {
+        return new AiActionSettings(actions);
     }
 
     /** The settings block of the selected provider. */

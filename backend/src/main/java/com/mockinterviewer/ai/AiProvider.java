@@ -21,17 +21,17 @@ public interface AiProvider {
     /**
      * A single stateless request whose answer is the JSON shape of {@code type} (a record in {@link AiOutputs}).
      * {@code call} says which kind of call it is, which picks the configured model, effort and timeout and caps the
-     * reply ({@link AiCall}).
+     * reply ({@link AiAction}).
      *
      * @param label  what the call is for, for logs (e.g. "TurnDecision for interview 12")
      */
-    <T> Result<T> structured(Class<T> type, AiCall call, String system, List<Content> content, String label);
+    <T> Result<T> structured(Class<T> type, AiAction action, String system, List<Content> content, String label);
 
     /**
      * Starts an in-memory, tool-using chat (Nikolai) whose every request is run as {@code call}. The chat keeps its
      * history in the provider's own format.
      */
-    Chat newChat(AiCall call, String system, List<Tool> tools);
+    Chat newChat(AiAction action, String system, List<Tool> tools);
 
     /** A structured answer and what the request cost. */
     record Result<T>(T value, Usage usage) {

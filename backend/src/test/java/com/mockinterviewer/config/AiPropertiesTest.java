@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.mockinterviewer.ai.AiProvider;
-import com.mockinterviewer.ai.AiCall;
+import com.mockinterviewer.ai.AiAction;
 import com.mockinterviewer.ai.ModelTier;
 import com.mockinterviewer.ai.ReasoningDepth;
 import java.time.Duration;
@@ -18,7 +18,7 @@ import org.springframework.boot.context.properties.source.MapConfigurationProper
 /** Binds {@code app.ai.*} through Spring's real binder, the way application.yml is bound. */
 class AiPropertiesTest {
 
-    private static final AiCallSettings NO_OVERRIDES = new AiCallSettings(null);
+    private static final AiActionSettings NO_OVERRIDES = new AiActionSettings(null);
 
     private static AiProperties bind(Map<String, String> props) {
         return new Binder(new MapConfigurationPropertySource(props))
@@ -64,27 +64,27 @@ class AiPropertiesTest {
     }
 
     @Test
-    void callsRunOnTheirDefaultsUnlessOverridden() {
-        AiCallSettings calls = bind(Map.of(
-                "app.ai.calls.evaluate-answer.model-tier", "efficiency",
-                "app.ai.calls.evaluate-answer.reasoning-depth", "thorough",
-                "app.ai.calls.choose-panel.model-tier", "main")).callSettings();
+    void actionsRunOnTheirDefaultsUnlessOverridden() {
+        AiActionSettings actions = bind(Map.of(
+                "app.ai.actions.evaluate-answer.model-tier", "efficiency",
+                "app.ai.actions.evaluate-answer.reasoning-depth", "thorough",
+                "app.ai.actions.choose-panel.model-tier", "main")).actionSettings();
 
-        assertThat(calls.modelTier(AiCall.EVALUATE_ANSWER)).isEqualTo(ModelTier.EFFICIENCY);
-        assertThat(calls.reasoningDepth(AiCall.EVALUATE_ANSWER)).isEqualTo(ReasoningDepth.THOROUGH);
-        assertThat(calls.modelTier(AiCall.CHOOSE_PANEL)).isEqualTo(ModelTier.MAIN);
-        assertThat(calls.reasoningDepth(AiCall.CHOOSE_PANEL)).as("not overridden").isEqualTo(ReasoningDepth.QUICK);
-        assertThat(calls.modelTier(AiCall.PLAN_QUESTIONS)).isEqualTo(AiCall.PLAN_QUESTIONS.defaultModelTier());
-        assertThat(calls.reasoningDepth(AiCall.PLAN_QUESTIONS))
-                .isEqualTo(AiCall.PLAN_QUESTIONS.defaultReasoningDepth());
-        assertThat(calls.toString()).contains("EVALUATE_ANSWER efficiency/thorough", "CHOOSE_PANEL main/quick");
+        assertThat(actions.modelTier(AiAction.EVALUATE_ANSWER)).isEqualTo(ModelTier.EFFICIENCY);
+        assertThat(actions.reasoningDepth(AiAction.EVALUATE_ANSWER)).isEqualTo(ReasoningDepth.THOROUGH);
+        assertThat(actions.modelTier(AiAction.CHOOSE_PANEL)).isEqualTo(ModelTier.MAIN);
+        assertThat(actions.reasoningDepth(AiAction.CHOOSE_PANEL)).as("not overridden").isEqualTo(ReasoningDepth.QUICK);
+        assertThat(actions.modelTier(AiAction.PLAN_QUESTIONS)).isEqualTo(AiAction.PLAN_QUESTIONS.getDefaultModelTier());
+        assertThat(actions.reasoningDepth(AiAction.PLAN_QUESTIONS))
+                .isEqualTo(AiAction.PLAN_QUESTIONS.getDefaultReasoningDepth());
+        assertThat(actions.describe()).contains("EVALUATE_ANSWER efficiency/thorough", "CHOOSE_PANEL main/quick");
     }
 
     @Test
-    void unknownCallsAndValuesFailAtStartup() {
-        assertThatThrownBy(() -> bind(Map.of("app.ai.calls.write-poems.model-tier", "main")))
+    void unknownActionsAndValuesFailAtStartup() {
+        assertThatThrownBy(() -> bind(Map.of("app.ai.actions.write-poems.model-tier", "main")))
                 .isInstanceOf(BindException.class);
-        assertThatThrownBy(() -> bind(Map.of("app.ai.calls.evaluate-answer.reasoning-depth", "deep")))
+        assertThatThrownBy(() -> bind(Map.of("app.ai.actions.evaluate-answer.reasoning-depth", "deep")))
                 .isInstanceOf(BindException.class);
     }
 
@@ -101,16 +101,16 @@ class AiPropertiesTest {
                 .isEqualTo(Duration.ofSeconds(AiProviderSettings.DEFAULT_QUICK_TIMEOUT_SECONDS));
     }
 
-    /** With no overrides, every call resolves to a model, a timeout and an effort both providers accept. */
+    /** With no overrides, every action resolves to a model, a timeout and an effort both providers accept. */
     @Test
-    void everyCallResolvesToAModelTimeoutAndEffort() {
+    void everyActionResolvesToAModelTimeoutAndEffort() {
         AiProviderSettings s = anthropic("k", null);
-        AiCallSettings calls = new AiCallSettings(null);
-        for (AiCall call : AiCall.values()) {
-            assertThat(s.model(calls.modelTier(call))).as(call.name()).isNotBlank();
-            assertThat(s.timeout(calls.reasoningDepth(call))).as(call.name()).isPositive();
-            assertThat(call.maxReplyTokens()).as(call.name()).isBetween(1L, 16_000L);
-            assertThat(calls.reasoningDepth(call).effort()).as(call.name()).isIn("low", "medium");
+        AiActionSettings actions = new AiActionSettings(null);
+        for (AiAction action : AiAction.values()) {
+            assertThat(s.model(actions.modelTier(action))).as(action.name()).isNotBlank();
+            assertThat(s.timeout(actions.reasoningDepth(action))).as(action.name()).isPositive();
+            assertThat(action.getMaxReplyTokens()).as(action.name()).isBetween(1L, 16_000L);
+            assertThat(actions.reasoningDepth(action).getEffort()).as(action.name()).isIn("low", "medium");
         }
     }
 

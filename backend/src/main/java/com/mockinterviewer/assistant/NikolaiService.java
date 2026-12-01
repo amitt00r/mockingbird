@@ -1,12 +1,12 @@
 package com.mockinterviewer.assistant;
 
+import com.mockinterviewer.ai.AiAction;
 import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.ai.AiProvider.Chat;
 import com.mockinterviewer.ai.AiProvider.ChatStep;
-import com.mockinterviewer.ai.AiProvider.Usage;
-import com.mockinterviewer.ai.AiCall;
 import com.mockinterviewer.ai.AiProvider.ToolCall;
 import com.mockinterviewer.ai.AiProvider.ToolOutcome;
+import com.mockinterviewer.ai.AiProvider.Usage;
 import com.mockinterviewer.assistant.AssistantTools.ToolResult;
 import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.interview.InterviewService.ResumeUpload;
@@ -17,8 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -28,6 +27,7 @@ import org.springframework.stereotype.Service;
  * replays them unchanged on the next call.
  */
 @Service
+@Slf4j
 public class NikolaiService {
 
     private static final int MAX_TOOL_ROUNDS = 8;
@@ -102,8 +102,6 @@ public class NikolaiService {
         }
     }
 
-    private static final Logger log = LoggerFactory.getLogger(NikolaiService.class);
-
     private final AiProvider provider;
     private final AssistantTools tools;
     private final List<AiProvider.Tool> toolParams;
@@ -126,7 +124,7 @@ public class NikolaiService {
         String id = conversationId == null || !conversations.containsKey(conversationId)
                 ? UUID.randomUUID().toString() : conversationId;
         Conversation conversation = conversations.computeIfAbsent(id,
-                k -> new Conversation(provider.newChat(AiCall.ASSISTANT_CHAT, SYSTEM, toolParams)));
+                k -> new Conversation(provider.newChat(AiAction.ASSISTANT_CHAT, SYSTEM, toolParams)));
 
         synchronized (conversation) {
             conversation.lastUsed = Instant.now();

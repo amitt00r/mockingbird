@@ -1,15 +1,21 @@
 package com.mockinterviewer.ai;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
 /**
- * Every kind of AI call the app makes, and how each one is run by default: how deeply the model reasons, which of the
- * two configured models answers it, and the most tokens its reply may use. Callers name the call. The reasoning depth
- * and model tier can be overridden per call in {@code app.ai.calls.<call>} ({@code config.AiCallSettings}); providers
- * then look up the actual model and timeout in their settings block ({@code config.AiProviderSettings}).
+ * Every AI action the app performs, and how each one is run by default: how deeply the model reasons, which of the
+ * two configured models answers it, and the most tokens its reply may use. Callers name the action. The reasoning
+ * depth and model tier can be overridden per action in {@code app.ai.actions.<action>}
+ * ({@code config.AiActionSettings}); providers then look up the actual model and timeout in their settings block
+ * ({@code config.AiProviderSettings}).
  *
  * <p>Reply caps are fixed here rather than configured because they only stop a runaway reply. They include the
  * model's thinking, and stay at or under 16k so requests that don't stream finish within the SDKs' HTTP timeouts.
  */
-public enum AiCall {
+@Getter
+@RequiredArgsConstructor
+public enum AiAction {
 
     /** Choosing the interview panel, and who asks each question, from a company's interviewers. */
     CHOOSE_PANEL(ReasoningDepth.QUICK, ModelTier.EFFICIENCY, 8_000),
@@ -26,27 +32,12 @@ public enum AiCall {
     /** Coding problem write-ups, tests and reference solutions: stored and reused, so on the main model by default. */
     WRITE_CODING_PROBLEMS(ReasoningDepth.THOROUGH, ModelTier.MAIN, 16_000);
 
+    /** The reasoning depth unless {@code app.ai.actions.<action>.reasoning-depth} overrides it. */
     private final ReasoningDepth defaultReasoningDepth;
+
+    /** The model tier unless {@code app.ai.actions.<action>.model-tier} overrides it. */
     private final ModelTier defaultModelTier;
+
+    /** The most tokens the reply may use, thinking included. */
     private final long maxReplyTokens;
-
-    AiCall(ReasoningDepth defaultReasoningDepth, ModelTier defaultModelTier, long maxReplyTokens) {
-        this.defaultReasoningDepth = defaultReasoningDepth;
-        this.defaultModelTier = defaultModelTier;
-        this.maxReplyTokens = maxReplyTokens;
-    }
-
-    /** The reasoning depth unless {@code app.ai.calls.<call>.reasoning-depth} overrides it. */
-    public ReasoningDepth defaultReasoningDepth() {
-        return defaultReasoningDepth;
-    }
-
-    /** The model tier unless {@code app.ai.calls.<call>.model-tier} overrides it. */
-    public ModelTier defaultModelTier() {
-        return defaultModelTier;
-    }
-
-    public long maxReplyTokens() {
-        return maxReplyTokens;
-    }
 }

@@ -17,12 +17,12 @@ import java.time.Duration;
  * Blank values count as unset.
  *
  * <p>Two models ({@link ModelTier}): {@code main-model} answers everything the interview's quality depends on,
- * {@code efficiency-model} the routine calls (by default the panel choice and Nikolai; which call uses which is set
- * per call, see {@link AiCallSettings}). Effort is not configured here: each {@link ReasoningDepth} fixes its own.
- * Each depth has its own timeout, {@code quick-timeout-seconds} and {@code thorough-timeout-seconds}. Timeouts are per
- * attempt, and the SDK retries a failed request (429, 5xx, connection errors, timeouts) up to {@code max-retries}
- * times, so the longest a call can take is timeout × (max-retries + 1); interview calls run inside a DB transaction,
- * so this bounds how long one is held.
+ * {@code efficiency-model} the routine actions (by default the panel choice and Nikolai; which action uses which is
+ * set per action, see {@link AiActionSettings}). Effort is not configured here: each {@link ReasoningDepth} fixes its
+ * own. Each depth has its own timeout, {@code quick-timeout-seconds} and {@code thorough-timeout-seconds}. Timeouts
+ * are per attempt, and the SDK retries a failed request (429, 5xx, connection errors, timeouts) up to
+ * {@code max-retries} times, so the longest a call can take is timeout × (max-retries + 1); interview calls run inside
+ * a DB transaction, so this bounds how long one is held.
  */
 public sealed interface AiProviderSettings {
 
@@ -66,12 +66,12 @@ public sealed interface AiProviderSettings {
     }
 
     /**
-     * Validates these settings and builds the provider, which runs each call as {@code calls} says.
+     * Validates these settings and builds the provider, which runs each action as {@code actions} says.
      *
      * @throws IllegalStateException when a required value (such as the API key) is missing, so the app fails at
      *                               startup with a message saying what to set
      */
-    AiProvider createProvider(AiCallSettings calls);
+    AiProvider createProvider(AiActionSettings actions);
 
     /**
      * Claude via the Anthropic API. The efficiency model defaults to Claude Haiku;
@@ -94,7 +94,7 @@ public sealed interface AiProviderSettings {
         }
 
         @Override
-        public AiProvider createProvider(AiCallSettings calls) {
+        public AiProvider createProvider(AiActionSettings actions) {
             if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE))) {
                 throw new IllegalStateException("The Anthropic AI provider needs an API key: set " + KEY_VARIABLE
                         + " (or app.ai.anthropic.api-key). Get one at https://console.anthropic.com/.");
@@ -106,7 +106,7 @@ public sealed interface AiProviderSettings {
             if (!isBlank(baseUrl)) {
                 client.baseUrl(baseUrl);
             }
-            return new AnthropicProvider(client.build(), this, calls);
+            return new AnthropicProvider(client.build(), this, actions);
         }
     }
 
@@ -131,7 +131,7 @@ public sealed interface AiProviderSettings {
         }
 
         @Override
-        public AiProvider createProvider(AiCallSettings calls) {
+        public AiProvider createProvider(AiActionSettings actions) {
             if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE))) {
                 throw new IllegalStateException("The OpenAI AI provider needs an API key: set " + KEY_VARIABLE
                         + " (or app.ai.openai.api-key). OpenAI-compatible servers that don't check keys "
@@ -147,7 +147,7 @@ public sealed interface AiProviderSettings {
             if (!isBlank(organization)) {
                 client.organization(organization);
             }
-            return new OpenAiProvider(client.build(), this, calls);
+            return new OpenAiProvider(client.build(), this, actions);
         }
     }
 
