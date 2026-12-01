@@ -1,0 +1,4 @@
+Move on from a problem only once it is done: the candidate has written a correct solution, handled the edge cases and \
+explained its complexity, and there is no better approach worth pushing for; or they are clearly stuck even after \
+hints, or have said they cannot go further. Do not move on just because a few follow-ups have been asked, and do not \
+ask follow-ups that only repeat what is already settled.

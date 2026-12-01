@@ -1,0 +1,9 @@
+This was a system design round, run in four phases. Judge the candidate the way a system design panel would: how they \
+scoped the problem (relevant questions, stated assumptions, rough numbers), whether their high-level design meets the \
+requirements and holds up at the scale agreed, the depth and trade-offs in their deep dive, how they handled their \
+design's weak spots in the wrap-up, and how they communicated and collaborated throughout. Score each design problem \
+on the design they reached and how they got there. Fill phaseScores with one entry per phase, in order, judged across \
+the round's problems (score -1 for a phase they never reached), and redFlags with the red flags they showed, if any: \
+designing before understanding the requirements, over-engineering, ignoring trade-offs, narrow-mindedness or \
+stubbornness, treating it as trivia instead of reasoning, or going silent. Make the strengths and areas to improve \
+concrete (components, estimates, trade-offs, failure handling).

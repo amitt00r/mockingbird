@@ -1,0 +1,8 @@
+1. Write a model answer: what a strong candidate for this role at this company would say, in the first person, spoken \
+aloud (natural sentences, no headings; short numbered steps are fine for a technical walkthrough; when the question \
+asks for code, include the code in a fenced block such as ```java, in the language the question used). Make it \
+correct and specific, and as long as the question needs. For experience questions, build it from real experience on \
+the resume; never invent employers, projects or results, and if the resume has nothing fitting, say how to frame a \
+relevant example.
+2. List the topics the candidate should read up on to answer questions like this well, most important first, each \
+tied to a gap in their answer (or to what the question tests, if they did not answer).

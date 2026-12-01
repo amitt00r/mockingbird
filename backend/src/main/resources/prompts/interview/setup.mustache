@@ -1,0 +1,65 @@
+<interview_setup>
+Candidate: {{candidate}}
+Target role: {{#targetRole}}{{.}}{{/targetRole}}\
+{{^targetRole}}not specified (infer from {{#hasJobDescription}}the job description{{/hasJobDescription}}\
+{{^hasJobDescription}}resume{{/hasJobDescription}}){{/targetRole}}
+Format: {{#panel}}panel interview{{/panel}}{{^panel}}one-on-one interview{{/panel}}{{formatLabel}}\
+{{#reattempt}}. This is reattempt {{attempt}}: the candidate is answering exactly the same questions as an earlier \
+interview, in the same order.{{/reattempt}}\
+{{^reattempt}}{{#introduction}}, an introduction question then {{/introduction}}\
+{{^introduction}}, no introduction: {{/introduction}}{{maxQuestions}} {{unit}}{{#plural}}s{{/plural}}\
+{{#followUps}}{{.}}{{/followUps}}{{^followUps}}, up to {{maxFollowUps}} follow-up questions per {{unit}}{{/followUps}}.\
+{{/reattempt}}
+{{#guidance}}
+{{.}}
+{{/guidance}}
+
+Company: {{companyName}}{{#industry}} ({{.}}){{/industry}}
+{{#companyDescription}}
+About the company: {{.}}
+{{/companyDescription}}
+{{#interviewFocus}}
+What their interviews focus on: {{.}}
+{{/interviewFocus}}
+{{#jobDescription}}
+
+<job_description>
+{{.}}
+</job_description>
+{{/jobDescription}}
+{{#hasRound}}
+
+<round>
+{{#roundName}}
+Round: {{.}}
+{{/roundName}}
+{{#roundBrief}}
+Brief: {{.}}
+{{/roundBrief}}
+{{#focusTopics}}
+Focus topics: {{.}}
+{{/focusTopics}}
+</round>
+{{#focusTopics}}
+This round is restricted to its focus topics: every main \
+question{{#introduction}} after the introduction{{/introduction}} \
+is about one of them, and follow-ups stay on the topic of the question being discussed.
+{{/focusTopics}}
+{{^focusTopics}}
+Shape the main questions around this round.
+{{/focusTopics}}
+{{/hasRound}}
+{{#hasInterviewers}}
+
+Interviewers:
+{{/hasInterviewers}}
+{{#interviewers}}
+- {{description}}
+{{#expertise}}
+  Expertise: {{.}}
+{{/expertise}}
+{{#background}}
+  Background and style: {{.}}
+{{/background}}
+{{/interviewers}}
+</interview_setup>

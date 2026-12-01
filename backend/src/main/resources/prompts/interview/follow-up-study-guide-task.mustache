@@ -1,0 +1,13 @@
+The interview is over and the candidate is reviewing it. Coach them on follow-up {{number}} to question {{position}}\
+{{#topic}} (topic: {{.}}){{/topic}}:
+<follow_up>
+{{followUp}}
+</follow_up>
+
+It probes what the candidate said earlier in that discussion, which is in the transcript. \
+{{#answered}}Their reply is the answer right after this follow-up in the transcript. Coach them on that reply: keep \
+what was good, fix what was wrong, and add what was missing.{{/answered}}\
+{{^answered}}They skipped it, so show what a good reply would have covered.{{/answered}} The model answer replies to \
+the follow-up itself, building on the discussion so far rather than repeating the main answer.
+
+{{steps}}

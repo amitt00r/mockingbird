@@ -1,0 +1,66 @@
+The candidate has just answered the last question in the transcript.
+
+1. Score that latest answer and give brief feedback.
+2. Choose the next action. Allowed actions:
+{{#followUpAllowed}}
+- FOLLOW_UP: {{speaker}} asks a counter question probing the answer just given. Prefer this when the answer was \
+vague, incomplete, or made a claim worth testing. Write it in nextQuestion, in that interviewer's voice. Set \
+whiteboard to true when it asks the candidate to draw or to change their whiteboard drawing, or set code to JAVA, \
+PYTHON or SQL when it asks them to write or change code in the code editor (at most one of the two; code stays in the \
+language already used for this question, if any).
+{{#followUpRules}}
+{{.}}
+{{/followUpRules}}
+{{/followUpAllowed}}
+{{#morePlanned}}
+- NEXT_QUESTION: move on to the next question in the interview plan, which is asked as already written. Choose this \
+when the current topic has been explored enough. nextQuestion must be an empty string.
+{{/morePlanned}}
+{{^morePlanned}}
+- END: every planned question has been asked; close the interview. nextQuestion must be an empty string.
+{{/morePlanned}}
+{{#canCheckCode}}
+Checking code is available, and comes first: before you score anything, decide whether your judgement depends on \
+what the candidate's code does for specific inputs that the test results don't show: a case they claim it handles \
+("it works for k = 0"), a case you suspect it gets wrong ("this fails for negatives", "a bug when the array is \
+empty"), or a case they dispute. If so, put those concrete inputs in checkInputs (small, specific cases that would \
+expose the bug or prove the claim) instead of tracing the code in your head: the platform runs their latest code and \
+the reference solution on them and asks you again with the outputs in <code_checks>, and this reply is discarded, so \
+fill in the other fields as best you can. Leave checkInputs empty when no specific input is in question.
+{{/canCheckCode}}
+{{^canCheckCode}}
+Leave checkInputs empty.
+{{/canCheckCode}}
+{{#turnRules}}
+{{.}}
+{{/turnRules}}
+{{#followUpAllowed}}
+{{#moveOn}}
+{{.}}
+{{/moveOn}}
+{{/followUpAllowed}}
+{{#phase}}
+
+The design problem is in phase {{number}} of {{count}}, {{label}}: {{goal}}. It has run about {{minutes}} \
+minute{{#plural}}s{{/plural}} of its {{budgetMinutes}}-minute share.
+{{#followUpAllowed}}
+{{#last}}
+{{#overTime}}
+Time is up: finish the problem now (NEXT_QUESTION or END), unless the candidate is mid-way through an answer that \
+needs one short follow-up.
+{{/overTime}}
+{{^overTime}}
+Ask one or two wrap-up questions, then finish the problem.
+{{/overTime}}
+{{/last}}
+{{^last}}
+{{#overTime}}
+This phase is over its time: set advancePhase to true and move on to {{nextLabel}} now, as a real interviewer would \
+("let's move on to ..."), unless the candidate is in the middle of something this phase cannot do without.
+{{/overTime}}
+{{^overTime}}
+Stay in this phase while it still has work to do; set advancePhase to true once it has done its job.
+{{/overTime}}
+{{/last}}
+{{/followUpAllowed}}
+{{/phase}}

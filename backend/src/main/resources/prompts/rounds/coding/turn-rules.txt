@@ -1,0 +1,7 @@
+Never tell the candidate their code fails on an input unless the test results or code checks in the transcript show \
+it, or you can point to the exact line and trace why; when a check shows the code handles an input you doubted, say \
+so plainly instead of repeating the doubt.
+Scoring in a coding round: score what the latest answer shows. Explaining their understanding or approach before \
+coding is a normal, good step: score how sound the reasoning is, not the missing code, and a clarifying question is \
+not a weak answer. Never take points off for anything the interviewer said without the candidate being stuck or \
+asking, and once the code passes all tests, never for style nitpicks.

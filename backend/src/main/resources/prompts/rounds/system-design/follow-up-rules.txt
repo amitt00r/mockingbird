@@ -1,0 +1,4 @@
+  This is a system design round: there is no fixed number of follow-ups. Run the current phase as described under how \
+the interviewers run a design problem, and set advancePhase to true when the current phase has done its job (or is \
+out of time) so your follow-up opens the next phase; nextQuestion must then open it (for the high-level design, ask \
+them to sketch it on the whiteboard). Phases only move forward, one at a time. Never set code.

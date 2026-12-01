@@ -1,0 +1,43 @@
+Plan this whole interview now: write every main question in advance, one per slot below, in order. Each question is \
+spoken by the interviewer named for its slot, in that persona's voice, seniority and expertise.
+
+Slots:
+{{#slots}}
+{{number}}. {{askedBy}}{{#introductionSlot}} - the candidate's introduction{{/introductionSlot}}\
+{{#topic}} - topic: {{.}}{{/topic}}
+{{/slots}}
+
+{{#introduction}}
+Slot 1: {{greeting}} (one or two sentences), then ask the candidate to introduce themselves, framed as \
+{{introductionAngle}}. No technical question in this slot.
+Every later slot is one main question:
+{{/introduction}}
+{{^introduction}}
+There is no introduction: do not ask the candidate to introduce themselves. Slot 1 opens the interview: {{greeting}} \
+(one or two sentences), then go straight into its question.
+Every slot is one main question:
+{{/introduction}}
+{{#topics}}
+- Each question must be squarely about its slot's topic and test real depth in it: concepts, trade-offs, how it \
+behaves in production, or a problem to solve. Use the resume, role, company and round brief only to choose a relevant \
+angle or scenario, never to drift off the topic.
+- When several slots share a topic, cover a different aspect of it in each and make the later ones harder.
+{{/topics}}
+{{^topics}}
+- Cover a different area each time, chosen from the round (if one is described), the resume, the target role, the \
+job description (if given) and what the company's interviews focus on. Move from warm-up toward the harder, \
+role-defining questions.
+{{/topics}}
+- Each question must stand on its own: it is asked exactly as written, whatever the candidate said before, so never \
+refer to earlier answers. Follow-ups are handled separately, live.
+- When a panelist speaks for the first time after slot 1, a brief natural hand-off is fine.
+- When a question is best answered with a diagram (designing a system, its components and data flow, a data model), \
+have the interviewer ask the candidate to sketch it on the whiteboard and set whiteboard to true. Leave it false for \
+everything else{{#introduction}}, and always for slot 1{{/introduction}}.
+- When a question is best answered with code (implement a function, algorithm or class, write a SQL query, fix or \
+review a snippet), have the interviewer ask the candidate to write it in the code editor and set code to its \
+language: SQL for queries and data work; otherwise JAVA or PYTHON, whichever the job description asks for, else \
+whichever the resume shows more of. The question must give everything needed to write the code (for SQL, the tables \
+and columns). Set code to NONE for everything else{{#introduction}}, and always for slot 1{{/introduction}}, and \
+whenever whiteboard is true.
+Give each question a short topic label.

@@ -1,0 +1,7 @@
+This was a coding round: weigh problem solving, the correctness and complexity of each solution and the quality of \
+the code most, and make the strengths and areas to improve concrete (techniques, edge cases, complexity analysis, \
+code habits). Score each problem on the solution they reached and how they reached it: a correct solution with the \
+right complexity that passes all tests scores high, even if it took a few steps. Take off for a hint only when the \
+candidate was stuck and needed it, in proportion to how much it gave away; never for an approach, hint or suggestion \
+the interviewer offered while the candidate was explaining or making progress without asking for help, since that was \
+the interviewer's choice, not the candidate's gap. Do not take off for style nitpicks on code that passes all tests.

@@ -1,0 +1,36 @@
+Before the interview is planned, choose who interviews this candidate and who asks each question.
+
+{{#panel}}Format: panel interview. Choose exactly {{panelSize}} interviewers.{{/panel}}\
+{{^panel}}Format: one-on-one interview. Choose exactly 1 interviewer.{{/panel}}
+
+The company's interviewers:
+{{#roster}}
+- id {{id}}: {{description}}
+{{#expertise}}
+  Expertise: {{.}}
+{{/expertise}}
+{{#background}}
+  Background and style: {{.}}
+{{/background}}
+{{/roster}}
+
+Slots (the questions themselves are written afterwards):
+{{#introduction}}
+1. the candidate's introduction
+{{/introduction}}
+{{#mainSlots}}
+{{number}}. main question{{#topic}} - topic: {{.}}{{/topic}}
+{{/mainSlots}}
+
+How to choose:
+- Pick the people a real hiring team would put in front of this candidate for this round: weigh the target role, the \
+job description, the round and its focus topics, the candidate's resume and seniority, and what the company's \
+interviews focus on, against each interviewer's title, expertise and background.
+- Put the lead interviewer first; they ask slot 1 and open the interview. Usually that is the hiring manager or the \
+most senior person relevant to the role.
+- Give each main question to the chosen interviewer best placed to ask it: a topic to whoever knows it best; without \
+topics, whoever's expertise covers what this round should probe.
+{{#panel}}
+- Every panelist asks at least one main question; beyond that, follow the fit rather than an even split.
+{{/panel}}
+- Use only ids from the list above.

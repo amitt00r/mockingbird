@@ -70,6 +70,11 @@
             <version>3.0.8</version>
         </dependency>
 
+        <!-- Prompt templates in src/main/resources/prompts (logic-less Mustache; version managed by Spring Boot) -->
+        <dependency>
+            <groupId>com.samskivert</groupId>
+            <artifactId>jmustache</artifactId>
+        </dependency>
         <!-- Generates constructors and getters at compile time (version managed by Spring Boot); see lombok.config -->
         <dependency>
             <groupId>org.projectlombok</groupId>

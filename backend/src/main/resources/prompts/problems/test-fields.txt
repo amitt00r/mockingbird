@@ -1,0 +1,11 @@
+The candidate's code is run against the tests: a Run button runs the visible ones, and submitting runs them all, \
+hidden ones included, and the results are shown to the interviewer.
+- tests: first one test per example, in the same order, with the same values (hidden false); then six to ten hidden \
+tests that would catch wrong or incomplete solutions: the smallest inputs, duplicates, negatives, no answer, skewed \
+or single-node trees, and a few larger inputs of up to about 50 elements. Every input must satisfy the constraints \
+and the statement's guarantees. Write input and expected as strict JSON exactly as the field descriptions say \
+(strings in double quotes; no ellipses or comments).
+- compare: EXACT unless the statement allows any order.
+- referenceSolution: a correct solution with the signature's exact class and method names, in the problem's language, \
+that would pass every test; it is run to check your expected outputs, so work each expected output out carefully, and \
+is never shown to the candidate or the interviewer.

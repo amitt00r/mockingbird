@@ -1,0 +1,20 @@
+Write up each problem below, one entry per problem, in the same order. Each is named by the title it is commonly known \
+by: write that problem, at the difficulty given, but in your own words, with your own examples and tests; never \
+reproduce any website's text.
+
+{{#requests}}
+{{number}}. "{{title}}" ({{difficulty}}, {{#design}}design a class{{/design}}{{^design}}one function{{/design}}; \
+concepts: {{concepts}})
+{{/requests}}
+
+{{problemBodyFields}}
+- The statement and examples must read the same for Java and Python: say "array of integers", "string", "list", \
+never language-specific types such as int[] or List<Integer>.
+- title: exactly the title given.
+- language: JAVA (the language of the reference solution; candidates may code in either).
+- spokenPrompt: what an interviewer says aloud to pose it, when the problem is already on the candidate's screen: the \
+gist in a sentence or two, then ask them to read the statement and examples, talk through their approach and code it. \
+No greeting, no names, nothing that depends on who asks or when: it is reused in every interview. Never read out \
+examples, constraints or signatures.
+- topic: a short label naming the problem's main technique.
+{{testFields}}
