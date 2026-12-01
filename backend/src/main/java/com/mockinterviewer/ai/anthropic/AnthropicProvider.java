@@ -72,10 +72,7 @@ public class AnthropicProvider implements AiProvider {
     @Override
     public <T> Result<T> structured(Class<T> type, AiCall call, String system, List<Content> content, String label) {
         StructuredOutputConfig.Builder<T> output = StructuredOutputConfig.<T>builder().format(type);
-        String effort = settings.effort(call);
-        if (effort != null) {
-            output.effort(OutputConfig.Effort.of(effort));
-        }
+        output.effort(OutputConfig.Effort.of(call.reasoningDepth().effort()));
         String model = settings.model(call);
         MessageCreateParams.Builder params = MessageCreateParams.builder()
                 .model(model)
@@ -225,10 +222,8 @@ public class AnthropicProvider implements AiProvider {
                     .messages(messages)
                     .cacheControl(CacheControlEphemeral.builder().build());
             withRefusalFallback(params, model);
-            String effort = settings.effort(call);
-            if (effort != null) {
-                params.outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.of(effort)).build());
-            }
+            params.outputConfig(OutputConfig.builder()
+                    .effort(OutputConfig.Effort.of(call.reasoningDepth().effort())).build());
             long started = System.nanoTime();
             Message response = client.messages().create(params.build(), options(call));
             Usage usage = usage(response.usage());

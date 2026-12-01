@@ -12,8 +12,6 @@ app:
       organization: ${OPENAI_ORG_ID:}
       main-model: ${OPENAI_MAIN_MODEL:gpt-5.1}
       efficiency-model: ${OPENAI_EFFICIENCY_MODEL:}
-      quick-effort: ${OPENAI_QUICK_EFFORT:low}
-      thorough-effort: ${OPENAI_THOROUGH_EFFORT:medium}
 
 logging:
   level:

@@ -204,13 +204,11 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 |---|---|---|
 | `app.ai.provider` | `anthropic` | `anthropic` or `openai` |
 | `app.ai.<provider>.api-key` | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | API key of the selected provider (required) |
-| `app.ai.<provider>.base-url` | provider's public API | A proxy, or any OpenAI-compatible server (`ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`) |
+| `app.ai.<provider>.base-url` | provider's public API | A proxy, or any OpenAI-compatible server (`ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`); its models must accept `reasoning_effort`, which every request sends |
 | `app.ai.openai.organization` | none | OpenAI organization (`OPENAI_ORG_ID`) |
 | `app.ai.<provider>.main-model` | `claude-sonnet-5-5` / `gpt-5.1` | Model for everything the interview's quality depends on: planning, scoring answers, the final evaluation, study guides and coding problem write-ups (`ANTHROPIC_MAIN_MODEL` / `OPENAI_MAIN_MODEL`) |
 | `app.ai.<provider>.efficiency-model` | `claude-haiku-5-5` / `main-model` | Smaller, cheaper model for routine calls: choosing the panel and Nikolai (`ANTHROPIC_EFFICIENCY_MODEL` / `OPENAI_EFFICIENCY_MODEL`) |
-| `app.ai.<provider>.quick-effort` | `low` | Effort for calls someone is waiting on: choosing the panel, scoring each answer, Nikolai. Leave blank for models without reasoning effort |
-| `app.ai.<provider>.thorough-effort` | `medium` | Effort for planning the questions, the final evaluation, study guides and coding problem write-ups |
-| `app.ai.<provider>.quick-timeout-seconds` / `thorough-timeout-seconds` | `90` / `300` | Time limit for one attempt of a quick / thorough call |
+| `app.ai.<provider>.quick-timeout-seconds` / `thorough-timeout-seconds` | `90` / `300` | Time limit for one attempt of a quick call (choosing the panel, scoring each answer, Nikolai) / a thorough one (planning, the final evaluation, study guides, coding problem write-ups) |
 | `app.ai.<provider>.max-retries` | `2` | Retries of a failed request (rate limits, server errors, timeouts) before the error is shown |
 | `app.ai.max-tokens-per-interview` | `5000000` | Safety limit: once an interview's AI calls have used this many tokens (cached input included), the next answer ends it with the final evaluation. `0` turns it off |
 | `app.ai.max-questions` | `5` | Default main questions (after the introduction) for a standard interview started without a count, e.g. by Nikolai or MCP; the start dialog lets you choose 1-10 |

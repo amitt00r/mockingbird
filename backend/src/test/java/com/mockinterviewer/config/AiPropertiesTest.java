@@ -28,29 +28,25 @@ class AiPropertiesTest {
                 "app.ai.max-questions", "5",
                 "app.ai.provider", "anthropic",
                 "app.ai.anthropic.api-key", "sk-ant",
-                "app.ai.anthropic.quick-effort", "low",
+                "app.ai.anthropic.quick-timeout-seconds", "45",
                 "app.ai.openai.api-key", "sk-openai"));
 
         assertThat(props.maxQuestions()).isEqualTo(5);
-        assertThat(props.selected()).isEqualTo(anthropic("sk-ant", null, "low", null));
+        assertThat(props.selected()).isEqualTo(anthropic("sk-ant", 45));
     }
 
-    private static AiProviderSettings.Anthropic anthropic(String key, String mainModel, String quickEffort,
-            String thoroughEffort) {
-        return new AiProviderSettings.Anthropic(key, null, mainModel, null, quickEffort, thoroughEffort, null, null,
-                null);
+    private static AiProviderSettings.Anthropic anthropic(String key, Integer quickTimeoutSeconds) {
+        return new AiProviderSettings.Anthropic(key, null, null, null, quickTimeoutSeconds, null, null);
     }
 
     private static AiProviderSettings.OpenAi openAi(String key, String baseUrl, String organization) {
-        return new AiProviderSettings.OpenAi(key, baseUrl, organization, null, null, null, null, null, null, null);
+        return new AiProviderSettings.OpenAi(key, baseUrl, organization, null, null, null, null, null);
     }
 
     @Test
-    void eachCallRunsOnItsTiersModelAndItsDepthsEffortAndTimeout() {
+    void eachCallRunsOnItsTiersModelAndItsDepthsTimeout() {
         AiProperties props = bind(Map.of(
                 "app.ai.anthropic.main-model", "claude-opus-5-5",
-                "app.ai.anthropic.quick-effort", "low",
-                "app.ai.anthropic.thorough-effort", " ",
                 "app.ai.anthropic.quick-timeout-seconds", "30",
                 "app.ai.anthropic.max-retries", "0"));
         AiProviderSettings s = props.selected();
@@ -59,8 +55,6 @@ class AiPropertiesTest {
         assertThat(s.model(AiCall.WRITE_CODING_PROBLEMS)).isEqualTo("claude-opus-5-5");
         assertThat(s.model(AiCall.CHOOSE_PANEL)).isEqualTo(AiProviderSettings.Anthropic.DEFAULT_EFFICIENCY_MODEL);
         assertThat(s.model(AiCall.ASSISTANT_CHAT)).isEqualTo(AiProviderSettings.Anthropic.DEFAULT_EFFICIENCY_MODEL);
-        assertThat(s.effort(AiCall.EVALUATE_ANSWER)).isEqualTo("low");
-        assertThat(s.effort(AiCall.EVALUATE_INTERVIEW)).as("blank sends none").isNull();
         assertThat(s.timeout(AiCall.EVALUATE_ANSWER)).isEqualTo(Duration.ofSeconds(30));
         assertThat(s.timeout(AiCall.PLAN_QUESTIONS))
                 .isEqualTo(Duration.ofSeconds(AiProviderSettings.DEFAULT_THOROUGH_TIMEOUT_SECONDS));
@@ -80,15 +74,15 @@ class AiPropertiesTest {
                 .isEqualTo(Duration.ofSeconds(AiProviderSettings.DEFAULT_QUICK_TIMEOUT_SECONDS));
     }
 
-    /** Every call has a model tier and a reasoning depth the settings can resolve. */
+    /** Every call resolves to a model and a timeout, and its depth to an effort both providers accept. */
     @Test
-    void everyCallResolvesToAModelEffortAndTimeout() {
-        AiProviderSettings s = anthropic("k", null, "low", "medium");
+    void everyCallResolvesToAModelTimeoutAndEffort() {
+        AiProviderSettings s = anthropic("k", null);
         for (AiCall call : AiCall.values()) {
             assertThat(s.model(call)).as(call.name()).isNotBlank();
-            assertThat(s.effort(call)).as(call.name()).isIn("low", "medium");
             assertThat(s.timeout(call)).as(call.name()).isPositive();
             assertThat(call.maxReplyTokens()).as(call.name()).isBetween(1L, 16_000L);
+            assertThat(call.reasoningDepth().effort()).as(call.name()).isIn("low", "medium");
         }
     }
 
@@ -111,7 +105,7 @@ class AiPropertiesTest {
     void missingProviderAndBlocksDefaultToAnthropic() {
         AiProperties props = bind(Map.of("app.ai.max-questions", "5"));
 
-        assertThat(props.selected()).isEqualTo(anthropic(null, null, null, null));
+        assertThat(props.selected()).isEqualTo(anthropic(null, null));
         assertThat(props.maxTokensPerInterview()).isEqualTo(5_000_000);
     }
 
@@ -126,7 +120,7 @@ class AiPropertiesTest {
         assumeTrue(System.getenv("ANTHROPIC_API_KEY") == null, "ANTHROPIC_API_KEY is set in this environment");
         assumeTrue(System.getenv("OPENAI_API_KEY") == null, "OPENAI_API_KEY is set in this environment");
 
-        assertThatThrownBy(() -> anthropic(null, null, null, null).createProvider())
+        assertThatThrownBy(() -> anthropic(null, null).createProvider())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("ANTHROPIC_API_KEY").hasMessageContaining("app.ai.anthropic.api-key");
         assertThatThrownBy(() -> openAi("", null, null).createProvider())
@@ -136,7 +130,7 @@ class AiPropertiesTest {
 
     @Test
     void eachProviderBuildsItsOwnImplementation() {
-        AiProvider anthropic = anthropic("k", null, null, null).createProvider();
+        AiProvider anthropic = anthropic("k", null).createProvider();
         AiProvider openai = openAi("k", "http://localhost:1/v1", "org").createProvider();
 
         assertThat(anthropic.displayName()).isEqualTo("Claude");

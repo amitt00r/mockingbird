@@ -17,9 +17,9 @@ import java.time.Duration;
  * Blank values count as unset.
  *
  * <p>Two models ({@link com.mockinterviewer.ai.ModelTier}): {@code main-model} answers everything the interview's
- * quality depends on, {@code efficiency-model} the routine calls (the panel choice, Nikolai). Each
- * {@link ReasoningDepth} has its own effort and timeout: {@code quick-effort}/{@code quick-timeout-seconds} and
- * {@code thorough-effort}/{@code thorough-timeout-seconds}. Timeouts are per attempt, and the SDK retries a failed
+ * quality depends on, {@code efficiency-model} the routine calls (the panel choice, Nikolai). Effort is not
+ * configured: each {@link ReasoningDepth} fixes its own. Each depth has its own timeout,
+ * {@code quick-timeout-seconds} and {@code thorough-timeout-seconds}. Timeouts are per attempt, and the SDK retries a failed
  * request (429, 5xx, connection errors, timeouts) up to {@code max-retries} times, so the longest a call can take is
  * timeout × (max-retries + 1); interview calls run inside a DB transaction, so this bounds how long one is held.
  */
@@ -42,12 +42,6 @@ public sealed interface AiProviderSettings {
     /** The model for {@link com.mockinterviewer.ai.ModelTier#EFFICIENCY} calls. */
     String efficiencyModel();
 
-    /** Effort for {@link ReasoningDepth#QUICK} calls; blank sends none. */
-    String quickEffort();
-
-    /** Effort for {@link ReasoningDepth#THOROUGH} calls; blank sends none. */
-    String thoroughEffort();
-
     Integer quickTimeoutSeconds();
 
     Integer thoroughTimeoutSeconds();
@@ -60,15 +54,6 @@ public sealed interface AiProviderSettings {
             case MAIN -> mainModel();
             case EFFICIENCY -> efficiencyModel();
         };
-    }
-
-    /** The effort to send for {@code call}, or null to send none. */
-    default String effort(AiCall call) {
-        String value = switch (call.reasoningDepth()) {
-            case QUICK -> quickEffort();
-            case THOROUGH -> thoroughEffort();
-        };
-        return isBlank(value) ? null : value;
     }
 
     /** How long one attempt of a {@code call} request may take. */
@@ -88,11 +73,11 @@ public sealed interface AiProviderSettings {
     AiProvider createProvider();
 
     /**
-     * Claude via the Anthropic API. Efforts: low, medium, high, max. The efficiency model defaults to Claude Haiku;
+     * Claude via the Anthropic API. The efficiency model defaults to Claude Haiku;
      * set {@code efficiency-model} to the main model to keep everything on one.
      */
-    record Anthropic(String apiKey, String baseUrl, String mainModel, String efficiencyModel, String quickEffort,
-            String thoroughEffort, Integer quickTimeoutSeconds, Integer thoroughTimeoutSeconds, Integer maxRetries)
+    record Anthropic(String apiKey, String baseUrl, String mainModel, String efficiencyModel,
+            Integer quickTimeoutSeconds, Integer thoroughTimeoutSeconds, Integer maxRetries)
             implements AiProviderSettings {
 
         public static final String DEFAULT_MAIN_MODEL = "claude-sonnet-5-5";
@@ -125,13 +110,13 @@ public sealed interface AiProviderSettings {
     }
 
     /**
-     * OpenAI, or any OpenAI-compatible server via {@code base-url}. Efforts are sent as {@code reasoning_effort};
-     * leave them blank for models that don't reason. {@code organization} is optional (the SDK also reads
+     * OpenAI, or any OpenAI-compatible server via {@code base-url}. Every request sends {@code reasoning_effort}, so
+     * both models must be reasoning models. {@code organization} is optional (the SDK also reads
      * {@code OPENAI_ORG_ID}). {@code efficiency-model} defaults to {@code main-model}.
      */
     record OpenAi(String apiKey, String baseUrl, String organization, String mainModel, String efficiencyModel,
-            String quickEffort, String thoroughEffort, Integer quickTimeoutSeconds, Integer thoroughTimeoutSeconds,
-            Integer maxRetries) implements AiProviderSettings {
+            Integer quickTimeoutSeconds, Integer thoroughTimeoutSeconds, Integer maxRetries)
+            implements AiProviderSettings {
 
         public static final String DEFAULT_MAIN_MODEL = "gpt-5.1";
         private static final String KEY_VARIABLE = "OPENAI_API_KEY";

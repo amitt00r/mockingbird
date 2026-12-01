@@ -43,8 +43,8 @@ import org.slf4j.LoggerFactory;
 /**
  * OpenAI (or any OpenAI-compatible server, via {@code base-url}) through the Chat Completions API: structured
  * outputs from the {@code AiOutputs} records, PDFs as base64 file parts, images as data URLs. OpenAI caches long
- * prompt prefixes automatically, so the cache breakpoint is ignored. The effort settings are sent as
- * {@code reasoning_effort}; leave them blank for models that don't reason.
+ * prompt prefixes automatically, so the cache breakpoint is ignored. Each call's {@code ReasoningDepth} is sent as
+ * {@code reasoning_effort}, so the configured models must be reasoning models that accept it.
  */
 public class OpenAiProvider implements AiProvider {
 
@@ -79,7 +79,7 @@ public class OpenAiProvider implements AiProvider {
                 .addSystemMessage(system)
                 .addUserMessageOfArrayOfContentParts(content.stream().map(OpenAiProvider::part).toList())
                 .responseFormat(type);
-        reasoningEffort(call).ifPresent(params::reasoningEffort);
+        params.reasoningEffort(reasoningEffort(call));
 
         long startedNanos = System.nanoTime();
         StructuredChatCompletion<T> response = client.chat().completions().create(params.build(), options(call));
@@ -114,8 +114,8 @@ public class OpenAiProvider implements AiProvider {
         return new OpenAiChat(call, system, tools.stream().map(OpenAiProvider::toolParam).toList());
     }
 
-    private Optional<ReasoningEffort> reasoningEffort(AiCall call) {
-        return Optional.ofNullable(settings.effort(call)).map(ReasoningEffort::of);
+    private static ReasoningEffort reasoningEffort(AiCall call) {
+        return ReasoningEffort.of(call.reasoningDepth().effort());
     }
 
     private RequestOptions options(AiCall call) {
@@ -211,7 +211,7 @@ public class OpenAiProvider implements AiProvider {
                     .maxCompletionTokens(call.maxReplyTokens())
                     .messages(messages)
                     .tools(tools);
-            reasoningEffort(call).ifPresent(params::reasoningEffort);
+            params.reasoningEffort(reasoningEffort(call));
 
             long started = System.nanoTime();
             ChatCompletion response = client.chat().completions().create(params.build(), options(call));

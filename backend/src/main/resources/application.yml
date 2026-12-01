@@ -34,8 +34,6 @@ app:
       base-url: ${ANTHROPIC_BASE_URL:}             # blank = https://api.anthropic.com
       main-model: ${ANTHROPIC_MAIN_MODEL:claude-sonnet-5-5}                  # questions, scoring, evaluation, study guides, coding problems
       efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-haiku-5-5}       # routine calls: choosing the panel, Nikolai
-      quick-effort: ${ANTHROPIC_QUICK_EFFORT:low}           # calls someone is waiting on; low | medium | high | max; blank sends none
-      thorough-effort: ${ANTHROPIC_THOROUGH_EFFORT:medium}  # planning, evaluations, write-ups
       quick-timeout-seconds: 90                             # one attempt of a quick call
       thorough-timeout-seconds: 300                         # one attempt of a thorough call
       max-retries: 2                                        # SDK retries (429, 5xx, timeouts) before failing
@@ -45,8 +43,6 @@ app:
 #      organization: ${OPENAI_ORG_ID:}
 #      main-model: ${OPENAI_MAIN_MODEL:gpt-5.1}
 #      efficiency-model: ${OPENAI_EFFICIENCY_MODEL:}     # blank = main-model
-#      quick-effort: ${OPENAI_QUICK_EFFORT:low}          # sent as reasoning_effort; blank for non-reasoning models
-#      thorough-effort: ${OPENAI_THOROUGH_EFFORT:medium}
 #      quick-timeout-seconds: 90
 #      thorough-timeout-seconds: 300
 #      max-retries: 2
