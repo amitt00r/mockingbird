@@ -186,6 +186,8 @@ app:
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
       model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
+      panel-model: ${ANTHROPIC_PANEL_MODEL:claude-haiku-5-5}
+      assistant-model: ${ANTHROPIC_ASSISTANT_MODEL:claude-haiku-5-5}
     openai:
       api-key: ${OPENAI_API_KEY:}
       base-url: ${OPENAI_BASE_URL:}   # e.g. http://localhost:11434/v1 for Ollama
@@ -205,9 +207,14 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 | `app.ai.<provider>.api-key` | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | API key of the selected provider (required) |
 | `app.ai.<provider>.base-url` | provider's public API | A proxy, or any OpenAI-compatible server (`ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`) |
 | `app.ai.openai.organization` | none | OpenAI organization (`OPENAI_ORG_ID`) |
-| `app.ai.<provider>.model` | `claude-sonnet-5-5` / `gpt-5.1` | Model id (`ANTHROPIC_MODEL` / `OPENAI_MODEL`) |
+| `app.ai.<provider>.model` | `claude-sonnet-5-5` / `gpt-5.1` | Model for planning, scoring answers, the final evaluation, study guides and problem write-ups (`ANTHROPIC_MODEL` / `OPENAI_MODEL`) |
+| `app.ai.<provider>.panel-model` | `claude-haiku-5-5` / `model` | Model that picks the panel from a company's interviewers (`ANTHROPIC_PANEL_MODEL` / `OPENAI_PANEL_MODEL`) |
+| `app.ai.<provider>.assistant-model` | `claude-haiku-5-5` / `model` | Model for Nikolai (`ANTHROPIC_ASSISTANT_MODEL` / `OPENAI_ASSISTANT_MODEL`) |
 | `app.ai.<provider>.turn-effort` | `low` | Effort for choosing the panel, scoring each answer and Nikolai (latency-sensitive). Leave blank for models without reasoning effort |
 | `app.ai.<provider>.final-effort` | `medium` | Effort for planning the questions, the final evaluation and study guides |
+| `app.ai.<provider>.turn-timeout-seconds` / `final-timeout-seconds` | `90` / `300` | Time limit for one attempt of a turn-effort / final-effort request |
+| `app.ai.<provider>.max-retries` | `2` | Retries of a failed request (rate limits, server errors, timeouts) before the error is shown |
+| `app.ai.max-tokens-per-interview` | `5000000` | Safety limit: once an interview's AI calls have used this many tokens (cached input included), the next answer ends it with the final evaluation. `0` turns it off |
 | `app.ai.max-questions` | `5` | Default main questions (after the introduction) for a standard interview started without a count, e.g. by Nikolai or MCP; the start dialog lets you choose 1-10 |
 | `app.ai.max-follow-ups` | `2` | Follow-ups allowed per main question (coding and system design rounds ignore it: the AI asks as many as each problem needs, up to a safety limit of 12 and 30) |
 | `app.problems.catalog` | `classpath:problems/catalog.json` | The coding problem catalog (names, difficulty, concepts, company tags) coding rounds pick from |
@@ -221,7 +228,8 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 The prompts are written for Claude; other models work but may phrase and score differently. Claude Sonnet 5.5 is the
 default for cost and speed; `ANTHROPIC_MODEL=claude-opus-5-5` costs about twice as much per token (input included,
 which dominates here since every call resends the resume and transcript) and may score and plan more carefully.
-The app logs each AI call's token usage, so you can compare an interview on each.
+The app logs each AI call's token usage (uncached input, cache reads and writes, output) and each interview's
+totals when it ends, so you can compare an interview on each.
 
 ### Voice
 

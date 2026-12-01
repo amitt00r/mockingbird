@@ -3,7 +3,8 @@ package com.mockinterviewer.assistant;
 import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.ai.AiProvider.Chat;
 import com.mockinterviewer.ai.AiProvider.ChatStep;
-import com.mockinterviewer.ai.AiProvider.Effort;
+import com.mockinterviewer.ai.AiProvider.Usage;
+import com.mockinterviewer.ai.AiTask;
 import com.mockinterviewer.ai.AiProvider.ToolCall;
 import com.mockinterviewer.ai.AiProvider.ToolOutcome;
 import com.mockinterviewer.assistant.AssistantTools.ToolResult;
@@ -16,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -99,6 +102,8 @@ public class NikolaiService {
         }
     }
 
+    private static final Logger log = LoggerFactory.getLogger(NikolaiService.class);
+
     private final AiProvider provider;
     private final AssistantTools tools;
     private final List<AiProvider.Tool> toolParams;
@@ -121,7 +126,7 @@ public class NikolaiService {
         String id = conversationId == null || !conversations.containsKey(conversationId)
                 ? UUID.randomUUID().toString() : conversationId;
         Conversation conversation = conversations.computeIfAbsent(id,
-                k -> new Conversation(provider.newChat(SYSTEM, toolParams)));
+                k -> new Conversation(provider.newChat(AiTask.ASSISTANT, SYSTEM, toolParams)));
 
         synchronized (conversation) {
             conversation.lastUsed = Instant.now();
@@ -137,9 +142,14 @@ public class NikolaiService {
             List<Link> links = new ArrayList<>();
             List<String> used = new ArrayList<>();
             String navigateTo = null;
+            Usage usage = Usage.NONE;
             try {
                 for (int round = 0; round < MAX_TOOL_ROUNDS; round++) {
-                    ChatStep step = conversation.chat.send(Effort.TURN);
+                    ChatStep step = conversation.chat.send();
+                    usage = usage.plus(step.usage());
+                    if (step.refused() || !step.wantsTools()) {
+                        log.info("Nikolai replied after {} model call(s), tools {} ({})", round + 1, used, usage);
+                    }
                     if (step.refused()) {
                         return new ChatReply(id, "Izvini, my friend, I cannot help with that one. Let us talk "
                                 + "about your interviews instead.", links, navigateTo, used);

@@ -523,7 +523,9 @@ public class InterviewService {
         current.recordEvaluation(clamp(decision.score(), 0, 10), decision.feedback());
         logAnswered(interview, current);
 
-        switch (resolveAction(decision.nextAction(), followUpAllowed, next.isPresent())) {
+        NextAction action = overTokenBudget(interview) ? NextAction.END
+                : resolveAction(decision.nextAction(), followUpAllowed, next.isPresent());
+        switch (action) {
             case FOLLOW_UP -> interview.askFollowUp(followUpSpeaker, requireQuestion(decision), decision.whiteboard(),
                     decision.whiteboard() ? null : CodeEditor.language(decision.code()));
             case NEXT_QUESTION -> interview.ask(next.orElseThrow());
@@ -546,6 +548,10 @@ public class InterviewService {
         logAnswered(interview, current);
         DesignFlow.Step step = DesignFlow.resolve(decision, status, followUpAllowed, next.isPresent(),
                 ThreadLocalRandom.current());
+        if (overTokenBudget(interview)) {
+            finish(interview);
+            return;
+        }
         if (step.phase() != status.phase()) {
             log.info("Interview {} design problem moves to {} after {}{}", interview.getId(), step.phase(),
                     seconds(status.secondsInPhase()), step.question() != null ? " (moved on by code)" : "");
@@ -839,8 +845,8 @@ public class InterviewService {
             finish(interview);
         } else {
             interview.abandon();
-            log.info("Interview {} abandoned after {} with no answers", interview.getId(),
-                    seconds(interview.durationSeconds()));
+            log.info("Interview {} abandoned after {} with no answers, AI usage {}", interview.getId(),
+                    seconds(interview.durationSeconds()), interview.getAiUsage());
             recordAttempts(interview);
         }
     }
@@ -883,10 +889,10 @@ public class InterviewService {
             interview.recordDesignReview(designReview(eval));
         }
         recordAttempts(interview);
-        log.info("Interview {} completed: score {}/100, {}/{} questions attempted, session {}, answering {}",
-                interview.getId(), interview.getOverallScore(), interview.attemptedQuestions(),
+        log.info("Interview {} completed: score {}/100, {}/{} questions attempted, session {}, answering {}, "
+                + "AI usage {}", interview.getId(), interview.getOverallScore(), interview.attemptedQuestions(),
                 interview.getPlannedQuestions(), seconds(interview.durationSeconds()),
-                seconds(interview.answeringSeconds()));
+                seconds(interview.answeringSeconds()), interview.getAiUsage());
     }
 
     /** The phase scores (one per phase, the AI's first for each; -1 = not reached) and red flags, kept tidy. */
@@ -1017,6 +1023,21 @@ public class InterviewService {
             }
         }
         return slots;
+    }
+
+    /**
+     * Whether the interview's AI calls have used up {@code app.ai.max-tokens-per-interview}; then the answer just
+     * scored is its last and the final evaluation follows. A backstop against a runaway discussion, not a budget.
+     */
+    private boolean overTokenBudget(Interview interview) {
+        long cap = props.maxTokensPerInterview();
+        long used = interview.getAiUsage().totalTokens();
+        if (cap <= 0 || used < cap) {
+            return false;
+        }
+        log.warn("Interview {} used {} AI tokens, over the cap of {}: ending it with the final evaluation",
+                interview.getId(), used, cap);
+        return true;
     }
 
     /** Claude must choose from the allowed actions; if it doesn't, fall back to the natural next step. */

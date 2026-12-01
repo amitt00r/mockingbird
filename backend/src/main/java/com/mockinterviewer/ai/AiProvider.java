@@ -20,18 +20,58 @@ public interface AiProvider {
 
     /**
      * A single stateless request whose answer is the JSON shape of {@code type} (a record in {@link AiOutputs}).
+     * {@code task} picks the configured model and effort and caps the reply ({@link AiTask}).
      *
      * @param label  what the call is for, for logs (e.g. "TurnDecision for interview 12")
      */
-    <T> T structured(Class<T> type, Effort effort, String system, List<Content> content, String label);
+    <T> Result<T> structured(Class<T> type, AiTask task, String system, List<Content> content, String label);
 
-    /** Starts an in-memory, tool-using chat (Nikolai). The chat keeps its history in the provider's own format. */
-    Chat newChat(String system, List<Tool> tools);
+    /**
+     * Starts an in-memory, tool-using chat (Nikolai) whose every request runs as {@code task}. The chat keeps its
+     * history in the provider's own format.
+     */
+    Chat newChat(AiTask task, String system, List<Tool> tools);
 
     /** Which configured effort to use: per-answer calls are latency sensitive, the rest favour quality. */
     enum Effort {
         TURN,
         FINAL
+    }
+
+    /** A structured answer and what the request cost. */
+    record Result<T>(T value, Usage usage) {
+    }
+
+    /**
+     * Tokens one request (or, summed, a session) used. {@code inputTokens} is uncached input only; cached input is
+     * {@code cacheReadTokens} (served from the prompt cache) or {@code cacheWriteTokens} (written to it), so the
+     * three add up to everything sent. Providers that don't report a figure give 0.
+     */
+    record Usage(long inputTokens, long outputTokens, long cacheReadTokens, long cacheWriteTokens) {
+
+        public static final Usage NONE = new Usage(0, 0, 0, 0);
+
+        public Usage plus(Usage other) {
+            return new Usage(inputTokens + other.inputTokens, outputTokens + other.outputTokens,
+                    cacheReadTokens + other.cacheReadTokens, cacheWriteTokens + other.cacheWriteTokens);
+        }
+
+        /** Everything sent, cached or not. */
+        public long promptTokens() {
+            return inputTokens + cacheReadTokens + cacheWriteTokens;
+        }
+
+        /** Everything sent and received. */
+        public long totalTokens() {
+            return promptTokens() + outputTokens;
+        }
+
+        /** "1200 in + 30000 cached + 0 cache write / 450 out", for logs. */
+        @Override
+        public String toString() {
+            return inputTokens + " in + " + cacheReadTokens + " cached + " + cacheWriteTokens + " cache write / "
+                    + outputTokens + " out";
+        }
     }
 
     /** One part of the user message, in order. */
@@ -72,7 +112,7 @@ public interface AiProvider {
      * One model response in a chat: either tool calls to run (then {@link Chat#addToolResults} and send again) or
      * the final reply text. {@code refused} means the model declined.
      */
-    record ChatStep(String text, List<ToolCall> toolCalls, boolean refused) {
+    record ChatStep(String text, List<ToolCall> toolCalls, boolean refused, Usage usage) {
         public boolean wantsTools() {
             return !toolCalls.isEmpty();
         }
@@ -86,7 +126,7 @@ public interface AiProvider {
         void addToolResults(List<ToolOutcome> results);
 
         /** Sends the history so far and appends the model's response to it. */
-        ChatStep send(Effort effort);
+        ChatStep send();
 
         /** The current history length, for {@link #rollback}. */
         int checkpoint();

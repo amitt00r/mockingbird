@@ -1,5 +1,6 @@
 package com.mockinterviewer.interview;
 
+import com.mockinterviewer.ai.AiProvider.Usage;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.interviewer.Interviewer;
 import jakarta.persistence.Basic;
@@ -8,6 +9,7 @@ import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -166,6 +168,10 @@ public class Interview {
     @Convert(converter = DesignReviewConverter.class)
     @Column(columnDefinition = "TEXT")
     private DesignReview designReview;
+
+    /** Tokens the AI calls for this interview used; null until the first call (and on older rows). */
+    @Embedded
+    private AiUsageTotals aiUsage;
 
     private Instant startedAt = Instant.now();
 
@@ -453,6 +459,12 @@ public class Interview {
     public DesignReview getDesignReview() { return designReview; }
     public void recordDesignReview(DesignReview review) {
         this.designReview = review == null || review.isEmpty() ? null : review;
+    }
+    /** What every AI call for this interview has used so far. */
+    public Usage getAiUsage() { return aiUsage == null ? Usage.NONE : aiUsage.toUsage(); }
+    /** Adds one AI call's usage (called by {@code InterviewAi} after each call). */
+    public void recordAiUsage(Usage usage) {
+        this.aiUsage = AiUsageTotals.of(getAiUsage().plus(usage));
     }
     public Instant getStartedAt() { return startedAt; }
     public Instant getCompletedAt() { return completedAt; }

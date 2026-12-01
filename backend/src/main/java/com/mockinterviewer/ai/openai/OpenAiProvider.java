@@ -3,10 +3,12 @@ package com.mockinterviewer.ai.openai;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockinterviewer.ai.AiProvider;
+import com.mockinterviewer.ai.AiTask;
 import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.config.AiProviderSettings;
 import com.openai.client.OpenAIClient;
 import com.openai.core.JsonValue;
+import com.openai.core.RequestOptions;
 import com.openai.models.FunctionDefinition;
 import com.openai.models.FunctionParameters;
 import com.openai.models.ReasoningEffort;
@@ -46,7 +48,6 @@ import org.slf4j.LoggerFactory;
  */
 public class OpenAiProvider implements AiProvider {
 
-    private static final long MAX_TOKENS = 16000L;
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private static final Logger log = LoggerFactory.getLogger(OpenAiProvider.class);
@@ -70,23 +71,25 @@ public class OpenAiProvider implements AiProvider {
     }
 
     @Override
-    public <T> T structured(Class<T> type, Effort effort, String system, List<Content> content, String label) {
+    public <T> Result<T> structured(Class<T> type, AiTask task, String system, List<Content> content, String label) {
+        String model = settings.model(task);
         StructuredChatCompletionCreateParams.Builder<T> params = ChatCompletionCreateParams.builder()
-                .model(settings.model())
-                .maxCompletionTokens(MAX_TOKENS)
+                .model(model)
+                .maxCompletionTokens(task.maxTokens())
                 .addSystemMessage(system)
                 .addUserMessageOfArrayOfContentParts(content.stream().map(OpenAiProvider::part).toList())
                 .responseFormat(type);
-        reasoningEffort(effort).ifPresent(params::reasoningEffort);
+        reasoningEffort(task).ifPresent(params::reasoningEffort);
 
         long startedNanos = System.nanoTime();
-        StructuredChatCompletion<T> response = client.chat().completions().create(params.build());
+        StructuredChatCompletion<T> response = client.chat().completions().create(params.build(), options(task));
         if (response.choices().isEmpty()) {
             throw new AiResponseException("The AI returned no usable output.");
         }
         var choice = response.choices().getFirst();
         FinishReason finish = choice.finishReason();
-        logCall(label, startedNanos, response.usage(), finish);
+        Usage usage = usage(response.usage());
+        logCall(label, model, startedNanos, usage, finish);
 
         if (choice.message().refusal().filter(r -> !r.isBlank()).isPresent()
                 || FinishReason.CONTENT_FILTER.equals(finish)) {
@@ -96,8 +99,8 @@ public class OpenAiProvider implements AiProvider {
             throw new AiResponseException("The AI response was cut off. Please try again.");
         }
         try {
-            return choice.message().content()
-                    .orElseThrow(() -> new AiResponseException("The AI returned no usable output."));
+            return new Result<>(choice.message().content()
+                    .orElseThrow(() -> new AiResponseException("The AI returned no usable output.")), usage);
         } catch (AiResponseException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -107,21 +110,31 @@ public class OpenAiProvider implements AiProvider {
     }
 
     @Override
-    public Chat newChat(String system, List<Tool> tools) {
-        return new OpenAiChat(system, tools.stream().map(OpenAiProvider::toolParam).toList());
+    public Chat newChat(AiTask task, String system, List<Tool> tools) {
+        return new OpenAiChat(task, system, tools.stream().map(OpenAiProvider::toolParam).toList());
     }
 
-    private Optional<ReasoningEffort> reasoningEffort(Effort effort) {
-        String value = effort == Effort.TURN ? settings.turnEffort() : settings.finalEffort();
-        return value == null || value.isBlank() ? Optional.empty() : Optional.of(ReasoningEffort.of(value));
+    private Optional<ReasoningEffort> reasoningEffort(AiTask task) {
+        return Optional.ofNullable(settings.effort(task)).map(ReasoningEffort::of);
     }
 
-    private void logCall(String label, long startedNanos, Optional<CompletionUsage> usage, FinishReason finish) {
-        log.info("OpenAI {} took {} ms ({} in / {} out tokens, finish {})", label,
-                (System.nanoTime() - startedNanos) / 1_000_000,
-                usage.map(CompletionUsage::promptTokens).orElse(0L),
-                usage.map(CompletionUsage::completionTokens).orElse(0L),
-                finish);
+    private RequestOptions options(AiTask task) {
+        return RequestOptions.builder().timeout(settings.timeout(task)).build();
+    }
+
+    /** OpenAI counts cached tokens inside the prompt tokens and caches automatically, so writes aren't reported. */
+    private static Usage usage(Optional<CompletionUsage> usage) {
+        if (usage.isEmpty()) {
+            return Usage.NONE;
+        }
+        CompletionUsage u = usage.get();
+        long cached = u.promptTokensDetails().flatMap(CompletionUsage.PromptTokensDetails::cachedTokens).orElse(0L);
+        return new Usage(u.promptTokens() - cached, u.completionTokens(), cached, 0);
+    }
+
+    private static void logCall(String label, String model, long startedNanos, Usage usage, FinishReason finish) {
+        log.info("OpenAI {} ({}) took {} ms ({}, finish {})", label, model,
+                (System.nanoTime() - startedNanos) / 1_000_000, usage, finish);
     }
 
     private static ChatCompletionContentPart part(Content content) {
@@ -163,10 +176,12 @@ public class OpenAiProvider implements AiProvider {
 
     private final class OpenAiChat implements Chat {
 
+        private final AiTask task;
         private final List<ChatCompletionTool> tools;
         private final List<ChatCompletionMessageParam> messages = new ArrayList<>();
 
-        OpenAiChat(String system, List<ChatCompletionTool> tools) {
+        OpenAiChat(AiTask task, String system, List<ChatCompletionTool> tools) {
+            this.task = task;
             this.tools = tools;
             messages.add(ChatCompletionMessageParam.ofSystem(
                     ChatCompletionSystemMessageParam.builder().content(system).build()));
@@ -189,22 +204,24 @@ public class OpenAiProvider implements AiProvider {
         }
 
         @Override
-        public ChatStep send(Effort effort) {
+        public ChatStep send() {
+            String model = settings.model(task);
             ChatCompletionCreateParams.Builder params = ChatCompletionCreateParams.builder()
-                    .model(settings.model())
-                    .maxCompletionTokens(MAX_TOKENS)
+                    .model(model)
+                    .maxCompletionTokens(task.maxTokens())
                     .messages(messages)
                     .tools(tools);
-            reasoningEffort(effort).ifPresent(params::reasoningEffort);
+            reasoningEffort(task).ifPresent(params::reasoningEffort);
 
             long started = System.nanoTime();
-            ChatCompletion response = client.chat().completions().create(params.build());
+            ChatCompletion response = client.chat().completions().create(params.build(), options(task));
             if (response.choices().isEmpty()) {
                 throw new AiResponseException("The AI returned no usable output.");
             }
             ChatCompletion.Choice choice = response.choices().getFirst();
             FinishReason finish = choice.finishReason();
-            logCall("chat call", started, response.usage(), finish);
+            Usage usage = usage(response.usage());
+            logCall("chat call", model, started, usage, finish);
             if (FinishReason.LENGTH.equals(finish)) {
                 throw new AiResponseException("The reply was cut off. Please try again.");
             }
@@ -218,7 +235,7 @@ public class OpenAiProvider implements AiProvider {
                     .map(ChatCompletionMessageToolCall::asFunction)
                     .map(OpenAiChat::toolCall)
                     .toList();
-            return new ChatStep(message.content().orElse("").strip(), calls, refused);
+            return new ChatStep(message.content().orElse("").strip(), calls, refused, usage);
         }
 
         @Override

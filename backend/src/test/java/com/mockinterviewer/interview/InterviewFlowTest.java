@@ -38,6 +38,7 @@ import com.mockinterviewer.ai.AiOutputs.ValueType;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.StudyTopic;
 import com.mockinterviewer.ai.AiOutputs.TurnDecision;
+import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.ai.InterviewAi;
 import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.company.Company;
@@ -648,6 +649,24 @@ class InterviewFlowTest {
             assertThat(c.status()).isEqualTo(com.mockinterviewer.code.CodeResults.CaseStatus.WRONG_ANSWER);
         });
         verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false));
+    }
+
+    @Test
+    void anInterviewOverTheTokenCapEndsWithTheFinalEvaluation() {
+        Long id = start(InterviewMode.ONE_ON_ONE).getId();
+        // As InterviewAi does after each call: this one pushes the interview past app.ai.max-tokens-per-interview.
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenAnswer(inv -> {
+            inv.getArgument(0, Interview.class).recordAiUsage(new AiProvider.Usage(1_000, 500, 4_999_000, 0));
+            return new TurnDecision(7, "ok", NextAction.FOLLOW_UP, "Tell me more?");
+        });
+
+        Interview after = service.answer(id, "I'm Alex.", 20);
+
+        assertThat(after.getStatus()).isEqualTo(InterviewStatus.COMPLETED);
+        assertThat(after.getTurns()).as("no follow-up asked").hasSize(1);
+        assertThat(after.getTurns().getFirst().getScore()).as("the last answer is still scored").isEqualTo(7);
+        assertThat(after.getAiUsage().totalTokens()).isEqualTo(5_000_500);
+        verify(ai).finalEvaluation(any());
     }
 
     private static String json(String s) throws Exception {

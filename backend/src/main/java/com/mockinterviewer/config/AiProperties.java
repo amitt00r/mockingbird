@@ -10,6 +10,9 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param maxQuestions  default main (non follow-up) questions per standard interview; the start form can choose 1-10
  * @param maxFollowUps  follow-ups allowed on a single main question
  * @param panelSize     interviewers assigned to a panel interview
+ * @param maxTokensPerInterview a runaway backstop, not a budget: once an interview's AI calls have sent and received
+ *                      this many tokens (cached input included), the next answer ends it with the final evaluation;
+ *                      0 turns it off
  * @param anthropic     {@code app.ai.anthropic.*}, used when {@code provider} is {@code anthropic}
  * @param openai        {@code app.ai.openai.*}, used when {@code provider} is {@code openai}
  */
@@ -19,6 +22,7 @@ public record AiProperties(
         int maxQuestions,
         int maxFollowUps,
         int panelSize,
+        @DefaultValue("5000000") long maxTokensPerInterview,
         @DefaultValue AiProviderSettings.Anthropic anthropic,
         @DefaultValue AiProviderSettings.OpenAi openai) {
 
