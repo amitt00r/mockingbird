@@ -227,7 +227,8 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 
 The prompts are written for Claude; other models work but may phrase and score differently. Claude Sonnet 5.5 is the
 default for cost and speed; `ANTHROPIC_MODEL=claude-opus-5-5` costs about twice as much per token (input included,
-which dominates here since every call resends the resume and transcript) and may score and plan more carefully.
+which dominates here since every call resends the resume and transcript, though mostly from the prompt cache) and may
+score and plan more carefully.
 The app logs each AI call's token usage (uncached input, cache reads and writes, output) and each interview's
 totals when it ends, so you can compare an interview on each.
 

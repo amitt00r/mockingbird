@@ -139,7 +139,9 @@ public class AnthropicProvider implements AiProvider {
             case Text(String text, boolean cacheBreakpoint) -> {
                 TextBlockParam.Builder b = TextBlockParam.builder().text(text);
                 if (cacheBreakpoint) {
-                    b.cacheControl(CacheControlEphemeral.builder().build());
+                    // One hour: coding and design turns are often more than 5 minutes apart, and a cache read
+                    // refreshes the entry, so the 2x write is paid once per prefix instead of 1.25x per long gap.
+                    b.cacheControl(CacheControlEphemeral.builder().ttl(CacheControlEphemeral.Ttl.TTL_1H).build());
                 }
                 yield ContentBlockParam.ofText(b.build());
             }
@@ -213,12 +215,15 @@ public class AnthropicProvider implements AiProvider {
         @Override
         public ChatStep send() {
             String model = settings.model(task);
+            // Automatic caching: the breakpoint follows the end of the conversation, so each request (and each
+            // round of a tool loop) reads the system prompt, tools and history so far from the cache.
             MessageCreateParams.Builder params = MessageCreateParams.builder()
                     .model(model)
                     .maxTokens(task.maxTokens())
                     .system(system)
                     .tools(tools)
-                    .messages(messages);
+                    .messages(messages)
+                    .cacheControl(CacheControlEphemeral.builder().build());
             withRefusalFallback(params, model);
             String effort = settings.effort(task);
             if (effort != null) {

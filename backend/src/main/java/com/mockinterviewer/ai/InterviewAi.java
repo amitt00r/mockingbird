@@ -13,12 +13,14 @@ import com.mockinterviewer.ai.AiOutputs.ProblemTests;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.TurnDecision;
 import com.mockinterviewer.common.AiResponseException;
+import com.mockinterviewer.common.PdfText;
 import com.mockinterviewer.config.AiProperties;
 import com.mockinterviewer.interview.DesignPhase;
 import com.mockinterviewer.interview.Interview;
 import com.mockinterviewer.interview.InterviewQuestion;
 import com.mockinterviewer.interview.InterviewTurn;
 import com.mockinterviewer.interviewer.Interviewer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -31,6 +33,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class InterviewAi {
+
+    private static final String RESUME_TITLE = "Candidate resume";
 
     private final AiProvider provider;
     private final AiProperties props;
@@ -202,30 +206,70 @@ public class InterviewAi {
      * the rest of the request's changes (and roll back with them if the request fails).
      */
     private <T> T call(Class<T> type, AiTask task, Interview interview, String taskText) {
-        List<Content> content = new ArrayList<>();
-        content.add(new AiProvider.Document("Candidate resume", interview.getResumeData(), interview.isPdfResume()));
-        content.add(new AiProvider.Text(InterviewPrompts.setup(interview, interview.mainQuestions(),
-                interview.maxFollowUps(props.maxFollowUps())), true));
-        // Transcript text with the candidate's whiteboard images in place, then the task.
-        List<InterviewPrompts.Part> parts = new ArrayList<>(InterviewPrompts.transcriptParts(interview.getTurns(),
-                interview.hasIntroduction()));
-        parts.add(new InterviewPrompts.Text("\n\n" + taskText));
-        StringBuilder text = new StringBuilder();
-        for (InterviewPrompts.Part part : parts) {
-            switch (part) {
-                case InterviewPrompts.Text(String t) -> text.append(t);
-                case InterviewPrompts.Image(var board) -> {
-                    content.add(new AiProvider.Text(text.toString()));
-                    text.setLength(0);
-                    content.add(new AiProvider.Image(board.getPng()));
-                }
-            }
-        }
-        content.add(new AiProvider.Text(text.toString()));
+        List<Content> content = content(interview, interview.maxFollowUps(props.maxFollowUps()), taskText);
         AiProvider.Result<T> result = provider.structured(type, task, InterviewPrompts.SYSTEM, content,
                 type.getSimpleName() + (interview.getId() == null ? " for a new interview" : " for interview " + interview.getId()));
         interview.recordAiUsage(result.usage());
         return result.value();
+    }
+
+    /**
+     * The user message: resume, setup (cache breakpoint), the transcript one block per turn with the candidate's
+     * whiteboard images in place (cache breakpoint on the last turn), then the transcript's closing tag and the task.
+     * Prompt caching matches prefixes at block boundaries, so a turn must be the same block in the next request:
+     * that request then reads the resume, setup and every earlier turn from the cache (Anthropic looks back about
+     * 20 blocks for a cached boundary) and pays full price only for what is new. The task always differs, so it
+     * comes after the last breakpoint.
+     */
+    static List<Content> content(Interview interview, int maxFollowUps, String taskText) {
+        List<Content> content = new ArrayList<>();
+        content.add(resume(interview));
+        content.add(new AiProvider.Text(InterviewPrompts.setup(interview, interview.mainQuestions(), maxFollowUps),
+                true));
+        StringBuilder text = new StringBuilder();
+        int lastTurnBlock = -1;
+        for (InterviewPrompts.Part part : InterviewPrompts.transcriptParts(interview.getTurns(),
+                interview.hasIntroduction())) {
+            switch (part) {
+                case InterviewPrompts.Text(String t) -> text.append(t);
+                case InterviewPrompts.Image(var board) -> {
+                    flush(content, text);
+                    content.add(new AiProvider.Image(board.getPng()));
+                }
+                case InterviewPrompts.TurnEnd() -> {
+                    flush(content, text);
+                    lastTurnBlock = content.size() - 1;
+                }
+            }
+        }
+        if (lastTurnBlock >= 0 && content.get(lastTurnBlock) instanceof AiProvider.Text(String t, boolean ignored)) {
+            content.set(lastTurnBlock, new AiProvider.Text(t, true));
+        }
+        content.add(new AiProvider.Text(text + "\n\n" + taskText));
+        return content;
+    }
+
+    private static void flush(List<Content> content, StringBuilder text) {
+        if (!text.isEmpty()) {
+            content.add(new AiProvider.Text(text.toString()));
+            text.setLength(0);
+        }
+    }
+
+    /**
+     * The resume as text: a PDF's extracted text costs far fewer tokens than the PDF (pages are read as images
+     * too) and is the same on every call. A PDF with too little text (scanned) is sent as the PDF.
+     */
+    static Content resume(Interview interview) {
+        byte[] data = interview.getResumeData();
+        if (interview.isPdfResume()) {
+            String text = PdfText.usableText(data);
+            if (text == null) {
+                return new AiProvider.Document(RESUME_TITLE, data, true);
+            }
+            data = text.getBytes(StandardCharsets.UTF_8);
+        }
+        return new AiProvider.Document(RESUME_TITLE, data, false);
     }
 
     private static String randomIntroductionAngle() {

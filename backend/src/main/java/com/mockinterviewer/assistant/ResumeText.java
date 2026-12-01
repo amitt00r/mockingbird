@@ -1,14 +1,12 @@
 package com.mockinterviewer.assistant;
 
+import com.mockinterviewer.common.PdfText;
 import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.PDFTextStripper;
 
 /** Plain text of a stored resume (PDFs via PDFBox, text files as UTF-8), for the assistant's resume tools. */
 final class ResumeText {
@@ -17,8 +15,7 @@ final class ResumeText {
     }
 
     static boolean isPdf(ResumeUpload resume) {
-        byte[] d = resume.data();
-        return d != null && d.length >= 5 && d[0] == '%' && d[1] == 'P' && d[2] == 'D' && d[3] == 'F' && d[4] == '-';
+        return PdfText.isPdf(resume.data());
     }
 
     /** The resume's text; throws IllegalArgumentException (shown to the model) when a PDF can't be read. */
@@ -29,8 +26,8 @@ final class ResumeText {
         if (!isPdf(resume)) {
             return new String(resume.data(), StandardCharsets.UTF_8);
         }
-        try (PDDocument pdf = Loader.loadPDF(resume.data())) {
-            String text = new PDFTextStripper().getText(pdf).strip();
+        try {
+            String text = PdfText.extract(resume.data());
             if (text.isEmpty()) {
                 throw new IllegalArgumentException("The resume " + resume.fileName() + " is a PDF without text "
                         + "(probably scanned images), so its text can't be read.");

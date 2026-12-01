@@ -169,14 +169,21 @@ final class InterviewPrompts {
                 : "Shape the main questions around this round.\n");
     }
 
-    /** A piece of the transcript: text, or the whiteboard image submitted with an answer. */
-    sealed interface Part permits Text, Image {
+    /**
+     * A piece of the transcript: text, the whiteboard image submitted with an answer, or the end of a turn (where a
+     * request may be split into blocks so later requests find the turns so far in the prompt cache).
+     */
+    sealed interface Part permits Text, Image, TurnEnd {
     }
 
     record Text(String text) implements Part {
     }
 
     record Image(TurnWhiteboard whiteboard) implements Part {
+    }
+
+    /** Everything before this is a finished turn, rendered the same in the next request unless revised. */
+    record TurnEnd() implements Part {
     }
 
     /** The transcript as plain text, whiteboard images left out (their outlines stay). */
@@ -197,7 +204,9 @@ final class InterviewPrompts {
 
     /**
      * The transcript, with each answer's whiteboard image after it. A board usually grows over a question and its
-     * follow-ups, so only the latest image per planned question is included; earlier answers point to it.
+     * follow-ups, so only the latest image per planned question is included; earlier answers point to it. Each turn
+     * ends with a {@link TurnEnd}, and the closing tag comes last on its own, so a turn's text doesn't change when
+     * later turns are added.
      */
     static List<Part> transcriptParts(List<InterviewTurn> turns) {
         return transcriptParts(turns, true);
@@ -278,8 +287,11 @@ final class InterviewPrompts {
                 }
             }
             sb.append('\n');
+            parts.add(new Text(sb.toString()));
+            sb.setLength(0);
+            parts.add(new TurnEnd());
         }
-        parts.add(new Text(sb.append("</transcript>").toString()));
+        parts.add(new Text("</transcript>"));
         return parts;
     }
 

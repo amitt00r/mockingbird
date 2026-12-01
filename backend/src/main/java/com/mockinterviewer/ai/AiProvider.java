@@ -79,8 +79,9 @@ public interface AiProvider {
     }
 
     /**
-     * Plain text. {@code cacheBreakpoint} marks the end of the stable prefix (providers with explicit prompt
-     * caching cache everything up to here; others cache prefixes automatically and ignore it).
+     * Plain text. {@code cacheBreakpoint} marks the end of a prefix later requests repeat (providers with explicit
+     * prompt caching cache everything up to here, for an hour; others cache prefixes automatically and ignore it).
+     * At most three per request: providers may add one of their own.
      */
     record Text(String text, boolean cacheBreakpoint) implements Content {
         public Text(String text) {
