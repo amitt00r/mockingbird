@@ -28,6 +28,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.ai.AiCall;
 import com.mockinterviewer.common.AiResponseException;
+import com.mockinterviewer.config.AiCallSettings;
 import com.mockinterviewer.config.AiProviderSettings;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -53,8 +54,10 @@ public class AnthropicProvider implements AiProvider {
 
     private final AnthropicClient client;
     private final AiProviderSettings settings;
+    private final AiCallSettings calls;
 
-    public AnthropicProvider(AnthropicClient client, AiProviderSettings settings) {
+    public AnthropicProvider(AnthropicClient client, AiProviderSettings settings, AiCallSettings calls) {
+        this.calls = calls;
         this.client = client;
         this.settings = settings;
     }
@@ -72,8 +75,8 @@ public class AnthropicProvider implements AiProvider {
     @Override
     public <T> Result<T> structured(Class<T> type, AiCall call, String system, List<Content> content, String label) {
         StructuredOutputConfig.Builder<T> output = StructuredOutputConfig.<T>builder().format(type);
-        output.effort(OutputConfig.Effort.of(call.reasoningDepth().effort()));
-        String model = settings.model(call);
+        output.effort(OutputConfig.Effort.of(calls.reasoningDepth(call).effort()));
+        String model = model(call);
         MessageCreateParams.Builder params = MessageCreateParams.builder()
                 .model(model)
                 .maxTokens(call.maxReplyTokens())
@@ -117,8 +120,13 @@ public class AnthropicProvider implements AiProvider {
         }
     }
 
+    /** The configured model for the tier {@code call} runs on. */
+    private String model(AiCall call) {
+        return settings.model(calls.modelTier(call));
+    }
+
     private RequestOptions options(AiCall call) {
-        return RequestOptions.builder().timeout(settings.timeout(call)).build();
+        return RequestOptions.builder().timeout(settings.timeout(calls.reasoningDepth(call))).build();
     }
 
     private static Usage usage(com.anthropic.models.messages.Usage u) {
@@ -211,7 +219,7 @@ public class AnthropicProvider implements AiProvider {
 
         @Override
         public ChatStep send() {
-            String model = settings.model(call);
+            String model = model(call);
             // Automatic caching: the breakpoint follows the end of the conversation, so each request (and each
             // round of a tool loop) reads the system prompt, tools and history so far from the cache.
             MessageCreateParams.Builder params = MessageCreateParams.builder()
@@ -223,7 +231,7 @@ public class AnthropicProvider implements AiProvider {
                     .cacheControl(CacheControlEphemeral.builder().build());
             withRefusalFallback(params, model);
             params.outputConfig(OutputConfig.builder()
-                    .effort(OutputConfig.Effort.of(call.reasoningDepth().effort())).build());
+                    .effort(OutputConfig.Effort.of(calls.reasoningDepth(call).effort())).build());
             long started = System.nanoTime();
             Message response = client.messages().create(params.build(), options(call));
             Usage usage = usage(response.usage());

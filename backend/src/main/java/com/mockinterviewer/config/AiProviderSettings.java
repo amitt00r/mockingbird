@@ -1,8 +1,8 @@
 package com.mockinterviewer.config;
 
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
-import com.mockinterviewer.ai.AiCall;
 import com.mockinterviewer.ai.AiProvider;
+import com.mockinterviewer.ai.ModelTier;
 import com.mockinterviewer.ai.ReasoningDepth;
 import com.mockinterviewer.ai.anthropic.AnthropicProvider;
 import com.mockinterviewer.ai.openai.OpenAiProvider;
@@ -16,12 +16,13 @@ import java.time.Duration;
  * builds its own {@link AiProvider}, failing startup with its own message when something required is missing.
  * Blank values count as unset.
  *
- * <p>Two models ({@link com.mockinterviewer.ai.ModelTier}): {@code main-model} answers everything the interview's
- * quality depends on, {@code efficiency-model} the routine calls (the panel choice, Nikolai). Effort is not
- * configured: each {@link ReasoningDepth} fixes its own. Each depth has its own timeout,
- * {@code quick-timeout-seconds} and {@code thorough-timeout-seconds}. Timeouts are per attempt, and the SDK retries a failed
- * request (429, 5xx, connection errors, timeouts) up to {@code max-retries} times, so the longest a call can take is
- * timeout × (max-retries + 1); interview calls run inside a DB transaction, so this bounds how long one is held.
+ * <p>Two models ({@link ModelTier}): {@code main-model} answers everything the interview's quality depends on,
+ * {@code efficiency-model} the routine calls (by default the panel choice and Nikolai; which call uses which is set
+ * per call, see {@link AiCallSettings}). Effort is not configured here: each {@link ReasoningDepth} fixes its own.
+ * Each depth has its own timeout, {@code quick-timeout-seconds} and {@code thorough-timeout-seconds}. Timeouts are per
+ * attempt, and the SDK retries a failed request (429, 5xx, connection errors, timeouts) up to {@code max-retries}
+ * times, so the longest a call can take is timeout × (max-retries + 1); interview calls run inside a DB transaction,
+ * so this bounds how long one is held.
  */
 public sealed interface AiProviderSettings {
 
@@ -36,10 +37,10 @@ public sealed interface AiProviderSettings {
     /** API base URL; blank uses the provider's public endpoint. */
     String baseUrl();
 
-    /** The model for {@link com.mockinterviewer.ai.ModelTier#MAIN} calls. */
+    /** The model for {@link ModelTier#MAIN} calls. */
     String mainModel();
 
-    /** The model for {@link com.mockinterviewer.ai.ModelTier#EFFICIENCY} calls. */
+    /** The model for {@link ModelTier#EFFICIENCY} calls. */
     String efficiencyModel();
 
     Integer quickTimeoutSeconds();
@@ -48,29 +49,29 @@ public sealed interface AiProviderSettings {
 
     Integer maxRetries();
 
-    /** The model that answers {@code call}. */
-    default String model(AiCall call) {
-        return switch (call.modelTier()) {
+    /** The model configured for {@code tier}. */
+    default String model(ModelTier tier) {
+        return switch (tier) {
             case MAIN -> mainModel();
             case EFFICIENCY -> efficiencyModel();
         };
     }
 
-    /** How long one attempt of a {@code call} request may take. */
-    default Duration timeout(AiCall call) {
-        return Duration.ofSeconds(switch (call.reasoningDepth()) {
+    /** How long one attempt of a request at {@code depth} may take. */
+    default Duration timeout(ReasoningDepth depth) {
+        return Duration.ofSeconds(switch (depth) {
             case QUICK -> quickTimeoutSeconds();
             case THOROUGH -> thoroughTimeoutSeconds();
         });
     }
 
     /**
-     * Validates these settings and builds the provider.
+     * Validates these settings and builds the provider, which runs each call as {@code calls} says.
      *
      * @throws IllegalStateException when a required value (such as the API key) is missing, so the app fails at
      *                               startup with a message saying what to set
      */
-    AiProvider createProvider();
+    AiProvider createProvider(AiCallSettings calls);
 
     /**
      * Claude via the Anthropic API. The efficiency model defaults to Claude Haiku;
@@ -93,7 +94,7 @@ public sealed interface AiProviderSettings {
         }
 
         @Override
-        public AiProvider createProvider() {
+        public AiProvider createProvider(AiCallSettings calls) {
             if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE))) {
                 throw new IllegalStateException("The Anthropic AI provider needs an API key: set " + KEY_VARIABLE
                         + " (or app.ai.anthropic.api-key). Get one at https://console.anthropic.com/.");
@@ -105,7 +106,7 @@ public sealed interface AiProviderSettings {
             if (!isBlank(baseUrl)) {
                 client.baseUrl(baseUrl);
             }
-            return new AnthropicProvider(client.build(), this);
+            return new AnthropicProvider(client.build(), this, calls);
         }
     }
 
@@ -130,7 +131,7 @@ public sealed interface AiProviderSettings {
         }
 
         @Override
-        public AiProvider createProvider() {
+        public AiProvider createProvider(AiCallSettings calls) {
             if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE))) {
                 throw new IllegalStateException("The OpenAI AI provider needs an API key: set " + KEY_VARIABLE
                         + " (or app.ai.openai.api-key). OpenAI-compatible servers that don't check keys "
@@ -146,7 +147,7 @@ public sealed interface AiProviderSettings {
             if (!isBlank(organization)) {
                 client.organization(organization);
             }
-            return new OpenAiProvider(client.build(), this);
+            return new OpenAiProvider(client.build(), this, calls);
         }
     }
 

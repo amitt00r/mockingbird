@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.ai.AiCall;
 import com.mockinterviewer.common.AiResponseException;
+import com.mockinterviewer.config.AiCallSettings;
 import com.mockinterviewer.config.AiProviderSettings;
 import com.openai.client.OpenAIClient;
 import com.openai.core.JsonValue;
@@ -54,8 +55,10 @@ public class OpenAiProvider implements AiProvider {
 
     private final OpenAIClient client;
     private final AiProviderSettings settings;
+    private final AiCallSettings calls;
 
-    public OpenAiProvider(OpenAIClient client, AiProviderSettings settings) {
+    public OpenAiProvider(OpenAIClient client, AiProviderSettings settings, AiCallSettings calls) {
+        this.calls = calls;
         this.client = client;
         this.settings = settings;
     }
@@ -72,7 +75,7 @@ public class OpenAiProvider implements AiProvider {
 
     @Override
     public <T> Result<T> structured(Class<T> type, AiCall call, String system, List<Content> content, String label) {
-        String model = settings.model(call);
+        String model = model(call);
         StructuredChatCompletionCreateParams.Builder<T> params = ChatCompletionCreateParams.builder()
                 .model(model)
                 .maxCompletionTokens(call.maxReplyTokens())
@@ -114,12 +117,17 @@ public class OpenAiProvider implements AiProvider {
         return new OpenAiChat(call, system, tools.stream().map(OpenAiProvider::toolParam).toList());
     }
 
-    private static ReasoningEffort reasoningEffort(AiCall call) {
-        return ReasoningEffort.of(call.reasoningDepth().effort());
+    private ReasoningEffort reasoningEffort(AiCall call) {
+        return ReasoningEffort.of(calls.reasoningDepth(call).effort());
+    }
+
+    /** The configured model for the tier {@code call} runs on. */
+    private String model(AiCall call) {
+        return settings.model(calls.modelTier(call));
     }
 
     private RequestOptions options(AiCall call) {
-        return RequestOptions.builder().timeout(settings.timeout(call)).build();
+        return RequestOptions.builder().timeout(settings.timeout(calls.reasoningDepth(call))).build();
     }
 
     /** OpenAI counts cached tokens inside the prompt tokens and caches automatically, so writes aren't reported. */
@@ -205,7 +213,7 @@ public class OpenAiProvider implements AiProvider {
 
         @Override
         public ChatStep send() {
-            String model = settings.model(call);
+            String model = model(call);
             ChatCompletionCreateParams.Builder params = ChatCompletionCreateParams.builder()
                     .model(model)
                     .maxCompletionTokens(call.maxReplyTokens())

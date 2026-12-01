@@ -1,9 +1,10 @@
 package com.mockinterviewer.ai;
 
 /**
- * Every kind of AI call the app makes, and how each one is run: how deeply the model reasons, which of the two
- * configured models answers it, and the most tokens its reply may use. Callers name the call; providers look up the
- * actual model, effort and timeout for it in their settings block ({@code config.AiProviderSettings}).
+ * Every kind of AI call the app makes, and how each one is run by default: how deeply the model reasons, which of the
+ * two configured models answers it, and the most tokens its reply may use. Callers name the call. The reasoning depth
+ * and model tier can be overridden per call in {@code app.ai.calls.<call>} ({@code config.AiCallSettings}); providers
+ * then look up the actual model and timeout in their settings block ({@code config.AiProviderSettings}).
  *
  * <p>Reply caps are fixed here rather than configured because they only stop a runaway reply. They include the
  * model's thinking, and stay at or under 16k so requests that don't stream finish within the SDKs' HTTP timeouts.
@@ -22,25 +23,27 @@ public enum AiCall {
     EVALUATE_INTERVIEW(ReasoningDepth.THOROUGH, ModelTier.MAIN, 16_000),
     /** "Ask AI" on a finished interview: a model answer and a reading list for one question. */
     WRITE_STUDY_GUIDE(ReasoningDepth.THOROUGH, ModelTier.MAIN, 16_000),
-    /** Coding problem write-ups, tests and reference solutions: stored and reused, so never on the efficiency model. */
+    /** Coding problem write-ups, tests and reference solutions: stored and reused, so on the main model by default. */
     WRITE_CODING_PROBLEMS(ReasoningDepth.THOROUGH, ModelTier.MAIN, 16_000);
 
-    private final ReasoningDepth reasoningDepth;
-    private final ModelTier modelTier;
+    private final ReasoningDepth defaultReasoningDepth;
+    private final ModelTier defaultModelTier;
     private final long maxReplyTokens;
 
-    AiCall(ReasoningDepth reasoningDepth, ModelTier modelTier, long maxReplyTokens) {
-        this.reasoningDepth = reasoningDepth;
-        this.modelTier = modelTier;
+    AiCall(ReasoningDepth defaultReasoningDepth, ModelTier defaultModelTier, long maxReplyTokens) {
+        this.defaultReasoningDepth = defaultReasoningDepth;
+        this.defaultModelTier = defaultModelTier;
         this.maxReplyTokens = maxReplyTokens;
     }
 
-    public ReasoningDepth reasoningDepth() {
-        return reasoningDepth;
+    /** The reasoning depth unless {@code app.ai.calls.<call>.reasoning-depth} overrides it. */
+    public ReasoningDepth defaultReasoningDepth() {
+        return defaultReasoningDepth;
     }
 
-    public ModelTier modelTier() {
-        return modelTier;
+    /** The model tier unless {@code app.ai.calls.<call>.model-tier} overrides it. */
+    public ModelTier defaultModelTier() {
+        return defaultModelTier;
     }
 
     public long maxReplyTokens() {

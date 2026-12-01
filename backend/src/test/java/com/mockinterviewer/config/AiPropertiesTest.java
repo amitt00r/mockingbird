@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.ai.AiCall;
+import com.mockinterviewer.ai.ModelTier;
+import com.mockinterviewer.ai.ReasoningDepth;
 import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,8 @@ import org.springframework.boot.context.properties.source.MapConfigurationProper
 
 /** Binds {@code app.ai.*} through Spring's real binder, the way application.yml is bound. */
 class AiPropertiesTest {
+
+    private static final AiCallSettings NO_OVERRIDES = new AiCallSettings(null);
 
     private static AiProperties bind(Map<String, String> props) {
         return new Binder(new MapConfigurationPropertySource(props))
@@ -44,21 +48,44 @@ class AiPropertiesTest {
     }
 
     @Test
-    void eachCallRunsOnItsTiersModelAndItsDepthsTimeout() {
+    void eachTierAndDepthResolvesToItsConfiguredModelAndTimeout() {
         AiProperties props = bind(Map.of(
                 "app.ai.anthropic.main-model", "claude-opus-5-5",
                 "app.ai.anthropic.quick-timeout-seconds", "30",
                 "app.ai.anthropic.max-retries", "0"));
         AiProviderSettings s = props.selected();
 
-        assertThat(s.model(AiCall.EVALUATE_ANSWER)).isEqualTo("claude-opus-5-5");
-        assertThat(s.model(AiCall.WRITE_CODING_PROBLEMS)).isEqualTo("claude-opus-5-5");
-        assertThat(s.model(AiCall.CHOOSE_PANEL)).isEqualTo(AiProviderSettings.Anthropic.DEFAULT_EFFICIENCY_MODEL);
-        assertThat(s.model(AiCall.ASSISTANT_CHAT)).isEqualTo(AiProviderSettings.Anthropic.DEFAULT_EFFICIENCY_MODEL);
-        assertThat(s.timeout(AiCall.EVALUATE_ANSWER)).isEqualTo(Duration.ofSeconds(30));
-        assertThat(s.timeout(AiCall.PLAN_QUESTIONS))
+        assertThat(s.model(ModelTier.MAIN)).isEqualTo("claude-opus-5-5");
+        assertThat(s.model(ModelTier.EFFICIENCY)).isEqualTo(AiProviderSettings.Anthropic.DEFAULT_EFFICIENCY_MODEL);
+        assertThat(s.timeout(ReasoningDepth.QUICK)).isEqualTo(Duration.ofSeconds(30));
+        assertThat(s.timeout(ReasoningDepth.THOROUGH))
                 .isEqualTo(Duration.ofSeconds(AiProviderSettings.DEFAULT_THOROUGH_TIMEOUT_SECONDS));
         assertThat(s.maxRetries()).isZero();
+    }
+
+    @Test
+    void callsRunOnTheirDefaultsUnlessOverridden() {
+        AiCallSettings calls = bind(Map.of(
+                "app.ai.calls.evaluate-answer.model-tier", "efficiency",
+                "app.ai.calls.evaluate-answer.reasoning-depth", "thorough",
+                "app.ai.calls.choose-panel.model-tier", "main")).callSettings();
+
+        assertThat(calls.modelTier(AiCall.EVALUATE_ANSWER)).isEqualTo(ModelTier.EFFICIENCY);
+        assertThat(calls.reasoningDepth(AiCall.EVALUATE_ANSWER)).isEqualTo(ReasoningDepth.THOROUGH);
+        assertThat(calls.modelTier(AiCall.CHOOSE_PANEL)).isEqualTo(ModelTier.MAIN);
+        assertThat(calls.reasoningDepth(AiCall.CHOOSE_PANEL)).as("not overridden").isEqualTo(ReasoningDepth.QUICK);
+        assertThat(calls.modelTier(AiCall.PLAN_QUESTIONS)).isEqualTo(AiCall.PLAN_QUESTIONS.defaultModelTier());
+        assertThat(calls.reasoningDepth(AiCall.PLAN_QUESTIONS))
+                .isEqualTo(AiCall.PLAN_QUESTIONS.defaultReasoningDepth());
+        assertThat(calls.toString()).contains("EVALUATE_ANSWER efficiency/thorough", "CHOOSE_PANEL main/quick");
+    }
+
+    @Test
+    void unknownCallsAndValuesFailAtStartup() {
+        assertThatThrownBy(() -> bind(Map.of("app.ai.calls.write-poems.model-tier", "main")))
+                .isInstanceOf(BindException.class);
+        assertThatThrownBy(() -> bind(Map.of("app.ai.calls.evaluate-answer.reasoning-depth", "deep")))
+                .isInstanceOf(BindException.class);
     }
 
     @Test
@@ -68,21 +95,22 @@ class AiPropertiesTest {
         AiProviderSettings s = props.selected();
 
         assertThat(s.efficiencyModel()).isEqualTo("gpt-x");
-        assertThat(s.model(AiCall.CHOOSE_PANEL)).isEqualTo("gpt-x");
+        assertThat(s.model(ModelTier.EFFICIENCY)).isEqualTo("gpt-x");
         assertThat(s.maxRetries()).isEqualTo(AiProviderSettings.DEFAULT_MAX_RETRIES);
-        assertThat(s.timeout(AiCall.ASSISTANT_CHAT))
+        assertThat(s.timeout(ReasoningDepth.QUICK))
                 .isEqualTo(Duration.ofSeconds(AiProviderSettings.DEFAULT_QUICK_TIMEOUT_SECONDS));
     }
 
-    /** Every call resolves to a model and a timeout, and its depth to an effort both providers accept. */
+    /** With no overrides, every call resolves to a model, a timeout and an effort both providers accept. */
     @Test
     void everyCallResolvesToAModelTimeoutAndEffort() {
         AiProviderSettings s = anthropic("k", null);
+        AiCallSettings calls = new AiCallSettings(null);
         for (AiCall call : AiCall.values()) {
-            assertThat(s.model(call)).as(call.name()).isNotBlank();
-            assertThat(s.timeout(call)).as(call.name()).isPositive();
+            assertThat(s.model(calls.modelTier(call))).as(call.name()).isNotBlank();
+            assertThat(s.timeout(calls.reasoningDepth(call))).as(call.name()).isPositive();
             assertThat(call.maxReplyTokens()).as(call.name()).isBetween(1L, 16_000L);
-            assertThat(call.reasoningDepth().effort()).as(call.name()).isIn("low", "medium");
+            assertThat(calls.reasoningDepth(call).effort()).as(call.name()).isIn("low", "medium");
         }
     }
 
@@ -120,18 +148,18 @@ class AiPropertiesTest {
         assumeTrue(System.getenv("ANTHROPIC_API_KEY") == null, "ANTHROPIC_API_KEY is set in this environment");
         assumeTrue(System.getenv("OPENAI_API_KEY") == null, "OPENAI_API_KEY is set in this environment");
 
-        assertThatThrownBy(() -> anthropic(null, null).createProvider())
+        assertThatThrownBy(() -> anthropic(null, null).createProvider(NO_OVERRIDES))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("ANTHROPIC_API_KEY").hasMessageContaining("app.ai.anthropic.api-key");
-        assertThatThrownBy(() -> openAi("", null, null).createProvider())
+        assertThatThrownBy(() -> openAi("", null, null).createProvider(NO_OVERRIDES))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("OPENAI_API_KEY").hasMessageContaining("app.ai.openai.api-key");
     }
 
     @Test
     void eachProviderBuildsItsOwnImplementation() {
-        AiProvider anthropic = anthropic("k", null).createProvider();
-        AiProvider openai = openAi("k", "http://localhost:1/v1", "org").createProvider();
+        AiProvider anthropic = anthropic("k", null).createProvider(NO_OVERRIDES);
+        AiProvider openai = openAi("k", "http://localhost:1/v1", "org").createProvider(NO_OVERRIDES);
 
         assertThat(anthropic.displayName()).isEqualTo("Claude");
         assertThat(openai.displayName()).isEqualTo("OpenAI");
