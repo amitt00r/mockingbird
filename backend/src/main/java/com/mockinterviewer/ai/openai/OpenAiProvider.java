@@ -1,59 +1,30 @@
 package com.mockinterviewer.ai.openai;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockinterviewer.ai.AiAction;
+import com.mockinterviewer.ai.AiContent;
 import com.mockinterviewer.ai.AiProvider;
+import com.mockinterviewer.ai.AiResult;
+import com.mockinterviewer.ai.TokenUsage;
 import com.mockinterviewer.common.AiResponseException;
-import com.mockinterviewer.config.AiProviderSettings;
 import com.openai.client.OpenAIClient;
-import com.openai.core.JsonValue;
-import com.openai.core.RequestOptions;
-import com.openai.models.FunctionDefinition;
-import com.openai.models.FunctionParameters;
-import com.openai.models.ReasoningEffort;
-import com.openai.models.chat.completions.ChatCompletion;
 import com.openai.models.chat.completions.ChatCompletion.Choice.FinishReason;
-import com.openai.models.chat.completions.ChatCompletionContentPart;
-import com.openai.models.chat.completions.ChatCompletionContentPartImage;
-import com.openai.models.chat.completions.ChatCompletionContentPartText;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
-import com.openai.models.chat.completions.ChatCompletionFunctionTool;
-import com.openai.models.chat.completions.ChatCompletionMessage;
-import com.openai.models.chat.completions.ChatCompletionMessageFunctionToolCall;
-import com.openai.models.chat.completions.ChatCompletionMessageParam;
-import com.openai.models.chat.completions.ChatCompletionMessageToolCall;
-import com.openai.models.chat.completions.ChatCompletionSystemMessageParam;
-import com.openai.models.chat.completions.ChatCompletionTool;
-import com.openai.models.chat.completions.ChatCompletionToolMessageParam;
-import com.openai.models.chat.completions.ChatCompletionUserMessageParam;
 import com.openai.models.chat.completions.StructuredChatCompletion;
 import com.openai.models.chat.completions.StructuredChatCompletionCreateParams;
-import com.openai.models.completions.CompletionUsage;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * OpenAI (or any OpenAI-compatible server, via {@code base-url}) through the Chat Completions API: structured
- * outputs from the {@code AiOutputs} records, PDFs as base64 file parts, images as data URLs. OpenAI caches long
- * prompt prefixes automatically, so the cache breakpoint is ignored. Each call's {@code ReasoningDepth} is sent as
- * {@code reasoning_effort}, so the configured models must be reasoning models that accept it.
+ * Structured requests to OpenAI (or any OpenAI-compatible server, via {@code base-url}) through the Chat Completions
+ * API, with strict structured outputs from the {@code AiOutputs} records.
  */
 @Slf4j
 @RequiredArgsConstructor
 public class OpenAiProvider implements AiProvider {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
-
     private final OpenAIClient client;
-    private final AiProviderSettings settings;
+    private final OpenAiRequests requests;
 
     @Override
     public String displayName() {
@@ -66,26 +37,27 @@ public class OpenAiProvider implements AiProvider {
     }
 
     @Override
-    public <T> Result<T> structured(Class<T> type, AiAction action, String system, List<Content> content,
+    public <T> AiResult<T> structured(Class<T> type, AiAction action, String system, List<AiContent> content,
             String label) {
-        String model = model(action);
+        String model = requests.model(action);
         StructuredChatCompletionCreateParams.Builder<T> params = ChatCompletionCreateParams.builder()
                 .model(model)
                 .maxCompletionTokens(action.getMaxReplyTokens())
                 .addSystemMessage(system)
-                .addUserMessageOfArrayOfContentParts(content.stream().map(OpenAiProvider::part).toList())
-                .responseFormat(type);
-        params.reasoningEffort(reasoningEffort(action));
+                .addUserMessageOfArrayOfContentParts(content.stream().map(OpenAiContentParts::of).toList())
+                .responseFormat(type)
+                .reasoningEffort(requests.reasoningEffort(action));
 
         long startedNanos = System.nanoTime();
-        StructuredChatCompletion<T> response = client.chat().completions().create(params.build(), options(action));
+        StructuredChatCompletion<T> response = client.chat().completions().create(params.build(),
+                requests.options(action));
         if (response.choices().isEmpty()) {
             throw new AiResponseException("The AI returned no usable output.");
         }
         var choice = response.choices().getFirst();
         FinishReason finish = choice.finishReason();
-        Usage usage = usage(response.usage());
-        logCall(label, model, startedNanos, usage, finish);
+        TokenUsage usage = OpenAiRequests.usage(response.usage());
+        OpenAiRequests.logCall(label, model, startedNanos, usage, finish);
 
         if (choice.message().refusal().filter(r -> !r.isBlank()).isPresent()
                 || FinishReason.CONTENT_FILTER.equals(finish)) {
@@ -95,171 +67,13 @@ public class OpenAiProvider implements AiProvider {
             throw new AiResponseException("The AI response was cut off. Please try again.");
         }
         try {
-            return new Result<>(choice.message().content()
+            return new AiResult<>(choice.message().content()
                     .orElseThrow(() -> new AiResponseException("The AI returned no usable output.")), usage);
         } catch (AiResponseException e) {
             throw e;
         } catch (RuntimeException e) {
             log.warn("Could not parse {} output: {}", label, e.getMessage());
             throw new AiResponseException("The AI returned output in an unexpected shape. Please try again.");
-        }
-    }
-
-    @Override
-    public Chat newChat(AiAction action, String system, List<Tool> tools) {
-        return new OpenAiChat(action, system, tools.stream().map(OpenAiProvider::toolParam).toList());
-    }
-
-    private ReasoningEffort reasoningEffort(AiAction action) {
-        return ReasoningEffort.of(action.getReasoningDepth().getEffort());
-    }
-
-    /** The configured model for the tier {@code action} runs on. */
-    private String model(AiAction action) {
-        return settings.model(action.getModelTier());
-    }
-
-    private RequestOptions options(AiAction action) {
-        return RequestOptions.builder().timeout(settings.timeout(action.getReasoningDepth())).build();
-    }
-
-    /** OpenAI counts cached tokens inside the prompt tokens and caches automatically, so writes aren't reported. */
-    private static Usage usage(Optional<CompletionUsage> usage) {
-        if (usage.isEmpty()) {
-            return Usage.NONE;
-        }
-        CompletionUsage u = usage.get();
-        long cached = u.promptTokensDetails().flatMap(CompletionUsage.PromptTokensDetails::cachedTokens).orElse(0L);
-        return new Usage(u.promptTokens() - cached, u.completionTokens(), cached, 0);
-    }
-
-    private static void logCall(String label, String model, long startedNanos, Usage usage, FinishReason finish) {
-        log.info("OpenAI {} ({}) took {} ms ({}, finish {})", label, model,
-                (System.nanoTime() - startedNanos) / 1_000_000, usage, finish);
-    }
-
-    private static ChatCompletionContentPart part(Content content) {
-        return switch (content) {
-            case Text(String text, boolean ignoredBreakpoint) -> textPart(text);
-            case Document(String title, byte[] data, boolean pdf) -> pdf
-                    ? ChatCompletionContentPart.ofFile(ChatCompletionContentPart.File.builder()
-                            .file(ChatCompletionContentPart.File.FileObject.builder()
-                                    .filename(title.replaceAll("[^A-Za-z0-9._-]+", "-") + ".pdf")
-                                    .fileData("data:application/pdf;base64," + Base64.getEncoder().encodeToString(data))
-                                    .build())
-                            .build())
-                    : textPart("<document title=\"" + title + "\">\n"
-                            + new String(data, StandardCharsets.UTF_8) + "\n</document>\n\n");
-            case Image(byte[] png) -> ChatCompletionContentPart.ofImageUrl(ChatCompletionContentPartImage.builder()
-                    .imageUrl(ChatCompletionContentPartImage.ImageUrl.builder()
-                            .url("data:image/png;base64," + Base64.getEncoder().encodeToString(png))
-                            .build())
-                    .build());
-        };
-    }
-
-    private static ChatCompletionContentPart textPart(String text) {
-        return ChatCompletionContentPart.ofText(ChatCompletionContentPartText.builder().text(text).build());
-    }
-
-    private static ChatCompletionTool toolParam(Tool tool) {
-        FunctionParameters.Builder parameters = FunctionParameters.builder();
-        tool.inputSchema().forEach((key, value) -> parameters.putAdditionalProperty(key, JsonValue.from(value)));
-        parameters.putAdditionalProperty("additionalProperties", JsonValue.from(false));
-        return ChatCompletionTool.ofFunction(ChatCompletionFunctionTool.builder()
-                .function(FunctionDefinition.builder()
-                        .name(tool.name())
-                        .description(tool.description())
-                        .parameters(parameters.build())
-                        .build())
-                .build());
-    }
-
-    private final class OpenAiChat implements Chat {
-
-        private final AiAction action;
-        private final List<ChatCompletionTool> tools;
-        private final List<ChatCompletionMessageParam> messages = new ArrayList<>();
-
-        OpenAiChat(AiAction action, String system, List<ChatCompletionTool> tools) {
-            this.action = action;
-            this.tools = tools;
-            messages.add(ChatCompletionMessageParam.ofSystem(
-                    ChatCompletionSystemMessageParam.builder().content(system).build()));
-        }
-
-        @Override
-        public void addUserMessage(String text) {
-            messages.add(ChatCompletionMessageParam.ofUser(
-                    ChatCompletionUserMessageParam.builder().content(text).build()));
-        }
-
-        @Override
-        public void addToolResults(List<ToolOutcome> results) {
-            for (ToolOutcome r : results) {
-                messages.add(ChatCompletionMessageParam.ofTool(ChatCompletionToolMessageParam.builder()
-                        .toolCallId(r.toolCallId())
-                        .content(r.error() ? "Error: " + r.text() : r.text())
-                        .build()));
-            }
-        }
-
-        @Override
-        public ChatStep send() {
-            String model = model(action);
-            ChatCompletionCreateParams.Builder params = ChatCompletionCreateParams.builder()
-                    .model(model)
-                    .maxCompletionTokens(action.getMaxReplyTokens())
-                    .messages(messages)
-                    .tools(tools);
-            params.reasoningEffort(reasoningEffort(action));
-
-            long started = System.nanoTime();
-            ChatCompletion response = client.chat().completions().create(params.build(), options(action));
-            if (response.choices().isEmpty()) {
-                throw new AiResponseException("The AI returned no usable output.");
-            }
-            ChatCompletion.Choice choice = response.choices().getFirst();
-            FinishReason finish = choice.finishReason();
-            Usage usage = usage(response.usage());
-            logCall("chat call", model, started, usage, finish);
-            if (FinishReason.LENGTH.equals(finish)) {
-                throw new AiResponseException("The reply was cut off. Please try again.");
-            }
-            ChatCompletionMessage message = choice.message();
-            messages.add(ChatCompletionMessageParam.ofAssistant(message.toParam()));
-
-            boolean refused = message.refusal().filter(r -> !r.isBlank()).isPresent()
-                    || FinishReason.CONTENT_FILTER.equals(finish);
-            List<ToolCall> calls = message.toolCalls().orElse(List.of()).stream()
-                    .filter(ChatCompletionMessageToolCall::isFunction)
-                    .map(ChatCompletionMessageToolCall::asFunction)
-                    .map(OpenAiChat::toolCall)
-                    .toList();
-            return new ChatStep(message.content().orElse("").strip(), calls, refused, usage);
-        }
-
-        @Override
-        public int checkpoint() {
-            return messages.size();
-        }
-
-        @Override
-        public void rollback(int checkpoint) {
-            messages.subList(Math.max(1, checkpoint), messages.size()).clear();
-        }
-
-        private static ToolCall toolCall(ChatCompletionMessageFunctionToolCall call) {
-            Map<String, Object> args;
-            try {
-                String raw = call.function().arguments();
-                args = raw == null || raw.isBlank() ? Map.of()
-                        : JSON.readValue(raw, new TypeReference<LinkedHashMap<String, Object>>() {
-                        });
-            } catch (Exception e) {
-                throw new AiResponseException("The AI sent malformed tool arguments. Please try again.");
-            }
-            return new ToolCall(call.id(), call.function().name(), args == null ? Map.of() : args);
         }
     }
 }

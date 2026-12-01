@@ -1,11 +1,10 @@
 package com.mockinterviewer.config;
 
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
-import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.ai.ModelTier;
 import com.mockinterviewer.ai.ReasoningDepth;
-import com.mockinterviewer.ai.anthropic.AnthropicProvider;
-import com.mockinterviewer.ai.openai.OpenAiProvider;
+import com.mockinterviewer.ai.anthropic.AnthropicProviders;
+import com.mockinterviewer.ai.openai.OpenAiProviders;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import java.time.Duration;
 
@@ -13,7 +12,7 @@ import java.time.Duration;
  * One AI provider's settings: {@link Anthropic} is bound from {@code app.ai.anthropic.*} and {@link OpenAi} from
  * {@code app.ai.openai.*}; {@code app.ai.provider} selects which one is used (see {@link AiProperties}). Each is
  * self-contained: it holds only the values its provider understands, fills in its own defaults, validates them and
- * builds its own {@link AiProvider}, failing startup with its own message when something required is missing.
+ * builds its own providers ({@link AiProviders}), failing startup with its own message when something required is missing.
  * Blank values count as unset.
  *
  * <p>Two models ({@link ModelTier}): {@code main-model} answers everything the interview's quality depends on,
@@ -66,12 +65,12 @@ public sealed interface AiProviderSettings {
     }
 
     /**
-     * Validates these settings and builds the provider.
+     * Validates these settings and builds the vendor's providers, sharing one SDK client.
      *
      * @throws IllegalStateException when a required value (such as the API key) is missing, so the app fails at
      *                               startup with a message saying what to set
      */
-    AiProvider createProvider();
+    AiProviders createProviders();
 
     /**
      * Claude via the Anthropic API. The efficiency model defaults to Claude Haiku;
@@ -94,7 +93,7 @@ public sealed interface AiProviderSettings {
         }
 
         @Override
-        public AiProvider createProvider() {
+        public AiProviders createProviders() {
             if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE))) {
                 throw new IllegalStateException("The Anthropic AI provider needs an API key: set " + KEY_VARIABLE
                         + " (or app.ai.anthropic.api-key). Get one at https://console.anthropic.com/.");
@@ -106,7 +105,7 @@ public sealed interface AiProviderSettings {
             if (!isBlank(baseUrl)) {
                 client.baseUrl(baseUrl);
             }
-            return new AnthropicProvider(client.build(), this);
+            return AnthropicProviders.create(client.build(), this);
         }
     }
 
@@ -131,7 +130,7 @@ public sealed interface AiProviderSettings {
         }
 
         @Override
-        public AiProvider createProvider() {
+        public AiProviders createProviders() {
             if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE))) {
                 throw new IllegalStateException("The OpenAI AI provider needs an API key: set " + KEY_VARIABLE
                         + " (or app.ai.openai.api-key). OpenAI-compatible servers that don't check keys "
@@ -147,7 +146,7 @@ public sealed interface AiProviderSettings {
             if (!isBlank(organization)) {
                 client.organization(organization);
             }
-            return new OpenAiProvider(client.build(), this);
+            return OpenAiProviders.create(client.build(), this);
         }
     }
 

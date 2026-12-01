@@ -44,7 +44,7 @@ import com.mockinterviewer.ai.AiOutputs.ValueType;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.StudyTopic;
 import com.mockinterviewer.ai.AiOutputs.TurnDecision;
-import com.mockinterviewer.ai.AiProvider;
+import com.mockinterviewer.ai.TokenUsage;
 import com.mockinterviewer.ai.InterviewAi;
 import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.company.Company;
@@ -735,7 +735,7 @@ class InterviewFlowTest {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         // As InterviewAi does after each call: this one pushes the interview past app.ai.max-tokens-per-interview.
         when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenAnswer(inv -> {
-            inv.getArgument(0, Interview.class).recordAiUsage(new AiProvider.Usage(1_000, 500, 4_999_000, 0));
+            inv.getArgument(0, Interview.class).recordAiUsage(new TokenUsage(1_000, 500, 4_999_000, 0));
             return new TurnDecision(7, "ok", NextAction.FOLLOW_UP, "Tell me more?");
         });
 

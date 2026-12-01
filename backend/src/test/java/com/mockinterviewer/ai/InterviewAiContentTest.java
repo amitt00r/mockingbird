@@ -2,10 +2,9 @@ package com.mockinterviewer.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.mockinterviewer.ai.AiProvider.Content;
-import com.mockinterviewer.ai.AiProvider.Document;
-import com.mockinterviewer.ai.AiProvider.Image;
-import com.mockinterviewer.ai.AiProvider.Text;
+import com.mockinterviewer.ai.AiContent.Document;
+import com.mockinterviewer.ai.AiContent.Image;
+import com.mockinterviewer.ai.AiContent.Text;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.interview.Interview;
 import com.mockinterviewer.interview.InterviewMode;
@@ -35,7 +34,7 @@ class InterviewAiContentTest {
         interview.ask(intro).recordAnswer("Hi.", 5, null);
         interview.ask(design).recordAnswer("Here is v1.", 60, new TurnWhiteboard(new byte[] {1}, null, "Boxes: API"));
 
-        List<Content> content = InterviewAi.content(interview, 2, "TASK");
+        List<AiContent> content = InterviewAi.content(interview, 2, "TASK");
 
         assertThat(content.getFirst()).isInstanceOf(Document.class);
         assertThat(content.get(1)).isInstanceOfSatisfying(Text.class, t -> assertThat(t.cacheBreakpoint()).isTrue());
@@ -60,15 +59,15 @@ class InterviewAiContentTest {
         var intro = interview.plan(priya, "Introduction", "Tell me about yourself.");
         var second = interview.plan(priya, "Java", "How does the JVM collect garbage?");
         interview.ask(intro).recordAnswer("Hi.", 5, null);
-        List<Content> before = InterviewAi.content(interview, 2, "TASK ONE");
+        List<AiContent> before = InterviewAi.content(interview, 2, "TASK ONE");
 
         interview.ask(second).recordAnswer("Generations.", 30, null);
-        List<Content> after = InterviewAi.content(interview, 2, "TASK TWO");
+        List<AiContent> after = InterviewAi.content(interview, 2, "TASK TWO");
 
         int breakpoint = before.size() - 2;
         assertThat(((Text) before.get(breakpoint)).cacheBreakpoint()).isTrue();
         for (int i = 0; i <= breakpoint; i++) {
-            Content a = before.get(i), b = after.get(i);
+            AiContent a = before.get(i), b = after.get(i);
             if (a instanceof Text ta && b instanceof Text tb) {
                 assertThat(tb.text()).as("block %d", i).isEqualTo(ta.text());
             } else {
@@ -82,7 +81,7 @@ class InterviewAiContentTest {
     void withNoTranscriptYetOnlyTheSetupIsABreakpoint() {
         Interview interview = interview("cv.txt", "text/plain", "Alex".getBytes(StandardCharsets.UTF_8));
 
-        List<Content> content = InterviewAi.content(interview, 2, "TASK");
+        List<AiContent> content = InterviewAi.content(interview, 2, "TASK");
 
         assertThat(content).filteredOn(c -> c instanceof Text t && t.cacheBreakpoint()).hasSize(1);
         assertThat(((Text) content.getLast()).text()).endsWith("TASK");

@@ -4,10 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import com.mockinterviewer.ai.AiProvider;
 import com.mockinterviewer.ai.AiAction;
 import com.mockinterviewer.ai.ModelTier;
 import com.mockinterviewer.ai.ReasoningDepth;
+import com.mockinterviewer.ai.anthropic.AnthropicChatProvider;
+import com.mockinterviewer.ai.openai.OpenAiChatProvider;
 import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -120,20 +121,22 @@ class AiPropertiesTest {
         assumeTrue(System.getenv("ANTHROPIC_API_KEY") == null, "ANTHROPIC_API_KEY is set in this environment");
         assumeTrue(System.getenv("OPENAI_API_KEY") == null, "OPENAI_API_KEY is set in this environment");
 
-        assertThatThrownBy(() -> anthropic(null, null).createProvider())
+        assertThatThrownBy(() -> anthropic(null, null).createProviders())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("ANTHROPIC_API_KEY").hasMessageContaining("app.ai.anthropic.api-key");
-        assertThatThrownBy(() -> openAi("", null, null).createProvider())
+        assertThatThrownBy(() -> openAi("", null, null).createProviders())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("OPENAI_API_KEY").hasMessageContaining("app.ai.openai.api-key");
     }
 
     @Test
     void eachProviderBuildsItsOwnImplementation() {
-        AiProvider anthropic = anthropic("k", null).createProvider();
-        AiProvider openai = openAi("k", "http://localhost:1/v1", "org").createProvider();
+        AiProviders anthropic = anthropic("k", null).createProviders();
+        AiProviders openai = openAi("k", "http://localhost:1/v1", "org").createProviders();
 
-        assertThat(anthropic.displayName()).isEqualTo("Claude");
-        assertThat(openai.displayName()).isEqualTo("OpenAI");
+        assertThat(anthropic.structured().displayName()).isEqualTo("Claude");
+        assertThat(anthropic.chat()).isInstanceOf(AnthropicChatProvider.class);
+        assertThat(openai.structured().displayName()).isEqualTo("OpenAI");
+        assertThat(openai.chat()).isInstanceOf(OpenAiChatProvider.class);
     }
 }

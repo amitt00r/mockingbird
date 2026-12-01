@@ -1,13 +1,13 @@
 package com.mockinterviewer.interview;
 
-import com.mockinterviewer.ai.AiProvider.Usage;
+import com.mockinterviewer.ai.TokenUsage;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Tokens every AI call for one interview used, summed (see {@link Usage} for what each figure means). Columns are
+ * Tokens every AI call for one interview used, summed (see {@link TokenUsage} for what each figure means). Columns are
  * nullable so ddl-auto can add them; rows that predate them load with all nulls, read as zero.
  */
 @Embeddable
@@ -26,7 +26,7 @@ public class AiUsageTotals {
     @Column(name = "ai_cache_write_tokens")
     private Long cacheWriteTokens;
 
-    static AiUsageTotals of(Usage usage) {
+    static AiUsageTotals of(TokenUsage usage) {
         AiUsageTotals totals = new AiUsageTotals();
         totals.inputTokens = usage.inputTokens();
         totals.outputTokens = usage.outputTokens();
@@ -35,8 +35,8 @@ public class AiUsageTotals {
         return totals;
     }
 
-    Usage toUsage() {
-        return new Usage(zero(inputTokens), zero(outputTokens), zero(cacheReadTokens), zero(cacheWriteTokens));
+    TokenUsage toUsage() {
+        return new TokenUsage(zero(inputTokens), zero(outputTokens), zero(cacheReadTokens), zero(cacheWriteTokens));
     }
 
     private static long zero(Long value) {

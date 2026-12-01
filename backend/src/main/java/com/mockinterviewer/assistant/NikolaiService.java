@@ -1,13 +1,14 @@
 package com.mockinterviewer.assistant;
 
 import com.mockinterviewer.ai.AiAction;
-import com.mockinterviewer.ai.AiProvider;
-import com.mockinterviewer.ai.AiProvider.Chat;
-import com.mockinterviewer.ai.AiProvider.ChatStep;
-import com.mockinterviewer.ai.AiProvider.ToolCall;
-import com.mockinterviewer.ai.AiProvider.ToolOutcome;
-import com.mockinterviewer.ai.AiProvider.Usage;
 import com.mockinterviewer.ai.PromptTemplates;
+import com.mockinterviewer.ai.TokenUsage;
+import com.mockinterviewer.ai.chat.Chat;
+import com.mockinterviewer.ai.chat.ChatProvider;
+import com.mockinterviewer.ai.chat.ChatStep;
+import com.mockinterviewer.ai.chat.ChatTool;
+import com.mockinterviewer.ai.chat.ToolCall;
+import com.mockinterviewer.ai.chat.ToolOutcome;
 import com.mockinterviewer.assistant.AssistantTools.ToolResult;
 import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.interview.InterviewService.ResumeUpload;
@@ -22,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * Nikolai, the in-app assistant: a chat with the configured {@link AiProvider} that can act through
+ * Nikolai, the in-app assistant: a chat with the configured {@link ChatProvider} that can act through
  * {@link AssistantTools} (the same tools the MCP server exposes). Conversations live in memory, keyed by id, and are
  * append-only: each provider {@link Chat} stores responses as returned (for Claude, thinking blocks included) and
  * replays them unchanged on the next call.
@@ -57,16 +58,16 @@ public class NikolaiService {
         }
     }
 
-    private final AiProvider provider;
+    private final ChatProvider chats;
     private final AssistantTools tools;
-    private final List<AiProvider.Tool> toolParams;
+    private final List<ChatTool> toolParams;
     private final Map<String, Conversation> conversations = new ConcurrentHashMap<>();
 
-    public NikolaiService(AiProvider provider, AssistantTools tools) {
-        this.provider = provider;
+    public NikolaiService(ChatProvider chats, AssistantTools tools) {
+        this.chats = chats;
         this.tools = tools;
         this.toolParams = tools.definitions().stream()
-                .map(def -> new AiProvider.Tool(def.name(), def.description(), def.inputSchema()))
+                .map(def -> new ChatTool(def.name(), def.description(), def.inputSchema()))
                 .toList();
     }
 
@@ -79,7 +80,7 @@ public class NikolaiService {
         String id = conversationId == null || !conversations.containsKey(conversationId)
                 ? UUID.randomUUID().toString() : conversationId;
         Conversation conversation = conversations.computeIfAbsent(id,
-                k -> new Conversation(provider.newChat(AiAction.ASSISTANT_CHAT, SYSTEM, toolParams)));
+                k -> new Conversation(chats.newChat(AiAction.ASSISTANT_CHAT, SYSTEM, toolParams)));
 
         synchronized (conversation) {
             conversation.lastUsed = Instant.now();
@@ -95,7 +96,7 @@ public class NikolaiService {
             List<Link> links = new ArrayList<>();
             List<String> used = new ArrayList<>();
             String navigateTo = null;
-            Usage usage = Usage.NONE;
+            TokenUsage usage = TokenUsage.NONE;
             try {
                 for (int round = 0; round < MAX_TOOL_ROUNDS; round++) {
                     ChatStep step = conversation.chat.send();

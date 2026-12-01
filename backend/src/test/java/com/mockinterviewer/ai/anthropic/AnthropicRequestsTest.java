@@ -5,12 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.anthropic.models.messages.MessageCreateParams;
 import org.junit.jupiter.api.Test;
 
-class AnthropicProviderTest {
+class AnthropicRequestsTest {
 
     private static MessageCreateParams params(String model) {
         MessageCreateParams.Builder builder = MessageCreateParams.builder().model(model).maxTokens(10)
                 .addUserMessage("hi");
-        AnthropicProvider.withRefusalFallback(builder, model);
+        AnthropicRequests.withRefusalFallback(builder, model);
         return builder.build();
     }
 

@@ -1,6 +1,6 @@
 package com.mockinterviewer.interview;
 
-import com.mockinterviewer.ai.AiProvider.Usage;
+import com.mockinterviewer.ai.TokenUsage;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.interviewer.Interviewer;
 import jakarta.persistence.Basic;
@@ -461,9 +461,9 @@ public class Interview {
         this.designReview = review == null || review.isEmpty() ? null : review;
     }
     /** What every AI call for this interview has used so far. */
-    public Usage getAiUsage() { return aiUsage == null ? Usage.NONE : aiUsage.toUsage(); }
+    public TokenUsage getAiUsage() { return aiUsage == null ? TokenUsage.NONE : aiUsage.toUsage(); }
     /** Adds one AI call's usage (called by {@code InterviewAi} after each call). */
-    public void recordAiUsage(Usage usage) {
+    public void recordAiUsage(TokenUsage usage) {
         this.aiUsage = AiUsageTotals.of(getAiUsage().plus(usage));
     }
     public Instant getStartedAt() { return startedAt; }

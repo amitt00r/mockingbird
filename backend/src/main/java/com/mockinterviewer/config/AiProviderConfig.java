@@ -1,24 +1,35 @@
 package com.mockinterviewer.config;
 
 import com.mockinterviewer.ai.AiProvider;
+import com.mockinterviewer.ai.chat.ChatProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Exposes the {@link AiProvider} built by the selected provider's settings block, which validates itself and fails
- * startup when it is incomplete.
+ * Builds the selected vendor's providers from its settings block, which validates itself and fails startup when it
+ * is incomplete, and exposes structured requests and chats as separate beans.
  */
 @Configuration
 @Slf4j
 public class AiProviderConfig {
 
     @Bean
-    public AiProvider aiProvider(AiProperties props) {
+    public AiProviders aiProviders(AiProperties props) {
         AiProviderSettings settings = props.selected();
-        AiProvider provider = settings.createProvider();
-        log.info("AI provider: {} (main model {}, efficiency model {})", provider.displayName(),
+        AiProviders providers = settings.createProviders();
+        log.info("AI provider: {} (main model {}, efficiency model {})", providers.structured().displayName(),
                 settings.mainModel(), settings.efficiencyModel());
-        return provider;
+        return providers;
+    }
+
+    @Bean
+    public AiProvider aiProvider(AiProviders providers) {
+        return providers.structured();
+    }
+
+    @Bean
+    public ChatProvider chatProvider(AiProviders providers) {
+        return providers.chat();
     }
 }

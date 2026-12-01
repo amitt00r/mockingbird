@@ -11,7 +11,6 @@ import com.mockinterviewer.ai.AiOutputs.ProblemTestSet;
 import com.mockinterviewer.ai.AiOutputs.ProblemTests;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.TurnDecision;
-import com.mockinterviewer.ai.AiProvider.Content;
 import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.common.PdfText;
 import com.mockinterviewer.config.AiProperties;
@@ -93,7 +92,7 @@ public class InterviewAi {
     public List<CodingProblem> writeCatalogProblems(List<CatalogRequest> requests) {
         ProblemSet set = provider.structured(ProblemSet.class, AiAction.WRITE_CODING_PROBLEMS,
                 InterviewPrompts.CATALOG_SYSTEM,
-                List.of(new AiProvider.Text(InterviewPrompts.catalogProblemsTask(requests))),
+                List.of(new AiContent.Text(InterviewPrompts.catalogProblemsTask(requests))),
                 "ProblemSet for the problem catalog (" + requests.size() + ")").value();
         List<CodingProblem> problems = set == null || set.problems() == null ? List.of() : set.problems();
         if (incomplete(problems, requests.size())) {
@@ -209,8 +208,8 @@ public class InterviewAi {
      * the rest of the request's changes (and roll back with them if the request fails).
      */
     private <T> T request(Class<T> type, AiAction action, Interview interview, String taskText) {
-        List<Content> content = content(interview, interview.maxFollowUps(props.maxFollowUps()), taskText);
-        AiProvider.Result<T> result = provider.structured(type, action, InterviewPrompts.SYSTEM, content,
+        List<AiContent> content = content(interview, interview.maxFollowUps(props.maxFollowUps()), taskText);
+        AiResult<T> result = provider.structured(type, action, InterviewPrompts.SYSTEM, content,
                 type.getSimpleName() + (interview.getId() == null ? " for a new interview" : " for interview " + interview.getId()));
         interview.recordAiUsage(result.usage());
         return result.value();
@@ -224,10 +223,10 @@ public class InterviewAi {
      * 20 blocks for a cached boundary) and pays full price only for what is new. The task always differs, so it
      * comes after the last breakpoint.
      */
-    static List<Content> content(Interview interview, int maxFollowUps, String taskText) {
-        List<Content> content = new ArrayList<>();
+    static List<AiContent> content(Interview interview, int maxFollowUps, String taskText) {
+        List<AiContent> content = new ArrayList<>();
         content.add(resume(interview));
-        content.add(new AiProvider.Text(InterviewPrompts.setup(interview, interview.mainQuestions(), maxFollowUps),
+        content.add(new AiContent.Text(InterviewPrompts.setup(interview, interview.mainQuestions(), maxFollowUps),
                 true));
         StringBuilder text = new StringBuilder();
         int lastTurnBlock = -1;
@@ -237,7 +236,7 @@ public class InterviewAi {
                 case InterviewPrompts.Text(String t) -> text.append(t);
                 case InterviewPrompts.Image(var board) -> {
                     flush(content, text);
-                    content.add(new AiProvider.Image(board.getPng()));
+                    content.add(new AiContent.Image(board.getPng()));
                 }
                 case InterviewPrompts.TurnEnd() -> {
                     flush(content, text);
@@ -245,16 +244,16 @@ public class InterviewAi {
                 }
             }
         }
-        if (lastTurnBlock >= 0 && content.get(lastTurnBlock) instanceof AiProvider.Text(String t, boolean ignored)) {
-            content.set(lastTurnBlock, new AiProvider.Text(t, true));
+        if (lastTurnBlock >= 0 && content.get(lastTurnBlock) instanceof AiContent.Text(String t, boolean ignored)) {
+            content.set(lastTurnBlock, new AiContent.Text(t, true));
         }
-        content.add(new AiProvider.Text(text + "\n\n" + taskText));
+        content.add(new AiContent.Text(text + "\n\n" + taskText));
         return content;
     }
 
-    private static void flush(List<Content> content, StringBuilder text) {
+    private static void flush(List<AiContent> content, StringBuilder text) {
         if (!text.isEmpty()) {
-            content.add(new AiProvider.Text(text.toString()));
+            content.add(new AiContent.Text(text.toString()));
             text.setLength(0);
         }
     }
@@ -263,16 +262,16 @@ public class InterviewAi {
      * The resume as text: a PDF's extracted text costs far fewer tokens than the PDF (pages are read as images
      * too) and is the same on every call. A PDF with too little text (scanned) is sent as the PDF.
      */
-    static Content resume(Interview interview) {
+    static AiContent resume(Interview interview) {
         byte[] data = interview.getResumeData();
         if (interview.isPdfResume()) {
             String text = PdfText.usableText(data);
             if (text == null) {
-                return new AiProvider.Document(RESUME_TITLE, data, true);
+                return new AiContent.Document(RESUME_TITLE, data, true);
             }
             data = text.getBytes(StandardCharsets.UTF_8);
         }
-        return new AiProvider.Document(RESUME_TITLE, data, false);
+        return new AiContent.Document(RESUME_TITLE, data, false);
     }
 
     private static String randomIntroductionAngle() {
