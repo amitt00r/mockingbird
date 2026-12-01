@@ -83,8 +83,9 @@ public class InterviewController {
                 : new ResumeUpload(resume.getOriginalFilename(), resume.getContentType(), resume.getBytes());
         RoundRequest round = new RoundRequest(roundName, roundDescription, topics);
         FormatRequest format = new FormatRequest(roundType, questionCount, includeIntroduction, problems);
-        return InterviewDetail.from(service.start(candidateName, targetRole, jobDescription, companyId, mode, round,
-                format, upload, answerPauseSeconds));
+        return InterviewDetail.from(service.start(new InterviewService.StartCommand(
+                candidateName, targetRole, jobDescription, companyId, mode, round,
+                format, upload, answerPauseSeconds)));
     }
 
     @PostMapping("/{id}/answers")

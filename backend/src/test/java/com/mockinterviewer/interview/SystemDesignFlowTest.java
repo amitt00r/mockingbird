@@ -21,9 +21,11 @@ import com.mockinterviewer.company.Company;
 import com.mockinterviewer.company.CompanyRepository;
 import com.mockinterviewer.design.DesignAttemptRepository;
 import com.mockinterviewer.design.DesignService;
+import com.mockinterviewer.interview.InterviewService.AnswerCommand;
 import com.mockinterviewer.interview.InterviewService.FormatRequest;
 import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.RoundRequest;
+import com.mockinterviewer.interview.InterviewService.StartCommand;
 import com.mockinterviewer.interviewer.Interviewer;
 import com.mockinterviewer.interviewer.InterviewerRepository;
 import com.mockinterviewer.problem.AttemptStatus;
@@ -94,7 +96,7 @@ class SystemDesignFlowTest {
 
         // Scope done: the AI advances and asks for the design.
         designTurn(TurnDecision.design(7, "Good questions.", NextAction.FOLLOW_UP, true, "Sketch the design for me."));
-        Interview i = service.answer(id, "100M links a day, reads dominate, 5 years.", 120);
+        Interview i = service.answer(id, AnswerCommand.of("100M links a day, reads dominate, 5 years.", 120));
         InterviewTurn high = i.getTurns().getLast();
         assertThat(high.getPhase()).isEqualTo(DesignPhase.HIGH_LEVEL);
         assertThat(high.getQuestion()).isEqualTo("Sketch the design for me.");
@@ -102,7 +104,7 @@ class SystemDesignFlowTest {
 
         // The AI tries to finish early: code moves one phase on instead, with its own line.
         designTurn(TurnDecision.design(6, "Fine.", NextAction.END, false, ""));
-        i = service.answer(id, "API servers, a key-value store and a cache.", 300);
+        i = service.answer(id, AnswerCommand.of("API servers, a key-value store and a cache.", 300));
         InterviewTurn deep = i.getTurns().getLast();
         assertThat(deep.getPhase()).isEqualTo(DesignPhase.DEEP_DIVE);
         assertThat(deep.getQuestion()).isNotBlank();
@@ -110,11 +112,11 @@ class SystemDesignFlowTest {
 
         // Staying in a phase keeps it.
         designTurn(TurnDecision.design(7, "Ok.", NextAction.FOLLOW_UP, false, "Why base62?"));
-        i = service.answer(id, "Base62 of a unique ID.", 200);
+        i = service.answer(id, AnswerCommand.of("Base62 of a unique ID.", 200));
         assertThat(i.getTurns().getLast().getPhase()).isEqualTo(DesignPhase.DEEP_DIVE);
 
         designTurn(TurnDecision.design(7, "Ok.", NextAction.FOLLOW_UP, true, "Where are the bottlenecks?"));
-        i = service.answer(id, "Short, dense and not guessable with a shuffle.", 90);
+        i = service.answer(id, AnswerCommand.of("Short, dense and not guessable with a shuffle.", 90));
         assertThat(i.getTurns().getLast().getPhase()).isEqualTo(DesignPhase.WRAP_UP);
         assertThat(i.getTurns().getLast().isWhiteboardRequested()).isFalse();
 
@@ -127,7 +129,7 @@ class SystemDesignFlowTest {
                         new PhaseScore(DesignPhase.DEEP_DIVE, 6, "Some depth."),
                         new PhaseScore(DesignPhase.WRAP_UP, -1, "")),
                 List.of("Skipped estimates", " ")));
-        i = service.answer(id, "The cache and the ID service.", 60);
+        i = service.answer(id, AnswerCommand.of("The cache and the ID service.", 60));
 
         assertThat(i.getStatus()).isEqualTo(InterviewStatus.COMPLETED);
         assertThat(i.getOverallScore()).isEqualTo(70);
@@ -244,10 +246,11 @@ class SystemDesignFlowTest {
     }
 
     private Interview start(RoundRequest round, FormatRequest format) {
-        return service.start("Alex", "Senior Backend Engineer", null, company.getId(), InterviewMode.ONE_ON_ONE,
+        return service.start(new StartCommand(
+                "Alex", "Senior Backend Engineer", null, company.getId(), InterviewMode.ONE_ON_ONE,
                 round, format,
                 new ResumeUpload("cv.txt", "text/plain", ("Alex - backend engineer, 8 years building large "
-                        + "distributed systems in Java.").getBytes(StandardCharsets.UTF_8)), null);
+                        + "distributed systems in Java.").getBytes(StandardCharsets.UTF_8)), null));
     }
 
     private void designTurn(TurnDecision decision) {

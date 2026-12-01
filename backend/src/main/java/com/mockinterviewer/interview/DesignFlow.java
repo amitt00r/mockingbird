@@ -66,7 +66,7 @@ final class DesignFlow {
 
     static Step resolve(TurnDecision decision, Status status, boolean followUpAllowed, boolean morePlanned,
             Random random) {
-        NextAction action = InterviewService.resolveAction(decision.nextAction(), followUpAllowed, morePlanned);
+        NextAction action = TurnFlow.resolveAction(decision.nextAction(), followUpAllowed, morePlanned);
         DesignPhase phase = status.phase();
         NextAction moveOn = morePlanned ? NextAction.NEXT_QUESTION : NextAction.END;
         if (action == NextAction.FOLLOW_UP) {

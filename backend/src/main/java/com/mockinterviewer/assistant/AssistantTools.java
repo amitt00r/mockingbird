@@ -14,6 +14,7 @@ import com.mockinterviewer.company.CompanyDtos.CompanyResponse;
 import com.mockinterviewer.interview.Interview;
 import com.mockinterviewer.interview.InterviewMode;
 import com.mockinterviewer.interview.InterviewService;
+import com.mockinterviewer.interview.InterviewService.StartCommand;
 import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.FormatRequest;
 import com.mockinterviewer.interview.InterviewService.RoundRequest;
@@ -383,12 +384,13 @@ public class AssistantTools {
         if (questionCount == null && durationMinutes != null) {
             questionCount = roundType.format().questionsFor(durationMinutes);
         }
-        Interview started = interviews.start(candidate, string(a, "targetRole"), string(a, "jobDescription"), c.id(),
+        Interview started = interviews.start(new StartCommand(
+                candidate, string(a, "targetRole"), string(a, "jobDescription"), c.id(),
                 interviewMode, new RoundRequest(string(a, "roundName"), string(a, "roundDescription"),
                         stringList(a, "topics")),
                 new FormatRequest(roundType, questionCount, booleanArg(a, "includeIntroduction"),
                         designProblem == null ? List.of() : List.of(designProblem)),
-                resume, integerArg(a, "answerPauseSeconds"));
+                resume, integerArg(a, "answerPauseSeconds")));
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("interviewId", started.getId());
