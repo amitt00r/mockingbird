@@ -30,24 +30,19 @@ public class ProblemAttempt {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Problem problem;
-
     @Column(nullable = false)
     private Long interviewId;
-
     @Column(nullable = false)
     private Long questionId;
 
     /** The candidate's name, normalised ({@link ProblemService#candidateKey}). */
     @Column(nullable = false, length = 120)
     private String candidateKey;
-
     @Enumerated(EnumType.STRING)
     @Column(length = 16)
     private CodeLanguage language;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private AttemptStatus status;
@@ -58,12 +53,10 @@ public class ProblemAttempt {
     /** From the last code submitted for the problem; null when none was. */
     private Integer testsPassed;
     private Integer testsTotal;
-
     private int followUps;
 
     /** Time spent answering the problem and its follow-ups, as measured in the room; null when unknown. */
     private Integer responseSeconds;
-
     @Column(nullable = false)
     private Instant attemptedAt;
 
@@ -94,16 +87,28 @@ public class ProblemAttempt {
     }
 
     public Long getId() { return id; }
+
     public Problem getProblem() { return problem; }
+
     public Long getInterviewId() { return interviewId; }
+
     public Long getQuestionId() { return questionId; }
+
     public String getCandidateKey() { return candidateKey; }
+
     public CodeLanguage getLanguage() { return language; }
+
     public AttemptStatus getStatus() { return status; }
+
     public Integer getScore() { return score; }
+
     public Integer getTestsPassed() { return testsPassed; }
+
     public Integer getTestsTotal() { return testsTotal; }
+
     public int getFollowUps() { return followUps; }
+
     public Integer getResponseSeconds() { return responseSeconds; }
+
     public Instant getAttemptedAt() { return attemptedAt; }
 }

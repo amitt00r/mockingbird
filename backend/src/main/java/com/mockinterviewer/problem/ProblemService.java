@@ -29,8 +29,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -44,9 +43,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @Transactional
+@Slf4j
 public class ProblemService {
-
-    private static final Logger log = LoggerFactory.getLogger(ProblemService.class);
 
     /** Company names that don't contain their catalog tag. */
     public static final Map<String, String> COMPANY_ALIASES = Map.of(
@@ -57,6 +55,9 @@ public class ProblemService {
             "bytedance", "tiktok",
             "twitter", "x");
 
+    /** The longest catalog summary: the statement's first paragraph, cut at a word. */
+    public static final int SUMMARY_CHARS = 220;
+
     private final ProblemRepository problems;
     private final ProblemDefinitionRepository definitions;
     private final ProblemAttemptRepository attempts;
@@ -64,6 +65,7 @@ public class ProblemService {
     private final CodeRunner codeRunner;
     private final ObjectMapper json;
     private final Resource catalogFile;
+
     /** The catalog file's slugs, read when seeding. */
     private volatile Set<String> activeSlugs;
 
@@ -262,9 +264,6 @@ public class ProblemService {
     public record CatalogItem(Long id, String slug, String title, Difficulty difficulty, ProblemKind kind,
             List<String> concepts, List<String> companies, boolean written, String summary, LastAttempt lastAttempt) {
     }
-
-    /** The longest catalog summary: the statement's first paragraph, cut at a word. */
-    public static final int SUMMARY_CHARS = 220;
 
     /** A statement's first paragraph, without backticks, at most {@link #SUMMARY_CHARS}; null without one. */
     static String summary(CodingProblem p) {

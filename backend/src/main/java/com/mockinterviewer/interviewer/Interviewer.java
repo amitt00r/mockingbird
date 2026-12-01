@@ -17,13 +17,11 @@ public class Interviewer {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @Column(nullable = false)
     private String name;
 
     /** Job title, e.g. "Staff Backend Engineer". */
     private String title;
-
     private int yearsOfExperience;
 
     /** Comma-separated areas, e.g. "distributed systems, Java, system design". */
@@ -43,7 +41,6 @@ public class Interviewer {
     /** Required; the DB column stays nullable only so ddl-auto can add it to existing rows. */
     @ManyToOne(fetch = FetchType.LAZY)
     private Company company;
-
     private Instant createdAt = Instant.now();
 
     protected Interviewer() {
@@ -66,19 +63,29 @@ public class Interviewer {
     }
 
     public Long getId() { return id; }
+
     public String getName() { return name; }
+
     public String getTitle() { return title; }
+
     public int getYearsOfExperience() { return yearsOfExperience; }
+
     public String getExpertise() { return expertise; }
+
     public String getBackground() { return background; }
+
     public String getVoice() { return voice; }
+
     public String getPhotoFile() { return photoFile; }
+
     public void setPhotoFile(String photoFile) { this.photoFile = photoFile; }
 
     /** Where the browser loads the photo from; the file name in the query busts caches after a re-upload. */
     public String getPhotoUrl() {
         return photoFile == null ? null : "/api/interviewers/" + id + "/photo?v=" + photoFile;
     }
+
     public Company getCompany() { return company; }
+
     public Instant getCreatedAt() { return createdAt; }
 }

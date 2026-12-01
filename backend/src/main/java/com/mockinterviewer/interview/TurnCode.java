@@ -14,14 +14,12 @@ public class TurnCode {
     @Enumerated(EnumType.STRING)
     @Column(name = "code_language", length = 16)
     private CodeLanguage language;
-
     @Column(name = "code_source", columnDefinition = "TEXT")
     private String source;
 
     /** Tests passed and run when the code was submitted for a coding problem; null when it wasn't run. */
     @Column(name = "code_tests_passed")
     private Integer testsPassed;
-
     @Column(name = "code_tests_total")
     private Integer testsTotal;
 
@@ -50,8 +48,12 @@ public class TurnCode {
     }
 
     public CodeLanguage getLanguage() { return language; }
+
     public Integer getTestsPassed() { return testsPassed; }
+
     public Integer getTestsTotal() { return testsTotal; }
+
     public String getTestSummary() { return testSummary; }
+
     public String getSource() { return source; }
 }

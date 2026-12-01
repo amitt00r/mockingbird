@@ -10,8 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -24,12 +24,23 @@ import org.springframework.stereotype.Component;
  * running their own code on their own machine. The images are pulled in the background at startup.
  */
 @Component
+@RequiredArgsConstructor
+@Slf4j
 public class CodeSandbox {
 
-    private static final Logger log = LoggerFactory.getLogger(CodeSandbox.class);
     public static final int MAX_OUTPUT_BYTES = 2_000_000;
+
     /** Printed by the container's script when javac fails, so a compile error is told apart from a crash. */
     public static final String COMPILE_FAILED = "@@COMPILE_FAILED@@";
+    public static final List<String> JVM_FLAGS = List.of("-Xmx256m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1",
+            "-XX:-UsePerfData", "-Dfile.encoding=UTF-8");
+
+    private final CodeRunnerProperties props;
+
+    private volatile Backend backend;
+    private volatile boolean preparing;
+    private volatile String unavailable;
+    private volatile Boolean localPython;
 
     /** What a run printed; {@code timedOut} when it was killed at the time limit. */
     public record Execution(int exitCode, String stdout, String stderr, boolean timedOut) {
@@ -39,18 +50,6 @@ public class CodeSandbox {
         DOCKER,
         LOCAL,
         NONE
-    }
-
-    private final CodeRunnerProperties props;
-    private volatile Backend backend;
-    private volatile boolean preparing;
-    private volatile String unavailable;
-    private volatile Boolean localPython;
-
-    public CodeSandbox(CodeRunnerProperties props) {
-        this.props = props;
-        this.backend = props.mode() == Mode.OFF ? Backend.NONE : null;
-        this.unavailable = props.mode() == Mode.OFF ? "Running code is turned off (app.code-runner.mode: off)." : null;
     }
 
     /** Detects Docker and pulls the images off the request path, so the first run doesn't wait for a download. */
@@ -71,6 +70,11 @@ public class CodeSandbox {
 
     private synchronized void detect() {
         if (backend != null) {
+            return;
+        }
+        if (props.mode() == Mode.OFF) {
+            unavailable = "Running code is turned off (app.code-runner.mode: off).";
+            backend = Backend.NONE;
             return;
         }
         if (props.mode() == Mode.LOCAL) {
@@ -173,9 +177,6 @@ public class CodeSandbox {
         }
         return result;
     }
-
-    public static final List<String> JVM_FLAGS = List.of("-Xmx256m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1",
-            "-XX:-UsePerfData", "-Dfile.encoding=UTF-8");
 
     private Execution localJava(Path dir) {
         Path bin = Path.of(System.getProperty("java.home"), "bin");

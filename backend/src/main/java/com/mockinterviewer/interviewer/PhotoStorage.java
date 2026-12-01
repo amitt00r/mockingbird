@@ -8,6 +8,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.UUID;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -15,35 +17,29 @@ import org.springframework.stereotype.Component;
  * never taken from the client, and the type is decided from the file's leading bytes rather than its name.
  */
 @Component
+@RequiredArgsConstructor
 public class PhotoStorage {
 
     public static final long MAX_BYTES = 5L * 1024 * 1024;
 
+    private final UploadProperties props;
+
+    @Getter
+    @RequiredArgsConstructor
     public enum ImageType {
         JPEG("jpg", "image/jpeg"),
         PNG("png", "image/png"),
         WEBP("webp", "image/webp"),
         GIF("gif", "image/gif");
 
-        final String extension;
-        public final String contentType;
-
-        ImageType(String extension, String contentType) {
-            this.extension = extension;
-            this.contentType = contentType;
-        }
+        private final String extension;
+        private final String contentType;
 
         static ImageType ofFileName(String name) {
             String ext = name.substring(name.lastIndexOf('.') + 1);
             return Arrays.stream(values()).filter(t -> t.extension.equals(ext)).findFirst()
                     .orElseThrow(() -> new IllegalStateException("Unknown photo file " + name));
         }
-    }
-
-    private final Path dir;
-
-    public PhotoStorage(UploadProperties props) {
-        this.dir = Path.of(props.dir(), "interviewers").toAbsolutePath().normalize();
     }
 
     /** Validates and writes the image; returns the stored file name. */
@@ -61,8 +57,8 @@ public class PhotoStorage {
         // A fresh name per upload means the photo URL changes too, so browsers never show a cached old photo.
         String name = interviewerId + "-" + UUID.randomUUID().toString().substring(0, 8) + "." + type.extension;
         try {
-            Files.createDirectories(dir);
-            Files.write(dir.resolve(name), data);
+            Files.createDirectories(dir());
+            Files.write(dir().resolve(name), data);
         } catch (IOException e) {
             throw new UncheckedIOException("Could not save photo", e);
         }
@@ -71,14 +67,14 @@ public class PhotoStorage {
 
     public byte[] read(String name) {
         try {
-            return Files.readAllBytes(dir.resolve(name));
+            return Files.readAllBytes(dir().resolve(name));
         } catch (IOException e) {
             throw new UncheckedIOException("Could not read photo " + name, e);
         }
     }
 
     public boolean exists(String name) {
-        return Files.isRegularFile(dir.resolve(name));
+        return Files.isRegularFile(dir().resolve(name));
     }
 
     public void delete(String name) {
@@ -86,7 +82,7 @@ public class PhotoStorage {
             return;
         }
         try {
-            Files.deleteIfExists(dir.resolve(name));
+            Files.deleteIfExists(dir().resolve(name));
         } catch (IOException e) {
             throw new UncheckedIOException("Could not delete photo " + name, e);
         }
@@ -118,5 +114,10 @@ public class PhotoStorage {
             }
         }
         return true;
+    }
+
+    /** {@code <app.uploads.dir>/interviewers}, absolute. */
+    private Path dir() {
+        return Path.of(props.dir(), "interviewers").toAbsolutePath().normalize();
     }
 }

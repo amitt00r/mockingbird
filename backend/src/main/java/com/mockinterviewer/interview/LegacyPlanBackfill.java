@@ -1,5 +1,6 @@
 package com.mockinterviewer.interview;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -10,13 +11,10 @@ import org.springframework.stereotype.Component;
  * ({@link InterviewService#backfillProblemAttempts()}).
  */
 @Component
+@RequiredArgsConstructor
 class LegacyPlanBackfill implements ApplicationRunner {
 
     private final InterviewService interviews;
-
-    LegacyPlanBackfill(InterviewService interviews) {
-        this.interviews = interviews;
-    }
 
     @Override
     public void run(ApplicationArguments args) {

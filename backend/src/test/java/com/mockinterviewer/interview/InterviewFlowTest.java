@@ -1,11 +1,62 @@
 package com.mockinterviewer.interview;
 
+import com.mockinterviewer.ai.AiOutputs.CodeEditor;
+import com.mockinterviewer.ai.AiOutputs.CodeMethod;
+import com.mockinterviewer.ai.AiOutputs.CodeParameter;
+import com.mockinterviewer.ai.AiOutputs.CodeSignature;
+import com.mockinterviewer.ai.AiOutputs.CodingProblem;
+import com.mockinterviewer.ai.AiOutputs.CompareMode;
+import com.mockinterviewer.ai.AiOutputs.Diagram;
+import com.mockinterviewer.ai.AiOutputs.DiagramKind;
+import com.mockinterviewer.ai.AiOutputs.FinalEvaluation;
+import com.mockinterviewer.ai.AiOutputs.NextAction;
+import com.mockinterviewer.ai.AiOutputs.PanelAssignment;
+import com.mockinterviewer.ai.AiOutputs.PlannedQuestion;
+import com.mockinterviewer.ai.AiOutputs.ProblemExample;
+import com.mockinterviewer.ai.AiOutputs.ProblemLanguage;
+import com.mockinterviewer.ai.AiOutputs.ProblemTest;
+import com.mockinterviewer.ai.AiOutputs.QuestionScore;
+import com.mockinterviewer.ai.AiOutputs.StudyGuide;
+import com.mockinterviewer.ai.AiOutputs.StudyTopic;
+import com.mockinterviewer.ai.AiOutputs.TurnDecision;
+import com.mockinterviewer.ai.AiOutputs.ValueType;
+import com.mockinterviewer.ai.InterviewAi;
+import com.mockinterviewer.ai.InterviewAi.PlanSlot;
+import com.mockinterviewer.ai.TokenUsage;
+import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.common.ConflictException;
+import com.mockinterviewer.company.Company;
+import com.mockinterviewer.company.CompanyRepository;
+import com.mockinterviewer.interview.InterviewService.AnswerCommand;
+import com.mockinterviewer.interview.InterviewService.FormatRequest;
+import com.mockinterviewer.interview.InterviewService.ResumeUpload;
+import com.mockinterviewer.interview.InterviewService.RoundRequest;
+import com.mockinterviewer.interview.InterviewService.StartCommand;
+import com.mockinterviewer.interviewer.Interviewer;
+import com.mockinterviewer.interviewer.InterviewerRepository;
+import com.mockinterviewer.problem.AttemptStatus;
+import com.mockinterviewer.problem.ProblemAttempt;
+import com.mockinterviewer.problem.ProblemAttemptRepository;
+import com.mockinterviewer.problem.ProblemDefinitionRepository;
+import com.mockinterviewer.problem.ProblemService;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import lombok.RequiredArgsConstructor;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
@@ -20,60 +71,9 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import org.springframework.http.MediaType;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.mockinterviewer.ai.AiOutputs.FinalEvaluation;
-import com.mockinterviewer.ai.AiOutputs.QuestionScore;
-import com.mockinterviewer.ai.AiOutputs.CodeEditor;
-import com.mockinterviewer.ai.AiOutputs.NextAction;
-import com.mockinterviewer.ai.AiOutputs.PanelAssignment;
-import com.mockinterviewer.ai.AiOutputs.PlannedQuestion;
-import com.mockinterviewer.ai.AiOutputs.CodeMethod;
-import com.mockinterviewer.ai.AiOutputs.CodeParameter;
-import com.mockinterviewer.ai.AiOutputs.CodeSignature;
-import com.mockinterviewer.ai.AiOutputs.CodingProblem;
-import com.mockinterviewer.ai.AiOutputs.CompareMode;
-import com.mockinterviewer.ai.AiOutputs.ProblemTest;
-import com.mockinterviewer.ai.AiOutputs.Diagram;
-import com.mockinterviewer.ai.AiOutputs.DiagramKind;
-import com.mockinterviewer.ai.AiOutputs.ProblemExample;
-import com.mockinterviewer.ai.AiOutputs.ProblemLanguage;
-import com.mockinterviewer.ai.AiOutputs.ValueType;
-import com.mockinterviewer.ai.AiOutputs.StudyGuide;
-import com.mockinterviewer.ai.AiOutputs.StudyTopic;
-import com.mockinterviewer.ai.AiOutputs.TurnDecision;
-import com.mockinterviewer.ai.TokenUsage;
-import com.mockinterviewer.ai.InterviewAi;
-import com.mockinterviewer.common.BadRequestException;
-import com.mockinterviewer.company.Company;
-import com.mockinterviewer.company.CompanyRepository;
-import com.mockinterviewer.ai.InterviewAi.PlanSlot;
-import com.mockinterviewer.interview.InterviewService.AnswerCommand;
-import com.mockinterviewer.interview.InterviewService.FormatRequest;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
-import com.mockinterviewer.interview.InterviewService.RoundRequest;
-import com.mockinterviewer.interview.InterviewService.StartCommand;
-import org.mockito.ArgumentCaptor;
-import com.mockinterviewer.interviewer.Interviewer;
-import com.mockinterviewer.interviewer.InterviewerRepository;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Map;
-import com.mockinterviewer.problem.AttemptStatus;
-import com.mockinterviewer.problem.ProblemAttempt;
-import com.mockinterviewer.problem.ProblemAttemptRepository;
-import com.mockinterviewer.problem.ProblemDefinitionRepository;
-import com.mockinterviewer.problem.ProblemService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
 
 /** End-to-end interview state machine against an in-memory DB, with Claude mocked out. */
 @SpringBootTest(properties = {
@@ -82,21 +82,31 @@ import org.springframework.test.web.servlet.MockMvc;
         "app.ai.max-follow-ups=1"
 })
 @AutoConfigureMockMvc
+@RequiredArgsConstructor
 class InterviewFlowTest {
 
     private static final List<String> PLAN = List.of("Tell me about yourself.", "Design a cache?", "Lead a migration?");
+    private static final String MAX_DEPTH = """
+            class Solution {
+                public int maxDepth(TreeNode root) {
+                    return root == null ? 0 : 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+                }
+            }
+            """;
+    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0, 0, 0, 0};
 
-    @Autowired InterviewService service;
-    @Autowired InterviewRepository interviews;
-    @Autowired CompanyRepository companies;
-    @Autowired InterviewerRepository interviewers;
-    @Autowired MockMvc mvc;
-    @Autowired ProblemService problems;
-    @Autowired ProblemAttemptRepository problemAttempts;
-    @Autowired ProblemDefinitionRepository problemDefinitions;
-    @MockitoBean InterviewAi ai;
+    private final InterviewService service;
+    private final InterviewRepository interviews;
+    private final CompanyRepository companies;
+    private final InterviewerRepository interviewers;
+    private final MockMvc mvc;
+    private final ProblemService problems;
+    private final ProblemAttemptRepository problemAttempts;
+    private final ProblemDefinitionRepository problemDefinitions;
 
     private Company company;
+
+    @MockitoBean InterviewAi ai;
 
     @BeforeEach
     void setUp() {
@@ -588,14 +598,6 @@ class InterviewFlowTest {
                 CompareMode.EXACT, MAX_DEPTH);
     }
 
-    private static final String MAX_DEPTH = """
-            class Solution {
-                public int maxDepth(TreeNode root) {
-                    return root == null ? 0 : 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
-                }
-            }
-            """;
-
     @Test
     void submittedCodeIsRunAgainstEveryTestAndRunOnlyUsesTheExamples() throws Exception {
         ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
@@ -873,8 +875,6 @@ class InterviewFlowTest {
                 .andExpect(jsonPath("$.questions[0].status").value("SKIPPED"))
                 .andExpect(jsonPath("$.questions[1].status").value("CURRENT"));
     }
-
-    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0, 0, 0, 0};
 
     @Test
     void whiteboardQuestionsAreFlaggedInThePlanAndCopiedByReattempts() throws Exception {

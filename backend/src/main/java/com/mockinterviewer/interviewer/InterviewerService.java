@@ -7,6 +7,7 @@ import com.mockinterviewer.company.CompanyService;
 import com.mockinterviewer.interviewer.InterviewerDtos.InterviewerRequest;
 import com.mockinterviewer.interviewer.InterviewerDtos.InterviewerResponse;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,20 +17,15 @@ import org.springframework.transaction.annotation.Transactional;
  * Bean-validated.
  */
 @Service
+@RequiredArgsConstructor
 public class InterviewerService {
-
-    /** A stored photo and its content type. */
-    public record Photo(byte[] data, String contentType) {
-    }
 
     private final InterviewerRepository interviewers;
     private final CompanyService companies;
     private final PhotoStorage photos;
 
-    public InterviewerService(InterviewerRepository interviewers, CompanyService companies, PhotoStorage photos) {
-        this.interviewers = interviewers;
-        this.companies = companies;
-        this.photos = photos;
+    /** A stored photo and its content type. */
+    public record Photo(byte[] data, String contentType) {
     }
 
     /** All interviewers, or one company's panel when {@code companyId} is given. */
@@ -89,7 +85,7 @@ public class InterviewerService {
         if (file == null || !photos.exists(file)) {
             throw new NotFoundException("Photo for interviewer", id);
         }
-        return new Photo(photos.read(file), PhotoStorage.ImageType.ofFileName(file).contentType);
+        return new Photo(photos.read(file), PhotoStorage.ImageType.ofFileName(file).getContentType());
     }
 
     @Transactional

@@ -4,6 +4,7 @@ import com.mockinterviewer.company.CompanyDtos.CompanyRequest;
 import com.mockinterviewer.company.CompanyDtos.CompanyResponse;
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,13 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/companies")
+@RequiredArgsConstructor
 public class CompanyController {
 
     private final CompanyService service;
-
-    public CompanyController(CompanyService service) {
-        this.service = service;
-    }
 
     @GetMapping
     public List<CompanyResponse> list() {

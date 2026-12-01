@@ -14,12 +14,7 @@ public final class TopicCatalog {
 
     /** Most focus topics a round can have; also capped by the number of main questions. */
     public static final int MAX_TOPICS = 8;
-
     public static final int MAX_TOPIC_CHARS = 60;
-
-    public record Category(String name, List<String> topics) {
-    }
-
     public static final List<Category> CATEGORIES = List.of(
             new Category("Data Structures & Algorithms", List.of(
                     "Data Structures & Algorithms", "Arrays & Strings", "Hashing", "Linked Lists",
@@ -128,8 +123,10 @@ public final class TopicCatalog {
             Map.entry("spark", "Apache Spark"),
             Map.entry("behavioural", "Behavioural (STAR)"),
             Map.entry("behavioral", "Behavioural (STAR)"));
-
     private static final Map<String, String> BY_KEY = new HashMap<>();
+
+    public record Category(String name, List<String> topics) {
+    }
 
     static {
         CATEGORIES.forEach(c -> c.topics().forEach(t -> BY_KEY.put(key(t), t)));

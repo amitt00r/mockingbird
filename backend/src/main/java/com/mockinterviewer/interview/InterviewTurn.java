@@ -25,10 +25,8 @@ public class InterviewTurn {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Interview interview;
-
     @ManyToOne(optional = false)
     private Interviewer askedBy;
 
@@ -38,12 +36,9 @@ public class InterviewTurn {
 
     /** 1-based position within the interview. */
     private int sequence;
-
     @Column(nullable = false, columnDefinition = "TEXT")
     private String question;
-
     private boolean followUp;
-
     @Column(columnDefinition = "TEXT")
     private String answer;
 
@@ -64,12 +59,9 @@ public class InterviewTurn {
 
     /** 0-10, set once the answer has been evaluated. */
     private Integer score;
-
     @Column(columnDefinition = "TEXT")
     private String feedback;
-
     private Instant askedAt = Instant.now();
-
     private Instant answeredAt;
 
     /**
@@ -202,29 +194,50 @@ public class InterviewTurn {
     }
 
     public Long getId() { return id; }
+
     public Interview getInterview() { return interview; }
+
     public Interviewer getAskedBy() { return askedBy; }
+
     public InterviewQuestion getPlannedQuestion() { return plannedQuestion; }
+
     /** Only for linking pre-planning rows to their backfilled plan. */
     void setPlannedQuestion(InterviewQuestion plannedQuestion) { this.plannedQuestion = plannedQuestion; }
+
     public int getSequence() { return sequence; }
+
     public String getQuestion() { return question; }
+
     public boolean isFollowUp() { return followUp; }
+
     public boolean isWhiteboardRequested() { return Boolean.TRUE.equals(whiteboardRequested); }
+
     /** May be an uninitialised proxy; null-checking it doesn't load the image. */
     public TurnWhiteboard getWhiteboard() { return whiteboard; }
+
     public boolean hasWhiteboard() { return whiteboard != null; }
+
     /** The language the interviewer asked the candidate to code in; null when not asked. */
     public CodeLanguage getCodeRequested() { return codeRequested; }
+
     /** The submitted code, or null. */
     public TurnCode getCode() { return TurnCode.present(code) ? code : null; }
+
     public boolean hasCode() { return TurnCode.present(code); }
+
     public String getAnswer() { return answer; }
+
     public Integer getResponseSeconds() { return responseSeconds; }
+
     public Integer getScore() { return score; }
+
     public String getFeedback() { return feedback; }
+
     public Instant getAskedAt() { return askedAt; }
+
     public DesignPhase getPhase() { return phase; }
+
     void setPhase(DesignPhase phase) { this.phase = phase; }
+
     public Instant getAnsweredAt() { return answeredAt; }
 }

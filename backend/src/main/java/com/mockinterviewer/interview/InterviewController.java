@@ -1,19 +1,21 @@
 package com.mockinterviewer.interview;
 
+import com.mockinterviewer.code.CodeResults.RunResult;
 import com.mockinterviewer.interview.InterviewDtos.AnswerRequest;
-import com.mockinterviewer.interview.InterviewDtos.CodeRequest;
 import com.mockinterviewer.interview.InterviewDtos.AttemptSummary;
+import com.mockinterviewer.interview.InterviewDtos.CodeRequest;
 import com.mockinterviewer.interview.InterviewDtos.InterviewDetail;
 import com.mockinterviewer.interview.InterviewDtos.InterviewSummary;
 import com.mockinterviewer.interview.InterviewDtos.SkipRequest;
 import com.mockinterviewer.interview.InterviewDtos.StudyGuideResponse;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.FormatRequest;
+import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.RoundRequest;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -24,7 +26,6 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import com.mockinterviewer.code.CodeResults.RunResult;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -36,13 +37,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/interviews")
+@RequiredArgsConstructor
 public class InterviewController {
 
     private final InterviewService service;
-
-    public InterviewController(InterviewService service) {
-        this.service = service;
-    }
 
     /** Past interviews by default; pass {@code status=IN_PROGRESS} to find unfinished sessions. */
     @GetMapping

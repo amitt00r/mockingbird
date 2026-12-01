@@ -25,6 +25,7 @@ import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -33,6 +34,7 @@ import org.springframework.stereotype.Component;
  * Python. Each call is independent; nothing is kept.
  */
 @Component
+@RequiredArgsConstructor
 public class CodeChecker {
 
     public static final int MAX_DIAGNOSTICS = 50;
@@ -51,10 +53,6 @@ public class CodeChecker {
     private final JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
     private final CodeSandbox sandbox;
     private final ObjectMapper json = new ObjectMapper();
-
-    public CodeChecker(CodeSandbox sandbox) {
-        this.sandbox = sandbox;
-    }
 
     /** Whether {@link #check} can say anything for this language here. */
     public boolean canCheck(CodeLanguage language) {
@@ -199,7 +197,7 @@ public class CodeChecker {
     }
 
     private static final class Source extends SimpleJavaFileObject {
-        final String name;
+        private final String name;
         private final String code;
 
         Source(String name, String code) {

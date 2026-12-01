@@ -15,16 +15,15 @@ import org.junit.jupiter.api.Test;
 class DesignSelectorTest {
 
     private static final Instant NOW = Instant.parse("2026-11-30T10:00:00Z");
+    private static final List<DesignProblem> CATALOG = List.of(
+            problem("cache", List.of("Caching")),
+            problem("feed", List.of("Caching", "Event-Driven Architecture"), "meta"),
+            problem("queue", List.of("Messaging & Queues")));
 
     private static DesignProblem problem(String slug, List<String> topics, String... companies) {
         return new DesignProblem(slug, slug, null, null, "Design " + slug + ".", topics, Arrays.asList(companies), null, null,
                 null, null, null, null, null);
     }
-
-    private static final List<DesignProblem> CATALOG = List.of(
-            problem("cache", List.of("Caching")),
-            problem("feed", List.of("Caching", "Event-Driven Architecture"), "meta"),
-            problem("queue", List.of("Messaging & Queues")));
 
     private static DesignAttempt attempt(String slug, AttemptStatus status, Integer score, Duration ago) {
         return new DesignAttempt(slug, 1L, "alex", status, score, NOW.minus(ago));

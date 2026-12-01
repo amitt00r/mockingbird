@@ -6,6 +6,7 @@ import com.mockinterviewer.design.DesignService;
 import com.mockinterviewer.interviewer.Interviewer;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -15,13 +16,10 @@ import org.springframework.stereotype.Component;
  * {@link DesignScript}. Each question carries its problem and brief and is drawn on the whiteboard.
  */
 @Component
+@RequiredArgsConstructor
 class DesignRoundPlanner implements RoundPlanner {
 
     private final DesignService designs;
-
-    DesignRoundPlanner(DesignService designs) {
-        this.designs = designs;
-    }
 
     @Override
     public void plan(Interview interview, List<PlanSlot> slots, boolean introduction, List<String> requestedProblems) {

@@ -28,7 +28,7 @@ class SpeechTokenServiceTest {
     @Test
     void reportsDisabledWhenNotConfigured() {
         SpeechController controller = new SpeechController(
-                new SpeechTokenService(new SpeechProperties("", ""), builder));
+                new SpeechTokenService(new SpeechProperties("", ""), builder, Clock.systemUTC()));
 
         SpeechController.SpeechToken result = controller.token();
 
@@ -73,7 +73,7 @@ class SpeechTokenServiceTest {
     @Test
     void azureRejectionDisablesVoiceInsteadOfFailing() {
         SpeechController controller = new SpeechController(
-                new SpeechTokenService(new SpeechProperties("bad", "eastus"), builder));
+                new SpeechTokenService(new SpeechProperties("bad", "eastus"), builder, Clock.systemUTC()));
         azure.expect(requestTo(ISSUE_URL)).andRespond(withUnauthorizedRequest());
 
         SpeechController.SpeechToken result = controller.token();

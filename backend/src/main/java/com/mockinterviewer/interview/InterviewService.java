@@ -61,6 +61,15 @@ public class InterviewService {
     public static final int MAX_ROUND_NAME_CHARS = 100;
     public static final int MAX_ROUND_DESCRIPTION_CHARS = 2_000;
 
+    /** Stored as the answer text when the candidate only drew. */
+    public static final String WHITEBOARD_ONLY_ANSWER = "(Answered on the whiteboard.)";
+
+    /** Stored as the answer text when the candidate only wrote code. */
+    public static final String CODE_ONLY_ANSWER = "(Answered in the code editor.)";
+
+    /** Stored as the answer text when the candidate drew and wrote code but said nothing. */
+    public static final String BOARD_AND_CODE_ANSWER = "(Answered on the whiteboard and in the code editor.)";
+
     private final InterviewRepository interviews;
     private final CompanyService companies;
     private final InterviewerService interviewers;
@@ -818,15 +827,6 @@ public class InterviewService {
         }
         return true;
     }
-
-    /** Stored as the answer text when the candidate only drew. */
-    public static final String WHITEBOARD_ONLY_ANSWER = "(Answered on the whiteboard.)";
-
-    /** Stored as the answer text when the candidate only wrote code. */
-    public static final String CODE_ONLY_ANSWER = "(Answered in the code editor.)";
-
-    /** Stored as the answer text when the candidate drew and wrote code but said nothing. */
-    public static final String BOARD_AND_CODE_ANSWER = "(Answered on the whiteboard and in the code editor.)";
 
     private static TurnCode code(CodeUpload upload) {
         if (upload == null || upload.source() == null || upload.source().isBlank()) {

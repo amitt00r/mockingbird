@@ -4,6 +4,7 @@ import com.mockinterviewer.config.AiProperties;
 import com.mockinterviewer.design.DesignService;
 import java.util.Arrays;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,7 +12,11 @@ import org.springframework.web.bind.annotation.RestController;
 /** The round types and their formats, so the start form offers whatever types exist without mirroring them. */
 @RestController
 @RequestMapping("/api/round-types")
+@RequiredArgsConstructor
 public class RoundTypeController {
+
+    private final AiProperties props;
+    private final DesignService designs;
 
     /**
      * One round type as the start form needs it. {@code defaultQuestions} is resolved (the configured count for
@@ -29,14 +34,6 @@ public class RoundTypeController {
 
     /** A step each main question of the round goes through, with its share of the time. */
     public record PhaseInfo(DesignPhase phase, String label, int budgetMinutes) {
-    }
-
-    private final AiProperties props;
-    private final DesignService designs;
-
-    public RoundTypeController(AiProperties props, DesignService designs) {
-        this.props = props;
-        this.designs = designs;
     }
 
     /** Focus topics to suggest beyond the categories: a catalog-picked type suggests what its catalog covers. */

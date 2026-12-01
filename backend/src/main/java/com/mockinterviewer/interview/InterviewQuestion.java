@@ -26,19 +26,16 @@ public class InterviewQuestion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Interview interview;
 
     /** 1-based; position 1 is the candidate's introduction unless the interview skips it ({@code Interview.hasIntroduction}). */
     private int position;
-
     @ManyToOne(optional = false)
     private Interviewer askedBy;
 
     /** Short label, e.g. "Introduction" or "System design: rate limiter". Null on backfilled legacy rows. */
     private String topic;
-
     @Column(nullable = false, columnDefinition = "TEXT")
     private String text;
 
@@ -131,16 +128,28 @@ public class InterviewQuestion {
     }
 
     public Long getId() { return id; }
+
     public Interview getInterview() { return interview; }
+
     public int getPosition() { return position; }
+
     public Interviewer getAskedBy() { return askedBy; }
+
     public String getTopic() { return topic; }
+
     public String getText() { return text; }
+
     public boolean isWhiteboard() { return Boolean.TRUE.equals(whiteboard); }
+
     public CodeLanguage getCodeLanguage() { return codeLanguage; }
+
     public CodingProblem getProblem() { return problem; }
+
     public Long getCatalogProblemId() { return catalogProblemId; }
+
     public DesignProblem getDesign() { return design; }
+
     public Integer getOverallScore() { return overallScore; }
+
     public String getOverallFeedback() { return overallFeedback; }
 }

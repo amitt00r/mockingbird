@@ -18,14 +18,12 @@ public class ProblemDefinition {
 
     @Id
     private Long problemId;
-
     @Convert(converter = CodingProblemConverter.class)
     @Column(nullable = false, columnDefinition = "TEXT")
     private CodingProblem definition;
 
     /** The reference solution ran and agreed with every visible example. Unverified ones are checked again on use. */
     private boolean verified;
-
     @Column(nullable = false)
     private Instant writtenAt;
 
@@ -45,7 +43,10 @@ public class ProblemDefinition {
     }
 
     public Long getProblemId() { return problemId; }
+
     public CodingProblem getDefinition() { return definition; }
+
     public boolean isVerified() { return verified; }
+
     public Instant getWrittenAt() { return writtenAt; }
 }

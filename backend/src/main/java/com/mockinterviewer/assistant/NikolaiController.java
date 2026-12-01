@@ -5,6 +5,7 @@ import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import java.io.IOException;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,16 +21,13 @@ import org.springframework.web.multipart.MultipartFile;
 /** Nikolai's chat: one message (plus an optional resume to start interviews with) per request. */
 @RestController
 @RequestMapping("/api/nikolai")
+@RequiredArgsConstructor
 public class NikolaiController {
 
     public static final long MAX_RESUME_BYTES = 10L * 1024 * 1024;
     public static final int MAX_MESSAGE_CHARS = 8_000;
 
     private final NikolaiService nikolai;
-
-    public NikolaiController(NikolaiService nikolai) {
-        this.nikolai = nikolai;
-    }
 
     @PostMapping(path = "/chat", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ChatReply chat(@RequestParam(required = false) String conversationId,

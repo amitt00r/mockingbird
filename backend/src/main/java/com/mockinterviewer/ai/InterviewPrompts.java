@@ -31,9 +31,6 @@ import java.util.Map;
  */
 final class InterviewPrompts {
 
-    private InterviewPrompts() {
-    }
-
     public static final String SYSTEM = PromptTemplates.text("interview/system");
 
     /** The system prompt for writing catalog problems: no interview, resume or candidate involved. */
@@ -45,10 +42,12 @@ final class InterviewPrompts {
      */
     public static final List<String> INTRODUCTION_ANGLES = PromptTemplates.text("interview/introduction-angles").lines()
             .filter(InterviewPrompts::notBlank).toList();
-
     public static final String TEST_FIELDS = PromptTemplates.text("problems/test-fields");
     public static final String PROBLEM_BODY_FIELDS = PromptTemplates.text("problems/problem-body-fields");
     public static final String STUDY_GUIDE_STEPS = PromptTemplates.text("interview/study-guide-steps");
+
+    private InterviewPrompts() {
+    }
 
     /** Stable per-interview context; sits before the transcript so it can be prompt-cached. */
     static String setup(Interview interview, int maxQuestions, int maxFollowUps) {

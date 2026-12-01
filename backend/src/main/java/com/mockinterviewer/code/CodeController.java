@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,13 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 /** Compile and syntax errors for the code editor, checked as the candidate types. Nothing is run. */
 @RestController
 @RequestMapping("/api/code")
+@RequiredArgsConstructor
 public class CodeController {
 
     private final CodeChecker checker;
-
-    public CodeController(CodeChecker checker) {
-        this.checker = checker;
-    }
 
     public record CheckRequest(@NotNull CodeLanguage language, @Size(max = TurnCode.MAX_SOURCE_CHARS) String source) {
     }

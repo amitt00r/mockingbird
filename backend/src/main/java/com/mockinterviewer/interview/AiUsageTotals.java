@@ -16,13 +16,10 @@ public class AiUsageTotals {
 
     @Column(name = "ai_input_tokens")
     private Long inputTokens;
-
     @Column(name = "ai_output_tokens")
     private Long outputTokens;
-
     @Column(name = "ai_cache_read_tokens")
     private Long cacheReadTokens;
-
     @Column(name = "ai_cache_write_tokens")
     private Long cacheWriteTokens;
 

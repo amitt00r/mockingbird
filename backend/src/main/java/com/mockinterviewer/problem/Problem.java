@@ -28,17 +28,13 @@ public class Problem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @Column(nullable = false, unique = true, length = 100)
     private String slug;
-
     @Column(nullable = false, length = 150)
     private String title;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 8)
     private Difficulty difficulty;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 8)
     private ProblemKind kind;
@@ -47,13 +43,11 @@ public class Problem {
     @Enumerated(EnumType.STRING)
     @Column(length = 32)
     private Concept mainConcept;
-
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "problem_concept", joinColumns = @JoinColumn(name = "problem_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "concept", length = 32)
     private Set<Concept> concepts = EnumSet.noneOf(Concept.class);
-
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "problem_company", joinColumns = @JoinColumn(name = "problem_id"))
     @Column(name = "company_tag", length = 40)
@@ -80,11 +74,18 @@ public class Problem {
     }
 
     public Long getId() { return id; }
+
     public String getSlug() { return slug; }
+
     public String getTitle() { return title; }
+
     public Difficulty getDifficulty() { return difficulty; }
+
     public ProblemKind getKind() { return kind; }
+
     public Set<Concept> getConcepts() { return concepts; }
+
     public Set<String> getCompanies() { return companies; }
+
     public Concept getMainConcept() { return mainConcept; }
 }

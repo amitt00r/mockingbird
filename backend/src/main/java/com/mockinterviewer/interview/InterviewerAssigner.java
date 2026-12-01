@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
  * question. With no choice at all (null) this is the old behaviour: a random panel asking in rotation.
  */
 @Component
+@RequiredArgsConstructor
 public class InterviewerAssigner {
 
     private final AiProperties props;
@@ -31,16 +32,6 @@ public class InterviewerAssigner {
 
     /** The panel (lead first, who asks slot 1: the introduction, if any) and who asks each slot, slot 1 first. */
     public record Assignment(List<Interviewer> panel, List<Interviewer> askers) {
-    }
-
-    @Autowired
-    public InterviewerAssigner(AiProperties props) {
-        this(props, new Random());
-    }
-
-    InterviewerAssigner(AiProperties props, Random random) {
-        this.props = props;
-        this.random = random;
     }
 
     /** How many interviewers the format needs from a company with {@code rosterSize} of them. */

@@ -28,33 +28,7 @@ import org.junit.jupiter.api.Test;
  */
 class CodeRunnerTest {
 
-    private static CodeRunner runner(CodeRunnerProperties.Mode mode, int timeout) {
-        CodeSandbox sandbox = new CodeSandbox(new CodeRunnerProperties(mode, null, null, null, null, timeout, null,
-                "./target/code-runs"));
-        return new CodeRunner(sandbox, new CodeChecker(sandbox));
-    }
-
-    static Stream<Arguments> backends() {
-        CodeRunner docker = runner(CodeRunnerProperties.Mode.DOCKER, 30);
-        boolean dockerReady = docker.cannotRun(twoSum(ProblemLanguage.JAVA), CodeLanguage.JAVA) == null;
-        return dockerReady ? Stream.of(Arguments.of("local", runner(CodeRunnerProperties.Mode.LOCAL, 15)),
-                Arguments.of("docker", docker)) : Stream.of(Arguments.of("local", runner(CodeRunnerProperties.Mode.LOCAL, 15)));
-    }
-
     private static final CodeRunner LOCAL = runner(CodeRunnerProperties.Mode.LOCAL, 15);
-
-    static CodingProblem twoSum(ProblemLanguage language) {
-        return new CodingProblem("Hashing", "Two Sum", "", "", List.of(), List.of(),
-                new CodeSignature("Solution", List.of(new CodeMethod("twoSum",
-                        List.of(new CodeParameter("nums", ValueType.INT_ARRAY), new CodeParameter("target", ValueType.INT)),
-                        ValueType.INT_ARRAY))),
-                language,
-                List.of(new ProblemTest("[[2,7,11,15],9]", "[0,1]", false),
-                        new ProblemTest("[[3,2,4],6]", "[1,2]", false),
-                        new ProblemTest("[[3,3],6]", "[0,1]", true)),
-                CompareMode.ANY_ORDER, null);
-    }
-
     static final String JAVA_TWO_SUM = """
             import java.util.*;
 
@@ -71,7 +45,6 @@ class CodeRunnerTest {
                 }
             }
             """;
-
     static final String PYTHON_TWO_SUM = """
             class Solution:
                 def twoSum(self, nums: List[int], target: int) -> List[int]:
@@ -83,6 +56,31 @@ class CodeRunnerTest {
                     print("none")
                     return []
             """;
+
+    private static CodeRunner runner(CodeRunnerProperties.Mode mode, int timeout) {
+        CodeSandbox sandbox = new CodeSandbox(new CodeRunnerProperties(mode, null, null, null, null, timeout, null,
+                "./target/code-runs"));
+        return new CodeRunner(sandbox, new CodeChecker(sandbox));
+    }
+
+    static Stream<Arguments> backends() {
+        CodeRunner docker = runner(CodeRunnerProperties.Mode.DOCKER, 30);
+        boolean dockerReady = docker.cannotRun(twoSum(ProblemLanguage.JAVA), CodeLanguage.JAVA) == null;
+        return dockerReady ? Stream.of(Arguments.of("local", runner(CodeRunnerProperties.Mode.LOCAL, 15)),
+                Arguments.of("docker", docker)) : Stream.of(Arguments.of("local", runner(CodeRunnerProperties.Mode.LOCAL, 15)));
+    }
+
+    static CodingProblem twoSum(ProblemLanguage language) {
+        return new CodingProblem("Hashing", "Two Sum", "", "", List.of(), List.of(),
+                new CodeSignature("Solution", List.of(new CodeMethod("twoSum",
+                        List.of(new CodeParameter("nums", ValueType.INT_ARRAY), new CodeParameter("target", ValueType.INT)),
+                        ValueType.INT_ARRAY))),
+                language,
+                List.of(new ProblemTest("[[2,7,11,15],9]", "[0,1]", false),
+                        new ProblemTest("[[3,2,4],6]", "[1,2]", false),
+                        new ProblemTest("[[3,3],6]", "[0,1]", true)),
+                CompareMode.ANY_ORDER, null);
+    }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("backends")

@@ -40,12 +40,15 @@ public class Interview {
     public static final int DEFAULT_ANSWER_PAUSE_SECONDS = 10;
     public static final int MIN_ANSWER_PAUSE_SECONDS = 3;
     public static final int MAX_ANSWER_PAUSE_SECONDS = 60;
+
     /** Main questions (introduction excluded) a standard round may be set up with; see {@link RoundType}. */
     public static final int MIN_QUESTIONS = RoundType.STANDARD.format().minQuestions();
     public static final int MAX_QUESTIONS = RoundType.STANDARD.format().maxQuestions();
+
     /** Problems in a coding (DSA) round: 2 by default, as in most real ones. */
     public static final int DEFAULT_CODING_PROBLEMS = RoundType.CODING.format().defaultQuestions();
     public static final int MAX_CODING_PROBLEMS = RoundType.CODING.format().maxQuestions();
+
     /**
      * A coding problem gets as many follow-ups as the AI judges it needs (clarifications, hints, edge cases,
      * complexity, a faster version); this only stops a runaway discussion.
@@ -55,16 +58,13 @@ public class Interview {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @Column(nullable = false)
     private String candidateName;
-
     private String targetRole;
 
     /** Optional job posting the candidate is preparing for; tailors questions and evaluation. */
     @Column(columnDefinition = "TEXT")
     private String jobDescription;
-
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Company company;
 
@@ -85,11 +85,9 @@ public class Interview {
     @OrderColumn(name = "position")
     @Column(name = "topic", nullable = false, length = 60)
     private List<String> focusTopics = new ArrayList<>();
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private InterviewMode mode;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private InterviewStatus status = InterviewStatus.IN_PROGRESS;
@@ -99,7 +97,6 @@ public class Interview {
     @JoinTable(name = "interview_interviewer")
     @OrderColumn(name = "position")
     private List<Interviewer> interviewers = new ArrayList<>();
-
     @OneToMany(mappedBy = "interview", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("sequence")
     private List<InterviewTurn> turns = new ArrayList<>();
@@ -140,11 +137,8 @@ public class Interview {
 
     /** 1 for an original, 2+ for reattempts. Null on rows created before reattempts existed (treated as 1). */
     private Integer attempt;
-
     private String resumeFileName;
-
     private String resumeContentType;
-
     @Basic(fetch = FetchType.LAZY)
     @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(length = 10 * 1024 * 1024)
@@ -152,7 +146,6 @@ public class Interview {
 
     /** 0-100, set when the interview is completed. */
     private Integer overallScore;
-
     @Column(columnDefinition = "TEXT")
     private String summary;
 
@@ -172,9 +165,7 @@ public class Interview {
     /** Tokens the AI calls for this interview used; null until the first call (and on older rows). */
     @Embedded
     private AiUsageTotals aiUsage;
-
     private Instant startedAt = Instant.now();
-
     private Instant completedAt;
 
     protected Interview() {
@@ -422,21 +413,35 @@ public class Interview {
     }
 
     public Long getId() { return id; }
+
     public String getCandidateName() { return candidateName; }
+
     public String getTargetRole() { return targetRole; }
+
     public String getJobDescription() { return jobDescription; }
+
     public Company getCompany() { return company; }
+
     public String getRoundName() { return roundName; }
+
     public String getRoundDescription() { return roundDescription; }
+
     public int getAnswerPauseSeconds() {
         return answerPauseSeconds == null ? DEFAULT_ANSWER_PAUSE_SECONDS : answerPauseSeconds;
     }
+
     public void setAnswerPauseSeconds(Integer seconds) { this.answerPauseSeconds = seconds; }
+
     public List<String> getFocusTopics() { return focusTopics; }
+
     public RoundType getRoundType() { return roundType == null ? RoundType.STANDARD : roundType; }
+
     public boolean isCodingRound() { return getRoundType() == RoundType.CODING; }
+
     public RoundType.RoundFormat format() { return getRoundType().format(); }
+
     public boolean hasIntroduction() { return introduction == null || introduction; }
+
     /**
      * Follow-ups allowed per main question: the configured maximum, except in a round type whose follow-ups are
      * open-ended (coding), where the AI decides and only the type's cap applies.
@@ -444,32 +449,53 @@ public class Interview {
     public int maxFollowUps(int configured) {
         return format().maxFollowUps(configured);
     }
+
     public InterviewMode getMode() { return mode; }
+
     public InterviewStatus getStatus() { return status; }
+
     public List<Interviewer> getInterviewers() { return interviewers; }
+
     public List<InterviewTurn> getTurns() { return turns; }
+
     public List<InterviewQuestion> getPlan() { return plan; }
+
     public String getResumeFileName() { return resumeFileName; }
+
     public String getResumeContentType() { return resumeContentType; }
+
     public byte[] getResumeData() { return resumeData; }
+
     public Integer getOverallScore() { return overallScore; }
+
     public String getSummary() { return summary; }
+
     public String getStrengths() { return strengths; }
+
     public String getImprovements() { return improvements; }
+
     public DesignReview getDesignReview() { return designReview; }
+
     public void recordDesignReview(DesignReview review) {
         this.designReview = review == null || review.isEmpty() ? null : review;
     }
+
     /** What every AI call for this interview has used so far. */
     public TokenUsage getAiUsage() { return aiUsage == null ? TokenUsage.NONE : aiUsage.toUsage(); }
+
     /** Adds one AI call's usage (called by {@code InterviewAi} after each call). */
     public void recordAiUsage(TokenUsage usage) {
         this.aiUsage = AiUsageTotals.of(getAiUsage().plus(usage));
     }
+
     public Instant getStartedAt() { return startedAt; }
+
     public Instant getCompletedAt() { return completedAt; }
+
     public Interview getRetakeOf() { return retakeOf; }
+
     public int getAttempt() { return attempt == null ? 1 : attempt; }
+
     /**
      * The plan's size; legacy rows keep the count they were set up with, which can exceed their (backfilled)
      * plan because unasked questions were never written down then.

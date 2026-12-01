@@ -5,17 +5,15 @@ import com.mockinterviewer.ai.AiOutputs.PlannedQuestion;
 import com.mockinterviewer.ai.InterviewAi;
 import com.mockinterviewer.ai.InterviewAi.PlanSlot;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** {@link RoundType#STANDARD}: one planning call writes every question, introduction included. */
 @Component
+@RequiredArgsConstructor
 class StandardRoundPlanner implements RoundPlanner {
 
     private final InterviewAi ai;
-
-    StandardRoundPlanner(InterviewAi ai) {
-        this.ai = ai;
-    }
 
     @Override
     public void plan(Interview interview, List<PlanSlot> slots, boolean introduction, List<String> requestedProblems) {

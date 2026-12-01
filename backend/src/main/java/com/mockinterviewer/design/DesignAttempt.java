@@ -27,24 +27,20 @@ public class DesignAttempt {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @Column(nullable = false, length = 80)
     private String slug;
-
     @Column(nullable = false)
     private Long interviewId;
 
     /** The candidate's name, normalised ({@code ProblemService.candidateKey}). */
     @Column(nullable = false, length = 120)
     private String candidateKey;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private AttemptStatus status;
 
     /** Overall 0-10 for the whole problem; 0 when skipped, null when not reached or not scored. */
     private Integer score;
-
     @Column(nullable = false)
     private Instant attemptedAt;
 
@@ -66,8 +62,12 @@ public class DesignAttempt {
     }
 
     public String getSlug() { return slug; }
+
     public Long getInterviewId() { return interviewId; }
+
     public AttemptStatus getStatus() { return status; }
+
     public Integer getScore() { return score; }
+
     public Instant getAttemptedAt() { return attemptedAt; }
 }

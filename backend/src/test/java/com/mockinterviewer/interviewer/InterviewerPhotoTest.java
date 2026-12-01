@@ -13,10 +13,10 @@ import com.mockinterviewer.company.Company;
 import com.mockinterviewer.company.CompanyRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
@@ -26,24 +26,24 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:phototest;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
+@RequiredArgsConstructor
 class InterviewerPhotoTest {
 
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3};
     private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 4, 5, 6};
 
+    private final MockMvc mvc;
+    private final CompanyRepository companies;
+    private final InterviewerRepository interviewers;
+
     @TempDir
     static Path uploads;
+    private Interviewer interviewer;
 
     @DynamicPropertySource
     static void uploadDir(DynamicPropertyRegistry registry) {
         registry.add("app.uploads.dir", uploads::toString);
     }
-
-    @Autowired MockMvc mvc;
-    @Autowired CompanyRepository companies;
-    @Autowired InterviewerRepository interviewers;
-
-    private Interviewer interviewer;
 
     @BeforeEach
     void setUp() {

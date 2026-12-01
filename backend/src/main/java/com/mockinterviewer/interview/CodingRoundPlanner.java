@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,13 +23,12 @@ import org.springframework.stereotype.Component;
  * the candidate codes in the language of the role (else the one they used last, else Java).
  */
 @Component
+@RequiredArgsConstructor
 class CodingRoundPlanner implements RoundPlanner {
 
-    private final ProblemService problems;
+    public static final Pattern JAVA_WORD = Pattern.compile("\\bjava\\b");
 
-    CodingRoundPlanner(ProblemService problems) {
-        this.problems = problems;
-    }
+    private final ProblemService problems;
 
     @Override
     public void plan(Interview interview, List<PlanSlot> slots, boolean introduction, List<String> requestedProblems) {
@@ -62,8 +62,6 @@ class CodingRoundPlanner implements RoundPlanner {
             previous = slot.askedBy();
         }
     }
-
-    public static final Pattern JAVA_WORD = Pattern.compile("\\bjava\\b");
 
     /**
      * The language a coding round starts in: the one the role or job description names (Java or Python, when only

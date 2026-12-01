@@ -26,18 +26,18 @@ final class DesignSelector {
     public static final Duration REPEAT_WINDOW = Duration.ofDays(90);
     public static final Duration COOLDOWN = Duration.ofDays(7);
 
+    private final List<DesignProblem> catalog;
+    private final Map<String, History> history;
+    private final Set<String> companyTags;
+    private final Random random;
+    private final Instant now;
+
     /** What the candidate did with one problem before. */
     record History(Instant lastReached, Instant lastDoneWell, Integer bestScore) {
     }
 
     record Pick(DesignProblem problem, int level) {
     }
-
-    private final List<DesignProblem> catalog;
-    private final Map<String, History> history;
-    private final Set<String> companyTags;
-    private final Random random;
-    private final Instant now;
 
     DesignSelector(List<DesignProblem> catalog, Map<String, History> history, Set<String> companyTags, Random random,
             Instant now) {

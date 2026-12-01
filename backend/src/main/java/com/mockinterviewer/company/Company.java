@@ -13,12 +13,9 @@ public class Company {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @Column(nullable = false, unique = true)
     private String name;
-
     private String industry;
-
     @Column(columnDefinition = "TEXT")
     private String description;
 
@@ -28,7 +25,6 @@ public class Company {
 
     /** Optional logo image URL. Null means the UI shows a monogram. */
     private String logoUrl;
-
     private Instant createdAt = Instant.now();
 
     protected Company() {
@@ -47,10 +43,16 @@ public class Company {
     }
 
     public Long getId() { return id; }
+
     public String getName() { return name; }
+
     public String getIndustry() { return industry; }
+
     public String getDescription() { return description; }
+
     public String getInterviewFocus() { return interviewFocus; }
+
     public String getLogoUrl() { return logoUrl; }
+
     public Instant getCreatedAt() { return createdAt; }
 }

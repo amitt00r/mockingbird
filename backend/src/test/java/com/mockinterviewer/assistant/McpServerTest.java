@@ -13,9 +13,9 @@ import com.mockinterviewer.interview.InterviewRepository;
 import com.mockinterviewer.interviewer.InterviewerRepository;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.MediaType;
@@ -28,17 +28,20 @@ import org.springframework.web.client.RestClient;
         "spring.datasource.url=jdbc:h2:mem:mcptest;DB_CLOSE_DELAY=-1",
         "app.ai.max-questions=2"
 })
+@RequiredArgsConstructor
 class McpServerTest {
 
-    @LocalServerPort int port;
-    @Autowired InterviewRepository interviews;
-    @Autowired InterviewerRepository interviewers;
-    @Autowired CompanyRepository companies;
-    @Autowired ObjectMapper json;
-    @MockitoBean InterviewAi ai;
+    private final InterviewRepository interviews;
+    private final InterviewerRepository interviewers;
+    private final CompanyRepository companies;
+    private final ObjectMapper json;
 
     private RestClient http;
     private int nextId = 1;
+
+    @LocalServerPort int port;
+
+    @MockitoBean InterviewAi ai;
 
     @BeforeEach
     void setUp() {

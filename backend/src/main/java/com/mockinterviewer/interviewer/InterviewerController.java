@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -26,13 +27,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/interviewers")
+@RequiredArgsConstructor
 public class InterviewerController {
 
     private final InterviewerService service;
-
-    public InterviewerController(InterviewerService service) {
-        this.service = service;
-    }
 
     /** All interviewers, or one company's panel with {@code companyId}. */
     @GetMapping

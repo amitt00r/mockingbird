@@ -23,7 +23,6 @@ public class TurnWhiteboard {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(nullable = false, length = MAX_PNG_BYTES)
     private byte[] png;
@@ -46,7 +45,10 @@ public class TurnWhiteboard {
     }
 
     public Long getId() { return id; }
+
     public byte[] getPng() { return png; }
+
     public String getScene() { return scene; }
+
     public String getOutline() { return outline; }
 }

@@ -2,6 +2,7 @@ package com.mockinterviewer.problem;
 
 import com.mockinterviewer.ai.AiOutputs.CodingProblem;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,13 +14,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/problems")
+@RequiredArgsConstructor
 class ProblemController {
 
     private final ProblemService problems;
-
-    ProblemController(ProblemService problems) {
-        this.problems = problems;
-    }
 
     /** The coding catalog for the start form's catalog browser; {@code candidate} adds their last attempts. */
     @GetMapping

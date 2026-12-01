@@ -18,11 +18,6 @@ import java.util.stream.Collectors;
  */
 public final class VoiceCatalog {
 
-    public enum Gender { MALE, FEMALE }
-
-    public record Voice(String id, String accent, Gender gender) {
-    }
-
     public static final List<Voice> VOICES = List.of(
             // US English
             v("en-US-AndrewNeural", "US English", MALE),
@@ -138,6 +133,11 @@ public final class VoiceCatalog {
             v("tr-TR-Aydin:MAI-Voice-2.1", "Turkish-accented English", MALE),
             v("tr-TR-Elif:MAI-Voice-2.1", "Turkish-accented English", FEMALE)
     );
+
+    public enum Gender { MALE, FEMALE }
+
+    public record Voice(String id, String accent, Gender gender) {
+    }
 
     private VoiceCatalog() {
     }

@@ -6,6 +6,7 @@ import com.mockinterviewer.company.CompanyDtos.CompanyRequest;
 import com.mockinterviewer.company.CompanyDtos.CompanyResponse;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -13,13 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Companies: the only class that touches {@link CompanyRepository}. Requests arrive already Bean-validated. */
 @Service
+@RequiredArgsConstructor
 public class CompanyService {
 
     private final CompanyRepository companies;
-
-    public CompanyService(CompanyRepository companies) {
-        this.companies = companies;
-    }
 
     @Transactional(readOnly = true)
     public List<CompanyResponse> list() {

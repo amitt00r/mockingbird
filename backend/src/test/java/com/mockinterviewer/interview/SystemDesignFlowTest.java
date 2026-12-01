@@ -31,9 +31,9 @@ import com.mockinterviewer.interviewer.InterviewerRepository;
 import com.mockinterviewer.problem.AttemptStatus;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -42,18 +42,20 @@ import org.springframework.test.web.servlet.MockMvc;
 /** A system design round end to end against an in-memory DB, with the AI mocked out. */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:designflow;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
+@RequiredArgsConstructor
 class SystemDesignFlowTest {
 
-    @Autowired InterviewService service;
-    @Autowired InterviewRepository interviews;
-    @Autowired CompanyRepository companies;
-    @Autowired InterviewerRepository interviewers;
-    @Autowired DesignAttemptRepository designAttempts;
-    @Autowired DesignService designs;
-    @Autowired MockMvc mvc;
-    @MockitoBean InterviewAi ai;
+    private final InterviewService service;
+    private final InterviewRepository interviews;
+    private final CompanyRepository companies;
+    private final InterviewerRepository interviewers;
+    private final DesignAttemptRepository designAttempts;
+    private final DesignService designs;
+    private final MockMvc mvc;
 
     private Company company;
+
+    @MockitoBean InterviewAi ai;
 
     @BeforeEach
     void setUp() {

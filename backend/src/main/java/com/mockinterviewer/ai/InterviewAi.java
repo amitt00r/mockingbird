@@ -278,5 +278,4 @@ public class InterviewAi {
         List<String> angles = InterviewPrompts.INTRODUCTION_ANGLES;
         return angles.get(ThreadLocalRandom.current().nextInt(angles.size()));
     }
-
 }

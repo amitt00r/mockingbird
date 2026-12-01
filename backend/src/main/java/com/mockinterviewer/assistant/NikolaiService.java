@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +31,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class NikolaiService {
 
     public static final int MAX_TOOL_ROUNDS = 8;
@@ -38,6 +40,10 @@ public class NikolaiService {
 
     /** Nikolai's persona and rules, from {@code prompts/assistant/system.txt}. */
     public static final String SYSTEM = PromptTemplates.text("assistant/system");
+
+    private final ChatProvider chats;
+    private final AssistantTools tools;
+    private final Map<String, Conversation> conversations = new ConcurrentHashMap<>();
 
     /** A link the chat window shows under Nikolai's reply. */
     public record Link(String label, String to) {
@@ -49,26 +55,13 @@ public class NikolaiService {
     }
 
     private static final class Conversation {
-        final Chat chat;
-        ResumeUpload resume;
-        Instant lastUsed = Instant.now();
+        private final Chat chat;
+        private ResumeUpload resume;
+        private Instant lastUsed = Instant.now();
 
         Conversation(Chat chat) {
             this.chat = chat;
         }
-    }
-
-    private final ChatProvider chats;
-    private final AssistantTools tools;
-    private final List<ChatTool> toolParams;
-    private final Map<String, Conversation> conversations = new ConcurrentHashMap<>();
-
-    public NikolaiService(ChatProvider chats, AssistantTools tools) {
-        this.chats = chats;
-        this.tools = tools;
-        this.toolParams = tools.definitions().stream()
-                .map(def -> new ChatTool(def.name(), def.description(), def.inputSchema()))
-                .toList();
     }
 
     /**
@@ -80,7 +73,7 @@ public class NikolaiService {
         String id = conversationId == null || !conversations.containsKey(conversationId)
                 ? UUID.randomUUID().toString() : conversationId;
         Conversation conversation = conversations.computeIfAbsent(id,
-                k -> new Conversation(chats.newChat(AiAction.ASSISTANT_CHAT, SYSTEM, toolParams)));
+                k -> new Conversation(chats.newChat(AiAction.ASSISTANT_CHAT, SYSTEM, toolParams())));
 
         synchronized (conversation) {
             conversation.lastUsed = Instant.now();
@@ -135,6 +128,13 @@ public class NikolaiService {
                 throw e;
             }
         }
+    }
+
+    /** The app's actions as the tools Nikolai's chat may call. */
+    private List<ChatTool> toolParams() {
+        return tools.definitions().stream()
+                .map(def -> new ChatTool(def.name(), def.description(), def.inputSchema()))
+                .toList();
     }
 
     /** Forgets a conversation (the chat's "New chat"); unknown ids are ignored. */

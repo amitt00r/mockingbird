@@ -36,6 +36,12 @@ final class ProblemSelector {
 
     public static final Period REPEAT_WINDOW = Period.ofMonths(3);
     public static final Duration COOLDOWN = Duration.ofDays(7);
+    public static final History NONE = new History(null, false, false, null);
+
+    private final List<Problem> catalog;
+    private final Map<Long, History> history;
+    private final Set<String> companyTags;
+    private final Random random;
 
     /** What one slot asks for; empty concepts mean any. */
     record Slot(Set<Concept> concepts, Set<Difficulty> difficulties) {
@@ -48,11 +54,6 @@ final class ProblemSelector {
     /** A chosen problem and the level (0-4) it was found at, for the log. */
     record Pick(Problem problem, int level) {
     }
-
-    private final List<Problem> catalog;
-    private final Map<Long, History> history;
-    private final Set<String> companyTags;
-    private final Random random;
 
     ProblemSelector(List<Problem> catalog, Map<Long, History> history, Set<String> companyTags, Random random) {
         this.catalog = catalog;
@@ -126,8 +127,6 @@ final class ProblemSelector {
         }
         return null;
     }
-
-    public static final History NONE = new History(null, false, false, null);
 
     private History historyOf(Problem p) {
         return history.getOrDefault(p.getId(), NONE);

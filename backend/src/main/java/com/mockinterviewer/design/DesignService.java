@@ -13,28 +13,26 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** System design problems: picking them for a round, and the attempts that keep them from repeating. */
 @Service
 @Transactional
+@RequiredArgsConstructor
+@Slf4j
 public class DesignService {
-
-    private static final Logger log = LoggerFactory.getLogger(DesignService.class);
-
-    private final DesignCatalog catalog;
-    private final DesignAttemptRepository attempts;
-
-    public DesignService(DesignCatalog catalog, DesignAttemptRepository attempts) {
-        this.catalog = catalog;
-        this.attempts = attempts;
-    }
 
     /** Focus topics worth suggesting for a design round: those at least this many catalog problems cover. */
     public static final int MIN_PROBLEMS_PER_TOPIC = 3;
+
+    /** The topic every design problem has. */
+    public static final String EVERY_PROBLEM_TOPIC = "High-Level System Design";
+
+    private final DesignCatalog catalog;
+    private final DesignAttemptRepository attempts;
 
     /** The catalog's problems in file order, for the start form's and the assistant's problem lists. */
     @Transactional(readOnly = true)
@@ -55,9 +53,6 @@ public class DesignService {
                         .thenComparing(Map.Entry.comparingByKey()))
                 .map(Map.Entry::getKey).toList();
     }
-
-    /** The topic every design problem has. */
-    public static final String EVERY_PROBLEM_TOPIC = "High-Level System Design";
 
     /** Problems asked for by name: those found, in order (each once), and the names that matched none. */
     public record Resolution(List<DesignProblem> found, List<Unknown> unknown) {

@@ -6,37 +6,37 @@ import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.common.NotFoundException;
 import com.mockinterviewer.common.ValidationException;
-import com.mockinterviewer.company.CompanyService;
-import com.mockinterviewer.design.DesignService;
-import com.mockinterviewer.topic.TopicCatalog;
 import com.mockinterviewer.company.CompanyDtos.CompanyRequest;
 import com.mockinterviewer.company.CompanyDtos.CompanyResponse;
+import com.mockinterviewer.company.CompanyService;
+import com.mockinterviewer.design.DesignService;
 import com.mockinterviewer.interview.Interview;
 import com.mockinterviewer.interview.InterviewMode;
 import com.mockinterviewer.interview.InterviewService;
-import com.mockinterviewer.interview.InterviewService.StartCommand;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.FormatRequest;
+import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.RoundRequest;
+import com.mockinterviewer.interview.InterviewService.StartCommand;
 import com.mockinterviewer.interview.InterviewStatus;
 import com.mockinterviewer.interview.RoundType;
-import com.mockinterviewer.interviewer.InterviewerService;
-import com.mockinterviewer.interviewer.VoiceCatalog;
 import com.mockinterviewer.interviewer.InterviewerDtos.InterviewerRequest;
 import com.mockinterviewer.interviewer.InterviewerDtos.InterviewerResponse;
+import com.mockinterviewer.interviewer.InterviewerService;
+import com.mockinterviewer.interviewer.VoiceCatalog;
+import com.mockinterviewer.topic.TopicCatalog;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -48,11 +48,18 @@ import org.springframework.stereotype.Service;
  * so the model can explain them and retry.
  */
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class AssistantTools {
 
-    private static final Logger log = LoggerFactory.getLogger(AssistantTools.class);
-
     public static final int MAX_RESUME_TEXT_CHARS = 100_000;
+
+    private final CompanyService companies;
+    private final InterviewerService interviewers;
+    private final InterviewService interviews;
+    private final DesignService designs;
+    private final Validator validator;
+    private final ObjectMapper json;
 
     /** A tool's name, description and JSON input schema. */
     public record ToolDef(String name, String description, Map<String, Object> inputSchema) {
@@ -75,23 +82,6 @@ public class AssistantTools {
         static ToolResult error(String message) {
             return new ToolResult(message, true, null, null);
         }
-    }
-
-    private final CompanyService companies;
-    private final InterviewerService interviewers;
-    private final InterviewService interviews;
-    private final DesignService designs;
-    private final Validator validator;
-    private final ObjectMapper json;
-
-    public AssistantTools(CompanyService companies, InterviewerService interviewers,
-            InterviewService interviews, DesignService designs, Validator validator, ObjectMapper json) {
-        this.designs = designs;
-        this.companies = companies;
-        this.interviewers = interviewers;
-        this.interviews = interviews;
-        this.validator = validator;
-        this.json = json;
     }
 
     public List<ToolDef> definitions() {

@@ -3,6 +3,7 @@ package com.mockinterviewer.design;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -11,7 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 /** The system design catalog for the start form's catalog browser. */
 @RestController
 @RequestMapping("/api/design-problems")
+@RequiredArgsConstructor
 public class DesignController {
+
+    private final DesignService designs;
 
     /**
      * A catalog problem without its interviewer brief: what a candidate may see before choosing it ({@code prompt}
@@ -24,12 +28,6 @@ public class DesignController {
 
     /** When the candidate last reached a problem, and how it went (score null when not scored). */
     public record LastAttempt(Instant at, String status, Integer score) {
-    }
-
-    private final DesignService designs;
-
-    public DesignController(DesignService designs) {
-        this.designs = designs;
     }
 
     @GetMapping

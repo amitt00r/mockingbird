@@ -29,8 +29,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -41,9 +41,10 @@ import org.springframework.stereotype.Service;
  * Claude wrote against Claude's reference solution when a problem is planned ({@link #verify}).
  */
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class CodeRunner {
 
-    private static final Logger log = LoggerFactory.getLogger(CodeRunner.class);
     public static final String RESULT = "@@RESULT@@";
     public static final String FATAL = "@@FATAL@@";
     public static final String SYNTAX = "@@SYNTAX@@";
@@ -51,14 +52,12 @@ public class CodeRunner {
     public static final Pattern JAVAC_ERROR = Pattern.compile("^(?:.*/)?(\\w+\\.java):(\\d+): error: (.*)$", Pattern.MULTILINE);
     public static final Set<ValueType> NODE_RETURNS = Set.of(ValueType.TREE_NODE, ValueType.LIST_NODE);
 
+    /** The most inputs one interviewer's check runs. */
+    public static final int MAX_CHECKS = 5;
+
     private final CodeSandbox sandbox;
     private final CodeChecker checker;
     private final ObjectMapper json = new ObjectMapper();
-
-    public CodeRunner(CodeSandbox sandbox, CodeChecker checker) {
-        this.sandbox = sandbox;
-        this.checker = checker;
-    }
 
     /** Null when {@code problem}'s tests can be run in {@code language}; otherwise why not. */
     public String cannotRun(CodingProblem problem, CodeLanguage language) {
@@ -179,9 +178,6 @@ public class CodeRunner {
         return new Verification(problem.withTests(kept, problem.compare(), problem.referenceSolution()),
                 visibleAgree ? VerifyStatus.VERIFIED : VerifyStatus.DISAGREES);
     }
-
-    /** The most inputs one interviewer's check runs. */
-    public static final int MAX_CHECKS = 5;
 
     /**
      * Runs the candidate's code on inputs the interviewer chose (to settle whether it really fails on, say, negative
