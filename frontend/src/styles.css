@@ -57,7 +57,7 @@
 .attempt-chip:hover { border-color: var(--app-accent); }
 .attempt-chip.current { border-color: var(--app-accent); background: var(--app-accent-soft); }
 
-/* Ask AI modal: question card, then fixed-height panes that scroll their own text */
+/* Ask Nikolai modal: question card, then fixed-height panes that scroll their own text */
 .ask-ai-question { border-left: 4px solid var(--app-accent); background: var(--app-subtle); }
 .ask-ai-pane { display: flex; flex-direction: column; height: clamp(300px, 52vh, 860px); background: var(--app-subtle); }
 /* The better answer stands out by its accent edge and heading, with only a faint tint over the neutral pane. */
@@ -269,7 +269,7 @@
 .problem-diagram { max-width: 100%; max-height: 260px; width: auto; margin-bottom: 6px; }
 .chat-strip { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; min-height: 0; }
 
-/* Read-only code (chat, report, Ask AI): highlight.js token colours from Mantine's palette, both schemes */
+/* Read-only code (chat, report, Ask Nikolai): highlight.js token colours from Mantine's palette, both schemes */
 .code-block { font-size: 0.8125rem; text-align: left; color: var(--mantine-color-text); }
 .bubble.candidate .code-block { max-width: 100%; }
 .code-block .hljs-keyword, .code-block .hljs-built_in, .code-block .hljs-type,
@@ -334,3 +334,23 @@
 .pinned-modal-stack > :not(.pinned-modal-scroll) { flex-shrink: 0; }
 /* A card's topics stay on one line, fading out where they run past the buttons. */
 .catalog-card-topics { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(to right, #000 85%, transparent); }
+/* Billing (components/UsageBarChart): per-day stacked bars. Series colours in fixed order, a light and a dark step
+   each (checked for colour-blind separation); light mode's orange/aqua are under 3:1, so the page offers a table. */
+.usage-chart { --usage-interviews: #257de0; --usage-nikolai: #f47230; --usage-other: #00b894; }
+[data-mantine-color-scheme='dark'] .usage-chart { --usage-interviews: #338ced; --usage-nikolai: #e76624; --usage-other: #00a888; }
+.usage-interviews { background: var(--usage-interviews); }
+.usage-nikolai { background: var(--usage-nikolai); }
+.usage-other { background: var(--usage-other); }
+.usage-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.usage-plot { display: flex; gap: var(--mantine-spacing-xs); }
+.usage-axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; min-width: 44px; margin: -0.5em 0; }
+.usage-area { position: relative; flex: 1; border-bottom: 1px solid var(--app-border); }
+.usage-grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--app-border); opacity: 0.6; }
+.usage-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+.usage-column { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; }
+.usage-column:hover { background: var(--app-subtle); }
+/* Bottom-up stack with a 2px gap between segments; the top end is rounded, the baseline square. */
+.usage-bar { width: min(100%, 28px); display: flex; flex-direction: column-reverse; gap: 2px; border-radius: var(--mantine-radius-md) var(--mantine-radius-md) 0 0; overflow: hidden; }
+.usage-segment { flex-basis: 0; min-height: 1px; }
+.usage-dates { display: flex; gap: 2px; margin-left: calc(44px + var(--mantine-spacing-xs)); }
+.usage-date { flex: 1; text-align: center; white-space: nowrap; overflow: visible; min-width: 0; }

@@ -3,8 +3,6 @@ package com.mockinterviewer.ai;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.mockinterviewer.ai.InterviewAi.PlanSlot;
-import com.mockinterviewer.code.CodeResults.CaseResult;
-import com.mockinterviewer.code.CodeResults.CaseStatus;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.interview.Interview;
 import com.mockinterviewer.interview.InterviewMode;
@@ -198,27 +196,10 @@ class InterviewPromptsTest
     }
 
     @Test
-    void theInterviewersCodeChecksFollowTheAnswerAndCheckingIsOfferedOnlyWhenPossible()
+    void aCodingTurnJudgesFromTheTestResultsAlone()
     {
-        Interview interview = interview();
-        var coding = interview.plan(priya, "Coding", "Return the largest value.", false, CodeLanguage.JAVA);
-        var turn = interview.ask(coding);
-        turn.recordAnswer("It works for negatives too.", 20, null, new TurnCode(CodeLanguage.JAVA, "// max"));
-        turn.recordCodeChecks(List.of("[[-3,-1]]", "[[]]"), List.of(
-                new CaseResult(0, false, "nums = [-3,-1]", "-1", "-1", CaseStatus.PASSED, null, null, 1.0),
-                new CaseResult(1, false, "nums = []", null, null, CaseStatus.ERROR,
-                        "NoSuchElementException\nThe reference solution also fails on this input, so it is probably "
-                                + "outside the problem's constraints.", null, null)));
-
-        assertThat(InterviewPrompts.transcript(interview.getTurns())).contains("""
-                <code_checks>
-                - nums = [-3,-1] -> returned -1, the same as the reference solution (correct)
-                - nums = [] -> failed: NoSuchElementException The reference solution also fails on this input, \
-                so it is probably outside the problem's constraints.
-                </code_checks>""");
-        assertThat(InterviewPrompts.turnTask(priya, true, true, RoundType.CODING, true)).contains("put those concrete inputs in checkInputs");
-        assertThat(InterviewPrompts.turnTask(priya, true, true, RoundType.CODING, false)).contains("Leave checkInputs empty.")
-                .contains("Never tell the candidate their code fails");
+        assertThat(InterviewPrompts.turnTask(priya, true, true, RoundType.CODING))
+                .contains("Never tell the candidate their code fails").doesNotContain("checkInputs");
     }
 
     @Test
@@ -251,15 +232,15 @@ class InterviewPromptsTest
                 .contains("Follow-up to question 1 (phase: High-level design)");
         assertThat(InterviewPrompts.questionText(q)).contains("Common mistakes:\n- No collision handling");
 
-        String onTime = InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN, false,
+        String onTime = InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN,
                 new InterviewAi.PhaseStatus(DesignPhase.SCOPE, 240));
         assertThat(onTime).contains("phase 1 of 4, Scope").contains("about 4 minutes of its 7-minute share")
                 .contains("set advancePhase to true once it has done its job")
                 .contains("never hand over the design").contains("Never set code.");
-        assertThat(InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN, false,
+        assertThat(InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN,
                 new InterviewAi.PhaseStatus(DesignPhase.HIGH_LEVEL, 15 * 60)))
                 .contains("This phase is over its time: set advancePhase to true and move on to Deep dive now");
-        assertThat(InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN, false,
+        assertThat(InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN,
                 new InterviewAi.PhaseStatus(DesignPhase.WRAP_UP, 6 * 60))).contains("Time is up: finish the problem now");
 
         assertThat(InterviewPrompts.finalTask(interview)).contains("Fill phaseScores with one entry per phase")

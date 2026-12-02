@@ -4,6 +4,7 @@ import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useHeaderHidden } from './chrome';
 import { NikolaiWidget } from './components/NikolaiWidget';
 import { SettingsMenu } from './components/SettingsMenu';
+import BillingPage from './pages/BillingPage';
 import CompaniesPage from './pages/CompaniesPage';
 import CompanyPage from './pages/CompanyPage';
 import InterviewPage from './pages/InterviewPage';
@@ -56,6 +57,7 @@ function Shell() {
             <Route path="/companies" element={<CompaniesPage />} />
             <Route path="/companies/:id" element={<CompanyPage />} />
             <Route path="/preferences" element={<PreferencesPage />} />
+            <Route path="/billing" element={<BillingPage />} />
             <Route path="*" element={<Text>Page not found.</Text>} />
           </Routes>
         </Container>

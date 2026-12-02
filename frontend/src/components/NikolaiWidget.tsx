@@ -1,7 +1,7 @@
 import { ActionIcon, Affix, Avatar, Badge, Button, CloseButton, FileButton, Group, Loader, Paper, ScrollArea, Stack, Text, Textarea, Tooltip, Transition } from '@mantine/core';
 import { IconMessagePlus, IconMicrophone, IconMicrophoneOff, IconPaperclip, IconHeadset, IconHeadsetOff, IconSend, IconX } from '@tabler/icons-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { nikolaiAvatar } from '../avatar';
 import { NIKOLAI, nikolaiGreeting, useNikolaiHidden, useNikolaiVoice } from '../nikolai';
@@ -35,6 +35,7 @@ const WRITE_TOOLS = new Set(['add_company', 'add_interviewer', 'start_interview'
 export function NikolaiWidget() {
   const hidden = useNikolaiHidden();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [{ from: 'nikolai', text: nikolaiGreeting() }]);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -160,7 +161,9 @@ export function NikolaiWidget() {
     setResume(null);
     setSending(true);
     try {
-      const reply = await api.nikolai.chat(conversationId, message || 'Here is my resume.', attachment);
+      const viewing = /^\/interviews\/(\d+)/.exec(location.pathname);
+      const reply = await api.nikolai.chat(conversationId, message || 'Here is my resume.', attachment,
+        viewing ? Number(viewing[1]) : null);
       setConversationId(reply.conversationId);
       setMessages((m) => [...m, { from: 'nikolai', text: reply.reply, links: reply.links }]);
       if (reply.toolsUsed.some((t) => WRITE_TOOLS.has(t))) window.dispatchEvent(new Event(DATA_CHANGED));

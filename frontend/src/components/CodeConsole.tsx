@@ -5,12 +5,12 @@ import { describeTestInput } from '../codepad';
 import type { CaseResult, CaseStatus, CodingProblem, RunResult } from '../types';
 
 export const CASE_COLOR: Record<CaseStatus, string> = {
-  PASSED: 'teal', WRONG_ANSWER: 'red', ERROR: 'red', TIMEOUT: 'orange', NOT_RUN: 'gray', RAN: 'gray',
+  PASSED: 'teal', WRONG_ANSWER: 'red', ERROR: 'red', TIMEOUT: 'orange', NOT_RUN: 'gray',
 };
 
 export const CASE_LABEL: Record<CaseStatus, string> = {
   PASSED: 'Passed', WRONG_ANSWER: 'Wrong answer', ERROR: 'Runtime error', TIMEOUT: 'Time limit exceeded',
-  NOT_RUN: 'Not run', RAN: 'Ran',
+  NOT_RUN: 'Not run',
 };
 
 function headline(result: RunResult): { text: string; color: string } {

@@ -219,48 +219,6 @@ class CodeRunnerTest
     }
 
     @Test
-    void anInterviewersCheckComparesTheCandidateWithTheReferenceOnItsOwnInputs()
-    {
-        String max = """
-                class Solution {
-                    public int largest(int[] nums) {
-                        int best = %s;
-                        for (int n : nums) best = Math.max(best, n);
-                        return best;
-                    }
-                }
-                """;
-        CodingProblem problem = new CodingProblem("Arrays", "Largest", "", "", List.of(), List.of(),
-                new CodeSignature("Solution", List.of(new CodeMethod("largest",
-                        List.of(new CodeParameter("nums", ValueType.INT_ARRAY)), ValueType.INT))),
-                ProblemLanguage.JAVA, List.of(new ProblemTest("[[1,5,2]]", "5", false)), CompareMode.EXACT,
-                max.formatted("Integer.MIN_VALUE"));
-
-        // Starting from 0 really is wrong for all-negative input; the reference says what is right.
-        List<CodeResults.CaseResult> wrong = LOCAL.check(problem, CodeLanguage.JAVA, max.formatted("0"),
-                List.of("[[-3,-1]]", "[[4,2]]", "[1,2]", "{}"));
-        assertThat(wrong).extracting(CodeResults.CaseResult::status)
-                .as("inputs that aren't one argument list are skipped")
-                .containsExactly(CaseStatus.WRONG_ANSWER, CaseStatus.PASSED);
-        assertThat(wrong.getFirst().output()).isEqualTo("0");
-        assertThat(wrong.getFirst().expected()).isEqualTo("-1");
-        assertThat(CodeRunner.checkSummary(wrong)).isEqualTo("""
-                - nums = [-3,-1] -> returned 0, but the reference solution returns -1 (wrong)
-                - nums = [4,2] -> returned 4, the same as the reference solution (correct)""");
-
-        // Without a reference there is nothing to compare with: the output alone.
-        CodingProblem noReference = problem.withTests(problem.tests(), problem.compare(), null);
-        assertThat(LOCAL.check(noReference, CodeLanguage.JAVA, max.formatted("0"), List.of("[[-3,-1]]")))
-                .singleElement().satisfies(c ->
-                {
-                    assertThat(c.status()).isEqualTo(CaseStatus.RAN);
-                    assertThat(c.output()).isEqualTo("0");
-                });
-        assertThat(LOCAL.check(problem, CodeLanguage.JAVA, "class Solution {", List.of("[[1]]")))
-                .as("compile errors reach the interviewer through the test results").isEmpty();
-    }
-
-    @Test
     void theCheckerFindsJavaErrorsWithoutRunningAnything()
     {
         CodeSandbox sandbox = new CodeSandbox(new CodeRunnerProperties(CodeRunnerProperties.Mode.OFF, null, null, null,

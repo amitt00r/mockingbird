@@ -24,6 +24,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Transient;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -114,6 +115,10 @@ public class Interview
     @ManyToOne(fetch = FetchType.LAZY)
     private Interview retakeOf;
 
+    /** For an original, its reattempts (read-only side of {@code retakeOf}); always empty for a reattempt. */
+    @OneToMany(mappedBy = "retakeOf")
+    private List<Interview> retakes = new ArrayList<>();
+
     /**
      * Main questions this interview was set up to ask (introduction included; follow-ups never count). Fixed at
      * creation so it doesn't shift if {@code app.ai.max-questions} changes later. Null only on rows that predate it.
@@ -166,6 +171,13 @@ public class Interview
     /** Tokens the AI calls for this interview used; null until the first call (and on older rows). */
     @Embedded
     private AiUsageTotals aiUsage;
+
+    /**
+     * Ids of the usage records ({@code billing.AiUsageRecord}) written while this interview was being started, before
+     * it had an id; {@code InterviewService.start} links them once it is saved.
+     */
+    @Transient
+    private List<Long> unlinkedUsageRecords = new ArrayList<>();
     private Instant startedAt = Instant.now();
     private Instant completedAt;
 
@@ -417,7 +429,9 @@ public class Interview
 
     /**
      * The interview's total (0-100) from the main questions' overall scores: their average, with skipped and
-     * unreached questions counting as 0. The introduction is scored but left out of the total.
+     * unreached questions counting as 0. The introduction is scored but left out of the total. A reattempt counts
+     * each main question's best score over this attempt and the earlier ones (by main-question number), so a
+     * question done well before and left alone this time keeps its score.
      */
     public int scoreFromQuestions()
     {
@@ -426,9 +440,34 @@ public class Interview
         {
             return 0;
         }
-        int sum = main.stream().map(InterviewQuestion::getOverallScore).filter(Objects::nonNull)
-                .mapToInt(Integer::intValue).sum();
+        List<List<InterviewQuestion>> earlier = earlierAttempts().stream().map(Interview::mainPlan).toList();
+        int sum = 0;
+        for (int n = 0; n < main.size(); n++)
+        {
+            int best = Objects.requireNonNullElse(main.get(n).getOverallScore(), 0);
+            for (List<InterviewQuestion> other : earlier)
+            {
+                if (n < other.size() && other.get(n).getOverallScore() != null)
+                {
+                    best = Math.max(best, other.get(n).getOverallScore());
+                }
+            }
+            sum += best;
+        }
         return (int) Math.round(sum * 10.0 / main.size());
+    }
+
+    /** For a reattempt, the original and the reattempts before it; empty for an original. */
+    private List<Interview> earlierAttempts()
+    {
+        if (retakeOf == null)
+        {
+            return List.of();
+        }
+        List<Interview> earlier = new ArrayList<>();
+        earlier.add(retakeOf);
+        retakeOf.getRetakes().stream().filter(r -> r.getAttempt() < getAttempt()).forEach(earlier::add);
+        return earlier;
     }
 
     public void complete(int overallScore, String summary, List<String> strengths, List<String> improvements)
@@ -532,11 +571,14 @@ public class Interview
         this.aiUsage = AiUsageTotals.of(getAiUsage().plus(usage));
     }
 
+    public List<Long> getUnlinkedUsageRecords() { return unlinkedUsageRecords; }
+
     public Instant getStartedAt() { return startedAt; }
 
     public Instant getCompletedAt() { return completedAt; }
 
     public Interview getRetakeOf() { return retakeOf; }
+    public List<Interview> getRetakes() { return retakes; }
 
     public int getAttempt() { return attempt == null ? 1 : attempt; }
 

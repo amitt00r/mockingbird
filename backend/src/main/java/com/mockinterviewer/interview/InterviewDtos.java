@@ -1,7 +1,6 @@
 package com.mockinterviewer.interview;
 
 import com.mockinterviewer.ai.AiOutputs.CodingProblem;
-import com.mockinterviewer.code.CodeResults.CaseResult;
 import com.mockinterviewer.design.DesignProblem;
 import com.mockinterviewer.interviewer.Interviewer;
 import jakarta.validation.constraints.Max;
@@ -87,8 +86,7 @@ public final class InterviewDtos
             Long id, int sequence, InterviewerRef askedBy, String question, boolean followUp, String answer,
             boolean skipped, Integer score, String feedback, Instant askedAt, Instant answeredAt,
             Integer responseSeconds, StudyGuideResponse studyGuide, boolean whiteboardRequested,
-            String whiteboardUrl, CodeLanguage codeRequested, CodeResponse code, List<CaseResult> codeChecks,
-            DesignPhase phase)
+            String whiteboardUrl, CodeLanguage codeRequested, CodeResponse code, DesignPhase phase)
     {
 
         static TurnResponse from(InterviewTurn t)
@@ -97,7 +95,7 @@ public final class InterviewDtos
                     t.isFollowUp(), t.getAnswer(), t.isSkipped(), t.getScore(), t.getFeedback(), t.getAskedAt(),
                     t.getAnsweredAt(), t.getResponseSeconds(), StudyGuideResponse.from(t.getStudyGuide()),
                     t.isWhiteboardRequested(), whiteboardUrlOf(t), t.getCodeRequested(), CodeResponse.from(t),
-                    t.getCodeChecks(), t.getPhase());
+                    t.getPhase());
         }
     }
 
@@ -129,13 +127,14 @@ public final class InterviewDtos
     /**
      * A planned question with this attempt's outcome: its main answer and any follow-ups, and the overall score for
      * the whole discussion (null until the interview is scored, and on interviews scored before it existed).
+     * {@code mainTurnId} is the turn that asked it (null until asked), e.g. for its tokens in the billing usage.
      */
     public record QuestionResult(
             Long id, int position, String topic, String question, InterviewerRef askedBy, QuestionStatus status,
             String answer, Integer score, String feedback, Integer responseSeconds, List<TurnResponse> followUps,
             StudyGuideResponse studyGuide, String whiteboardUrl, CodeLanguage codeLanguage, CodeResponse code,
-            CodingProblem problem, List<CaseResult> codeChecks, Integer overallScore, String overallFeedback,
-            DesignProblem design)
+            CodingProblem problem, Integer overallScore, String overallFeedback,
+            DesignProblem design, Long mainTurnId)
     {
 
         static List<QuestionResult> from(Interview i)
@@ -155,8 +154,8 @@ public final class InterviewDtos
                         main == null || main.isSkipped() ? null : main.getFeedback(),
                         main == null ? null : main.getResponseSeconds(), followUps, StudyGuideResponse.from(q.getStudyGuide()),
                         whiteboardUrlOf(main), q.getCodeLanguage(), CodeResponse.from(main), q.getProblem() == null ? null : q.getProblem().forCandidate(),
-                        main == null ? List.of() : main.getCodeChecks(), q.getOverallScore(), q.getOverallFeedback(),
-                        designFor(i, q));
+                        q.getOverallScore(), q.getOverallFeedback(),
+                        designFor(i, q), main == null ? null : main.getId());
             }).toList();
         }
 
@@ -270,7 +269,7 @@ public final class InterviewDtos
             int plannedMinutes)
     {
 
-        static InterviewDetail from(Interview i)
+        public static InterviewDetail from(Interview i)
         {
             return new InterviewDetail(i.getId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
                     i.getCompany().getName(), i.getMode(), i.getStatus(), i.getJobDescription(),

@@ -6,6 +6,7 @@ import com.mockinterviewer.ai.AiOutputs.ProblemTests;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.StudyTopic;
 import com.mockinterviewer.ai.InterviewAi;
+import com.mockinterviewer.billing.BillingService;
 import com.mockinterviewer.ai.InterviewAi.PlanSlot;
 import com.mockinterviewer.code.CodeResults.RunResult;
 import com.mockinterviewer.code.CodeRunner;
@@ -78,6 +79,7 @@ public class InterviewService
     private final InterviewAi ai;
     private final AiProperties props;
     private final CodeRunner codeRunner;
+    private final BillingService billing;
     private final ProblemService problems;
     private final StandardRoundPlanner standardPlanner;
     private final CodingRoundPlanner codingPlanner;
@@ -274,6 +276,7 @@ public class InterviewService
         plannerFor(roundType).plan(interview, slots, introduction, requestedProblems);
         interview.ask(interview.getPlan().getFirst());
         Interview saved = interviews.save(interview);
+        billing.linkStartedInterview(saved);
         log.info("Interview {} started: {}, {} {} with {}, {} questions planned ({}), round {}, topics {}",
                 saved.getId(), company.getName(), roundType, mode, panel.stream().map(Interviewer::getName).toList(),
                 saved.getPlan().size(), introduction ? "with introduction" : "no introduction",
@@ -364,6 +367,20 @@ public class InterviewService
     {
         return interviews.findFirstByOrderByStartedAtDesc().map(i -> new LatestProfile(i.getCandidateName(),
                 i.getTargetRole(), new ResumeUpload(i.getResumeFileName(), i.getResumeContentType(), i.getResumeData())));
+    }
+
+    /**
+     * An interview with everything its report reads loaded: {@code id}'s, or the most recently started finished
+     * (completed or abandoned) one when null, falling back to the most recent of any status.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Interview> reportOf(Long id)
+    {
+        Optional<Interview> found = id != null ? interviews.findById(id)
+                : interviews.findFirstByStatusInOrderByStartedAtDesc(
+                        List.of(InterviewStatus.COMPLETED, InterviewStatus.ABANDONED))
+                        .or(interviews::findFirstByOrderByStartedAtDesc);
+        return found.map(InterviewService::initialised);
     }
 
     /** A resume as used by one interview, for the assistant's resume tools. */
@@ -467,8 +484,7 @@ public class InterviewService
                 .orElseThrow(() -> new BadRequestException("There is no question waiting for an answer."));
         current.recordAnswer(text, command.responseSeconds(), board, submitted);
         code.runTestsOnSubmit(current, submitted);
-        List<String> rechecked = code.recheckOnSubmit(interview, current, submitted);
-        turns.advance(interview, current, rechecked);
+        turns.advance(interview, current);
         return initialised(interview);
     }
 
@@ -504,6 +520,7 @@ public class InterviewService
         Interview attempt = Interview.reattempt(original, interviews.maxAttempt(original) + 1);
         attempt.ask(attempt.getPlan().getFirst());
         Interview saved = interviews.save(attempt);
+        billing.linkStartedInterview(saved);
         log.info("Interview {} started: attempt {} of interview {} ({} questions)", saved.getId(),
                 saved.getAttempt(), original.getId(), saved.getPlan().size());
         return initialised(saved);
@@ -727,6 +744,7 @@ public class InterviewService
         ids.add(original.getId());
         problems.deleteAttempts(ids);
         designs.deleteAttempts(ids);
+        billing.interviewsDeleted(ids);
         interviews.deleteAll(retakes);
         interviews.delete(original);
     }

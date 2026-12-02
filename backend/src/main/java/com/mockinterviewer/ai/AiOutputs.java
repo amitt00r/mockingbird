@@ -274,8 +274,6 @@ public final class AiOutputs
     }
 
     public record TurnDecision(
-            @JsonPropertyDescription("Decide this first, before judging the answer. Inputs to run the candidate's latest code on before you reply, each a JSON array of the method's arguments in parameter order, written like the problem's tests (at most 5). Only when the task says checking code is available: list the specific inputs whose behaviour your judgement would depend on (a case the candidate claims their code handles, a case you suspect it gets wrong, a case under dispute) that the test results don't already show. The platform runs their code and the reference solution on each and you decide again with the real results. An empty list when no specific input is in question, or checking isn't available.")
-            List<String> checkInputs,
             @JsonPropertyDescription("Score for the candidate's latest answer, 0 (no answer) to 10 (exceptional).")
             int score,
             @JsonPropertyDescription("1-3 sentences of feedback on the latest answer, addressed to the candidate.")
@@ -306,28 +304,14 @@ public final class AiOutputs
         public TurnDecision(int score, String feedback, NextAction nextAction, String nextQuestion,
                 boolean whiteboard, CodeEditor code)
         {
-            this(List.of(), score, feedback, nextAction, nextQuestion, whiteboard, code);
-        }
-
-        public TurnDecision(List<String> checkInputs, int score, String feedback, NextAction nextAction,
-                String nextQuestion, boolean whiteboard, CodeEditor code)
-        {
-            this(checkInputs, score, feedback, nextAction, false, nextQuestion, whiteboard, code);
+            this(score, feedback, nextAction, false, nextQuestion, whiteboard, code);
         }
 
         /** A system design follow-up: {@code advancePhase} moves the problem to its next phase. */
         public static TurnDecision design(int score, String feedback, NextAction nextAction, boolean advancePhase,
                 String nextQuestion)
         {
-            return new TurnDecision(List.of(), score, feedback, nextAction, advancePhase, nextQuestion, false,
-                    CodeEditor.NONE);
-        }
-
-        /** The inputs asked for, blanks dropped; empty when none. */
-        public List<String> inputsToCheck()
-        {
-            return checkInputs == null ? List.of()
-                    : checkInputs.stream().filter(i -> i != null && !i.isBlank()).map(String::strip).toList();
+            return new TurnDecision(score, feedback, nextAction, advancePhase, nextQuestion, false, CodeEditor.NONE);
         }
     }
 

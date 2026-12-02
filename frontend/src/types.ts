@@ -155,8 +155,7 @@ export interface CodeDiagnostic {
 }
 
 export type RunStatus = 'PASSED' | 'FAILED' | 'COMPILE_ERROR' | 'ERROR' | 'UNAVAILABLE';
-/** RAN: it returned a value with nothing to compare it with (an interviewer's check without a reference result). */
-export type CaseStatus = 'PASSED' | 'WRONG_ANSWER' | 'ERROR' | 'TIMEOUT' | 'NOT_RUN' | 'RAN';
+export type CaseStatus = 'PASSED' | 'WRONG_ANSWER' | 'ERROR' | 'TIMEOUT' | 'NOT_RUN';
 
 export interface CaseResult {
   index: number;
@@ -209,7 +208,7 @@ export interface Turn {
   answeredAt: string | null;
   /** Seconds the candidate took on this question; null if not recorded. */
   responseSeconds: number | null;
-  /** "Ask AI" model answer and reading list for a follow-up, once requested (null until then). */
+  /** "Ask Nikolai" model answer and reading list for a follow-up, once requested (null until then). */
   studyGuide: StudyGuide | null;
   /** The interviewer asked for the whiteboard on this question (the room opens it). */
   whiteboardRequested: boolean;
@@ -219,11 +218,6 @@ export interface Turn {
   codeRequested: CodeLanguage | null;
   /** Code submitted with the answer; null if the candidate wrote none. */
   code: SubmittedCode | null;
-  /**
-   * The interviewer ran the candidate's latest code on inputs of their own after this answer, before replying
-   * (expected = the reference solution's output, null when there is none). Empty when they didn't.
-   */
-  codeChecks: CaseResult[];
   /** System design rounds: the phase this question was asked in; null otherwise. */
   phase: DesignPhase | null;
 }
@@ -364,7 +358,7 @@ export interface QuestionResult {
   feedback: string | null;
   responseSeconds: number | null;
   followUps: Turn[];
-  /** "Ask AI" model answer and reading list for the main question, once requested (null until then). */
+  /** "Ask Nikolai" model answer and reading list for the main question, once requested (null until then). */
   studyGuide: StudyGuide | null;
   /** PNG of the whiteboard submitted with the main answer; null if the candidate didn't draw. */
   whiteboardUrl: string | null;
@@ -374,8 +368,6 @@ export interface QuestionResult {
   code: SubmittedCode | null;
   /** Coding rounds: the problem shown beside the code editor; null for other questions and older rounds. */
   problem: CodingProblem | null;
-  /** The interviewer's runs of the code on its own inputs after the main answer (see `Turn.codeChecks`). */
-  codeChecks: CaseResult[];
   /**
    * How well the whole discussion went (main answer and follow-ups together), 0-10; 0 when skipped, null when not
    * reached, before the interview is scored, and on interviews scored before it existed. The interview's total is
@@ -386,6 +378,8 @@ export interface QuestionResult {
   overallFeedback: string | null;
   /** System design rounds: the problem posed (its brief only once the interview has ended); null otherwise. */
   design: DesignProblem | null;
+  /** The turn that asked it (null until asked); keys its main answer's tokens in the billing usage. */
+  mainTurnId: number | null;
 }
 
 export interface StudyTopic {
@@ -393,7 +387,7 @@ export interface StudyTopic {
   reason: string;
 }
 
-/** "Ask AI" coaching for a main question or follow-up of an ended interview. */
+/** "Ask Nikolai" coaching for a main question or follow-up of an ended interview. */
 export interface StudyGuide {
   modelAnswer: string;
   studyTopics: StudyTopic[];
@@ -463,4 +457,67 @@ export interface NikolaiReply {
   /** Set when he started an interview: the app opens its room. */
   navigateTo: string | null;
   toolsUsed: string[];
+}
+
+// ---- Billing (AI token usage; mirrors billing/BillingDtos) ----
+
+export type UsageSource = 'INTERVIEW' | 'NIKOLAI' | 'PROBLEM_CATALOG' | 'OTHER';
+export type AiAction = 'CHOOSE_PANEL' | 'ASSISTANT_CHAT' | 'EVALUATE_ANSWER' | 'PLAN_QUESTIONS'
+  | 'EVALUATE_INTERVIEW' | 'WRITE_STUDY_GUIDE' | 'WRITE_CODING_PROBLEMS';
+
+/** Summed usage; `totalTokens` is everything sent and received, cached or not. */
+export interface UsageTotals {
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  totalTokens: number;
+}
+
+/** One day's total tokens by what they were for (problem write-ups and untagged calls are `other`). */
+export interface DayUsage {
+  date: string;
+  interviews: number;
+  nikolai: number;
+  other: number;
+  calls: number;
+}
+
+export interface ModelUsage { provider: string; model: string; totals: UsageTotals }
+export interface ActionUsage { action: AiAction; totals: UsageTotals }
+export interface SourceUsage { source: UsageSource; totals: UsageTotals }
+
+/** One interview attempt's usage; `interviewId` null = calls of interviews that never started. */
+export interface InterviewUsage {
+  interviewId: number | null;
+  originalInterviewId: number | null;
+  attempt: number | null;
+  label: string;
+  roundType: RoundType | null;
+  deleted: boolean;
+  lastUsedAt: string;
+  totals: UsageTotals;
+}
+
+export interface UsageDashboard {
+  from: string;
+  to: string;
+  totals: UsageTotals;
+  days: DayUsage[];
+  sources: SourceUsage[];
+  models: ModelUsage[];
+  actions: ActionUsage[];
+  interviews: InterviewUsage[];
+  nikolai: { totals: UsageTotals; conversations: number; models: ModelUsage[] };
+}
+
+/** One interview attempt's usage; tokens per planned question id and per turn id (JSON object keys). */
+export interface InterviewUsageDetail {
+  interviewId: number;
+  totals: UsageTotals;
+  models: ModelUsage[];
+  actions: ActionUsage[];
+  questionTokens: Record<string, number>;
+  turnTokens: Record<string, number>;
 }

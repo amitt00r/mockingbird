@@ -81,7 +81,7 @@ class OpenAiChat implements Chat
         ChatCompletion.Choice choice = response.choices().getFirst();
         FinishReason finish = choice.finishReason();
         TokenUsage usage = OpenAiRequests.usage(response.usage());
-        OpenAiRequests.logCall("chat call", model, started, usage, finish);
+        requests.logCall(action, "chat call", model, started, usage, finish);
         if (FinishReason.LENGTH.equals(finish))
         {
             throw new AiResponseException("The reply was cut off. Please try again.");

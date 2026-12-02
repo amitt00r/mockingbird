@@ -9,7 +9,6 @@ import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.config.AiProperties;
 import com.mockinterviewer.interviewer.Interviewer;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import lombok.RequiredArgsConstructor;
@@ -36,9 +35,9 @@ class TurnFlow
     /**
      * Moves the interview on from the answer just recorded on {@code current}: the AI scores it and picks the next
      * step among those code allows (a follow-up from whoever asked the question, the plan's next question, or the
-     * end with the final evaluation). {@code rechecked} are the earlier check inputs the revised code already ran on.
+     * end with the final evaluation).
      */
-    void advance(Interview interview, InterviewTurn current, List<String> rechecked)
+    void advance(Interview interview, InterviewTurn current)
     {
         boolean followUpAllowed = interview.followUpsOnCurrentQuestion() < interview.maxFollowUps(props.maxFollowUps());
         Optional<InterviewQuestion> next = interview.nextPlannedQuestion();
@@ -52,15 +51,7 @@ class TurnFlow
             return;
         }
 
-        Optional<InterviewTurn> checkable = code.checkableCode(interview, current);
-        TurnDecision decision = ai.nextTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent(),
-                checkable.isPresent());
-        if (checkable.isPresent() && code.runChecks(current, checkable.get(), decision.inputsToCheck(), rechecked))
-        {
-            // The interviewer wanted to see what the code does on some inputs before replying: let it decide again
-            // with the real outputs in the transcript instead of its guess.
-            decision = ai.nextTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent(), false);
-        }
+        TurnDecision decision = ai.nextTurn(interview, followUpSpeaker, followUpAllowed, next.isPresent());
         current.recordEvaluation(Values.clamp(decision.score(), 0, 10), decision.feedback());
         logAnswered(interview, current);
 

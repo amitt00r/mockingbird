@@ -7,7 +7,6 @@ import com.mockinterviewer.ai.AiOutputs.CodingProblem;
 import com.mockinterviewer.ai.AiOutputs.DiagramKind;
 import com.mockinterviewer.ai.AiOutputs.ProblemExample;
 import com.mockinterviewer.ai.InterviewAi.PhaseStatus;
-import com.mockinterviewer.code.CodeRunner;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.design.DesignProblem;
 import com.mockinterviewer.interview.DesignPhase;
@@ -212,7 +211,6 @@ final class InterviewPrompts
             {
                 sb.append("<candidate_answer>\n").append(t.getAnswer()).append("\n</candidate_answer>\n");
                 appendCode(sb, t, latestCode);
-                appendChecks(sb, t);
                 if (t.hasWhiteboard())
                 {
                     if (latestDrawing.get(drawingKey(t)) == t)
@@ -264,19 +262,6 @@ final class InterviewPrompts
             sb.append("Running this code against the problem's tests (examples and hidden tests):\n<test_results>\n")
                     .append(code.getTestSummary().strip()).append("\n</test_results>\n");
         }
-    }
-
-    private static void appendChecks(StringBuilder sb, InterviewTurn t)
-    {
-        if (t.getCodeChecks().isEmpty())
-        {
-            return;
-        }
-        sb.append("After this answer the interviewer had the candidate's latest code run on inputs of their own ")
-                .append("choosing (results from the platform, not the candidate; the reference solution's output ")
-                .append("is the correct answer):\n<code_checks>\n")
-                .append(CodeRunner.checkSummary(t.getCodeChecks()))
-                .append("\n</code_checks>\n");
     }
 
     private static Object drawingKey(InterviewTurn t)
@@ -480,22 +465,12 @@ final class InterviewPrompts
     static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
             RoundType type)
     {
-        return turnTask(followUpSpeaker, followUpAllowed, morePlanned, type, false);
-    }
-
-    /**
-     * As above; {@code canCheckCode} lets the interviewer have the candidate's latest code run on inputs of its own
-     * choosing before replying (the decision's checkInputs).
-     */
-    static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
-            RoundType type, boolean canCheckCode)
-    {
-        return turnTask(followUpSpeaker, followUpAllowed, morePlanned, type, canCheckCode, null);
+        return turnTask(followUpSpeaker, followUpAllowed, morePlanned, type, null);
     }
 
     /** As above; {@code phase} is where a system design problem stands (null for other rounds). */
     static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
-            RoundType type, boolean canCheckCode, PhaseStatus phase)
+            RoundType type, PhaseStatus phase)
     {
         RoundPrompts rules = RoundPrompts.of(type);
         return PromptTemplates.render("interview/turn-task", model(
@@ -503,7 +478,6 @@ final class InterviewPrompts
                 "speaker", describe(followUpSpeaker),
                 "followUpRules", rules.followUpRules(),
                 "morePlanned", morePlanned,
-                "canCheckCode", canCheckCode,
                 "turnRules", rules.turnRules(),
                 "moveOn", rules.moveOn(),
                 "phase", phase == null ? "" : phaseModel(phase)));

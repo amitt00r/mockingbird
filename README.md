@@ -76,30 +76,49 @@ The question sits at the top of the editor as a comment, your code goes to the i
 follow-ups can ask you to change it. Java compile errors and Python syntax errors are underlined as you type. In a
 coding round a console under the editor shows the example test cases; **Run** (`Ctrl`/`Cmd` + `'`) runs your code
 against them and shows each case's output, what it printed, errors and timing. Submitting runs every test, hidden
-ones included, and the interviewer sees the result (e.g. "7 of 9 passed, fails on empty input"). Before claiming
-your code fails on some input (or when you dispute such a claim) the interviewer runs it on those inputs and
-compares with its reference solution, so disagreements are settled by running the code; the chat shows the
-checks. The tests are
-written by the AI when it plans the round and checked against its own reference solution, which you never see.
-Code runs in a locked-down throwaway Docker container (no network, read-only, memory, process and time limits);
-without Docker it runs as a local process.
+ones included, and the interviewer sees the result (e.g. "7 of 9 passed, fails on empty input"). The tests are
+checked against the problem's reference solution, which you never see. Code runs in a locked-down throwaway Docker container
+(no network, read-only, memory, process and time limits); without Docker it runs as a local process.
 
 ![Code editor](docs/screenshots/code-editor.jpg)
 
+**The interviewer judges from real results, not guesses.** Every problem's definition comes with its test cases,
+inputs and expected outputs that cover its edge cases (empty and single-element inputs, duplicates, extremes, large
+inputs). While you code, **Run** checks your code against the examples. When you submit, the app runs it against
+every test case in the definition, hidden ones included, and the interviewer judges from exactly those results: which
+cases pass and which fail. It never makes up inputs of its own, so there's nothing to argue about: code that passes
+them all is correct, and a failing case is named, not guessed.
+
+![Test results on submit](docs/screenshots/test-results.jpg)
+
+### Coding problem catalog
+
+About 400 classic interview problems, listed by name, difficulty and concept (no problem text is copied from
+anywhere). Each problem's full write-up (statement, examples with diagrams, constraints, method signature, visible
+and hidden tests and a reference solution) is written by the AI the first time the problem is used, checked by
+running the reference solution against its own tests, and stored, so every later interview, retake or **Show
+problem** reuses it without another AI call. Some write-ups ship with the app already written and checked
+(currently 34, with more to come), so choosing one of those costs no tokens at all to plan the round; the catalog
+browser marks problems that haven't been written up yet. Pick them yourself by concept and difficulty, or let the app
+pick ones the company is known to ask that you haven't solved well recently.
+
+![Catalog browser](docs/screenshots/catalog-browser.jpg)
+
 ### Detailed report
 
-An overall score out of 100 (the average of the main questions' overall scores), a summary, strengths, things to
+An overall score out of 100 (the average of the main questions' overall scores;
+in a reattempt each question counts its best score so far), a summary, strengths, things to
 improve, per-topic min/max/last scores, and every question with your answer (and drawing or code), its score and
 feedback, each follow-up's score, and an overall score for the whole discussion of the question.
 
 ![Report](docs/screenshots/report-summary.jpg)
 
-### Ask AI study guides
+### Ask Nikolai study guides
 
 On any question, see your answer next to a first-person model answer built from your resume, plus a prioritised
 reading list tied to the gaps in your answer.
 
-![Ask AI](docs/screenshots/ask-ai.jpg)
+![Ask Nikolai](docs/screenshots/ask-nikolai.jpg)
 
 ### Dashboard and reattempts
 
@@ -111,7 +130,8 @@ and compare scores with your previous attempt, question by question.
 ### Nikolai, your coach
 
 A friendly in-app assistant (a Russian career coach persona, voiced) who can list and add companies and interviewers,
-look up past interviews and resumes, and start an interview for you, by chat or voice.
+read any past interview in full (answers, code, scores and feedback) to coach you on it, look up resumes, and start
+an interview for you, by chat or voice.
 
 ![Nikolai](docs/screenshots/nikolai.jpg)
 
@@ -120,6 +140,15 @@ look up past interviews and resumes, and start an interview for you, by chat or 
 Light or dark theme, Nikolai's voice, the hands-free pauses and code suggestions, saved in your browser.
 
 ![Preferences](docs/screenshots/preferences.jpg)
+
+### Billing
+
+Every AI call's tokens (input, cached, output) with its model and date, in a ledger of their own that keeps the
+numbers after an interview is deleted. The **Billing** page (gear menu) charts tokens per day for interviews, Nikolai
+and problem write-ups, and lists them per interview attempt, by model and by activity; each report shows its own
+usage, with tokens per question and per answer.
+
+![Billing](docs/screenshots/billing.jpg)
 
 ### And also
 

@@ -62,7 +62,7 @@ public class OpenAiProvider implements AiProvider
         var choice = response.choices().getFirst();
         FinishReason finish = choice.finishReason();
         TokenUsage usage = OpenAiRequests.usage(response.usage());
-        OpenAiRequests.logCall(label, model, startedNanos, usage, finish);
+        requests.logCall(action, label, model, startedNanos, usage, finish);
 
         if (choice.message().refusal().filter(r -> !r.isBlank()).isPresent()
                 || FinishReason.CONTENT_FILTER.equals(finish))

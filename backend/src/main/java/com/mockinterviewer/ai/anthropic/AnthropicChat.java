@@ -82,7 +82,7 @@ class AnthropicChat implements Chat
         Message response = client.messages().create(params.build(), requests.options(action));
         TokenUsage usage = AnthropicRequests.usage(response.usage());
         StopReason stop = response.stopReason().orElse(null);
-        AnthropicRequests.logCall("chat call", model, started, usage, stop);
+        requests.logCall(action, "chat call", model, started, usage, stop);
         if (StopReason.MAX_TOKENS.equals(stop))
         {
             throw new AiResponseException("The reply was cut off. Please try again.");

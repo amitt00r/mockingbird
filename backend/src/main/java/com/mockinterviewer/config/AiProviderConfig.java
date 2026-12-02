@@ -1,6 +1,7 @@
 package com.mockinterviewer.config;
 
 import com.mockinterviewer.ai.AiProvider;
+import com.mockinterviewer.ai.AiUsageListener;
 import com.mockinterviewer.ai.chat.ChatProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -16,10 +17,10 @@ public class AiProviderConfig
 {
 
     @Bean
-    public AiProviders aiProviders(AiProperties props)
+    public AiProviders aiProviders(AiProperties props, AiUsageListener usageListener)
     {
         AiProviderSettings settings = props.selected();
-        AiProviders providers = settings.createProviders();
+        AiProviders providers = settings.createProviders(usageListener);
         log.info("AI provider: {} (main model {}, efficiency model {})", providers.structured().displayName(),
                 settings.mainModel(), settings.efficiencyModel());
         return providers;

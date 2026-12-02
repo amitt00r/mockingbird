@@ -1,6 +1,7 @@
 package com.mockinterviewer.ai.openai;
 
 import com.mockinterviewer.ai.AiAction;
+import com.mockinterviewer.ai.AiUsageListener;
 import com.mockinterviewer.ai.TokenUsage;
 import com.mockinterviewer.config.AiProviderSettings;
 import com.openai.core.RequestOptions;
@@ -13,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * What every OpenAI request shares, structured or chat: the model, reasoning effort and timeout an {@link AiAction}
- * runs with, and reading and logging token usage. The effort is always sent, so the configured models must be
+ * runs with, and reading, logging and reporting token usage. The effort is always sent, so the configured models must be
  * reasoning models.
  */
 @Slf4j
@@ -21,7 +22,10 @@ import lombok.extern.slf4j.Slf4j;
 class OpenAiRequests
 {
 
+    public static final String PROVIDER = "OpenAI";
+
     private final AiProviderSettings settings;
+    private final AiUsageListener usageListener;
 
     /** The configured model for the tier {@code action} runs on. */
     String model(AiAction action)
@@ -51,9 +55,12 @@ class OpenAiRequests
         return new TokenUsage(u.promptTokens() - cached, u.completionTokens(), cached, 0);
     }
 
-    static void logCall(String label, String model, long startedNanos, TokenUsage usage, FinishReason finish)
+    /** Logs a response and reports its usage, before its output is checked (a refusal still cost tokens). */
+    void logCall(AiAction action, String label, String model, long startedNanos, TokenUsage usage,
+            FinishReason finish)
     {
         log.info("OpenAI {} ({}) took {} ms ({}, finish {})", label, model,
                 (System.nanoTime() - startedNanos) / 1_000_000, usage, finish);
+        usageListener.used(action, PROVIDER, model, usage);
     }
 }

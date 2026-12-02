@@ -98,10 +98,10 @@ public class InterviewAi
      */
     public List<CodingProblem> writeCatalogProblems(List<CatalogRequest> requests)
     {
-        ProblemSet set = provider.structured(ProblemSet.class, AiAction.WRITE_CODING_PROBLEMS,
-                InterviewPrompts.CATALOG_SYSTEM,
+        ProblemSet set = AiUsageContext.with(AiUsageContext.Tag.catalog(), () -> provider.structured(
+                ProblemSet.class, AiAction.WRITE_CODING_PROBLEMS, InterviewPrompts.CATALOG_SYSTEM,
                 List.of(new AiContent.Text(InterviewPrompts.catalogProblemsTask(requests))),
-                "ProblemSet for the problem catalog (" + requests.size() + ")").value();
+                "ProblemSet for the problem catalog (" + requests.size() + ")").value());
         List<CodingProblem> problems = set == null || set.problems() == null ? List.of() : set.problems();
         if (incomplete(problems, requests.size()))
         {
@@ -166,19 +166,9 @@ public class InterviewAi
     public TurnDecision nextTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
             boolean morePlanned)
     {
-        return nextTurn(interview, followUpSpeaker, followUpAllowed, morePlanned, false);
-    }
-
-    /**
-     * As above; {@code canCheckCode} offers the interviewer to run the candidate's latest code on inputs of its own
-     * ({@link TurnDecision#checkInputs}) before deciding, when it suspects a bug.
-     */
-    public TurnDecision nextTurn(Interview interview, Interviewer followUpSpeaker, boolean followUpAllowed,
-            boolean morePlanned, boolean canCheckCode)
-    {
         return request(TurnDecision.class, AiAction.EVALUATE_ANSWER, interview,
-                InterviewPrompts.turnTask(followUpSpeaker, followUpAllowed, morePlanned, interview.getRoundType(),
-                        canCheckCode));
+                InterviewPrompts.turnTask(followUpSpeaker, followUpAllowed, morePlanned, interview.getRoundType()),
+                null, latestAnswered(interview));
     }
 
     /** A system design turn: as above, told the problem's phase and how long it has run. */
@@ -187,7 +177,7 @@ public class InterviewAi
     {
         return request(TurnDecision.class, AiAction.EVALUATE_ANSWER, interview,
                 InterviewPrompts.turnTask(followUpSpeaker, followUpAllowed, morePlanned, interview.getRoundType(),
-                        false, phase));
+                        phase), null, latestAnswered(interview));
     }
 
     public FinalEvaluation finalEvaluation(Interview interview)
@@ -203,7 +193,8 @@ public class InterviewAi
     public StudyGuide studyGuide(Interview interview, InterviewQuestion question, String outcome)
     {
         return studyGuideCall(interview, InterviewPrompts.studyGuideTask(
-                question.getPosition(), question.getTopic(), InterviewPrompts.questionText(question), outcome));
+                question.getPosition(), question.getTopic(), InterviewPrompts.questionText(question), outcome),
+                question, null);
     }
 
     /**
@@ -214,12 +205,14 @@ public class InterviewAi
     {
         InterviewQuestion question = followUp.getPlannedQuestion();
         return studyGuideCall(interview, InterviewPrompts.followUpStudyGuideTask(
-                question.getPosition(), question.getTopic(), number, followUp.getQuestion(), outcome));
+                question.getPosition(), question.getTopic(), number, followUp.getQuestion(), outcome),
+                question, followUp);
     }
 
-    private StudyGuide studyGuideCall(Interview interview, String task)
+    private StudyGuide studyGuideCall(Interview interview, String task, InterviewQuestion question,
+            InterviewTurn turn)
     {
-        StudyGuide guide = request(StudyGuide.class, AiAction.WRITE_STUDY_GUIDE, interview, task);
+        StudyGuide guide = request(StudyGuide.class, AiAction.WRITE_STUDY_GUIDE, interview, task, question, turn);
         if (guide.modelAnswer() == null || guide.modelAnswer().isBlank())
         {
             throw new AiResponseException("The AI returned no model answer. Please try again.");
@@ -227,17 +220,40 @@ public class InterviewAi
         return guide;
     }
 
-    /**
-     * One call with the interview's full context; its usage is added to the interview's totals, which persist with
-     * the rest of the request's changes (and roll back with them if the request fails).
-     */
     private <T> T request(Class<T> type, AiAction action, Interview interview, String taskText)
     {
+        return request(type, action, interview, taskText, null, null);
+    }
+
+    /**
+     * One call with the interview's full context; its usage is added to the interview's totals, which persist with
+     * the rest of the request's changes (and roll back with them if the request fails), and recorded for billing
+     * against the interview and, when given, the planned question and turn it is about (which stays if it fails).
+     */
+    private <T> T request(Class<T> type, AiAction action, Interview interview, String taskText,
+            InterviewQuestion question, InterviewTurn turn)
+    {
         List<AiContent> content = content(interview, interview.maxFollowUps(props.maxFollowUps()), taskText);
-        AiResult<T> result = provider.structured(type, action, InterviewPrompts.SYSTEM, content,
-                type.getSimpleName() + (interview.getId() == null ? " for a new interview" : " for interview " + interview.getId()));
+        String label = type.getSimpleName()
+                + (interview.getId() == null ? " for a new interview" : " for interview " + interview.getId());
+        AiResult<T> result = AiUsageContext.with(AiUsageContext.Tag.interview(interview, question, turn),
+                () -> provider.structured(type, action, InterviewPrompts.SYSTEM, content, label));
         interview.recordAiUsage(result.usage());
         return result.value();
+    }
+
+    /** The answer being scored: the last answered turn (the next question isn't asked until it is scored). */
+    private static InterviewTurn latestAnswered(Interview interview)
+    {
+        List<InterviewTurn> turns = interview.getTurns();
+        for (int i = turns.size() - 1; i >= 0; i--)
+        {
+            if (turns.get(i).isAnswered())
+            {
+                return turns.get(i);
+            }
+        }
+        return null;
     }
 
     /**

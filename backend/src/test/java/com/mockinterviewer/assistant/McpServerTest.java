@@ -60,7 +60,7 @@ class McpServerTest
                 "clientInfo", Map.of("name", "test", "version", "1")));
         JsonNode tools = rpc("tools/list", Map.of()).get("tools");
         assertThat(tools).extracting(t -> t.get("name").asText()).containsExactlyInAnyOrder("list_companies",
-                "add_company", "list_interviewers", "add_interviewer", "list_interviews", "list_design_problems",
+                "add_company", "list_interviewers", "add_interviewer", "list_interviews", "get_interview", "list_design_problems",
                 "list_resumes", "get_resume",
                 "start_interview");
 
@@ -98,6 +98,7 @@ class McpServerTest
                 "en-IN-Priya:MAI-Voice-2.1"));
 
         assertThat(call("get_resume", Map.of()).get("isError").asBoolean()).as("no interviews yet").isTrue();
+        assertThat(call("get_interview", Map.of()).get("isError").asBoolean()).as("no interviews yet").isTrue();
         assertThat(text(call("list_resumes", Map.of()))).isEqualTo("[]");
 
         JsonNode noResume = call("start_interview", Map.of("company", "Acme", "candidateName", "Alex"));
@@ -132,6 +133,18 @@ class McpServerTest
         JsonNode byId = json.readTree(text(call("get_resume",
                 Map.of("interviewId", json.readTree(text(first)).get("interviewId").asLong()))));
         assertThat(byId.get("candidateName").asText()).isEqualTo("Alex");
+        // The whole interview: setup and every planned question with its status (none finished: the latest).
+        JsonNode report = json.readTree(text(call("get_interview",
+                Map.of("interviewId", json.readTree(text(first)).get("interviewId").asLong()))));
+        assertThat(report.get("company").asText()).isEqualTo("Acme");
+        assertThat(report.get("focusTopics").get(0).asText()).contains("Kafka");
+        assertThat(report.get("questions")).hasSize(2);
+        assertThat(report.get("questions").get(0).get("question").asText()).isEqualTo("Tell me about you.");
+        assertThat(report.get("questions").get(0).get("status").asText()).isEqualTo("CURRENT");
+        assertThat(report.get("questions").get(1).get("followUps")).isEmpty();
+        assertThat(json.readTree(text(call("get_interview", Map.of()))).get("id").asLong())
+                .isEqualTo(result.get("interviewId").asLong());
+        assertThat(text(call("get_interview", Map.of("interviewId", 999_999)))).contains("No interview with id");
         JsonNode missing = call("get_resume", Map.of("interviewId", 999_999));
         assertThat(missing.get("isError").asBoolean()).isTrue();
         assertThat(text(missing)).contains("No interview with id 999999");

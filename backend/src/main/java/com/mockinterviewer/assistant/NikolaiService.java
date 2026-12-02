@@ -2,6 +2,7 @@ package com.mockinterviewer.assistant;
 
 import com.mockinterviewer.ai.AiAction;
 import com.mockinterviewer.ai.PromptTemplates;
+import com.mockinterviewer.ai.AiUsageContext;
 import com.mockinterviewer.ai.TokenUsage;
 import com.mockinterviewer.ai.chat.Chat;
 import com.mockinterviewer.ai.chat.ChatProvider;
@@ -71,9 +72,10 @@ public class NikolaiService
 
     /**
      * Sends the user's message (and optional newly attached resume) and runs the model's tool calls until it replies.
-     * A blank or unknown {@code conversationId} starts a new conversation.
+     * A blank or unknown {@code conversationId} starts a new conversation. {@code viewingInterviewId} is the
+     * interview whose page the user has open, if any, so "this interview" means something.
      */
-    public ChatReply chat(String conversationId, String text, ResumeUpload attachment)
+    public ChatReply chat(String conversationId, String text, ResumeUpload attachment, Long viewingInterviewId)
     {
         evictStale();
         String id = conversationId == null || !conversations.containsKey(conversationId)
@@ -91,6 +93,11 @@ public class NikolaiService
                 userText += "\n\n[The user attached a resume: " + attachment.fileName()
                         + ". start_interview will use it instead of the last interview's resume.]";
             }
+            if (viewingInterviewId != null)
+            {
+                userText += "\n\n[The user has the page of interview " + viewingInterviewId
+                        + " open; get_interview reads it.]";
+            }
             int rollbackTo = conversation.chat.checkpoint();
             conversation.chat.addUserMessage(userText);
 
@@ -102,7 +109,7 @@ public class NikolaiService
             {
                 for (int round = 0; round < MAX_TOOL_ROUNDS; round++)
                 {
-                    ChatStep step = conversation.chat.send();
+                    ChatStep step = AiUsageContext.with(AiUsageContext.Tag.nikolai(id), conversation.chat::send);
                     usage = usage.plus(step.usage());
                     if (step.refused() || !step.wantsTools())
                     {

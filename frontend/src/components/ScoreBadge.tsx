@@ -2,15 +2,12 @@ import { Badge } from '@mantine/core';
 import { scoreColor } from '../api';
 import type { QuestionStatus } from '../types';
 
-/**
- * "7/10" in the score's colour for an answered question, otherwise its status. `label` prefixes the score
- * (e.g. "Answer 7/10").
- */
-export function ScoreBadge({ status, score, label }: { status: QuestionStatus; score: number | null; label?: string }) {
+/** "7/10" in the score's colour for an answered question, otherwise its status. */
+export function ScoreBadge({ status, score }: { status: QuestionStatus; score: number | null }) {
   if (status === 'ANSWERED' && score !== null) {
     return (
       <Badge color={scoreColor(score, 10)} variant="light" size="lg" className="tabular">
-        {label ? `${label} ` : ''}{score}/10
+        {score}/10
       </Badge>
     );
   }

@@ -41,7 +41,6 @@ import com.mockinterviewer.problem.ProblemDefinitionRepository;
 import com.mockinterviewer.problem.ProblemService;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -242,7 +241,7 @@ class InterviewFlowTest
         // Everything skipped: nothing to evaluate, so it is abandoned rather than scored.
         assertThat(ended.getStatus()).isEqualTo(InterviewStatus.ABANDONED);
         assertThat(ended.skippedQuestions()).isEqualTo(3);
-        verify(ai, never()).nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean());
+        verify(ai, never()).nextTurn(any(), any(), anyBoolean(), anyBoolean());
         verify(ai, never()).finalEvaluation(any());
     }
 
@@ -283,6 +282,38 @@ class InterviewFlowTest
         // Deleting goes by interview, not attempt: deleting via a reattempt removes everything.
         service.delete(retake.getId());
         assertThat(interviews.findAll()).isEmpty();
+    }
+
+    @Test
+    void aReattemptsTotalKeepsTheBestScoreOfEachQuestionAcrossAttempts() throws Exception
+    {
+        // Original: introduction 5 (not in the total), first main question 9, second 2 → 55.
+        Long originalId = start(InterviewMode.PANEL).getId();
+        decide(NextAction.NEXT_QUESTION, 5, "");
+        when(ai.finalEvaluation(any())).thenReturn(new FinalEvaluation(List.of(new QuestionScore(1, 5, ""),
+                new QuestionScore(2, 9, ""), new QuestionScore(3, 2, "")), "Mixed.", List.of(), List.of()));
+        service.answer(originalId, AnswerCommand.of("Hi, I'm Alex.", 30));
+        service.answer(originalId, AnswerCommand.of("An LRU cache with a hash map.", 30));
+        Interview original = service.answer(originalId, AnswerCommand.of("Not sure.", 30));
+        assertThat(original.getOverallScore()).isEqualTo(55);
+
+        // Second attempt: only the second question, now 4. The first keeps its 9: (9 + 4) / 2 → 65.
+        Interview second = service.reattempt(originalId);
+        service.skip(second.getId(), second.getTurns().getFirst().getId(), 5);
+        when(ai.finalEvaluation(any())).thenReturn(new FinalEvaluation(List.of(new QuestionScore(2, 4, "")),
+                "Better.", List.of(), List.of()));
+        second = service.answer(second.getId(), AnswerCommand.of("Plan it in phases.", 30));
+        assertThat(second.getPlan()).extracting(InterviewQuestion::getOverallScore).containsExactly(0, 4);
+        assertThat(second.getOverallScore()).isEqualTo(65);
+
+        // Third attempt: the first question again, worse (3), then ended: the best of all earlier attempts count.
+        Interview third = service.reattempt(originalId);
+        when(ai.finalEvaluation(any())).thenReturn(new FinalEvaluation(List.of(new QuestionScore(1, 3, "")),
+                "Rusty.", List.of(), List.of()));
+        service.answer(third.getId(), AnswerCommand.of("A cache.", 30));
+        assertThat(service.end(third.getId()).getOverallScore()).isEqualTo(65);
+        assertThat(interviews.findById(originalId).orElseThrow().getOverallScore()).as("earlier totals stay")
+                .isEqualTo(55);
     }
 
     @Test
@@ -651,55 +682,6 @@ class InterviewFlowTest
     }
 
     @Test
-    void theInterviewerRunsTheCodeOnItsOwnInputsBeforeClaimingABug()
-    {
-        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
-        Interview started = service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 1, null), cv, null));
-
-        // First it doubts the code on negative values and asks to check (plus one input that isn't an argument
-        // list, which is skipped); asked again, it has seen the code handle them.
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(true))).thenReturn(new TurnDecision(
-                List.of("[[-3,-9,-20]]", "not json"), 4, "Fails for negatives.", NextAction.FOLLOW_UP,
-                "This won't work for negative values.", false, CodeEditor.NONE));
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false))).thenReturn(new TurnDecision(8,
-                "Handles negatives.", NextAction.FOLLOW_UP, "Right, negatives are fine. What is the complexity?"));
-        Interview after = service.answer(started.getId(), new AnswerCommand(null, "Recursive depth.", 60, null,
-                new InterviewService.CodeUpload(CodeLanguage.JAVA, MAX_DEPTH)));
-
-        InterviewTurn answered = after.getTurns().getFirst();
-        assertThat(answered.getCodeChecks()).singleElement().satisfies(c ->
-        {
-            assertThat(c.input()).isEqualTo("root = [-3,-9,-20]");
-            assertThat(c.output()).isEqualTo("2");
-            assertThat(c.expected()).as("from the reference solution").isEqualTo("2");
-            assertThat(c.status()).isEqualTo(com.mockinterviewer.code.CodeResults.CaseStatus.PASSED);
-        });
-        assertThat(answered.getScore()).as("the second decision counts").isEqualTo(8);
-        assertThat(after.getTurns().getLast().getQuestion()).startsWith("Right, negatives are fine.");
-        verify(ai).nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false));
-
-        // An answer with no doubt about the code makes one call and runs nothing.
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(true)))
-                .thenReturn(new TurnDecision(8, "Good.", NextAction.FOLLOW_UP, "Any other edge cases?"));
-        Interview next = service.answer(started.getId(), AnswerCommand.of("O(n) time, O(h) space.", 30));
-        assertThat(next.getTurns().get(1).getCodeChecks()).isEmpty();
-        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false));
-
-        // Revised code is run again on the inputs checked earlier, without being asked: here it broke them.
-        Interview revised = service.answer(started.getId(), new AnswerCommand(null, "Iterative now.", 30, null,
-                new InterviewService.CodeUpload(CodeLanguage.JAVA, MAX_DEPTH.replace("1 +", "2 +"))));
-        assertThat(revised.getTurns().get(2).getCodeChecks()).singleElement().satisfies(c ->
-        {
-            assertThat(c.input()).isEqualTo("root = [-3,-9,-20]");
-            assertThat(c.output()).isEqualTo("4");
-            assertThat(c.status()).isEqualTo(com.mockinterviewer.code.CodeResults.CaseStatus.WRONG_ANSWER);
-        });
-        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), eq(false));
-    }
-
-    @Test
     void aRepeatedAnswerIsAppliedOnceAndAnOutOfDateOneConflicts() throws Exception
     {
         Interview started = start(InterviewMode.ONE_ON_ONE);
@@ -711,7 +693,7 @@ class InterviewFlowTest
         Interview again = service.answer(id, new AnswerCommand(intro, " I'm Alex. ", 20, null, null));
 
         assertThat(again.getTurns()).as("the retry answered nothing new").hasSize(2);
-        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean());
+        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean());
         mvc.perform(post("/api/interviews/" + id + "/answers").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"turnId\":" + intro + ",\"answer\":\"Something else\"}"))
                 .andExpect(status().isConflict())
@@ -734,7 +716,7 @@ class InterviewFlowTest
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         CountDownLatch scoring = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenAnswer(inv ->
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean())).thenAnswer(inv ->
         {
             scoring.countDown();
             release.await(30, TimeUnit.SECONDS);
@@ -762,7 +744,7 @@ class InterviewFlowTest
         {
             pool.shutdownNow();
         }
-        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean());
+        verify(ai, times(1)).nextTurn(any(), any(), anyBoolean(), anyBoolean());
         assertThat(service.get(id).getTurns()).hasSize(2);
     }
 
@@ -771,7 +753,7 @@ class InterviewFlowTest
     {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
         // As InterviewAi does after each call: this one pushes the interview past app.ai.max-tokens-per-interview.
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenAnswer(inv ->
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean())).thenAnswer(inv ->
         {
             inv.getArgument(0, Interview.class).recordAiUsage(new TokenUsage(1_000, 500, 4_999_000, 0));
             return new TurnDecision(7, "ok", NextAction.FOLLOW_UP, "Tell me more?");
@@ -946,7 +928,7 @@ class InterviewFlowTest
     void answersCarryTheWhiteboardAndADrawingAloneIsAnAnswer() throws Exception
     {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean()))
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean()))
                 .thenReturn(new TurnDecision(6, "ok", NextAction.FOLLOW_UP, "Add a cache to your diagram?", true));
         String board = java.util.Base64.getEncoder().encodeToString(PNG);
 
@@ -1009,7 +991,7 @@ class InterviewFlowTest
     void answersCarryCodeAndCodeAloneIsAnAnswer() throws Exception
     {
         Long id = start(InterviewMode.ONE_ON_ONE).getId();
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean())).thenReturn(new TurnDecision(6, "ok",
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean())).thenReturn(new TurnDecision(6, "ok",
                 NextAction.FOLLOW_UP, "Can you make it O(n)?", false, CodeEditor.PYTHON));
 
         mvc.perform(post("/api/interviews/" + id + "/answers").contentType("application/json")
@@ -1023,7 +1005,7 @@ class InterviewFlowTest
 
         // The code goes to the AI with the answer.
         ArgumentCaptor<Interview> seen = ArgumentCaptor.forClass(Interview.class);
-        verify(ai).nextTurn(seen.capture(), any(), anyBoolean(), anyBoolean(), anyBoolean());
+        verify(ai).nextTurn(seen.capture(), any(), anyBoolean(), anyBoolean());
         assertThat(seen.getValue().getTurns().getFirst().getCode().getSource()).contains("sorted(xs)");
 
         // Too long, or no language: rejected. Only code: accepted.
@@ -1136,7 +1118,7 @@ class InterviewFlowTest
 
     private void decide(NextAction action, int score, String followUp)
     {
-        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean(), anyBoolean()))
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean()))
                 .thenReturn(new TurnDecision(score, "ok", action, followUp));
     }
 

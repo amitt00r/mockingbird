@@ -1,25 +1,31 @@
 import { Accordion, Anchor, Avatar, Badge, Box, Button, Card, Group, Image, List, Paper, RingProgress, SimpleGrid, Stack, Table, Text, ThemeIcon, Title, Tooltip } from '@mantine/core';
 import { IconArrowLeft, IconArrowUpRight, IconCheck, IconFileText, IconMessageCircle, IconRefresh, IconTrash } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, formatDate, formatDuration, modeLabel, scoreColor } from '../api';
 import { avatarFor } from '../avatar';
 import AskAi from '../components/AskAi';
 import { CodeBlock } from '../components/CodeBlock';
 import { TestOutcome } from '../components/TestOutcome';
-import { CodeChecks } from '../components/CodeChecks';
 import ProblemPanel from '../components/ProblemPanel';
 import DesignBrief from '../components/DesignBrief';
 import DesignReviewCard from '../components/DesignReviewCard';
 import { ScoreBadge } from '../components/ScoreBadge';
+import { InterviewUsageCard } from '../components/InterviewUsageCard';
+import { TokenBadge } from '../components/TokenBadge';
 import { confirmAction, notifyError } from '../feedback';
-import type { CaseResult, CodeSubmission, DesignPhase, InterviewDetail, SubmittedCode } from '../types';
+import type { CodeSubmission, DesignPhase, InterviewDetail, SubmittedCode } from '../types';
 import { useAsync } from '../useAsync';
 
 export default function InterviewReport({ interview }: { interview: InterviewDetail }) {
   const navigate = useNavigate();
   const [starting, setStarting] = useState(false);
   const attempts = useAsync(() => api.interviews.attempts(interview.id), [interview.id]);
+  // AI tokens per question and per answer; reloads when a study guide is written (another call).
+  const [usageVersion, setUsageVersion] = useState(0);
+  const usage = useAsync(() => api.billing.interview(interview.id), [interview.id, usageVersion]);
+  const tokensOf = (map: 'questionTokens' | 'turnTokens', id: number | null) =>
+    id === null ? 0 : usage.data?.[map][String(id)] ?? 0;
 
   // Compare against the latest completed attempt before this one.
   const previous = attempts.data
@@ -180,6 +186,8 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
         </Card>
       )}
 
+      {usage.data && <InterviewUsageCard usage={usage.data} />}
+
       {interview.jobDescription && (
         <Accordion variant="separated">
           <Accordion.Item value="jd">
@@ -272,12 +280,8 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
                     <Text size="xs" c="dimmed">was {previousScore(q.position)}/10</Text>
                   </Tooltip>
                 )}
-                <AskAi label={`Q${q.position}`} question={q.question} initial={q.studyGuide}
-                  answer={q.status === 'ANSWERED' && q.answer ? { text: q.answer, given: true }
-                    : { text: q.status === 'SKIPPED' ? 'You skipped this question.' : 'You did not reach this question.', given: false }}
-                  code={q.status === 'ANSWERED' ? q.code : null} score={q.score}
-                  load={() => api.interviews.studyGuide(interview.id, q.id)} />
-                <ScoreBadge status={q.status} score={q.score} label={q.overallScore !== null ? 'Answer' : undefined} />
+                <TokenBadge tokens={tokensOf('questionTokens', q.id)} size="lg"
+                  label="AI tokens for this question (scoring its answer and follow-ups, and Ask Nikolai)" />
                 {q.overallScore !== null && (
                   <Tooltip label={q.position === 1 && interview.introduction
                     ? 'The whole discussion, follow-ups included (the introduction is not part of the total)'
@@ -313,9 +317,16 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
               placeholder={q.status === 'SKIPPED' ? 'You skipped this question.'
                 : q.status === 'NOT_ATTEMPTED' ? 'Not attempted in this attempt.' : null}
               feedback={q.feedback} whiteboardUrl={q.status === 'ANSWERED' ? q.whiteboardUrl : null}
-              code={q.status === 'ANSWERED' ? q.code : null} checks={q.codeChecks}
+              code={q.status === 'ANSWERED' ? q.code : null}
               time={q.responseSeconds !== null
-                ? `${q.status === 'SKIPPED' ? 'Skipped after' : 'Answered in'} ${formatDuration(q.responseSeconds)}` : null} />
+                ? `${q.status === 'SKIPPED' ? 'Skipped after' : 'Answered in'} ${formatDuration(q.responseSeconds)}` : null}
+              tokens={tokensOf('turnTokens', q.mainTurnId)}
+              score={<ScoreBadge status={q.status} score={q.score} />}
+              askAi={<AskAi label={`Q${q.position}`} question={q.question} initial={q.studyGuide}
+                answer={q.status === 'ANSWERED' && q.answer ? { text: q.answer, given: true }
+                  : { text: q.status === 'SKIPPED' ? 'You skipped this question.' : 'You did not reach this question.', given: false }}
+                code={q.status === 'ANSWERED' ? q.code : null} score={q.score}
+                load={() => api.interviews.studyGuide(interview.id, q.id).finally(() => setUsageVersion((v) => v + 1))} />} />
 
             {q.followUps.map((f, n) => (
               <Box key={f.id} className="follow-up" mt="md">
@@ -328,18 +339,19 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
                     </Badge>
                     {f.phase && <Badge variant="outline" color="gray" size="sm" tt="none">{phaseLabel(f.phase)}</Badge>}
                   </Group>
-                  <Group gap="sm" wrap="nowrap">
-                    {(f.answer || f.skipped) && (
-                      <AskAi label={`Q${q.position} · Follow-up ${n + 1}`} question={f.question}
-                        answer={f.answer ? { text: f.answer, given: true } : { text: 'You skipped this follow-up.', given: false }}
-                        code={f.code} score={f.score}
-                        initial={f.studyGuide} load={() => api.interviews.followUpStudyGuide(interview.id, f.id)} />
-                    )}
-                    <ScoreBadge status={f.skipped ? 'SKIPPED' : f.answer ? 'ANSWERED' : 'CURRENT'} score={f.score} />
-                  </Group>
+                  {!f.answer && !f.skipped && <ScoreBadge status="CURRENT" score={null} />}
                 </Group>
                 <QA question={f.question} answer={f.answer} placeholder={f.skipped ? 'You skipped this follow-up.' : null}
-                  feedback={f.skipped ? null : f.feedback} whiteboardUrl={f.whiteboardUrl} code={f.code} checks={f.codeChecks} time={null} />
+                  feedback={f.skipped ? null : f.feedback} whiteboardUrl={f.whiteboardUrl} code={f.code}
+                  time={null} tokens={tokensOf('turnTokens', f.id)}
+                  score={<ScoreBadge status={f.skipped ? 'SKIPPED' : 'ANSWERED'} score={f.score} />}
+                  askAi={(f.answer || f.skipped) && (
+                    <AskAi label={`Q${q.position} · Follow-up ${n + 1}`} question={f.question}
+                      answer={f.answer ? { text: f.answer, given: true } : { text: 'You skipped this follow-up.', given: false }}
+                      code={f.code} score={f.score}
+                      initial={f.studyGuide} load={() => api.interviews.followUpStudyGuide(interview.id, f.id)
+                        .finally(() => setUsageVersion((v) => v + 1))} />
+                  )} />
               </Box>
             ))}
             {q.overallFeedback && (
@@ -355,7 +367,7 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
 }
 
 /** A question, the candidate's answer (or why there is none), the interviewer's feedback and timing. */
-function QA({ question, answer, placeholder, feedback, whiteboardUrl, code, checks, time }: {
+function QA({ question, answer, placeholder, feedback, whiteboardUrl, code, time, tokens, score, askAi }: {
   question: string;
   answer: string | null;
   placeholder: string | null;
@@ -364,13 +376,25 @@ function QA({ question, answer, placeholder, feedback, whiteboardUrl, code, chec
   whiteboardUrl?: string | null;
   /** The code written with this answer, if any. */
   code?: CodeSubmission | SubmittedCode | null;
-  /** The interviewer's runs of the code on its own inputs after this answer. */
-  checks?: CaseResult[];
   time: string | null;
+  /** AI tokens spent on this answer (scoring it, its Ask Nikolai). */
+  tokens: number;
+  /** The answer's score badge (right-aligned above the answer, after its tokens) and the Ask Nikolai button (under it). */
+  score?: ReactNode;
+  askAi?: ReactNode;
 }) {
   return (
     <Stack gap="xs">
       <Text fw={500}>{question}</Text>
+      {(answer || placeholder) && (
+        <Group justify="space-between" gap="sm" wrap="nowrap">
+          <Text size="sm" fw={600} c="dimmed">Your Answer</Text>
+          <Group gap="sm" wrap="nowrap">
+            <TokenBadge tokens={tokens} size="lg" label="AI tokens for this answer (scoring it and Ask Nikolai)" />
+            {score}
+          </Group>
+        </Group>
+      )}
       {answer && <Paper p="sm" className="answer-box"><Text size="sm" className="pre-wrap">{answer}</Text></Paper>}
       {whiteboardUrl && (
         <Anchor href={whiteboardUrl} target="_blank" rel="noreferrer" w="fit-content">
@@ -379,10 +403,14 @@ function QA({ question, answer, placeholder, feedback, whiteboardUrl, code, chec
       )}
       {code && <CodeBlock code={code} compact />}
       {code && 'testSummary' in code && <TestOutcome code={code} detail />}
-      <CodeChecks checks={checks} />
       {!answer && placeholder && <Paper p="sm" className="answer-box"><Text size="sm" c="dimmed">{placeholder}</Text></Paper>}
       {feedback && <Text size="sm" c="dimmed" fs="italic">{feedback}</Text>}
-      {time && <Text size="xs" c="dimmed">{time}</Text>}
+      {(time || askAi) && (
+        <Group justify="space-between" wrap="nowrap" gap="xs">
+          <Text size="xs" c="dimmed">{time}</Text>
+          {askAi}
+        </Group>
+      )}
     </Stack>
   );
 }

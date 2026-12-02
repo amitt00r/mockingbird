@@ -7,6 +7,7 @@ import com.anthropic.models.messages.OutputConfig;
 import com.anthropic.models.messages.StopReason;
 import com.anthropic.models.messages.Usage;
 import com.mockinterviewer.ai.AiAction;
+import com.mockinterviewer.ai.AiUsageListener;
 import com.mockinterviewer.ai.TokenUsage;
 import com.mockinterviewer.config.AiProviderSettings;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * What every Anthropic request shares, structured or chat: the model, effort and timeout an {@link AiAction} runs
- * with, the refusal fallback, and reading and logging token usage.
+ * with, the refusal fallback, and reading, logging and reporting token usage.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -24,7 +25,10 @@ class AnthropicRequests
     /** Server-side refusal fallback: a declined request is retried on Anthropic's recommended model. */
     public static final String FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
+    public static final String PROVIDER = "Claude";
+
     private final AiProviderSettings settings;
+    private final AiUsageListener usageListener;
 
     /** The configured model for the tier {@code action} runs on. */
     String model(AiAction action)
@@ -61,9 +65,11 @@ class AnthropicRequests
                 u.cacheCreationInputTokens().orElse(0L));
     }
 
-    static void logCall(String label, String model, long startedNanos, TokenUsage usage, StopReason stop)
+    /** Logs a response and reports its usage, before its output is checked (a refusal still cost tokens). */
+    void logCall(AiAction action, String label, String model, long startedNanos, TokenUsage usage, StopReason stop)
     {
         log.info("Claude {} ({}) took {} ms ({}, stop {})", label, model,
                 (System.nanoTime() - startedNanos) / 1_000_000, usage, stop == null ? "none" : stop);
+        usageListener.used(action, PROVIDER, model, usage);
     }
 }

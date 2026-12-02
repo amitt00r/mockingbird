@@ -11,6 +11,8 @@ import com.mockinterviewer.company.CompanyDtos.CompanyResponse;
 import com.mockinterviewer.company.CompanyService;
 import com.mockinterviewer.design.DesignService;
 import com.mockinterviewer.interview.Interview;
+import com.mockinterviewer.interview.InterviewDtos.InterviewDetail;
+import com.mockinterviewer.interview.InterviewDtos.QuestionResult;
 import com.mockinterviewer.interview.InterviewMode;
 import com.mockinterviewer.interview.InterviewService;
 import com.mockinterviewer.interview.InterviewService.FormatRequest;
@@ -40,8 +42,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * The app's actions as tools: list and add companies and interviewers, list interviews and the resumes they used,
- * read a resume, start an interview. Defined
+ * The app's actions as tools: list and add companies and interviewers, list interviews, read one in full, list the
+ * resumes they used, read a resume, start an interview. Defined
  * once and served twice: to MCP clients through {@link McpServerConfig} (/mcp) and to Claude in Nikolai's chat
  * ({@link NikolaiService}). Handlers go through the same services as the REST API, so validation
  * and duplicate checks are identical. Results are JSON text; failures come back as error results, not exceptions,
@@ -130,6 +132,16 @@ public class AssistantTools
                                 "status", enumeration("Which interviews: in_progress, finished (completed or "
                                         + "abandoned) or all. Defaults to all.", "in_progress", "finished", "all"),
                                 "limit", integer("At most this many, 1-50. Defaults to 10.", 1, 50)), List.of())),
+                new ToolDef("get_interview",
+                        "Get one interview in full, as its report shows it: company, role, round, panel, status, "
+                                + "timings, overall score, summary, strengths and improvements, per-topic results, the "
+                                + "system design review, and every question with the candidate's answer (and code with "
+                                + "its test results), its score and the interviewer's feedback, the overall score and "
+                                + "feedback for the whole discussion, every follow-up likewise, and the model answer "
+                                + "and study topics where Ask Nikolai has written them. Use it to discuss how an "
+                                + "interview went, explain a score, coach an answer or compare attempts.",
+                        object(props("interviewId", integer("Interview id (from list_interviews); omit for the most "
+                                + "recent finished interview.", 1, Integer.MAX_VALUE)), List.of())),
                 new ToolDef("list_design_problems",
                         "List the system design problems a SYSTEM_DESIGN round can ask, with the topics each covers. "
                                 + "Use it to find the problem a user names, or to suggest some; pass the title to "
@@ -203,6 +215,7 @@ public class AssistantTools
                 case "list_interviewers" -> listInterviewers(a);
                 case "add_interviewer" -> addInterviewer(a);
                 case "list_interviews" -> listInterviews(a);
+                case "get_interview" -> getInterview(a);
                 case "list_design_problems" -> listDesignProblems(a);
                 case "list_resumes" -> listResumes(a);
                 case "get_resume" -> getResume(a);
@@ -283,6 +296,90 @@ public class AssistantTools
             return row;
         }).toList();
         return ToolResult.ok(write(rows));
+    }
+
+    private ToolResult getInterview(Map<String, Object> a)
+    {
+        Integer id = integerArg(a, "interviewId");
+        var found = interviews.reportOf(id == null ? null : id.longValue());
+        if (found.isEmpty())
+        {
+            return ToolResult.error(id == null ? "There are no interviews yet." : "No interview with id " + id + ".");
+        }
+        InterviewDetail d = InterviewDetail.from(found.get());
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", d.id());
+        out.put("url", "/interviews/" + d.id());
+        out.put("company", d.companyName());
+        out.put("candidateName", d.candidateName());
+        out.put("targetRole", d.targetRole());
+        out.put("status", d.status().name());
+        out.put("attempt", d.attempt());
+        out.put("originalInterviewId", d.retakeOfId());
+        out.put("roundType", d.roundType() == null ? null : d.roundType().name());
+        out.put("roundName", d.roundName());
+        out.put("roundDescription", d.roundDescription());
+        out.put("focusTopics", d.focusTopics());
+        out.put("mode", d.mode().name());
+        out.put("interviewers", d.interviewers().stream().map(i -> i.name() + ", " + i.title()).toList());
+        out.put("startedAt", String.valueOf(d.startedAt()));
+        out.put("completedAt", d.completedAt() == null ? null : d.completedAt().toString());
+        out.put("plannedMinutes", d.plannedMinutes());
+        out.put("durationSeconds", d.durationSeconds());
+        out.put("answeringSeconds", d.answeringSeconds());
+        out.put("plannedQuestions", d.plannedQuestions());
+        out.put("attemptedQuestions", d.attemptedQuestions());
+        out.put("skippedQuestions", d.skippedQuestions());
+        out.put("overallScore", d.overallScore());
+        out.put("summary", d.summary());
+        out.put("strengths", d.strengths());
+        out.put("improvements", d.improvements());
+        out.put("topicResults", d.topicResults());
+        out.put("designReview", d.designReview());
+        out.put("jobDescription", d.jobDescription());
+        out.put("questions", d.questions().stream().map(this::questionSummary).toList());
+        return ToolResult.ok(write(out), "/interviews/" + d.id(), "Open the report");
+    }
+
+    private Map<String, Object> questionSummary(QuestionResult q)
+    {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("position", q.position());
+        m.put("topic", q.topic());
+        m.put("askedBy", q.askedBy().name());
+        m.put("status", q.status().name());
+        m.put("question", q.question());
+        if (q.problem() != null)
+        {
+            m.put("problem", Map.of("title", q.problem().title(), "statement", q.problem().statement()));
+        }
+        if (q.design() != null)
+        {
+            m.put("designBrief", q.design());
+        }
+        m.put("answer", q.answer());
+        m.put("code", q.code());
+        m.put("score", q.score());
+        m.put("feedback", q.feedback());
+        m.put("responseSeconds", q.responseSeconds());
+        m.put("overallScore", q.overallScore());
+        m.put("overallFeedback", q.overallFeedback());
+        m.put("studyGuide", q.studyGuide());
+        m.put("followUps", q.followUps().stream().map(f ->
+        {
+            Map<String, Object> t = new LinkedHashMap<>();
+            t.put("askedBy", f.askedBy().name());
+            t.put("question", f.question());
+            t.put("phase", f.phase() == null ? null : f.phase().name());
+            t.put("answer", f.answer());
+            t.put("skipped", f.skipped());
+            t.put("code", f.code());
+            t.put("score", f.score());
+            t.put("feedback", f.feedback());
+            t.put("studyGuide", f.studyGuide());
+            return t;
+        }).toList());
+        return m;
     }
 
     private ToolResult listDesignProblems(Map<String, Object> a)

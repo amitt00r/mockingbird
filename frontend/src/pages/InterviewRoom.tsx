@@ -25,7 +25,6 @@ import PhaseStepper from '../components/PhaseStepper';
 import { useAsync } from '../useAsync';
 import { CodeBlock } from '../components/CodeBlock';
 import { TestOutcome } from '../components/TestOutcome';
-import { CodeChecks } from '../components/CodeChecks';
 import type { CodeLanguage, RunResult } from '../types';
 import { notifyError } from '../feedback';
 
@@ -807,7 +806,6 @@ export default function InterviewRoom({ interview, onUpdate }: {
                     )}
                     {t.code && <CodeBlock code={t.code} mt={6} compact />}
                     {t.code && <TestOutcome code={t.code} mt={6} />}
-                    <CodeChecks checks={t.codeChecks} mt={6} />
                   </div>
                 )}
                 {t.skipped && <div className="bubble candidate skipped"><p>Skipped</p></div>}

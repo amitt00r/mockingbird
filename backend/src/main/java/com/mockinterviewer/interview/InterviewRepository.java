@@ -30,6 +30,9 @@ public interface InterviewRepository extends JpaRepository<Interview, Long>
     /** The most recently started interview, if any; the assistant reuses its name and resume. */
     java.util.Optional<Interview> findFirstByOrderByStartedAtDesc();
 
+    /** The most recently started interview with one of these statuses: the assistant's default report. */
+    java.util.Optional<Interview> findFirstByStatusInOrderByStartedAtDesc(List<InterviewStatus> statuses);
+
     /** Every interview, newest first, with its company: the assistant lists the resumes they used. */
     @EntityGraph(attributePaths = {"company"})
     List<Interview> findAllByOrderByStartedAtDesc();

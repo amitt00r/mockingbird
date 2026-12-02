@@ -37,9 +37,7 @@ public final class CodeResults
         WRONG_ANSWER,
         ERROR,
         TIMEOUT,
-        NOT_RUN,
-        /** It returned a value, with nothing to compare it with (an interviewer's check without a reference result). */
-        RAN
+        NOT_RUN
     }
 
     /** One test: {@code input} as parameter assignments, values as JSON. */

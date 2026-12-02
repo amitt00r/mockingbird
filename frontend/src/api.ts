@@ -5,6 +5,8 @@ import type {
   CompanyInput,
   AttemptSummary,
   InterviewDetail,
+  InterviewUsageDetail,
+  UsageDashboard,
   InterviewMode,
   RoundType,
   RoundTypeInfo,
@@ -53,6 +55,12 @@ const json = (method: string, body: unknown): RequestInit => ({
 });
 
 export const api = {
+  billing: {
+    /** AI token usage over the last `days` days, today included. */
+    usage: (days: number) => request<UsageDashboard>(`/billing/usage?days=${days}`),
+    /** One interview attempt's usage, per question and per answer. */
+    interview: (id: number) => request<InterviewUsageDetail>(`/billing/interviews/${id}`),
+  },
   code: {
     /** Compile or syntax errors, for the editor's red underlines; nothing is run. */
     check: (code: CodeSubmission, signal?: AbortSignal) =>
@@ -98,10 +106,14 @@ export const api = {
     writeStatement: (id: number) => request<CodingProblem>(`/problems/${id}/statement`, { method: 'POST' }),
   },
   nikolai: {
-    /** One chat message, optionally with a resume for starting interviews. */
-    chat: (conversationId: string | null, message: string, resume: File | null) => {
+    /**
+     * One chat message, optionally with a resume for starting interviews; `viewingInterviewId` is the interview whose
+     * page is open, so Nikolai knows which one "this interview" is.
+     */
+    chat: (conversationId: string | null, message: string, resume: File | null, viewingInterviewId?: number | null) => {
       const form = new FormData();
       if (conversationId) form.append('conversationId', conversationId);
+      if (viewingInterviewId) form.append('viewingInterviewId', String(viewingInterviewId));
       form.append('message', message);
       if (resume) form.append('resume', resume);
       return request<NikolaiReply>('/nikolai/chat', { method: 'POST', body: form });

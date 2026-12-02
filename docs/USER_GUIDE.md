@@ -11,11 +11,12 @@ All screenshots use fictional demo companies, interviewers and a fictional candi
 - [4. Draw on the whiteboard](#4-draw-on-the-whiteboard)
 - [5. Write code](#5-write-code)
 - [6. Read your report](#6-read-your-report)
-- [7. Ask AI for a better answer](#7-ask-ai-for-a-better-answer)
+- [7. Ask Nikolai for a better answer](#7-ask-nikolai-for-a-better-answer)
 - [8. Reattempt and track progress](#8-reattempt-and-track-progress)
 - [9. Nikolai, your coach](#9-nikolai-your-coach)
 - [10. Preferences](#10-preferences)
-- [11. Tips](#11-tips)
+- [11. Billing](#11-billing)
+- [12. Tips](#12-tips)
 - [Troubleshooting](#troubleshooting)
 
 ---
@@ -75,7 +76,7 @@ and system design rounds), the round name and description (standard rounds only)
   open with "tell me about yourself". Nikolai also skips it unless you ask him for an introduction.
 - **Round type**: **Standard** asks questions of any kind (some may still ask for a code snippet, a SQL query or a
   diagram). **Coding (DSA)** is a data structures and algorithms round: every question is a problem that you solve in the code editor in Java or Python.
-  Problems come from a built-in catalog of about 400 classic interview problems (written up in the app's own words the first time each is used). Under **Problems**, **Pick for me** (optionally on focus topics) prefers ones the chosen company is known to ask; **Choose from the catalog** lets you choose them yourself. You won't get a problem you scored 6/10 or more on, or passed every test of, in the last 3 months, nor one you were asked in the last week (matched by your name). The first problem is medium, later ones medium or hard.
+  Problems come from a built-in catalog of about 400 classic interview problems (see [The coding problem catalog](#the-coding-problem-catalog) below). Under **Problems**, **Pick for me** (optionally on focus topics) prefers ones the chosen company is known to ask; **Choose from the catalog** lets you choose them yourself. You won't get a problem you scored 6/10 or more on, or passed every test of, in the last 3 months, nor one you were asked in the last week (matched by your name). The first problem is medium, later ones medium or hard.
   The interviewer only gives you the gist out loud; the full problem (statement, worked examples with diagrams of
   trees, lists, graphs, grids or arrays, and constraints) is on screen beside the editor, as on a coding platform. There's no fixed number of
   follow-ups: the interviewer keeps going as long as your answer calls for (hints when you're stuck, edge cases,
@@ -118,6 +119,23 @@ and system design rounds), the round name and description (standard rounds only)
 - **Format**: one-on-one, or a panel (up to `panel-size` interviewers, 3 by default).
 - **Pause before your answer is sent**: in hands-free mode, how long you can be silent before your answer is submitted.
   Start around 10 s and work down. Shorter pauses train you to keep talking, as you would in a real interview.
+
+![Catalog browser](screenshots/catalog-browser.jpg)
+
+### The coding problem catalog
+
+The catalog lists each problem by name, difficulty and the concepts it covers; no problem text is copied from
+anywhere. A problem's full write-up (the statement, worked examples with diagrams, constraints, the class and method
+to implement, visible and hidden tests and a reference solution) is written by the AI the first time the problem is
+used, then checked by running the reference solution against its own tests, and stored. After that, every interview
+that uses the problem, every retake and every **Show problem** reuses the stored write-up: no AI call, no tokens.
+
+Some write-ups ship with the app, already written and checked (34 so far; more will be added over time). Choosing one
+of those costs nothing to plan the round. A problem that hasn't been written up yet says so in the catalog browser
+("Not written up yet"), and the first round that uses it (or **Show problem**) spends one AI call writing it (a few
+thousand tokens; Two Sum took about 6k). **Pick
+for me** may choose such problems, so starting that round can take up to half a minute longer the first time. The
+[Billing](#11-billing) page shows these calls as **Problem write-ups**.
 
 Press **Start interview**. It takes a few seconds while the AI:
 
@@ -232,16 +250,17 @@ gets the width.
   answer, Runtime error, Time limit exceeded or Compile error, with each case's output, expected output, anything you
   printed and how long it took. Only you see Run results. When you **Submit**, your code is also run against hidden
   tests (edge cases and larger inputs); the chat shows "Tests 9/11", and the interviewer sees which tests failed and
-  can ask you about them. The tests are written by the AI with the problem and checked against its own reference
-  solution. Code runs in a sandboxed Docker container (or a local process without Docker), never with network access
+  can ask you about them. The tests are part of the problem's write-up (shipped with the app, or written by the AI
+  the first time the problem is used) and checked against its reference solution. Code runs in a sandboxed Docker container (or a local process without Docker), never with network access
   in Docker, with a time limit of 15 seconds per run.
-- The interviewer doesn't argue from guesses: before saying your code fails on some input (say, negative numbers),
-  or when you dispute such a claim, it runs your latest code on the inputs it has in mind and compares the result
-  with its reference solution, then replies knowing what really happens. The chat shows these checks under your
-  answer ("The interviewer ran your code on 2 inputs": each input, what your code returned and the correct
-  answer), and so does the report. It does the same when you claim your code handles a case the tests don't
-  show. If you think the interviewer is wrong, say so and name the input. When you then change your code, it is
-  run again on every input the interviewer checked earlier in that problem, so a fix (or a new bug) shows at once.
+- **The interviewer judges from real results, not guesses.** Every problem's definition comes with its test cases,
+  inputs and expected outputs that cover its edge cases (empty and single-element inputs, duplicates, extremes, large
+  inputs). Use **Run** to check your code against the examples as you go; when you submit, the app runs it against
+  every test case in the definition, hidden ones included, and the interviewer judges from exactly those results.
+  It never makes up inputs of its own, so there's nothing to argue about: code that passes them all is correct, and
+  a failing case is named, not guessed.
+
+  ![Test results on submit](screenshots/test-results.jpg)
 - Follow-ups can ask you to change your code (an edge case, a faster version); the code carries over to them, and
   only code you changed is sent again. It is saved in the browser while you work, so a reload doesn't lose it.
 
@@ -254,7 +273,8 @@ When the interview ends you're taken to the report. You can also open any past i
 ![Report summary](screenshots/report-summary.jpg)
 
 - **Overall score** out of 100: the average of each main question's overall score (below), with skipped and
-  unreached questions counting as 0 and the introduction left out. With it: the round, topics, panel, date, questions attempted, session length and time
+  unreached questions counting as 0 and the introduction left out. In a reattempt each question counts its best score
+  over this attempt and the earlier ones, so you can retake only the questions you missed. With it: the round, topics, panel, date, questions attempted, session length and time
   spent answering. **Resume** opens the resume you used.
 - **Summary**: a hiring-committee style assessment.
 - **Strengths** and **To improve**: specific and actionable, tied to your answers.
@@ -279,11 +299,11 @@ In coding rounds the interviewers don't hand you the approach: they answer clari
 approach you described, and give a small hint only when you're stuck. Hints count against a problem's score only when
 you needed them, and code that passes every test isn't marked down for style nitpicks.
 
-## 7. Ask AI for a better answer
+## 7. Ask Nikolai for a better answer
 
-Every question and follow-up in a report has an **Ask AI** button next to its score.
+Every question and follow-up in a report shows your answer's score above it and an **Ask Nikolai** button under it.
 
-![Ask AI](screenshots/ask-ai.jpg)
+![Ask Nikolai](screenshots/ask-nikolai.jpg)
 
 It shows:
 
@@ -325,7 +345,8 @@ Ask him in plain language, by typing or by voice:
 
 - "What companies do I have?" or "Who interviews at Lumora Payments?"
 - "Add Corvid Logistics, a logistics company, with two interviewers."
-- "How did my last interview go?"
+- "How did my last interview go?" He reads the whole interview: every question, your answers and code, the scores
+  and the interviewers' feedback. With a report open, "why did I get 4 on question 2?" means that report.
 - "Start a panel interview at Lumora on Kafka and distributed systems." He confirms the details (company, format, round,
   topics and which resume) before starting, then opens the room.
 
@@ -346,14 +367,32 @@ Open the gear menu and choose **Preferences**. Settings are saved in this browse
 - **Interviews**: the default pause preselected when you start an interview.
 - **Code editor**: turn code suggestions (autocomplete) on or off.
 
-## 11. Tips
+## 11. Billing
+
+Open the gear menu and choose **Billing** to see how many AI tokens the app has used over the last 7, 30 or 90 days:
+
+![Billing](screenshots/billing.jpg)
+
+- **Totals**: all tokens and AI calls, how much went to interviews and to Nikolai, and how much of what was sent came
+  from the prompt cache.
+- **Tokens per day**: a bar per day, split into interviews, Nikolai and problem write-ups. Hover a bar for the exact
+  numbers, or switch to **Table**.
+- **Interviews**: each interview attempt's tokens. Deleted interviews stay listed, marked **Deleted**: the usage is
+  kept when an interview is deleted.
+- **Nikolai**: his tokens per day and how many conversations you had.
+- **By model** and **By activity** (planning, scoring answers, final evaluation, Ask Nikolai, writing problems, chat).
+
+Each report also has an **AI usage** card for that attempt, shows the tokens for each question next to its scores, and
+shows the tokens for each answer and follow-up under it.
+
+## 12. Tips
 
 - **Paste the job description.** It makes questions noticeably more targeted.
 - **Use focus topics for weak spots.** One or two topics give you a deep, focused round and a per-topic score.
 - **Talk, don't type, when you can.** Hands-free with a short pause is the closest thing to the real pressure.
 - **Draw for design questions.** Interviewers expect it, and the feedback notices when you don't.
 - **Practise coding without suggestions** once you're comfortable, to match interviews that have no autocomplete.
-- **Read Ask AI after every interview,** then **re-attempt** a few days later and compare.
+- **Read Ask Nikolai after every interview,** then **re-attempt** a few days later and compare.
 
 ## Troubleshooting
 

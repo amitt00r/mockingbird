@@ -1,14 +1,15 @@
-import { ActionIcon, Alert, Anchor, Badge, Button, Group, Loader, Modal, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Anchor, Avatar, Badge, Button, Group, Loader, Modal, Paper, ScrollArea, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { IconSearch, IconSparkles } from '@tabler/icons-react';
 import { useState } from 'react';
 import { scoreColor } from '../api';
+import { nikolaiAvatar } from '../avatar';
 import type { CodeSubmission, StudyGuide } from '../types';
 import { CodeBlock, splitFences } from './CodeBlock';
 
 const googleSearchUrl = (topic: string) => `https://www.google.com/search?q=${encodeURIComponent(topic)}`;
 
 /**
- * "Ask AI" button for a report answer (main question or follow-up). Opens a large modal comparing the candidate's
+ * "Ask Nikolai" button for a report answer (main question or follow-up). Opens a large modal comparing the candidate's
  * answer (left) with a better answer (right), plus what to read up on. Claude writes the better answer on the first
  * open (it takes a few seconds), then it is stored and shows instantly.
  */
@@ -48,10 +49,10 @@ export default function AskAi({ label, question, answer, code = null, score, ini
 
   return (
     <>
-      <Tooltip label="See a better answer and what to read up on">
+      <Tooltip label="Nikolai shows a better answer and what to read up on">
         <Button size="compact-sm" variant="light" onClick={openModal}
-          leftSection={loading ? <Loader size={12} /> : <IconSparkles size={14} />}>
-          {loading ? 'Thinking…' : 'Ask AI'}
+          leftSection={loading ? <Loader size={12} /> : <Avatar src={nikolaiAvatar} size={18} radius="xl" />}>
+          {loading ? 'Nikolai is thinking…' : 'Ask Nikolai'}
         </Button>
       </Tooltip>
 
@@ -59,8 +60,8 @@ export default function AskAi({ label, question, answer, code = null, score, ini
         centered padding="xl"
         title={
           <Group gap="xs">
-            <IconSparkles size={20} color="var(--mantine-primary-color-filled)" />
-            <Title order={4} c="var(--mantine-primary-color-filled)">Ask AI</Title>
+            <Avatar src={nikolaiAvatar} size={28} radius="xl" />
+            <Title order={4} c="var(--mantine-primary-color-filled)">Ask Nikolai</Title>
             <Badge variant="light">{label}</Badge>
           </Group>
         }>
@@ -92,7 +93,7 @@ export default function AskAi({ label, question, answer, code = null, score, ini
               <ScrollArea className="ask-ai-scroll" offsetScrollbars>
                 {loading && (
                   <Group gap="sm"><Loader size="sm" type="dots" />
-                    <Text c="dimmed">Writing a better answer for you… this takes a few seconds.</Text>
+                    <Text c="dimmed">Nikolai is writing a better answer for you… this takes a few seconds.</Text>
                   </Group>
                 )}
                 {error && (

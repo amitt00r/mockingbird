@@ -21,7 +21,7 @@ const hljsName = (language: string) => {
 };
 
 /**
- * Read-only, highlighted code: what the candidate submitted (chat, report, Ask AI) or code in a model answer.
+ * Read-only, highlighted code: what the candidate submitted (chat, report, Ask Nikolai) or code in a model answer.
  * `compact` collapses long code (over 8 lines) behind an expand button; short code always shows in full.
  */
 export function CodeBlock({ code, language, compact = false, ...box }: BoxProps & {

@@ -1,6 +1,7 @@
 package com.mockinterviewer.config;
 
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.mockinterviewer.ai.AiUsageListener;
 import com.mockinterviewer.ai.ModelTier;
 import com.mockinterviewer.ai.ReasoningDepth;
 import com.mockinterviewer.ai.anthropic.AnthropicProviders;
@@ -75,7 +76,14 @@ public sealed interface AiProviderSettings
      * @throws IllegalStateException when a required value (such as the API key) is missing, so the app fails at
      *                               startup with a message saying what to set
      */
-    AiProviders createProviders();
+    /** Builds the providers; every response's token usage goes to {@code usageListener}. */
+    AiProviders createProviders(AiUsageListener usageListener);
+
+    /** The providers without usage reporting (tests). */
+    default AiProviders createProviders()
+    {
+        return createProviders(AiUsageListener.NONE);
+    }
 
     /**
      * Claude via the Anthropic API. The efficiency model defaults to Claude Haiku;
@@ -100,7 +108,7 @@ public sealed interface AiProviderSettings
         }
 
         @Override
-        public AiProviders createProviders()
+        public AiProviders createProviders(AiUsageListener usageListener)
         {
             if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE)))
             {
@@ -116,7 +124,7 @@ public sealed interface AiProviderSettings
             {
                 client.baseUrl(baseUrl);
             }
-            return AnthropicProviders.create(client.build(), this);
+            return AnthropicProviders.create(client.build(), this, usageListener);
         }
     }
 
@@ -143,7 +151,7 @@ public sealed interface AiProviderSettings
         }
 
         @Override
-        public AiProviders createProviders()
+        public AiProviders createProviders(AiUsageListener usageListener)
         {
             if (isBlank(apiKey) && isBlank(System.getenv(KEY_VARIABLE)))
             {
@@ -164,7 +172,7 @@ public sealed interface AiProviderSettings
             {
                 client.organization(organization);
             }
-            return OpenAiProviders.create(client.build(), this);
+            return OpenAiProviders.create(client.build(), this, usageListener);
         }
     }
 

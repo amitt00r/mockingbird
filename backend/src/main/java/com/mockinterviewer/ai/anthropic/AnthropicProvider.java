@@ -55,7 +55,7 @@ public class AnthropicProvider implements AiProvider
         StructuredMessage<T> response = client.messages().create(structured, requests.options(action));
         TokenUsage usage = AnthropicRequests.usage(response.usage());
         StopReason stop = response.stopReason().orElse(null);
-        AnthropicRequests.logCall(label, model, startedNanos, usage, stop);
+        requests.logCall(action, label, model, startedNanos, usage, stop);
         if (StopReason.REFUSAL.equals(stop))
         {
             throw new AiResponseException("The AI declined to continue this interview.");

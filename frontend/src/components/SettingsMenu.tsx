@@ -1,11 +1,12 @@
 import { ActionIcon, Menu, Tooltip } from '@mantine/core';
-import { IconAdjustments, IconBuilding, IconSettings } from '@tabler/icons-react';
+import { IconAdjustments, IconBuilding, IconReceipt, IconSettings } from '@tabler/icons-react';
 import { Link, useLocation } from 'react-router-dom';
 
 /** Gear button in the header with a menu of setup pages. */
 export function SettingsMenu() {
   const path = useLocation().pathname;
-  const onSetupPage = path.startsWith('/companies') || path.startsWith('/preferences');
+  const onSetupPage = path.startsWith('/companies') || path.startsWith('/preferences')
+    || path.startsWith('/billing');
   return (
     <Menu position="bottom-end" width={200} shadow="md">
       <Menu.Target>
@@ -21,6 +22,9 @@ export function SettingsMenu() {
         </Menu.Item>
         <Menu.Item component={Link} to="/preferences" leftSection={<IconAdjustments size={16} />}>
           Preferences
+        </Menu.Item>
+        <Menu.Item component={Link} to="/billing" leftSection={<IconReceipt size={16} />}>
+          Billing
         </Menu.Item>
       </Menu.Dropdown>
     </Menu>

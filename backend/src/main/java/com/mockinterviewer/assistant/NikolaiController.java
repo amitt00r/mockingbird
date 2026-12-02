@@ -33,7 +33,8 @@ public class NikolaiController
     @PostMapping(path = "/chat", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ChatReply chat(@RequestParam(required = false) String conversationId,
             @RequestParam(required = false) String message,
-            @RequestPart(required = false) MultipartFile resume) throws IOException
+            @RequestPart(required = false) MultipartFile resume,
+            @RequestParam(required = false) Long viewingInterviewId) throws IOException
     {
         if ((message == null || message.isBlank()) && resume == null)
         {
@@ -43,7 +44,7 @@ public class NikolaiController
         {
             throw new BadRequestException("That message is too long (max " + MAX_MESSAGE_CHARS + " characters).");
         }
-        return nikolai.chat(conversationId, message, resume == null ? null : upload(resume));
+        return nikolai.chat(conversationId, message, resume == null ? null : upload(resume), viewingInterviewId);
     }
 
     /** Ends a conversation so a new chat starts fresh. */
