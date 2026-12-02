@@ -1,6 +1,6 @@
 # User guide
 
-This guide walks through Interview Me from an empty install to your first report. It assumes the app is running at
+This guide walks through AceIt from an empty install to your first report. It assumes the app is running at
 http://localhost:5173 (see [Quick start](../README.md#quick-start)).
 
 All screenshots use fictional demo companies, interviewers and a fictional candidate.

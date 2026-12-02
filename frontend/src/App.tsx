@@ -1,5 +1,5 @@
-import { AppShell, Button, Container, Group, Text, Title } from '@mantine/core';
-import { IconChalkboard, IconSparkles } from '@tabler/icons-react';
+import { AppShell, Button, Container, Group, Image, Text, Title } from '@mantine/core';
+import { IconChalkboard } from '@tabler/icons-react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useHeaderHidden } from './chrome';
 import { NikolaiWidget } from './components/NikolaiWidget';
@@ -32,8 +32,8 @@ function Shell() {
           <Group h="100%" justify="space-between">
             <Link to="/" className="brand">
               <Group gap={8}>
-                <IconSparkles size={22} color="var(--mantine-primary-color-filled)" />
-                <Title order={4}>Interview Me</Title>
+                <Image src="/logo.png" alt="" w={36} h={36} />
+                <Title order={4}>AceIt</Title>
               </Group>
             </Link>
             <Group gap="xs">

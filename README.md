@@ -1,4 +1,4 @@
-# Interview Me
+# AceIt
 
 **AI mock interviews that feel like the real thing.** Set up the companies you're targeting and their interviewer
 panels, upload your resume, and step into a video-call style room where AI interviewers ask you questions out loud,
@@ -173,8 +173,8 @@ All you need is [Docker](https://docs.docker.com/get-docker/) with Compose. Set 
 `.env` file (copy `.env.example`):
 
 ```bash
-git clone https://github.com/amitt00r/interview-me.git
-cd interview-me
+git clone https://github.com/amitt00r/aceit.git
+cd aceit
 cp .env.example .env      # then fill in ANTHROPIC_API_KEY (required) and AZURE_SPEECH_KEY (optional, voice)
 docker compose up -d --build
 ```
@@ -202,8 +202,8 @@ deletes it). The Speech region defaults to `eastus` (`AZURE_SPEECH_REGION`), and
 #### Run
 
 ```bash
-git clone https://github.com/amitt00r/interview-me.git
-cd interview-me
+git clone https://github.com/amitt00r/aceit.git
+cd aceit
 export ANTHROPIC_API_KEY=sk-ant-...         # required (or use OpenAI, see Configuration)
 export AZURE_SPEECH_KEY=...                 # optional, enables voice
 export AZURE_SPEECH_REGION=eastus           # optional, the Speech resource's region
