@@ -23,8 +23,11 @@ All screenshots use fictional demo companies, interviewers and a fictional candi
 
 ## 1. Set up a company and its interviewers
 
-Interviews always happen at a company, run by that company's interviewers, so start here. Open the gear menu in the
-header and choose **Companies**, then **Add company**.
+Interviews always happen at a company, run by that company's interviewers. A fresh install already has Google, Meta,
+Amazon, Apple and Netflix, each with ten fictional interviewers, so you can skip to [starting an interview](#2-start-an-interview)
+and come back here when you want your own. They're only added while the app has no companies at all, so once you
+delete one it stays deleted. To add a company, open the gear menu in the header and choose **Companies**, then
+**Add company**.
 
 ![Companies](screenshots/companies.jpg)
 

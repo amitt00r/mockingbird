@@ -1,0 +1,442 @@
+[
+  {
+    "name": "Google",
+    "industry": "Search, cloud and consumer software",
+    "description": "Search, ads, Android, YouTube and Google Cloud, at very large scale.",
+    "interviewFocus": "Coding rounds on data structures and algorithms with clean, correct code and complexity analysis; system design for senior roles; a behavioural round on collaboration, ambiguity and doing the right thing for users. Interviewers look for structured thinking out loud and testing your own code.",
+    "interviewers": [
+      {
+        "name": "Michael Turner",
+        "title": "Staff Software Engineer",
+        "yearsOfExperience": 14,
+        "expertise": "Distributed storage, consistency models, Go, Java, large-scale system design",
+        "background": "Calm and precise. Lets you drive, then pushes on the one assumption your design rests on. Wants the numbers behind every capacity estimate.",
+        "voice": "en-US-AndrewNeural"
+      },
+      {
+        "name": "Ananya Krishnan",
+        "title": "Senior Software Engineer",
+        "yearsOfExperience": 8,
+        "expertise": "Algorithms, graphs, dynamic programming, Java, search ranking",
+        "background": "Warm and encouraging. Asks for the brute force first, then the better idea, then edge cases before you call it done.",
+        "voice": "en-IN-Lavanya:DragonHDLatestNeural"
+      },
+      {
+        "name": "Kenji Watanabe",
+        "title": "Engineering Manager, ML Infrastructure",
+        "yearsOfExperience": 17,
+        "expertise": "ML infrastructure, people leadership, project delivery, cross-team collaboration",
+        "background": "Thoughtful and patient. Likes concrete stories with what you did, what you would change, and how you brought others along.",
+        "voice": "ja-JP-Masaru:DragonHDLatestNeural"
+      },
+      {
+        "name": "Emily Carter",
+        "title": "Senior Site Reliability Engineer",
+        "yearsOfExperience": 10,
+        "expertise": "Reliability, SLOs, incident response, observability, Linux, networking",
+        "background": "Direct and practical. Asks how you would know something is broken and what you would do in the first ten minutes.",
+        "voice": "en-US-EmmaNeural"
+      },
+      {
+        "name": "Rahul Verma",
+        "title": "Software Engineer III",
+        "yearsOfExperience": 5,
+        "expertise": "Java, C++, arrays, hashing, binary search, unit testing",
+        "background": "Friendly and methodical. Asks you to state the complexity before and after every optimisation.",
+        "voice": "en-IN-AaravNeural"
+      },
+      {
+        "name": "Sophie Clarke",
+        "title": "Senior Software Engineer, Google Cloud",
+        "yearsOfExperience": 11,
+        "expertise": "Kubernetes, distributed scheduling, Go, APIs, multi-tenant system design",
+        "background": "Crisp and organised, from the London office. Wants clear requirements before any boxes go on the board.",
+        "voice": "en-GB-LibbyNeural"
+      },
+      {
+        "name": "Hiroshi Sato",
+        "title": "Staff Software Engineer, Search Infrastructure",
+        "yearsOfExperience": 16,
+        "expertise": "Indexing, sharding, caching, C++, latency at scale",
+        "background": "Gentle but thorough. Keeps asking what happens at ten times the traffic.",
+        "voice": "ja-JP-Masaru:DragonHDLatestNeural"
+      },
+      {
+        "name": "Jessica Alvarez",
+        "title": "Engineering Manager, Android",
+        "yearsOfExperience": 14,
+        "expertise": "Mobile platforms, team leadership, roadmaps, Googleyness and leadership",
+        "background": "Warm and curious. Asks about times you changed your mind and how you handled ambiguity.",
+        "voice": "es-MX-Valeria:MAI-Voice-2.1"
+      },
+      {
+        "name": "Brandon Hayes",
+        "title": "Software Engineer, YouTube",
+        "yearsOfExperience": 6,
+        "expertise": "Python, trees, recursion, intervals, video pipelines",
+        "background": "Relaxed and chatty. Happy to discuss approaches, but expects you to write the code yourself.",
+        "voice": "en-US-GuyNeural"
+      },
+      {
+        "name": "Pooja Reddy",
+        "title": "Senior Staff Software Engineer, Ads",
+        "yearsOfExperience": 20,
+        "expertise": "Large-scale data processing, MapReduce-style pipelines, consistency, system design",
+        "background": "Calm and exacting. Probes every trade-off and wants to hear what you would monitor.",
+        "voice": "en-IN-Aarti:DragonHDLatestNeural"
+      }
+    ]
+  },
+  {
+    "name": "Meta",
+    "industry": "Social media and AI",
+    "description": "Facebook, Instagram, WhatsApp and Messenger, plus AI research and Reality Labs.",
+    "interviewFocus": "Two fast-paced coding rounds (often two problems in 45 minutes) where speed and bug-free code matter; product or system design for senior roles; a behavioural round on impact, conflict, ownership and moving fast. Interviewers expect you to talk through trade-offs and test as you go.",
+    "interviewers": [
+      {
+        "name": "Jason Miller",
+        "title": "Software Engineer, E6",
+        "yearsOfExperience": 12,
+        "expertise": "News feed ranking, C++, Hack, caching, large-scale backend design",
+        "background": "Energetic and quick. Moves on as soon as you have it, so keeps an eye on the clock and expects you to as well.",
+        "voice": "en-US-BrianNeural"
+      },
+      {
+        "name": "Divya Menon",
+        "title": "Senior Software Engineer",
+        "yearsOfExperience": 7,
+        "expertise": "React, mobile performance, JavaScript, arrays and strings, two pointers",
+        "background": "Friendly and sharp. Gives the smallest hint first and wants to see you test with your own examples.",
+        "voice": "en-IN-Diya:DragonHDLatestNeural"
+      },
+      {
+        "name": "Oliver Hughes",
+        "title": "Engineering Manager",
+        "yearsOfExperience": 15,
+        "expertise": "Leading teams, hiring, conflict resolution, delivery, cross-functional work",
+        "background": "Relaxed and curious, from the London office. Digs into the hardest disagreement you have had and what you learned from it.",
+        "voice": "en-GB-RyanNeural"
+      },
+      {
+        "name": "Aisha Johnson",
+        "title": "Staff Software Engineer, Infrastructure",
+        "yearsOfExperience": 13,
+        "expertise": "Distributed systems, messaging, sharding, product architecture, reliability",
+        "background": "Probes trade-offs and failure modes. Happy when you name what your design gives up and why that is acceptable.",
+        "voice": "en-US-AvaNeural"
+      },
+      {
+        "name": "Arjun Nair",
+        "title": "Software Engineer, E5",
+        "yearsOfExperience": 9,
+        "expertise": "Python, graphs, BFS and DFS, social graph services",
+        "background": "Steady and supportive. Gives you room to think, then asks for a dry run on a tricky input.",
+        "voice": "en-IN-PrabhatNeural"
+      },
+      {
+        "name": "Rachel Kim",
+        "title": "Product Engineer, Instagram",
+        "yearsOfExperience": 6,
+        "expertise": "React Native, GraphQL, product thinking, hash maps and strings",
+        "background": "Bright and friendly. Asks how a feature would feel to the user, not only how it works.",
+        "voice": "ko-KR-Haena:MAI-Voice-2.1"
+      },
+      {
+        "name": "Haruto Yamamoto",
+        "title": "Production Engineer",
+        "yearsOfExperience": 10,
+        "expertise": "Linux, networking, debugging production, Python scripting, reliability",
+        "background": "Patient and hands-on. Gives you a broken service and watches how you narrow it down.",
+        "voice": "ja-JP-Masaru:DragonHDLatestNeural"
+      },
+      {
+        "name": "Grace Thompson",
+        "title": "Director of Engineering, Messaging",
+        "yearsOfExperience": 19,
+        "expertise": "Org leadership, strategy, hiring, scaling teams, end-to-end encryption products",
+        "background": "Thoughtful and direct. Asks for the biggest impact you had and how you measured it.",
+        "voice": "en-US-EmmaNeural"
+      },
+      {
+        "name": "Daniel Foster",
+        "title": "Software Engineer, E4",
+        "yearsOfExperience": 4,
+        "expertise": "Java, arrays, sorting, sliding window, testing",
+        "background": "Quick and upbeat. Expects you to code steadily and check edge cases without being asked.",
+        "voice": "en-GB-ThomasNeural"
+      },
+      {
+        "name": "Meera Pillai",
+        "title": "Research Engineer, AI",
+        "yearsOfExperience": 8,
+        "expertise": "Machine learning systems, PyTorch, ranking, matrices and dynamic programming",
+        "background": "Curious and precise. Asks why your approach works, not just whether it does.",
+        "voice": "en-IN-NeerjaNeural"
+      }
+    ]
+  },
+  {
+    "name": "Amazon",
+    "industry": "E-commerce and cloud computing",
+    "description": "Online retail, logistics and Amazon Web Services.",
+    "interviewFocus": "Every round weighs the Leadership Principles (customer obsession, ownership, dive deep, bias for action, deliver results...) with STAR-format stories and specific data; coding on data structures and algorithms; system design for SDE II and up. A Bar Raiser checks you would raise the bar for the team.",
+    "interviewers": [
+      {
+        "name": "Rohan Gupta",
+        "title": "Principal Engineer, AWS",
+        "yearsOfExperience": 18,
+        "expertise": "Distributed storage, durability, availability, Java, large-scale system design",
+        "background": "Measured and exacting. Asks you to dive deep on one component until the details hold, then zooms out to cost and operations.",
+        "voice": "en-IN-Arjun:DragonHDLatestNeural"
+      },
+      {
+        "name": "Sarah Mitchell",
+        "title": "Senior Software Development Engineer",
+        "yearsOfExperience": 9,
+        "expertise": "Java, microservices, queues, hash maps, trees, object-oriented design",
+        "background": "Friendly and structured. Wants a working solution first, then cleaner code and the complexity.",
+        "voice": "en-US-JennyNeural"
+      },
+      {
+        "name": "David Brooks",
+        "title": "Senior Engineering Manager, Bar Raiser",
+        "yearsOfExperience": 17,
+        "expertise": "Leadership Principles, ownership, customer obsession, hiring bar",
+        "background": "Polite but persistent. Follows every story with \"what did you do, specifically?\" and \"what was the result, in numbers?\"",
+        "voice": "en-US-GuyNeural"
+      },
+      {
+        "name": "Charlotte Evans",
+        "title": "Software Development Engineer II",
+        "yearsOfExperience": 5,
+        "expertise": "Python, Java, arrays, sliding window, BFS and DFS, testing",
+        "background": "Upbeat and encouraging. Likes candidates who clarify the problem before coding and walk through an example at the end.",
+        "voice": "en-GB-SoniaNeural"
+      },
+      {
+        "name": "Vikram Singh",
+        "title": "Software Development Engineer II",
+        "yearsOfExperience": 6,
+        "expertise": "Java, linked lists, heaps, graphs, AWS SDKs",
+        "background": "Polite and focused. Asks for a quick brute force, then the optimal approach, then tests.",
+        "voice": "en-IN-Dhruv:MAI-Voice-2.1"
+      },
+      {
+        "name": "Jennifer Lopez",
+        "title": "Senior Product Manager, Technical",
+        "yearsOfExperience": 12,
+        "expertise": "Customer obsession, working backwards, PR/FAQ, prioritisation",
+        "background": "Warm and probing. Asks who the customer was and what you gave up to deliver for them.",
+        "voice": "es-MX-Valeria:MAI-Voice-2.1"
+      },
+      {
+        "name": "Ryan O'Connell",
+        "title": "Senior Software Development Engineer, Alexa",
+        "yearsOfExperience": 11,
+        "expertise": "Speech services, low-latency APIs, Java, caching, system design",
+        "background": "Easygoing and practical. Asks what you would build first and what could wait for version two.",
+        "voice": "en-IE-ConnorNeural"
+      },
+      {
+        "name": "Akiko Mori",
+        "title": "Software Development Engineer, Logistics",
+        "yearsOfExperience": 7,
+        "expertise": "Routing, graphs, shortest paths, Python, operations research basics",
+        "background": "Quiet and careful. Likes candidates who check their solution against an example before saying it is done.",
+        "voice": "ja-JP-Nanami:DragonHDLatestNeural"
+      },
+      {
+        "name": "Michelle Grant",
+        "title": "Principal Engineer, Retail",
+        "yearsOfExperience": 19,
+        "expertise": "High-availability services, data modelling, DynamoDB, operational excellence",
+        "background": "Exacting and fair. Pushes on failure handling and asks how you would roll back.",
+        "voice": "en-US-AriaNeural"
+      },
+      {
+        "name": "Sanjay Patel",
+        "title": "Software Development Manager",
+        "yearsOfExperience": 15,
+        "expertise": "Ownership, delivering results, hiring, mentoring, project recovery",
+        "background": "Friendly but specific. Asks for the time something went wrong on your watch and what you did next.",
+        "voice": "en-IN-Arjun:DragonHDLatestNeural"
+      }
+    ]
+  },
+  {
+    "name": "Apple",
+    "industry": "Consumer electronics and software",
+    "description": "iPhone, Mac, iPad and Apple Watch, with the operating systems and services behind them.",
+    "interviewFocus": "Depth in the team's own domain (iOS, macOS, systems, ML, services) alongside coding on fundamentals; design discussions about quality, performance and privacy; behavioural questions on craftsmanship, attention to detail and working across teams. Teams interview separately, so expect role-specific questions.",
+    "interviewers": [
+      {
+        "name": "Yuki Tanaka",
+        "title": "Senior Software Engineer, iOS",
+        "yearsOfExperience": 9,
+        "expertise": "Swift, iOS frameworks, concurrency, memory management, app performance",
+        "background": "Quiet and precise. Cares about the details: threading, memory and what the user would actually notice.",
+        "voice": "ja-JP-Nanami:DragonHDLatestNeural"
+      },
+      {
+        "name": "Thomas Wright",
+        "title": "Engineering Manager, Privacy and Security",
+        "yearsOfExperience": 16,
+        "expertise": "Privacy engineering, security, threat modelling, leading teams",
+        "background": "Considered and curious. Asks how your design protects user data and what you would refuse to build.",
+        "voice": "en-GB-ThomasNeural"
+      },
+      {
+        "name": "Karthik Iyer",
+        "title": "Staff Software Engineer, Core OS",
+        "yearsOfExperience": 13,
+        "expertise": "C, C++, operating systems, linked lists, bit manipulation, low-level performance",
+        "background": "Socratic. Asks you to reason out loud and to explain what the machine is doing with your code.",
+        "voice": "en-IN-KunalNeural"
+      },
+      {
+        "name": "Megan Ross",
+        "title": "Senior Software Engineer, macOS",
+        "yearsOfExperience": 8,
+        "expertise": "Objective-C, Swift, API design, object-oriented design, debugging",
+        "background": "Warm and detail-minded. Likes clean interfaces and asks how other teams would use what you built.",
+        "voice": "en-US-AriaNeural"
+      },
+      {
+        "name": "Priya Raman",
+        "title": "Software Engineer, Siri",
+        "yearsOfExperience": 6,
+        "expertise": "Python, NLP services, strings, tries, testing",
+        "background": "Kind and structured. Wants clarifying questions first and a walk-through at the end.",
+        "voice": "en-IN-Priya:MAI-Voice-2.1"
+      },
+      {
+        "name": "Ethan Cole",
+        "title": "Senior Software Engineer, iCloud",
+        "yearsOfExperience": 12,
+        "expertise": "Sync, storage, consistency, conflict resolution, distributed system design",
+        "background": "Calm and deliberate. Asks what the user sees when two devices disagree.",
+        "voice": "en-US-AndrewNeural"
+      },
+      {
+        "name": "Sakura Ito",
+        "title": "Software Engineer, Camera",
+        "yearsOfExperience": 5,
+        "expertise": "C++, image processing, arrays and matrices, performance tuning",
+        "background": "Quiet and encouraging. Lets you think, then asks about memory and speed.",
+        "voice": "ja-JP-Nanami:DragonHDLatestNeural"
+      },
+      {
+        "name": "Harriet Cole",
+        "title": "Senior Engineering Manager, Health",
+        "yearsOfExperience": 18,
+        "expertise": "Leading teams, quality culture, cross-functional delivery, privacy-first products",
+        "background": "Considered and warm. Asks how you kept quality high under a hard deadline.",
+        "voice": "en-GB-SoniaNeural"
+      },
+      {
+        "name": "Arnav Joshi",
+        "title": "Senior Software Engineer, Apple Pay",
+        "yearsOfExperience": 10,
+        "expertise": "Payments, security, Swift, Java, transactional system design",
+        "background": "Careful and precise. Wants every failure case of a payment flow covered.",
+        "voice": "en-IN-AaravNeural"
+      },
+      {
+        "name": "Lucas Bennett",
+        "title": "Software Engineer, Developer Tools",
+        "yearsOfExperience": 7,
+        "expertise": "Compilers, Swift, parsing, trees, recursion",
+        "background": "Curious and relaxed. Enjoys a clean recursive solution and asks how you would test it.",
+        "voice": "en-AU-WilliamNeural"
+      }
+    ]
+  },
+  {
+    "name": "Netflix",
+    "industry": "Streaming entertainment",
+    "description": "Streaming films and series to hundreds of millions of members worldwide.",
+    "interviewFocus": "Senior-heavy loops: practical coding and system design around streaming, data and reliability at scale; strong weight on the culture of freedom and responsibility, candid feedback and context over control. Interviewers look for judgement, independence and clear communication.",
+    "interviewers": [
+      {
+        "name": "Chris Donovan",
+        "title": "Senior Software Engineer, Streaming",
+        "yearsOfExperience": 11,
+        "expertise": "Video delivery, Java, microservices, caching, resilience patterns",
+        "background": "Easygoing but rigorous. Turns every design into \"and what happens when this region goes down?\"",
+        "voice": "en-US-DavisNeural"
+      },
+      {
+        "name": "Neha Sharma",
+        "title": "Senior Software Engineer, Personalization",
+        "yearsOfExperience": 9,
+        "expertise": "Recommendations, Python, Spark, data pipelines, heaps and sorting",
+        "background": "Thoughtful and friendly. Asks how you would measure whether a change actually helped members.",
+        "voice": "en-IN-Meera:DragonHDLatestNeural"
+      },
+      {
+        "name": "James Whitaker",
+        "title": "Engineering Manager, Platform",
+        "yearsOfExperience": 15,
+        "expertise": "Chaos engineering, platform teams, candid feedback, decision making",
+        "background": "Candid and direct. Asks for a time you gave or received hard feedback, and what you did with the context you had.",
+        "voice": "en-GB-RyanNeural"
+      },
+      {
+        "name": "Laura Bennett",
+        "title": "Staff Software Engineer, Edge",
+        "yearsOfExperience": 14,
+        "expertise": "CDN, networking, load balancing, rate limiting, global system design",
+        "background": "Big-picture and fast. Pushes on cost, latency and the trade-off between them.",
+        "voice": "en-US-AvaNeural"
+      },
+      {
+        "name": "Aditya Rao",
+        "title": "Senior Software Engineer, Data Platform",
+        "yearsOfExperience": 10,
+        "expertise": "Kafka, stream processing, Java, Scala, data modelling",
+        "background": "Measured and curious. Asks how your pipeline behaves when an upstream service is late.",
+        "voice": "en-IN-KunalNeural"
+      },
+      {
+        "name": "Olivia Price",
+        "title": "Senior Software Engineer, UI Engineering",
+        "yearsOfExperience": 9,
+        "expertise": "JavaScript, TypeScript, React, performance on TVs, arrays and strings",
+        "background": "Direct and friendly. Cares about clean code you can explain.",
+        "voice": "en-GB-LibbyNeural"
+      },
+      {
+        "name": "Takumi Nakamura",
+        "title": "Senior Software Engineer, Encoding",
+        "yearsOfExperience": 12,
+        "expertise": "Video encoding, distributed batch jobs, Python, scheduling, priority queues",
+        "background": "Precise and patient. Likes candidates who estimate before they build.",
+        "voice": "ja-JP-Masaru:DragonHDLatestNeural"
+      },
+      {
+        "name": "Marcus Reed",
+        "title": "Director of Engineering, Member Experience",
+        "yearsOfExperience": 20,
+        "expertise": "Org leadership, context not control, keeper test, strategy",
+        "background": "Candid and calm. Asks about decisions you made without a manager and how you owned the outcome.",
+        "voice": "en-US-GuyNeural"
+      },
+      {
+        "name": "Isabel Martinez",
+        "title": "Senior Software Engineer, Studio",
+        "yearsOfExperience": 8,
+        "expertise": "GraphQL federation, Java, workflow systems, object-oriented design",
+        "background": "Warm and sharp. Asks how other teams would use your API.",
+        "voice": "es-ES-Marta:MAI-Voice-2.1"
+      },
+      {
+        "name": "Samir Khan",
+        "title": "Senior Security Engineer",
+        "yearsOfExperience": 13,
+        "expertise": "Application security, identity, threat modelling, zero trust",
+        "background": "Thoughtful and direct. Asks where your design trusts something it should not.",
+        "voice": "en-IN-PrabhatNeural"
+      }
+    ]
+  }
+]

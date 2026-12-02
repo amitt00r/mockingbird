@@ -34,6 +34,10 @@ own title, seniority, expertise, interviewing style, voice and photo. For each i
 role, the job description and the round, picks the best-fitting interviewers from the company and decides who asks
 what. The lead opens the interview (and asks your introduction, if you want one), and each topic goes to whoever knows it best.
 
+A fresh install comes with Google, Meta, Amazon, Apple and Netflix ready to use, each with ten interviewers of
+different roles, seniority and accents, so you can start interviewing straight away. The interviewers are fictional,
+and the app isn't affiliated with any of these companies. Edit or delete them like any other.
+
 ![Company page](docs/screenshots/company.jpg)
 
 ### Rounds and focus topics
@@ -218,7 +222,8 @@ cd backend && mvn spring-boot:run           # http://localhost:8888
 cd frontend && npm install && npm run dev   # http://localhost:5173, proxies /api to the backend
 ```
 
-The app starts empty: add a company and its interviewers first (see the [User guide](docs/USER_GUIDE.md#1-set-up-a-company-and-its-interviewers)).
+A fresh install already has five starter companies (Google, Meta, Amazon, Apple, Netflix) with ten interviewers each,
+so you can start an interview right away; add your own companies too (see the [User guide](docs/USER_GUIDE.md#1-set-up-a-company-and-its-interviewers)).
 
 ## Configuration
 

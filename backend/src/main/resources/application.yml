@@ -48,6 +48,8 @@ app:
 #      max-retries: 2
   uploads:
     dir: ./data/uploads
+  starter:
+    companies: classpath:starter/companies.json   # added on a fresh install (no companies yet); blank = none
   problems:
     catalog: classpath:problems/catalog.json   # coding problem catalog, seeded into the DB at startup
     definitions: classpath*:problems/definitions/*.json   # bundled write-ups (<slug>.json), stored for problems without one
