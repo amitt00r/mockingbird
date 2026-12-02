@@ -73,12 +73,14 @@ public final class InterviewDtos
     {
     }
 
-    public record InterviewerRef(Long id, String name, String title, String voice, String photoUrl)
+    /** An interviewer as interviews show them; {@code yearsOfExperience} lets the UI pick an age-appropriate face. */
+    public record InterviewerRef(Long id, String name, String title, int yearsOfExperience, String voice, String photoUrl)
     {
 
         static InterviewerRef from(Interviewer i)
         {
-            return new InterviewerRef(i.getId(), i.getName(), i.getTitle(), i.getVoice(), i.getPhotoUrl());
+            return new InterviewerRef(i.getId(), i.getName(), i.getTitle(), i.getYearsOfExperience(), i.getVoice(),
+                    i.getPhotoUrl());
         }
     }
 

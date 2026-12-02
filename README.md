@@ -299,7 +299,7 @@ The key stays on the backend; the browser only receives short-lived tokens from 
 | What | Where |
 |---|---|
 | Database (companies, interviewers, interviews, resumes) | H2 file in `backend/data/` (delete the folder to reset) |
-| Interviewer photos | `backend/data/uploads/` (`app.uploads.dir`) |
+| Interviewer photos | `backend/data/uploads/` (`app.uploads.dir`); catalog faces in `frontend/public/faces/` |
 | Code runs (temporary, deleted after each run) | `backend/data/code-runs/` (`app.code-runner.work-dir`) |
 | Company logos | Any image URL, or a file you place in `frontend/public/companies/` and reference as `/companies/<file>` |
 
@@ -348,7 +348,14 @@ tabs, download both packages and run the import script (two minutes; steps in
 cd frontend && python3 -I scripts/import-cloud-icons.py <unzipped AWS dir> <unzipped Azure dir>
 ```
 
-The Core components work without them. Interviewer avatars are generated with [DiceBear](https://www.dicebear.com/).
+The Core components work without them.
+
+Interviewers without an uploaded photo get a face from a local catalog of 50 AI-generated professional headshots
+(British, American, Indian and Japanese, women and men, late 20s to late 50s), matched to their voice's accent and
+gender and to an age that fits their years of experience. None of them is a real person. They were generated with
+Google Gemini and ship with the app in `frontend/public/faces/`. Without the catalog, interviewers get illustrated
+avatars from [DiceBear](https://www.dicebear.com/). How the set was made, how to make your own and how matching works
+are in [`frontend/public/faces/README.md`](frontend/public/faces/README.md).
 
 ## License
 

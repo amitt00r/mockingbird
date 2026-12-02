@@ -1,11 +1,19 @@
 import { createAvatar } from '@dicebear/core';
 import { personas } from '@dicebear/collection';
+import { faceFor } from './faces';
 
 const cache = new Map<string, string>();
 
-/** The interviewer's own photo if set, otherwise an illustrated placeholder seeded by name. */
-export function avatarFor(person: { name: string; photoUrl?: string | null }): string {
+/**
+ * The interviewer's uploaded photo if set, else a face from the local catalog matching their voice and experience
+ * (`faces.ts`), else (no catalog) an illustrated placeholder seeded by name.
+ */
+export function avatarFor(person: {
+  id?: number; name: string; voice?: string | null; yearsOfExperience?: number | null; photoUrl?: string | null;
+}): string {
   if (person.photoUrl) return person.photoUrl;
+  const face = faceFor(person);
+  if (face) return face;
   let uri = cache.get(person.name);
   if (!uri) {
     uri = createAvatar(personas, {

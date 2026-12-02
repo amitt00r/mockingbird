@@ -71,7 +71,11 @@ export function InterviewerForm({ interviewer, companyId, onSave, onCancel }: {
   }, [photo]);
 
   const shownPhoto = photoPreview
-    ?? avatarFor({ name: form.name || 'New interviewer', photoUrl: photo ? null : interviewer?.photoUrl });
+    ?? avatarFor({
+      id: interviewer?.id, name: form.name || 'New interviewer', voice: form.voice || null,
+      yearsOfExperience: form.yearsOfExperience,
+      photoUrl: photo ? null : interviewer?.photoUrl,
+    });
   const hasPhoto = photo ? 'upload' in photo : !!interviewer?.photoUrl;
 
   const choosePhoto = (file: File | null) => {

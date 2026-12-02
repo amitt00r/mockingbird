@@ -1,0 +1,352 @@
+[
+ {
+  "file": "american-female-01.jpg",
+  "origin": "american",
+  "ethnicity": "white",
+  "gender": "female",
+  "age": 28
+ },
+ {
+  "file": "american-female-02.jpg",
+  "origin": "american",
+  "ethnicity": "white",
+  "gender": "female",
+  "age": 45
+ },
+ {
+  "file": "american-female-03.jpg",
+  "origin": "american",
+  "ethnicity": "white",
+  "gender": "female",
+  "age": 58
+ },
+ {
+  "file": "american-female-04.jpg",
+  "origin": "american",
+  "ethnicity": "black",
+  "gender": "female",
+  "age": 32
+ },
+ {
+  "file": "american-female-05.jpg",
+  "origin": "american",
+  "ethnicity": "black",
+  "gender": "female",
+  "age": 48
+ },
+ {
+  "file": "american-female-06.jpg",
+  "origin": "american",
+  "ethnicity": "latino",
+  "gender": "female",
+  "age": 30
+ },
+ {
+  "file": "american-female-07.jpg",
+  "origin": "american",
+  "ethnicity": "latino",
+  "gender": "female",
+  "age": 45
+ },
+ {
+  "file": "american-male-01.jpg",
+  "origin": "american",
+  "ethnicity": "white",
+  "gender": "male",
+  "age": 30
+ },
+ {
+  "file": "american-male-02.jpg",
+  "origin": "american",
+  "ethnicity": "white",
+  "gender": "male",
+  "age": 32
+ },
+ {
+  "file": "american-male-03.jpg",
+  "origin": "american",
+  "ethnicity": "white",
+  "gender": "male",
+  "age": 50
+ },
+ {
+  "file": "american-male-04.jpg",
+  "origin": "american",
+  "ethnicity": "black",
+  "gender": "male",
+  "age": 42
+ },
+ {
+  "file": "american-male-05.jpg",
+  "origin": "american",
+  "ethnicity": "black",
+  "gender": "male",
+  "age": 55
+ },
+ {
+  "file": "american-male-06.jpg",
+  "origin": "american",
+  "ethnicity": "latino",
+  "gender": "male",
+  "age": 30
+ },
+ {
+  "file": "american-male-07.jpg",
+  "origin": "american",
+  "ethnicity": "latino",
+  "gender": "male",
+  "age": 40
+ },
+ {
+  "file": "british-female-01.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "female",
+  "age": 29
+ },
+ {
+  "file": "british-female-02.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "female",
+  "age": 33
+ },
+ {
+  "file": "british-female-03.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "female",
+  "age": 35
+ },
+ {
+  "file": "british-female-04.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "female",
+  "age": 45
+ },
+ {
+  "file": "british-female-05.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "female",
+  "age": 58
+ },
+ {
+  "file": "british-male-01.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "male",
+  "age": 30
+ },
+ {
+  "file": "british-male-02.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "male",
+  "age": 36
+ },
+ {
+  "file": "british-male-03.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "male",
+  "age": 45
+ },
+ {
+  "file": "british-male-04.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "male",
+  "age": 52
+ },
+ {
+  "file": "british-male-05.jpg",
+  "origin": "british",
+  "ethnicity": "white",
+  "gender": "male",
+  "age": 58
+ },
+ {
+  "file": "indian-female-01.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "female",
+  "age": 30
+ },
+ {
+  "file": "indian-female-02.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "female",
+  "age": 38
+ },
+ {
+  "file": "indian-female-03.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "female",
+  "age": 50
+ },
+ {
+  "file": "indian-female-04.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "female",
+  "age": 30
+ },
+ {
+  "file": "indian-female-05.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "female",
+  "age": 40
+ },
+ {
+  "file": "indian-female-06.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "female",
+  "age": 52
+ },
+ {
+  "file": "indian-female-07.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "female",
+  "age": 28
+ },
+ {
+  "file": "indian-female-08.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "female",
+  "age": 35
+ },
+ {
+  "file": "indian-male-01.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "male",
+  "age": 32
+ },
+ {
+  "file": "indian-male-02.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "male",
+  "age": 50
+ },
+ {
+  "file": "indian-male-03.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "male",
+  "age": 30
+ },
+ {
+  "file": "indian-male-04.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "male",
+  "age": 55
+ },
+ {
+  "file": "indian-male-05.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "male",
+  "age": 35
+ },
+ {
+  "file": "indian-male-06.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "male",
+  "age": 58
+ },
+ {
+  "file": "indian-male-07.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "male",
+  "age": 30
+ },
+ {
+  "file": "indian-male-08.jpg",
+  "origin": "indian",
+  "ethnicity": "indian",
+  "gender": "male",
+  "age": 42
+ },
+ {
+  "file": "japanese-female-01.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "female",
+  "age": 27
+ },
+ {
+  "file": "japanese-female-02.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "female",
+  "age": 35
+ },
+ {
+  "file": "japanese-female-03.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "female",
+  "age": 38
+ },
+ {
+  "file": "japanese-female-04.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "female",
+  "age": 48
+ },
+ {
+  "file": "japanese-female-05.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "female",
+  "age": 52
+ },
+ {
+  "file": "japanese-male-01.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "male",
+  "age": 28
+ },
+ {
+  "file": "japanese-male-02.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "male",
+  "age": 35
+ },
+ {
+  "file": "japanese-male-03.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "male",
+  "age": 38
+ },
+ {
+  "file": "japanese-male-04.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "male",
+  "age": 45
+ },
+ {
+  "file": "japanese-male-05.jpg",
+  "origin": "japanese",
+  "ethnicity": "asian",
+  "gender": "male",
+  "age": 55
+ }
+]

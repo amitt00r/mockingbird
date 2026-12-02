@@ -43,7 +43,9 @@ Open the company and add its interviewers with **Add interviewer**. Each intervi
 - **Expertise**: what they know best. The AI uses this to choose who sits on your panel and who asks which question.
 - **Background and style**: how they interview, for example "Socratic; asks you to reason out loud".
 - **Voice** (optional): pick one and press **Voice** to hear it. Otherwise a voice matching the first name is chosen.
-- **Photo** (optional): upload one when editing; otherwise an illustrated avatar is generated.
+- **Photo** (optional): upload one when editing. Otherwise the interviewer gets a face from the local face catalog
+  that matches their voice's accent and gender and looks about right for their years of experience (or an illustrated
+  avatar if there's no face catalog).
 
 ![Company page](screenshots/company.jpg)
 

@@ -80,6 +80,7 @@ export interface InterviewerRef {
   id: number;
   name: string;
   title: string | null;
+  yearsOfExperience: number;
   voice: string | null;
   photoUrl: string | null;
 }
