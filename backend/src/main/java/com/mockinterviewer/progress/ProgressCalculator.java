@@ -7,7 +7,6 @@ import com.mockinterviewer.interview.RoundType;
 import com.mockinterviewer.problem.Concept;
 import com.mockinterviewer.progress.ProgressDtos.PhaseProgress;
 import com.mockinterviewer.progress.ProgressDtos.ProgressDashboard;
-import com.mockinterviewer.progress.ProgressDtos.QuestionScore;
 import com.mockinterviewer.progress.ProgressDtos.RoundProgress;
 import com.mockinterviewer.progress.ProgressDtos.TopicProgress;
 import com.mockinterviewer.topic.TopicCatalog;
@@ -35,8 +34,8 @@ public class ProgressCalculator
     public static final String NO_TOPIC = "Other";
 
     /** A completed interview: its type, total (0-100), design review (or null) and scored main questions. */
-    public record ScoredInterview(Long id, int attempt, String companyName, RoundType roundType, Integer overallScore,
-            Instant completedAt, DesignReview designReview, List<ScoredQuestion> questions)
+    public record ScoredInterview(RoundType roundType, Integer overallScore, Instant completedAt,
+            DesignReview designReview, List<ScoredQuestion> questions)
     {
     }
 
@@ -44,7 +43,7 @@ public class ProgressCalculator
      * A main question with an overall score (0 when skipped); unreached ones are left out by the caller. It counts
      * under each of its {@code categories} (empty or blank = {@link #NO_TOPIC}).
      */
-    public record ScoredQuestion(List<String> categories, String title, boolean skipped, int score)
+    public record ScoredQuestion(List<String> categories, boolean skipped, int score)
     {
 
         public ScoredQuestion
@@ -119,8 +118,7 @@ public class ProgressCalculator
         {
             for (ScoredQuestion q : i.questions())
             {
-                QuestionScore score = new QuestionScore(i.id(), i.attempt(), i.companyName(), q.title(), q.skipped(),
-                        q.score(), i.completedAt());
+                QuestionScore score = new QuestionScore(q.skipped(), q.score(), i.completedAt());
                 Set<String> counted = new HashSet<>();
                 List<String> categories = q.categories().isEmpty() ? List.of(NO_TOPIC) : q.categories();
                 for (String category : categories)
@@ -145,6 +143,11 @@ public class ProgressCalculator
                 .orElse(null), questions, topics, type == RoundType.SYSTEM_DESIGN ? phases(interviews) : List.of());
     }
 
+    /** One question's score under a topic, for working out the topic's figures. */
+    private record QuestionScore(boolean skipped, int score, Instant completedAt)
+    {
+    }
+
     private static TopicProgress topic(String name, List<QuestionScore> scores)
     {
         List<QuestionScore> history = scores.stream()
@@ -155,7 +158,7 @@ public class ProgressCalculator
         int skipped = (int) history.stream().filter(QuestionScore::skipped).count();
         QuestionScore latest = history.getFirst();
         return new TopicProgress(name, history.size(), history.size() - skipped, skipped, averageDecimal(values),
-                values.stream().max(Integer::compare).orElse(null), latest.score(), latest.completedAt(), history);
+                values.stream().max(Integer::compare).orElse(null), latest.score(), latest.completedAt());
     }
 
     private static List<PhaseProgress> phases(List<ScoredInterview> interviews)

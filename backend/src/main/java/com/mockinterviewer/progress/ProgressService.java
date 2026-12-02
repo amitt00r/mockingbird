@@ -59,13 +59,12 @@ public class ProgressService
                 QuestionFacts facts = new QuestionFacts(q.getTopic(), q.getCategories(),
                         mainConcepts.get(q.getCatalogProblemId()), q.getDesign() == null ? null : q.getDesign().topics(),
                         i.getFocusTopics());
-                questions.add(new ScoredQuestion(ProgressCalculator.categories(i.getRoundType(), facts), title(q),
+                questions.add(new ScoredQuestion(ProgressCalculator.categories(i.getRoundType(), facts),
                         skipped(i, q), score));
             }
         }
-        return new ScoredInterview(i.getId(), i.getAttempt(), i.getCompany().getName(), i.getRoundType(),
-                i.getOverallScore(), Objects.requireNonNullElse(i.getCompletedAt(), i.getStartedAt()),
-                i.getDesignReview(), questions);
+        return new ScoredInterview(i.getRoundType(), i.getOverallScore(),
+                Objects.requireNonNullElse(i.getCompletedAt(), i.getStartedAt()), i.getDesignReview(), questions);
     }
 
     /**
@@ -84,20 +83,6 @@ public class ProgressService
                 .filter(Objects::nonNull)
                 .reduce((first, last) -> last)
                 .orElse(null);
-    }
-
-    /** The problem's title for catalog rounds, else what was asked. */
-    private static String title(InterviewQuestion q)
-    {
-        if (q.getProblem() != null && q.getProblem().title() != null)
-        {
-            return q.getProblem().title();
-        }
-        if (q.getDesign() != null && q.getDesign().title() != null)
-        {
-            return q.getDesign().title();
-        }
-        return q.getText();
     }
 
     private static boolean skipped(Interview i, InterviewQuestion q)

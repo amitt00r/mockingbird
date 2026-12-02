@@ -129,7 +129,7 @@ reading list tied to the gaps in your answer.
 The landing page lists every past interview with its score, questions attempted and time spent. Retake any interview
 with the same questions and compare scores with your previous attempt, question by question. The **Dashboard** (header)
 shows your average score on every topic as a bar chart, one tab per round type (standard, coding, system design;
-system design also by phase), weakest first, with each topic's questions linking to their reports.
+system design also by phase), weakest first.
 
 ![Dashboard](docs/screenshots/dashboard.jpg)
 

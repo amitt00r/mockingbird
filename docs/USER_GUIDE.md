@@ -346,8 +346,7 @@ average and best score, questions attempted and time spent answering. Below them
 coding, system design) with its average and best interview score, then a bar chart of your average score out of 10 on
 every topic you were asked about (skipped questions count as 0, the introduction is left out). Hover a bar for the best
 and latest score, the number of questions and when you last practised it; switch to **Table** for the exact figures.
-Sort it weakest first (the default), strongest first, by most practised or by name, and click a bar to see each
-question on that topic with its score, linking to that report. Standard questions count under the one to three
+Sort it weakest first (the default), strongest first, by most practised or by name. Standard questions count under the one to three
 topics from the built-in list that they test (a round's focus topic always comes first). Coding problems count under their main technique's
 topic (e.g. every BFS, topological sort or union-find problem under Graphs), and system design problems under each
 of the catalog topics they cover, such as Caching and Distributed Systems, so one design can appear under several

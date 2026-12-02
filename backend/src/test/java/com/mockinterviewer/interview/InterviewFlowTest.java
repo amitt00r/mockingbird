@@ -326,8 +326,7 @@ class InterviewFlowTest
         assertThat(standard.interviews()).isEqualTo(3);
         assertThat(standard.averageScore()).isEqualTo(62);
         assertThat(standard.questions()).isEqualTo(5);
-        assertThat(standard.topics()).flatExtracting(TopicProgress::history)
-                .extracting(ProgressDtos.QuestionScore::score).containsExactlyInAnyOrder(9, 2, 0, 4, 3);
+        assertThat(standard.topics().stream().mapToInt(TopicProgress::questions).sum()).isEqualTo(5);
         assertThat(standard.topics()).extracting(TopicProgress::skipped).containsOnly(0, 1)
                 .filteredOn(n -> n == 1).hasSize(1);
     }

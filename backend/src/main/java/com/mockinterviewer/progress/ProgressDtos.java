@@ -32,13 +32,7 @@ public final class ProgressDtos
      * scores; a skipped question counts as 0, an unreached one not at all. {@code averageScore} has one decimal.
      */
     public record TopicProgress(String topic, int questions, int answered, int skipped, Double averageScore,
-            Integer bestScore, Integer latestScore, Instant lastPractised, List<QuestionScore> history)
-    {
-    }
-
-    /** One scored question, newest first in {@link TopicProgress#history()}. */
-    public record QuestionScore(Long interviewId, int attempt, String companyName, String title, boolean skipped,
-            int score, Instant completedAt)
+            Integer bestScore, Integer latestScore, Instant lastPractised)
     {
     }
 

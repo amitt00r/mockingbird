@@ -40,14 +40,14 @@ class ProgressCalculatorTest
     void averagesEachTopicAcrossInterviewsWithSkipsAsZeroAndMergesSpellings()
     {
         ProgressDashboard dashboard = ProgressCalculator.build(List.of(
-                new ScoredInterview(1L, 1, "Acme", RoundType.CODING, 60, DAY1, null, List.of(
-                        new ScoredQuestion(List.of("Dynamic Programming"), "Coin Change", false, 6),
-                        new ScoredQuestion(List.of("Graphs"), "Number of Islands", true, 0))),
-                new ScoredInterview(2L, 2, "Acme", RoundType.CODING, 85, DAY2, null, List.of(
-                        new ScoredQuestion(List.of("dynamic programming"), "Edit Distance", false, 9),
-                        new ScoredQuestion(List.of(), "Untitled", false, 7))),
-                new ScoredInterview(3L, 1, "Globex", RoundType.STANDARD, 40, DAY1, null, List.of(
-                        new ScoredQuestion(List.of("Spring Boot"), "What does auto-configuration do?", false, 4)))));
+                new ScoredInterview(RoundType.CODING, 60, DAY1, null, List.of(
+                        new ScoredQuestion(List.of("Dynamic Programming"), false, 6),
+                        new ScoredQuestion(List.of("Graphs"), true, 0))),
+                new ScoredInterview(RoundType.CODING, 85, DAY2, null, List.of(
+                        new ScoredQuestion(List.of("dynamic programming"), false, 9),
+                        new ScoredQuestion(List.of(), false, 7))),
+                new ScoredInterview(RoundType.STANDARD, 40, DAY1, null, List.of(
+                        new ScoredQuestion(List.of("Spring Boot"), false, 4)))));
 
         RoundProgress coding = round(dashboard, RoundType.CODING);
         assertThat(coding.interviews()).isEqualTo(2);
@@ -63,7 +63,6 @@ class ProgressCalculatorTest
         assertThat(dp.bestScore()).isEqualTo(9);
         assertThat(dp.latestScore()).isEqualTo(9);
         assertThat(dp.lastPractised()).isEqualTo(DAY2);
-        assertThat(dp.history()).extracting(ProgressDtos.QuestionScore::title).containsExactly("Edit Distance", "Coin Change");
 
         TopicProgress graphs = coding.topics().get(1);
         assertThat(graphs.skipped()).isEqualTo(1);
@@ -84,10 +83,10 @@ class ProgressCalculatorTest
                 new DesignReview.PhaseReview(DesignPhase.DEEP_DIVE, 6, "")), List.of());
 
         RoundProgress design = round(ProgressCalculator.build(List.of(
-                new ScoredInterview(1L, 1, "Acme", RoundType.SYSTEM_DESIGN, 70, DAY1, first,
-                        List.of(new ScoredQuestion(List.of("High-Level System Design"), "URL Shortener", false, 7))),
-                new ScoredInterview(2L, 1, "Acme", RoundType.SYSTEM_DESIGN, 50, DAY2, second,
-                        List.of(new ScoredQuestion(List.of("High-Level System Design"), "Chat App", false, 5))))),
+                new ScoredInterview(RoundType.SYSTEM_DESIGN, 70, DAY1, first,
+                        List.of(new ScoredQuestion(List.of("High-Level System Design"), false, 7))),
+                new ScoredInterview(RoundType.SYSTEM_DESIGN, 50, DAY2, second,
+                        List.of(new ScoredQuestion(List.of("High-Level System Design"), false, 5))))),
                 RoundType.SYSTEM_DESIGN);
 
         assertThat(design.phases()).hasSize(DesignPhase.values().length);
@@ -102,11 +101,10 @@ class ProgressCalculatorTest
     void countsAQuestionUnderEachOfItsCategoriesButOnceInTheTotal()
     {
         RoundProgress design = round(ProgressCalculator.build(List.of(
-                new ScoredInterview(1L, 1, "Acme", RoundType.SYSTEM_DESIGN, 70, DAY1, null, List.of(
-                        new ScoredQuestion(List.of("Caching", "Scalability & Performance", "caching"),
-                                "URL Shortener", false, 7))),
-                new ScoredInterview(2L, 1, "Acme", RoundType.SYSTEM_DESIGN, 40, DAY2, null, List.of(
-                        new ScoredQuestion(List.of("Caching"), "News Feed", false, 4))))),
+                new ScoredInterview(RoundType.SYSTEM_DESIGN, 70, DAY1, null, List.of(
+                        new ScoredQuestion(List.of("Caching", "Scalability & Performance", "caching"), false, 7))),
+                new ScoredInterview(RoundType.SYSTEM_DESIGN, 40, DAY2, null, List.of(
+                        new ScoredQuestion(List.of("Caching"), false, 4))))),
                 RoundType.SYSTEM_DESIGN);
 
         assertThat(design.questions()).isEqualTo(2);

@@ -4,7 +4,7 @@ import type { TopicProgress } from './types';
 
 const topic = (name: string, averageScore: number | null, questions = 1): TopicProgress => ({
   topic: name, questions, answered: questions, skipped: 0, averageScore, bestScore: null, latestScore: null,
-  lastPractised: null, history: [],
+  lastPractised: null,
 });
 
 describe('sortTopics', () => {

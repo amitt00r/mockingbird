@@ -1,7 +1,6 @@
-import { Alert, Anchor, Badge, Card, Group, Loader, SegmentedControl, Select, SimpleGrid, Stack, Table, Tabs, Text, Title } from '@mantine/core';
+import { Alert, Badge, Card, Group, Loader, SegmentedControl, Select, SimpleGrid, Stack, Table, Tabs, Text, Title } from '@mantine/core';
 import { IconChartBar, IconTable } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { api, formatDate, scoreColor } from '../api';
 import { InterviewStats, Stat } from '../components/InterviewStats';
 import { ScoreBarChart } from '../components/ScoreBarChart';
@@ -61,8 +60,6 @@ export default function DashboardPage() {
 
 function RoundPanel({ round, label, info }: { round: RoundProgress; label: string; info?: RoundTypeInfo }) {
   const [sort, setSort] = useState<TopicSort>('weakest');
-  const [open, setOpen] = useState<string | null>(null);
-  const toggle = (key: string) => setOpen(open === key ? null : key);
   const topics = sortTopics(round.topics, sort);
 
   if (round.interviews === 0) {
@@ -84,18 +81,17 @@ function RoundPanel({ round, label, info }: { round: RoundProgress; label: strin
         <Stat label="Questions scored" value={String(round.questions)} hint={plural(round.topics.length, 'topic')} />
       </SimpleGrid>
 
-      <ChartCard title="Average score by topic" subtitle="Out of 10 · click a topic to see its questions"
+      <ChartCard title="Average score by topic" subtitle="Out of 10"
         controls={round.topics.length > 1 && (
           <Select w={170} size="xs" value={sort} onChange={(v) => setSort((v ?? 'weakest') as TopicSort)}
             data={TOPIC_SORTS} allowDeselect={false} aria-label={`Sort ${label} topics`} />
         )}
-        chart={<ScoreBarChart open={open} onToggle={toggle} bars={topics.map((t) => ({
+        chart={<ScoreBarChart bars={topics.map((t) => ({
           key: t.topic,
           label: t.topic,
           detail: plural(t.questions, 'question') + (t.skipped ? ` · ${t.skipped} skipped` : ''),
           value: t.averageScore,
           tooltip: <TopicTooltip topic={t} />,
-          expanded: <History topic={t} />,
         }))} />}
         table={<TopicTable topics={topics} />} />
 
@@ -201,29 +197,6 @@ function TopicTable({ topics }: { topics: TopicProgress[] }) {
         ))}
       </Table.Tbody>
     </Table>
-  );
-}
-
-/** Every scored question on a topic, newest first, each linking to its report. */
-function History({ topic }: { topic: TopicProgress }) {
-  return (
-    <Stack gap={6}>
-      {topic.history.map((q, n) => (
-        <Group key={`${q.interviewId}-${n}`} justify="space-between" wrap="nowrap" gap="md">
-          <div style={{ minWidth: 0 }}>
-            <Anchor component={Link} to={`/interviews/${q.interviewId}`} size="sm" lineClamp={1}
-              onClick={(e) => e.stopPropagation()}>{q.title}</Anchor>
-            <Text size="xs" c="dimmed">
-              {q.companyName}{q.attempt > 1 && ` · attempt ${q.attempt}`}
-              {q.completedAt && ` · ${formatDate(q.completedAt)}`}
-            </Text>
-          </div>
-          {q.skipped ? <Badge color="orange" variant="outline">Skipped</Badge> : (
-            <Badge color={scoreColor(q.score, 10)} variant="light" className="tabular">{q.score}/10</Badge>
-          )}
-        </Group>
-      ))}
-    </Stack>
   );
 }
 

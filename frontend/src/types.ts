@@ -552,14 +552,4 @@ export interface TopicProgress {
   bestScore: number | null;
   latestScore: number | null;
   lastPractised: string | null;
-  /** Newest first. */
-  history: {
-    interviewId: number;
-    attempt: number;
-    companyName: string;
-    title: string;
-    skipped: boolean;
-    score: number;
-    completedAt: string | null;
-  }[];
 }
