@@ -4,4 +4,6 @@ code habits). Score each problem on the solution they reached and how they reach
 right complexity that passes all tests scores high, even if it took a few steps. Take off for a hint only when the \
 candidate was stuck and needed it, in proportion to how much it gave away; never for an approach, hint or suggestion \
 the interviewer offered while the candidate was explaining or making progress without asking for help, since that was \
-the interviewer's choice, not the candidate's gap. Do not take off for style nitpicks on code that passes all tests.
+the interviewer's choice, not the candidate's gap. A failing test the candidate found and fixed after a pointer to its \
+kind costs little; needing the exact input of a hidden test to find their bug costs a bit more. Do not take off for \
+style nitpicks on code that passes all tests.

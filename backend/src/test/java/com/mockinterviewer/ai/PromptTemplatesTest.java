@@ -46,4 +46,16 @@ class PromptTemplatesTest
         assertThat(RoundPrompts.of(RoundType.SYSTEM_DESIGN).guidance()).contains("1. Scope (about 7 minutes)")
                 .doesNotEndWith("\n");
     }
+
+    @Test
+    void aFailingHiddenTestIsRevealedInSteps()
+    {
+        RoundPrompts coding = RoundPrompts.of(RoundType.CODING);
+        assertThat(coding.guidance())
+                .contains("A failing example (a visible test): say which one fails and what their code returned")
+                .contains("A failing hidden test, the first time it comes up: do not give its input")
+                .contains("give the exact input and what their code returned for it, but never the fix");
+        assertThat(coding.finalGuidance()).contains("needing the exact input of a hidden test to find their bug "
+                + "costs a bit more");
+    }
 }

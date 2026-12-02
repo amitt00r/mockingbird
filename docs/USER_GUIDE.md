@@ -258,7 +258,10 @@ gets the width.
   inputs). Use **Run** to check your code against the examples as you go; when you submit, the app runs it against
   every test case in the definition, hidden ones included, and the interviewer judges from exactly those results.
   It never makes up inputs of its own, so there's nothing to argue about: code that passes them all is correct, and
-  a failing case is named, not guessed.
+  a failing case is named, not guessed. In the room you see only the count ("Tests 11/13"). A failing example is
+  named straight away; for a failing hidden test the interviewer first points you at the kind of case ("think about
+  the smallest inputs") and gives the exact input only if you're still stuck or ask. The report lists every failing
+  input afterwards.
 
   ![Test results on submit](screenshots/test-results.jpg)
 - Follow-ups can ask you to change your code (an edge case, a faster version); the code carries over to them, and
