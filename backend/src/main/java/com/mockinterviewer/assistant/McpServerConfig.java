@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * MCP server at {@code /mcp} (Streamable HTTP, stateless), exposing {@link AssistantTools} to MCP clients such as
- * Claude Code: {@code claude mcp add --transport http interview-me http://localhost:8080/mcp}. There is no
+ * Claude Code: {@code claude mcp add --transport http interview-me http://localhost:8888/mcp}. There is no
  * authentication, so only localhost Host/Origin headers are accepted (DNS-rebinding protection); keep the backend
  * off untrusted networks.
  */

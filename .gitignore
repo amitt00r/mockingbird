@@ -17,3 +17,6 @@ frontend/*.tsbuildinfo
 *.iml
 .DS_Store
 logs/
+
+# Docker Compose secrets
+.env

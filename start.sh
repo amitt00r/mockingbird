@@ -9,7 +9,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKEND_URL="http://localhost:8080/api/companies"
+BACKEND_URL="http://localhost:8888/api/companies"
 WAIT_SECONDS=180
 LOG="$ROOT/logs/backend.log"
 
@@ -23,7 +23,7 @@ if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -z "${OPENAI_API_KEY:-}" ]; then
   echo "Warning: neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is set; the backend will not start without the selected provider's key." >&2
 fi
 if curl -s -o /dev/null "$BACKEND_URL"; then
-  echo "Error: something is already running on port 8080. Stop it first." >&2
+  echo "Error: something is already running on port 8888. Stop it first." >&2
   exit 1
 fi
 
@@ -47,7 +47,7 @@ set -m
 backend_pid=$!
 set +m
 
-printf "Waiting for backend on http://localhost:8080 "
+printf "Waiting for backend on http://localhost:8888 "
 for ((i = 0; i < WAIT_SECONDS; i++)); do
   if curl -s -o /dev/null "$BACKEND_URL"; then
     echo " ready."

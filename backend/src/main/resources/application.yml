@@ -18,7 +18,7 @@ spring:
       max-request-size: 11MB
 
 server:
-  port: 8080
+  port: 8888
 
 app:
   cors:

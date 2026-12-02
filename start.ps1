@@ -8,7 +8,7 @@
 $ErrorActionPreference = 'Stop'
 
 $Root = $PSScriptRoot
-$BackendUrl = 'http://localhost:8080/api/companies'
+$BackendUrl = 'http://localhost:8888/api/companies'
 $WaitSeconds = 180
 $LogDir = Join-Path $Root 'logs'
 $Log = Join-Path $LogDir 'backend.log'
@@ -33,7 +33,7 @@ if (-not $env:ANTHROPIC_API_KEY -and -not $env:OPENAI_API_KEY) {
     Write-Warning "Neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is set; the backend will not start without the selected provider's key."
 }
 if (Test-Backend) {
-    Write-Error 'Something is already running on port 8080. Stop it first.'
+    Write-Error 'Something is already running on port 8888. Stop it first.'
 }
 
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
@@ -45,7 +45,7 @@ try {
         -WorkingDirectory (Join-Path $Root 'backend') -NoNewWindow -PassThru `
         -RedirectStandardOutput $Log -RedirectStandardError $ErrLog
 
-    Write-Host -NoNewline 'Waiting for backend on http://localhost:8080 '
+    Write-Host -NoNewline 'Waiting for backend on http://localhost:8888 '
     $ready = $false
     for ($i = 0; $i -lt $WaitSeconds; $i++) {
         if (Test-Backend) { $ready = $true; break }

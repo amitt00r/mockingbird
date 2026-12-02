@@ -134,7 +134,28 @@ Light or dark theme, Nikolai's voice, the hands-free pauses and code suggestions
 
 ## Quick start
 
-### Prerequisites
+### With Docker (simplest)
+
+All you need is [Docker](https://docs.docker.com/get-docker/) with Compose. Set two keys, in your shell or in a
+`.env` file (copy `.env.example`):
+
+```bash
+git clone https://github.com/amitt00r/interview-me.git
+cd interview-me
+cp .env.example .env      # then fill in ANTHROPIC_API_KEY (required) and AZURE_SPEECH_KEY (optional, voice)
+docker compose up -d --build
+```
+
+Open **http://localhost:5173**. The backend container runs coding-round code in throwaway sandbox containers on
+your Docker through the mounted Docker socket, which gives it control of your Docker; set `CODE_RUNNER_MODE=local`
+to run code inside the backend container instead. To use OpenAI, comment out the Claude lines in
+`docker-compose.yml` and uncomment the OpenAI ones. Data is kept in the `data` volume (`docker compose down -v`
+deletes it). The Speech region defaults to `eastus` (`AZURE_SPEECH_REGION`), and the API is also on
+`localhost:8888` for MCP clients (`claude mcp add --transport http interview-me http://localhost:8888/mcp`).
+
+### Without Docker
+
+#### Prerequisites
 
 - Java 21 and Maven 3.8+
 - Node.js 20.19+ (or 22.12+) and npm
@@ -145,7 +166,7 @@ Light or dark theme, Nikolai's voice, the hands-free pauses and code suggestions
 - Optional, for voice: an [Azure AI Speech](https://learn.microsoft.com/azure/ai-services/speech-service/) resource
   on the **free F0 tier**, which should be enough for personal use
 
-### Run
+#### Run
 
 ```bash
 git clone https://github.com/amitt00r/interview-me.git
@@ -164,7 +185,7 @@ The start script starts the backend, waits until it answers, then starts the fro
 Or run the two halves yourself:
 
 ```bash
-cd backend && mvn spring-boot:run           # http://localhost:8080
+cd backend && mvn spring-boot:run           # http://localhost:8888
 cd frontend && npm install && npm run dev   # http://localhost:5173, proxies /api to the backend
 ```
 
@@ -262,7 +283,7 @@ The backend serves an MCP server at `/mcp` (local connections only) with tools t
 interviewers, list interviews and resumes, read a resume, and start an interview:
 
 ```bash
-claude mcp add --transport http interview-me http://localhost:8080/mcp
+claude mcp add --transport http interview-me http://localhost:8888/mcp
 ```
 
 ## Development

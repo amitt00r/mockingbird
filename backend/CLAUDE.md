@@ -17,7 +17,7 @@ Spring Boot 3.5 / Java 21 / Maven. Package `com.mockinterviewer`, organised by f
 
 ```bash
 # from backend/
-mvn spring-boot:run                                   # http://localhost:8080, won't start without ANTHROPIC_API_KEY (or OPENAI_API_KEY with app.ai.provider: openai)
+mvn spring-boot:run                                   # http://localhost:8888, won't start without ANTHROPIC_API_KEY (or OPENAI_API_KEY with app.ai.provider: openai)
 mvn spring-boot:run -Dspring-boot.run.profiles=local  # application-local.yml: switches to app.ai.provider: openai (env vars, no secrets)
 mvn test                                              # all tests (in-memory H2, Claude mocked)
 mvn test -Dtest=InterviewFlowTest                     # one class

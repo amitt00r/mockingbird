@@ -1,0 +1,64 @@
+# Runs the whole app with Docker: no Java, Maven or Node needed.
+#
+#   1. Set the two keys, either in your shell or in a .env file next to this one (copy .env.example):
+#        ANTHROPIC_API_KEY   the AI models (required)
+#        AZURE_SPEECH_KEY    voice (optional: leave it empty and the app runs text-only)
+#   2. docker compose up -d --build
+#   3. Open http://localhost:5173
+#
+# To use OpenAI instead of Claude, comment out the Claude lines under "AI provider" below and uncomment the OpenAI ones.
+#
+# Data (the H2 database and uploaded photos) is kept in the "data" volume; `docker compose down -v` deletes it.
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      # ---- AI provider: Claude (default) ------------------------------------------------------------------------
+      APP_AI_PROVIDER: anthropic
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?Set ANTHROPIC_API_KEY (in your shell or in .env)}
+      ANTHROPIC_MAIN_MODEL: ${ANTHROPIC_MAIN_MODEL:-claude-sonnet-5-5}
+      ANTHROPIC_EFFICIENCY_MODEL: ${ANTHROPIC_EFFICIENCY_MODEL:-claude-haiku-5-5}
+
+      # ---- AI provider: OpenAI (or any OpenAI-compatible server) ------------------------------------------------
+      # Comment out the four Claude lines above and uncomment these, then set OPENAI_API_KEY instead.
+      # APP_AI_PROVIDER: openai
+      # OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY (in your shell or in .env)}
+      # APP_AI_OPENAI_MAINMODEL: ${OPENAI_MAIN_MODEL:-gpt-5.1}
+      # APP_AI_OPENAI_EFFICIENCYMODEL: ${OPENAI_EFFICIENCY_MODEL:-}   # blank = the main model
+      # APP_AI_OPENAI_BASEURL: ${OPENAI_BASE_URL:-}                   # blank = https://api.openai.com/v1
+
+      # ---- Voice (Azure AI Speech) -----------------------------------------------------------------------------
+      AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}
+      AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-eastus}   # your Speech resource's region
+
+      # ---- Running candidates' code ------------------------------------------------------------------------------
+      # Each run is a locked-down throwaway container started on the host's Docker (the socket below). The run
+      # folder is handed to Docker by path, so it is mounted at the same path inside this container and on the host.
+      CODE_RUNNER_MODE: ${CODE_RUNNER_MODE:-docker}   # local = run inside this container instead (no socket needed)
+      APP_CODERUNNER_WORKDIR: /tmp/mock-interviewer-code-runs
+    volumes:
+      - data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/mock-interviewer-code-runs:/tmp/mock-interviewer-code-runs
+    ports:
+      - "127.0.0.1:8888:8888"   # MCP clients: claude mcp add --transport http interview-me http://localhost:8888/mcp
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8888/api/companies"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${PORT:-5173}:80"
+
+volumes:
+  data:
