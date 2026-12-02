@@ -335,7 +335,7 @@ coding round with Run and hidden tests.
 
 The **Interviews** page (the landing page) lists them:
 
-![Interviews](screenshots/dashboard.jpg)
+![Interviews](screenshots/interviews.jpg)
 
 - **Past interviews**: search by name, role, company or topic, filter by company or status, and sort. Each card shows the
   score, questions attempted, duration and the panel.
@@ -351,6 +351,8 @@ topics from the built-in list that they test (a round's focus topic always comes
 topic (e.g. every BFS, topological sort or union-find problem under Graphs), and system design problems under each
 of the catalog topics they cover, such as Caching and Distributed Systems, so one design can appear under several
 topics. Reattempts count as separate practice. System design adds your average score in each phase (scope, high-level design, deep dive, wrap-up).
+
+![Dashboard](screenshots/dashboard.jpg)
 
 ## 9. Nikolai, your coach
 

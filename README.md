@@ -131,6 +131,8 @@ with the same questions and compare scores with your previous attempt, question 
 shows your average score on every topic as a bar chart, one tab per round type (standard, coding, system design;
 system design also by phase), weakest first.
 
+![Interviews](docs/screenshots/interviews.jpg)
+
 ![Dashboard](docs/screenshots/dashboard.jpg)
 
 ### Nikolai, your coach
@@ -175,8 +177,8 @@ All you need is [Docker](https://docs.docker.com/get-docker/) with Compose. Set 
 `.env` file (copy `.env.example`):
 
 ```bash
-git clone https://github.com/amitt00r/aceit.git
-cd aceit
+git clone https://github.com/amitt00r/mockingbird.git
+cd mockingbird
 cp .env.example .env      # then fill in ANTHROPIC_API_KEY (required) and AZURE_SPEECH_KEY (optional, voice)
 docker compose up -d --build
 ```
@@ -204,8 +206,8 @@ deletes it). The Speech region defaults to `eastus` (`AZURE_SPEECH_REGION`), and
 #### Run
 
 ```bash
-git clone https://github.com/amitt00r/aceit.git
-cd aceit
+git clone https://github.com/amitt00r/mockingbird.git
+cd mockingbird
 export ANTHROPIC_API_KEY=sk-ant-...         # required (or use OpenAI, see Configuration)
 export AZURE_SPEECH_KEY=...                 # optional, enables voice
 export AZURE_SPEECH_REGION=eastus           # optional, the Speech resource's region
