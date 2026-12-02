@@ -1,0 +1,186 @@
+package com.mockinterviewer.progress;
+
+import com.mockinterviewer.design.DesignService;
+import com.mockinterviewer.interview.DesignPhase;
+import com.mockinterviewer.interview.DesignReview;
+import com.mockinterviewer.interview.RoundType;
+import com.mockinterviewer.problem.Concept;
+import com.mockinterviewer.progress.ProgressDtos.PhaseProgress;
+import com.mockinterviewer.progress.ProgressDtos.ProgressDashboard;
+import com.mockinterviewer.progress.ProgressDtos.QuestionScore;
+import com.mockinterviewer.progress.ProgressDtos.RoundProgress;
+import com.mockinterviewer.progress.ProgressDtos.TopicProgress;
+import com.mockinterviewer.topic.TopicCatalog;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import lombok.experimental.UtilityClass;
+
+/**
+ * Builds the progress dashboard from plain rows (pure, so it is tested without the database). Each question counts
+ * under every one of its categories ({@code ProgressService} decides them per round type), grouped by
+ * {@link TopicCatalog#canonical} so "dynamic programming" and "Dynamic Programming" are one row.
+ */
+@UtilityClass
+public class ProgressCalculator
+{
+
+    public static final String NO_TOPIC = "Other";
+
+    /** A completed interview: its type, total (0-100), design review (or null) and scored main questions. */
+    public record ScoredInterview(Long id, int attempt, String companyName, RoundType roundType, Integer overallScore,
+            Instant completedAt, DesignReview designReview, List<ScoredQuestion> questions)
+    {
+    }
+
+    /**
+     * A main question with an overall score (0 when skipped); unreached ones are left out by the caller. It counts
+     * under each of its {@code categories} (empty or blank = {@link #NO_TOPIC}).
+     */
+    public record ScoredQuestion(List<String> categories, String title, boolean skipped, int score)
+    {
+
+        public ScoredQuestion
+        {
+            categories = categories == null ? List.of()
+                    : categories.stream().filter(c -> c != null && !c.isBlank()).toList();
+        }
+    }
+
+    public static ProgressDashboard build(List<ScoredInterview> interviews)
+    {
+        return new ProgressDashboard(Arrays.stream(RoundType.values())
+                .map(type -> round(type, interviews.stream().filter(i -> i.roundType() == type).toList()))
+                .toList());
+    }
+
+    /**
+     * What decides a question's categories: its stored topic label, its stored categories (standard rounds), the
+     * catalog problem's main concept (coding), the design problem's catalog topics (system design) and the round's
+     * focus topics.
+     */
+    public record QuestionFacts(String topic, List<String> categories, Concept mainConcept, List<String> designTopics,
+            List<String> focusTopics)
+    {
+    }
+
+    /**
+     * The fixed-list topics a question counts under, so the same problem lands in the same rows however the round
+     * was set up. Coding: the catalog problem's main concept's topic, one per question (older rows without a
+     * catalog problem map a stored concept label, else keep their topic). System design: every catalog topic of the
+     * problem except the one all problems share. Standard: the categories chosen when it was planned; questions
+     * from before them keep a topic that is a focus topic or catalog topic, else count as {@link #NO_TOPIC}.
+     */
+    public static List<String> categories(RoundType type, QuestionFacts q)
+    {
+        String topic = q.topic() == null || q.topic().isBlank() ? null : q.topic();
+        List<String> stored = topic == null ? List.of() : List.of(topic);
+        return switch (type)
+        {
+            case CODING ->
+            {
+                Concept main = q.mainConcept() != null ? q.mainConcept() : Concept.byLabel(topic).orElse(null);
+                yield main != null ? List.of(main.topic()) : stored;
+            }
+            case SYSTEM_DESIGN ->
+            {
+                List<String> tags = q.designTopics() == null ? List.of() : q.designTopics().stream()
+                        .filter(t -> !t.equals(DesignService.EVERY_PROBLEM_TOPIC))
+                        .toList();
+                yield tags.isEmpty() ? stored : tags;
+            }
+            case STANDARD ->
+            {
+                if (q.categories() != null && !q.categories().isEmpty())
+                {
+                    yield q.categories();
+                }
+                boolean focus = topic != null && q.focusTopics() != null && q.focusTopics().stream()
+                        .anyMatch(f -> TopicCatalog.key(TopicCatalog.canonical(f))
+                                .equals(TopicCatalog.key(TopicCatalog.canonical(topic))));
+                yield focus || TopicCatalog.isCatalogTopic(topic) ? stored : List.of();
+            }
+        };
+    }
+
+    private static RoundProgress round(RoundType type, List<ScoredInterview> interviews)
+    {
+        List<Integer> totals = interviews.stream().map(ScoredInterview::overallScore).filter(Objects::nonNull).toList();
+        Map<String, List<QuestionScore>> byTopic = new LinkedHashMap<>();
+        Map<String, String> names = new LinkedHashMap<>();
+        for (ScoredInterview i : interviews)
+        {
+            for (ScoredQuestion q : i.questions())
+            {
+                QuestionScore score = new QuestionScore(i.id(), i.attempt(), i.companyName(), q.title(), q.skipped(),
+                        q.score(), i.completedAt());
+                Set<String> counted = new HashSet<>();
+                List<String> categories = q.categories().isEmpty() ? List.of(NO_TOPIC) : q.categories();
+                for (String category : categories)
+                {
+                    String name = TopicCatalog.canonical(category);
+                    String key = TopicCatalog.key(name);
+                    if (counted.add(key))
+                    {
+                        names.putIfAbsent(key, name);
+                        byTopic.computeIfAbsent(key, k -> new ArrayList<>()).add(score);
+                    }
+                }
+            }
+        }
+        List<TopicProgress> topics = byTopic.entrySet().stream()
+                .map(e -> topic(names.get(e.getKey()), e.getValue()))
+                .sorted(Comparator.comparing(TopicProgress::topic, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+        // Distinct questions: one counted under several topics is still one question.
+        int questions = interviews.stream().mapToInt(i -> i.questions().size()).sum();
+        return new RoundProgress(type, interviews.size(), average(totals), totals.stream().max(Integer::compare)
+                .orElse(null), questions, topics, type == RoundType.SYSTEM_DESIGN ? phases(interviews) : List.of());
+    }
+
+    private static TopicProgress topic(String name, List<QuestionScore> scores)
+    {
+        List<QuestionScore> history = scores.stream()
+                .sorted(Comparator.comparing(QuestionScore::completedAt, Comparator.nullsFirst(Comparator.naturalOrder()))
+                        .reversed())
+                .toList();
+        List<Integer> values = history.stream().map(QuestionScore::score).toList();
+        int skipped = (int) history.stream().filter(QuestionScore::skipped).count();
+        QuestionScore latest = history.getFirst();
+        return new TopicProgress(name, history.size(), history.size() - skipped, skipped, averageDecimal(values),
+                values.stream().max(Integer::compare).orElse(null), latest.score(), latest.completedAt(), history);
+    }
+
+    private static List<PhaseProgress> phases(List<ScoredInterview> interviews)
+    {
+        return Arrays.stream(DesignPhase.values()).map(phase ->
+        {
+            List<Integer> scores = interviews.stream()
+                    .map(ScoredInterview::designReview).filter(Objects::nonNull)
+                    .flatMap(r -> r.phases().stream())
+                    .filter(p -> p.phase() == phase && p.score() != null && p.score() >= 0)
+                    .map(DesignReview.PhaseReview::score)
+                    .toList();
+            return new PhaseProgress(phase, averageDecimal(scores), scores.size());
+        }).toList();
+    }
+
+    private static Integer average(List<Integer> values)
+    {
+        return values.isEmpty() ? null
+                : (int) Math.round(values.stream().mapToInt(Integer::intValue).average().orElse(0));
+    }
+
+    private static Double averageDecimal(List<Integer> values)
+    {
+        return values.isEmpty() ? null
+                : Math.round(values.stream().mapToInt(Integer::intValue).average().orElse(0) * 10) / 10.0;
+    }
+}

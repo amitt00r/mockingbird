@@ -1,9 +1,11 @@
 package com.mockinterviewer.problem;
 
 import com.mockinterviewer.topic.TopicCatalog;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -12,49 +14,67 @@ import java.util.Set;
  */
 public enum Concept
 {
-    ARRAY("Arrays"),
-    STRING("Strings"),
-    HASHING("Hashing"),
-    TWO_POINTERS("Two pointers"),
-    SLIDING_WINDOW("Sliding window"),
-    PREFIX_SUM("Prefix sums"),
-    STACK("Stacks"),
-    MONOTONIC_STACK("Monotonic stack"),
-    QUEUE("Queues"),
-    LINKED_LIST("Linked lists"),
-    HEAP("Heaps"),
-    BINARY_SEARCH("Binary search"),
-    SORTING("Sorting"),
-    INTERVALS("Intervals"),
-    GREEDY("Greedy"),
-    TREE("Trees"),
-    BST("Binary search trees"),
-    TRIE("Tries"),
-    GRAPH("Graphs"),
-    GRAPH_BFS("Graphs: BFS"),
-    GRAPH_DFS("Graphs: DFS"),
-    TOPOLOGICAL_SORT("Topological sort"),
-    UNION_FIND("Union-find"),
-    SHORTEST_PATH("Shortest paths"),
-    BACKTRACKING("Backtracking"),
-    DP_1D("Dynamic programming"),
-    DP_2D("Dynamic programming: 2D"),
-    BIT_MANIPULATION("Bit manipulation"),
-    MATH("Math"),
-    MATRIX("Matrices"),
-    DESIGN("Design");
+    ARRAY("Arrays", "Arrays & Strings"),
+    STRING("Strings", "Arrays & Strings"),
+    HASHING("Hashing", "Hashing"),
+    TWO_POINTERS("Two pointers", "Two Pointers & Sliding Window"),
+    SLIDING_WINDOW("Sliding window", "Two Pointers & Sliding Window"),
+    PREFIX_SUM("Prefix sums", "Arrays & Strings"),
+    STACK("Stacks", "Stacks & Queues"),
+    MONOTONIC_STACK("Monotonic stack", "Stacks & Queues"),
+    QUEUE("Queues", "Stacks & Queues"),
+    LINKED_LIST("Linked lists", "Linked Lists"),
+    HEAP("Heaps", "Heaps & Priority Queues"),
+    BINARY_SEARCH("Binary search", "Binary Search"),
+    SORTING("Sorting", "Sorting & Searching"),
+    INTERVALS("Intervals", "Greedy Algorithms"),
+    GREEDY("Greedy", "Greedy Algorithms"),
+    TREE("Trees", "Trees & BSTs"),
+    BST("Binary search trees", "Trees & BSTs"),
+    TRIE("Tries", "Tries"),
+    GRAPH("Graphs", "Graphs"),
+    GRAPH_BFS("Graphs: BFS", "Graphs"),
+    GRAPH_DFS("Graphs: DFS", "Graphs"),
+    TOPOLOGICAL_SORT("Topological sort", "Graphs"),
+    UNION_FIND("Union-find", "Graphs"),
+    SHORTEST_PATH("Shortest paths", "Graphs"),
+    BACKTRACKING("Backtracking", "Recursion & Backtracking"),
+    DP_1D("Dynamic programming", "Dynamic Programming"),
+    DP_2D("Dynamic programming: 2D", "Dynamic Programming"),
+    BIT_MANIPULATION("Bit manipulation", "Bit Manipulation"),
+    MATH("Math", "Math"),
+    MATRIX("Matrices", "Arrays & Strings"),
+    DESIGN("Design", "Data Structure Design");
 
     private final String label;
+    private final String topic;
 
-    Concept(String label)
+    Concept(String label, String topic)
     {
         this.label = label;
+        this.topic = topic;
     }
 
     /** How the concept is shown, e.g. as a question's topic. */
     public String label()
     {
         return label;
+    }
+
+    /**
+     * The {@link TopicCatalog} topic the concept belongs to: the category a problem whose main concept this is
+     * counts under on the progress dashboard, whether or not the round had focus topics.
+     */
+    public String topic()
+    {
+        return topic;
+    }
+
+    /** The concept shown as {@code label} (as older coding questions stored their topic), if any. */
+    public static Optional<Concept> byLabel(String label)
+    {
+        return label == null ? Optional.empty()
+                : Arrays.stream(values()).filter(c -> c.label.equalsIgnoreCase(label.strip())).findFirst();
     }
 
     /** The Data Structures & Algorithms topics of {@link TopicCatalog} and the concepts each covers. */
@@ -73,7 +93,9 @@ public enum Concept
             Map.entry("Recursion & Backtracking", EnumSet.of(BACKTRACKING)),
             Map.entry("Dynamic Programming", EnumSet.of(DP_1D, DP_2D)),
             Map.entry("Greedy Algorithms", EnumSet.of(GREEDY, INTERVALS)),
-            Map.entry("Bit Manipulation", EnumSet.of(BIT_MANIPULATION)));
+            Map.entry("Bit Manipulation", EnumSet.of(BIT_MANIPULATION)),
+            Map.entry("Math", EnumSet.of(MATH)),
+            Map.entry("Data Structure Design", EnumSet.of(DESIGN)));
 
     /**
      * The concepts a focus topic covers: a catalog topic's own set, else concepts whose name or label matches what

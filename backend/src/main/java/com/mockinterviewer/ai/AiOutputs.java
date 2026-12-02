@@ -31,8 +31,15 @@ public final class AiOutputs
             @JsonPropertyDescription("True when the candidate should sketch their answer on the shared whiteboard (system design, architecture, data flow, data models), and the question then asks them to. False for questions answered by talking.")
             boolean whiteboard,
             @JsonPropertyDescription("JAVA, PYTHON or SQL when the candidate should write code or a query in the shared code editor, and the question then asks them to; NONE otherwise. Never together with whiteboard.")
-            CodeEditor code)
+            CodeEditor code,
+            @JsonPropertyDescription("1-3 categories this question tests, the main one first, each copied exactly from the category list in the task. Add a second or third only when the question really tests it. Empty for the introduction.")
+            List<String> categories)
     {
+
+        public PlannedQuestion(String topic, String question, boolean whiteboard, CodeEditor code)
+        {
+            this(topic, question, whiteboard, code, List.of());
+        }
 
         public PlannedQuestion(String topic, String question)
         {

@@ -522,3 +522,44 @@ export interface InterviewUsageDetail {
   questionTokens: Record<string, number>;
   turnTokens: Record<string, number>;
 }
+
+/** GET /api/progress (backend ProgressDtos): scores by round type and topic over every completed interview. */
+export interface ProgressDashboard {
+  /** Every round type, practised or not. */
+  rounds: RoundProgress[];
+}
+
+export interface RoundProgress {
+  roundType: RoundType;
+  interviews: number;
+  /** Mean and best interview total, 0-100; null before the first completed interview. */
+  averageScore: number | null;
+  bestScore: number | null;
+  /** Scored main questions (introduction and unreached ones excluded). */
+  questions: number;
+  topics: TopicProgress[];
+  /** System design only: each phase's mean score over the interviews that reached it. */
+  phases: { phase: DesignPhase; averageScore: number | null; reached: number }[];
+}
+
+/** One topic's main questions; scores are 0-10 and a skipped question counts as 0. */
+export interface TopicProgress {
+  topic: string;
+  questions: number;
+  answered: number;
+  skipped: number;
+  averageScore: number | null;
+  bestScore: number | null;
+  latestScore: number | null;
+  lastPractised: string | null;
+  /** Newest first. */
+  history: {
+    interviewId: number;
+    attempt: number;
+    companyName: string;
+    title: string;
+    skipped: boolean;
+    score: number;
+    completedAt: string | null;
+  }[];
+}

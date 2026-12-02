@@ -69,6 +69,20 @@ class ProblemCatalogTest
     }
 
     @Test
+    void everyConceptBelongsToADsaTopicThatCoversIt()
+    {
+        List<String> dsa = TopicCatalog.CATEGORIES.stream().filter(c -> c.name().equals("Data Structures & Algorithms"))
+                .findFirst().orElseThrow().topics();
+        for (Concept c : Concept.values())
+        {
+            assertThat(dsa).as(c + " topic").contains(c.topic());
+            assertThat(Concept.forTopic(c.topic())).as(c + " topic covers it").contains(c);
+        }
+        assertThat(Concept.byLabel("graphs: bfs")).contains(Concept.GRAPH_BFS);
+        assertThat(Concept.byLabel("Kubernetes")).isEmpty();
+    }
+
+    @Test
     void companyNamesMatchTheirTags()
     {
         Problem p = new Problem("x");

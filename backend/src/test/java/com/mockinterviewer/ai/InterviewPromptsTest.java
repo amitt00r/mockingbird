@@ -57,7 +57,10 @@ class InterviewPromptsTest
         String task = InterviewPrompts.planTask(List.of(new PlanSlot(priya, null), new PlanSlot(priya, null)),
                 InterviewMode.ONE_ON_ONE, "an elevator pitch");
 
-        assertThat(task).contains("Cover a different area each time").doesNotContain("topic:");
+        assertThat(task).contains("Cover a different area each time").doesNotContain("topic:")
+                .contains("1-3 categories from the list below")
+                .contains("- Databases: SQL & Query Optimisation, Database Design & Normalisation, Indexing")
+                .contains("Slot 1 has no categories");
     }
 
     @Test

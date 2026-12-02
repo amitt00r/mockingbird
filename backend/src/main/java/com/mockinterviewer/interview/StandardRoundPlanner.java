@@ -4,6 +4,7 @@ import com.mockinterviewer.ai.AiOutputs.CodeEditor;
 import com.mockinterviewer.ai.AiOutputs.PlannedQuestion;
 import com.mockinterviewer.ai.InterviewAi;
 import com.mockinterviewer.ai.InterviewAi.PlanSlot;
+import com.mockinterviewer.topic.TopicCatalog;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,8 @@ class StandardRoundPlanner implements RoundPlanner
             // The whiteboard wins if both are asked for; the introduction asks for neither.
             boolean board = !introSlot && q.whiteboard();
             CodeLanguage code = introSlot || board ? null : CodeEditor.language(q.code());
-            interview.plan(slot.askedBy(), topic, q.question().strip(), board, code);
+            interview.plan(slot.askedBy(), topic, q.question().strip(), board, code)
+                    .categorize(introSlot ? List.of() : TopicCatalog.categories(q.categories(), slot.topic()));
         }
     }
 }

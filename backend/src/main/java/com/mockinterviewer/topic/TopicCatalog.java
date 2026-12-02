@@ -1,9 +1,12 @@
 package com.mockinterviewer.topic;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The master list of interview topics offered as suggestions when setting up a round. It only suggests: candidates
@@ -22,7 +25,7 @@ public final class TopicCatalog
                     "Stacks & Queues", "Trees & BSTs", "Heaps & Priority Queues", "Graphs", "Tries",
                     "Sorting & Searching", "Binary Search", "Two Pointers & Sliding Window",
                     "Recursion & Backtracking", "Dynamic Programming", "Greedy Algorithms", "Bit Manipulation",
-                    "Complexity Analysis")),
+                    "Math", "Data Structure Design", "Complexity Analysis")),
             new Category("Java", List.of(
                     "Java Core", "OOP Principles", "Collections Framework", "Generics", "Exception Handling",
                     "Java Streams & Lambdas", "Concurrency & Multithreading", "Virtual Threads",
@@ -124,7 +127,10 @@ public final class TopicCatalog
             Map.entry("spark", "Apache Spark"),
             Map.entry("behavioural", "Behavioural (STAR)"),
             Map.entry("behavioral", "Behavioural (STAR)"));
+    /** Most categories a question counts under on the progress dashboard. */
+    public static final int MAX_CATEGORIES = 3;
     private static final Map<String, String> BY_KEY = new HashMap<>();
+    private static final Set<String> CATALOG_KEYS = new HashSet<>();
 
     public record Category(String name, List<String> topics)
     {
@@ -132,7 +138,11 @@ public final class TopicCatalog
 
     static
     {
-        CATEGORIES.forEach(c -> c.topics().forEach(t -> BY_KEY.put(key(t), t)));
+        CATEGORIES.forEach(c -> c.topics().forEach(t ->
+        {
+            BY_KEY.put(key(t), t);
+            CATALOG_KEYS.add(key(t));
+        }));
         ALIASES.forEach(BY_KEY::putIfAbsent);
     }
 
@@ -148,6 +158,36 @@ public final class TopicCatalog
     {
         String cleaned = topic.strip().replaceAll("\\s+", " ");
         return BY_KEY.getOrDefault(key(cleaned), cleaned);
+    }
+
+    /** True when {@code topic} is a catalog topic, as named or via an alias. */
+    public static boolean isCatalogTopic(String topic)
+    {
+        return topic != null && !topic.isBlank() && CATALOG_KEYS.contains(key(canonical(topic)));
+    }
+
+    /**
+     * The categories a planned question is stored with: catalog topics only (canonical names, each once, at most
+     * {@link #MAX_CATEGORIES}), with the slot's focus topic first when there is one, kept as typed if it is not in
+     * the catalog. Empty when none are left (the dashboard then falls back to the question's topic).
+     */
+    public static List<String> categories(List<String> proposed, String focusTopic)
+    {
+        Map<String, String> chosen = new LinkedHashMap<>();
+        if (focusTopic != null && !focusTopic.isBlank())
+        {
+            String name = canonical(focusTopic);
+            chosen.put(key(name), name);
+        }
+        for (String p : proposed == null ? List.<String>of() : proposed)
+        {
+            if (chosen.size() < MAX_CATEGORIES && isCatalogTopic(p))
+            {
+                String name = canonical(p);
+                chosen.putIfAbsent(key(name), name);
+            }
+        }
+        return List.copyOf(chosen.values());
     }
 
     /** Matching key: lower case, letters and digits only, except '+' and '#' so C++ and C# stay distinct. */

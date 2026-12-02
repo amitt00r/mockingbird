@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Avatar, Badge, Button, Card, Center, Divider, Group, Loader, Paper, RingProgress, SegmentedControl, Select, SimpleGrid, Stack, Text, TextInput, ThemeIcon, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Avatar, Badge, Button, Card, Center, Divider, Group, Loader, RingProgress, SegmentedControl, Select, SimpleGrid, Stack, Tabs, Text, TextInput, ThemeIcon, Title, Tooltip } from '@mantine/core';
 import { IconCircleCheck, IconClock, IconPlayerPlay, IconPlus, IconRefresh, IconSearch, IconSparkles, IconTrash } from '@tabler/icons-react';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -19,8 +19,9 @@ interface Group {
 
 type StatusFilter = 'ALL' | 'COMPLETED' | 'ABANDONED';
 type Sort = 'newest' | 'oldest' | 'score';
+type Tab = 'past' | 'active';
 
-/** The dashboard. `starting` (the /interviews/new route) opens the start-interview modal over it. */
+/** The landing page: interviews in progress and past ones. `starting` (the /interviews/new route) opens the start-interview modal over it. */
 export default function PastInterviewsPage({ starting = false }: { starting?: boolean }) {
   const navigate = useNavigate();
   const startModal = <StartInterviewModal opened={starting} onClose={() => navigate('/')} />;
@@ -30,6 +31,7 @@ export default function PastInterviewsPage({ starting = false }: { starting?: bo
   const [companyId, setCompanyId] = useState<string>('ALL');
   const [status, setStatus] = useState<StatusFilter>('ALL');
   const [sort, setSort] = useState<Sort>('newest');
+  const [picked, setPicked] = useState<Tab | null>(null);
 
   const reload = () => {
     past.reload();
@@ -69,6 +71,8 @@ export default function PastInterviewsPage({ starting = false }: { starting?: bo
     }
   };
 
+  // Until a tab is picked: Past interviews, or In progress when nothing has finished yet but something is running.
+  const tab: Tab = picked ?? (past.data?.length === 0 && (active.data?.length ?? 0) > 0 ? 'active' : 'past');
   const filtering = query !== '' || companyId !== 'ALL' || status !== 'ALL';
 
   if (past.data?.length === 0 && active.data?.length === 0) {
@@ -92,110 +96,93 @@ export default function PastInterviewsPage({ starting = false }: { starting?: bo
   return (
     <Stack gap="xl">
       {startModal}
-      <Group justify="space-between">
-        <Title order={2}>Dashboard</Title>
-        <Button component={Link} to="/interviews/new" leftSection={<IconPlus size={16} />}>Start interview</Button>
-      </Group>
 
-      {past.data && past.data.length > 0 && <Stats interviews={past.data} />}
+      <Tabs value={tab} onChange={(v) => setPicked((v ?? 'past') as Tab)} className="page-tabs">
+        <Group justify="space-between" align="flex-end" mb="md" wrap="nowrap">
+          <Tabs.List>
+            <Tabs.Tab value="past" fz="lg" fw={600} rightSection={<CountBadge n={groups.length} />}>Past interviews</Tabs.Tab>
+            <Tabs.Tab value="active" fz="lg" fw={600} rightSection={<CountBadge n={active.data?.length ?? 0} />}>In progress</Tabs.Tab>
+          </Tabs.List>
+          <Button component={Link} to="/interviews/new" leftSection={<IconPlus size={16} />}>Start new</Button>
+        </Group>
 
-      {active.data && active.data.length > 0 && (
-        <Stack gap="sm">
-          <Title order={3}>In progress</Title>
-          {active.data.map((i) => (
-            <Card key={i.id} padding="md">
-              <Group wrap="nowrap">
-                <CompanyLogo company={{ name: i.companyName, logoUrl: i.companyLogoUrl }} size={44} />
-                <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
-                  <Group gap="xs">
-                    <Text fw={600}>{i.companyName}</Text>
-                    {i.attempt > 1 && <Badge variant="light" size="sm">Attempt {i.attempt}</Badge>}
-                  </Group>
-                  <Text size="sm" c="dimmed">
-                    {modeLabel(i.mode)} · started {formatDate(i.startedAt)} · {i.attemptedQuestions}/{i.plannedQuestions}{' '}
-                    questions attempted
-                  </Text>
-                </Stack>
-                <Button component={Link} to={`/interviews/${i.id}`} leftSection={<IconPlayerPlay size={16} />}>
-                  Resume
-                </Button>
-                {/* Only originals: deleting is per interview, and a reattempt's history belongs to its original. */}
-                {i.retakeOfId === null && (
-                  <Tooltip label="Delete">
-                    <ActionIcon variant="subtle" color="red" size="lg" onClick={() => remove(i)} aria-label="Delete">
-                      <IconTrash size={18} />
-                    </ActionIcon>
-                  </Tooltip>
-                )}
+        <Tabs.Panel value="past">
+          <Stack gap="md">
+            {past.data && past.data.length > 0 && (
+              <Group gap="sm">
+                <TextInput style={{ flex: '1 1 240px' }} value={query} onChange={(e) => setQuery(e.currentTarget.value)}
+                  placeholder="Search name, role, company or topic" aria-label="Search interviews"
+                  leftSection={<IconSearch size={16} />} />
+                <Select w={190} value={companyId} onChange={(v) => setCompanyId(v ?? 'ALL')} aria-label="Company"
+                  allowDeselect={false}
+                  data={[{ value: 'ALL', label: 'All companies' }, ...companies.map(([id, name]) => ({ value: String(id), label: name }))]} />
+                <SegmentedControl value={status} onChange={(v) => setStatus(v as StatusFilter)}
+                  data={[{ value: 'ALL', label: 'All' }, { value: 'COMPLETED', label: 'Completed' },
+                    { value: 'ABANDONED', label: 'Abandoned' }]} />
+                <Select w={170} value={sort} onChange={(v) => setSort((v ?? 'newest') as Sort)} aria-label="Sort"
+                  allowDeselect={false}
+                  data={[{ value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' },
+                    { value: 'score', label: 'Highest score' }]} />
               </Group>
-            </Card>
-          ))}
-        </Stack>
-      )}
+            )}
 
-      <Stack gap="md">
-        <Title order={3}>Past interviews</Title>
-        {past.data && past.data.length > 0 && (
-          <Group gap="sm">
-            <TextInput style={{ flex: '1 1 240px' }} value={query} onChange={(e) => setQuery(e.currentTarget.value)}
-              placeholder="Search name, role, company or topic" aria-label="Search interviews"
-              leftSection={<IconSearch size={16} />} />
-            <Select w={190} value={companyId} onChange={(v) => setCompanyId(v ?? 'ALL')} aria-label="Company"
-              allowDeselect={false}
-              data={[{ value: 'ALL', label: 'All companies' }, ...companies.map(([id, name]) => ({ value: String(id), label: name }))]} />
-            <SegmentedControl value={status} onChange={(v) => setStatus(v as StatusFilter)}
-              data={[{ value: 'ALL', label: 'All' }, { value: 'COMPLETED', label: 'Completed' },
-                { value: 'ABANDONED', label: 'Abandoned' }]} />
-            <Select w={170} value={sort} onChange={(v) => setSort((v ?? 'newest') as Sort)} aria-label="Sort"
-              allowDeselect={false}
-              data={[{ value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' },
-                { value: 'score', label: 'Highest score' }]} />
-          </Group>
-        )}
+            {past.loading && <Loader />}
+            {past.error && <Alert color="red">{past.error}</Alert>}
+            {past.data?.length === 0 && (
+              <Text c="dimmed">No finished interviews yet. Finish the one in progress to see it here.</Text>
+            )}
+            {filtering && shown.length === 0 && groups.length > 0 && (
+              <Text c="dimmed">No interviews match these filters.</Text>
+            )}
 
-        {past.loading && <Loader />}
-        {past.error && <Alert color="red">{past.error}</Alert>}
-        {past.data?.length === 0 && (
-          <Text c="dimmed">No finished interviews yet. Finish the one in progress to see it here.</Text>
-        )}
-        {filtering && shown.length === 0 && groups.length > 0 && (
-          <Text c="dimmed">No interviews match these filters.</Text>
-        )}
+            <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
+              {shown.map((g) => <InterviewCard key={g.id} group={g} />)}
+            </SimpleGrid>
+          </Stack>
+        </Tabs.Panel>
 
-        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
-          {shown.map((g) => <InterviewCard key={g.id} group={g} />)}
-        </SimpleGrid>
-      </Stack>
+        <Tabs.Panel value="active">
+          <Stack gap="sm">
+            {active.loading && <Loader />}
+            {active.error && <Alert color="red">{active.error}</Alert>}
+            {active.data?.length === 0 && <Text c="dimmed">No interview in progress.</Text>}
+            {active.data?.map((i) => (
+              <Card key={i.id} padding="md">
+                <Group wrap="nowrap">
+                  <CompanyLogo company={{ name: i.companyName, logoUrl: i.companyLogoUrl }} size={44} />
+                  <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
+                    <Group gap="xs">
+                      <Text fw={600}>{i.companyName}</Text>
+                      {i.attempt > 1 && <Badge variant="light" size="sm">Attempt {i.attempt}</Badge>}
+                    </Group>
+                    <Text size="sm" c="dimmed">
+                      {modeLabel(i.mode)} · started {formatDate(i.startedAt)} · {i.attemptedQuestions}/{i.plannedQuestions}{' '}
+                      questions attempted
+                    </Text>
+                  </Stack>
+                  <Button component={Link} to={`/interviews/${i.id}`} leftSection={<IconPlayerPlay size={16} />}>
+                    Resume
+                  </Button>
+                  {/* Only originals: deleting is per interview, and a reattempt's history belongs to its original. */}
+                  {i.retakeOfId === null && (
+                    <Tooltip label="Delete">
+                      <ActionIcon variant="subtle" color="red" size="lg" onClick={() => remove(i)} aria-label="Delete">
+                        <IconTrash size={18} />
+                      </ActionIcon>
+                    </Tooltip>
+                  )}
+                </Group>
+              </Card>
+            ))}
+          </Stack>
+        </Tabs.Panel>
+      </Tabs>
     </Stack>
   );
 }
 
-function Stats({ interviews }: { interviews: InterviewSummary[] }) {
-  const completed = interviews.filter((i) => i.status === 'COMPLETED');
-  const scores = completed.map((i) => i.overallScore ?? 0);
-  const average = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-  const best = scores.length ? Math.max(...scores) : null;
-  const practice = interviews.reduce((sum, i) => sum + i.answeringSeconds, 0);
-  const attempted = interviews.reduce((sum, i) => sum + i.attemptedQuestions, 0);
-  return (
-    <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }} spacing="md">
-      <Stat label="Completed" value={String(completed.length)} hint={`${interviews.length} total`} />
-      <Stat label="Average score" value={average === null ? '—' : String(average)} color={scoreColor(average, 100)} />
-      <Stat label="Best score" value={best === null ? '—' : String(best)} color={scoreColor(best, 100)} />
-      <Stat label="Questions attempted" value={String(attempted)} />
-      <Stat label="Time answering" value={practice ? formatDuration(practice) : '—'} />
-    </SimpleGrid>
-  );
-}
-
-function Stat({ label, value, hint, color }: { label: string; value: string; hint?: string; color?: string }) {
-  return (
-    <Paper withBorder p="md">
-      <Text size="xs" c="dimmed" tt="uppercase" fw={700}>{label}</Text>
-      <Text fz={28} fw={700} c={color && color !== 'gray' ? color : undefined} className="tabular">{value}</Text>
-      {hint && <Text size="xs" c="dimmed">{hint}</Text>}
-    </Paper>
-  );
+function CountBadge({ n }: { n: number }) {
+  return <Badge size="sm" variant="light" color={n ? undefined : 'gray'}>{n}</Badge>;
 }
 
 function InterviewCard({ group }: { group: Group }) {

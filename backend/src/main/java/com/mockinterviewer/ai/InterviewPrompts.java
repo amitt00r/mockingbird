@@ -18,6 +18,7 @@ import com.mockinterviewer.interview.RoundType;
 import com.mockinterviewer.interview.TurnCode;
 import com.mockinterviewer.interview.TurnWhiteboard;
 import com.mockinterviewer.interviewer.Interviewer;
+import com.mockinterviewer.topic.TopicCatalog;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -326,7 +327,10 @@ final class InterviewPrompts
                 "introduction", introduction,
                 "introductionAngle", introductionAngle,
                 "greeting", PromptTemplates.render("interview/greeting", model("panel", mode == InterviewMode.PANEL)),
-                "topics", slots.stream().anyMatch(slot -> slot.topic() != null)));
+                "topics", slots.stream().anyMatch(slot -> slot.topic() != null),
+                "categoryGroups", TopicCatalog.CATEGORIES.stream()
+                        .map(c -> model("name", c.name(), "topics", String.join(", ", c.topics())))
+                        .toList()));
     }
 
     /**

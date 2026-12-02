@@ -228,7 +228,7 @@ public class Interview
                 // A structured problem is posed by its spoken prompt (older rounds' text read the whole problem out).
                 q.getProblem() != null && q.getProblem().spokenPrompt() != null ? q.getProblem().spokenPrompt() : q.getText(),
                 q.isWhiteboard(), q.getCodeLanguage()).attachProblem(q.getProblem()).linkCatalog(q.getCatalogProblemId())
-                .attachDesign(q.getDesign()));
+                .attachDesign(q.getDesign()).categorize(q.getCategories()));
         return copy;
     }
 

@@ -48,6 +48,10 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
+import com.mockinterviewer.progress.ProgressDtos;
+import com.mockinterviewer.progress.ProgressDtos.RoundProgress;
+import com.mockinterviewer.progress.ProgressDtos.TopicProgress;
+import com.mockinterviewer.progress.ProgressService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -103,6 +107,7 @@ class InterviewFlowTest
     private final ProblemService problems;
     private final ProblemAttemptRepository problemAttempts;
     private final ProblemDefinitionRepository problemDefinitions;
+    private final ProgressService progress;
 
     private Company company;
 
@@ -314,6 +319,17 @@ class InterviewFlowTest
         assertThat(service.end(third.getId()).getOverallScore()).isEqualTo(65);
         assertThat(interviews.findById(originalId).orElseThrow().getOverallScore()).as("earlier totals stay")
                 .isEqualTo(55);
+
+        // The progress dashboard counts every attempt: introductions and unreached questions left out, skips as 0.
+        RoundProgress standard = progress.dashboard().rounds().stream()
+                .filter(r -> r.roundType() == RoundType.STANDARD).findFirst().orElseThrow();
+        assertThat(standard.interviews()).isEqualTo(3);
+        assertThat(standard.averageScore()).isEqualTo(62);
+        assertThat(standard.questions()).isEqualTo(5);
+        assertThat(standard.topics()).flatExtracting(TopicProgress::history)
+                .extracting(ProgressDtos.QuestionScore::score).containsExactlyInAnyOrder(9, 2, 0, 4, 3);
+        assertThat(standard.topics()).extracting(TopicProgress::skipped).containsOnly(0, 1)
+                .filteredOn(n -> n == 1).hasSize(1);
     }
 
     @Test
@@ -414,6 +430,33 @@ class InterviewFlowTest
 
         service.end(started.getId());
         assertThat(service.reattempt(started.getId()).hasIntroduction()).isFalse();
+    }
+
+    @Test
+    void standardQuestionsKeepCatalogCategoriesWithTheFocusTopicFirstAndReattemptsCopyThem()
+    {
+        when(ai.planInterview(any(), any())).thenReturn(List.of(
+                new PlannedQuestion("Hello", "Tell me about yourself.", false, CodeEditor.NONE, List.of("Behavioural (STAR)")),
+                // Claude left the slot's topic out and added a name that isn't in the catalog.
+                new PlannedQuestion("Consumer lag", "How do you handle consumer lag?", false, CodeEditor.NONE,
+                        List.of("Delivery Guarantees & Idempotency", "Made-up Topic", "k8s", "Redis")),
+                new PlannedQuestion("Billing", "Walk me through our billing flow.", false, CodeEditor.NONE,
+                        List.of("API Design"))));
+        Interview started = service.start(new StartCommand(
+                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                new RoundRequest(null, null, List.of("Kafka", "Our Billing Platform")), new FormatRequest(null, 2, true),
+                new ResumeUpload("cv.txt", "text/plain", resumeBytes()), null));
+
+        assertThat(started.getPlan()).extracting(InterviewQuestion::getCategories).containsExactly(
+                List.of(),
+                List.of("Apache Kafka", "Delivery Guarantees & Idempotency", "Kubernetes"),
+                List.of("Our Billing Platform", "API Design"));
+
+        service.end(started.getId());
+        assertThat(service.reattempt(started.getId()).getPlan()).extracting(InterviewQuestion::getCategories)
+                .as("the introduction is not asked again")
+                .containsExactly(List.of("Apache Kafka", "Delivery Guarantees & Idempotency", "Kubernetes"),
+                        List.of("Our Billing Platform", "API Design"));
     }
 
     @Test

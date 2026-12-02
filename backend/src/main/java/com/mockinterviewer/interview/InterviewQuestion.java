@@ -14,6 +14,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * One main question in an interview's plan, written up front when the interview starts. The plan fixes which
@@ -39,6 +41,15 @@ public class InterviewQuestion
     private String topic;
     @Column(nullable = false, columnDefinition = "TEXT")
     private String text;
+
+    /**
+     * Standard rounds: the {@code TopicCatalog} topics the question tests (1-3, main first, the slot's focus topic
+     * first), which the progress dashboard groups by. Empty for other round types, the introduction and rows from
+     * before categories existed.
+     */
+    @Convert(converter = TopicListConverter.class)
+    @Column(length = 200)
+    private List<String> categories = new ArrayList<>();
 
     /** The candidate is expected to sketch the answer on the whiteboard (e.g. system design). Nullable for ddl-auto. */
     private Boolean whiteboard;
@@ -117,6 +128,14 @@ public class InterviewQuestion
         this.overallScore = score;
         this.overallFeedback = feedback;
     }
+
+    InterviewQuestion categorize(List<String> categories)
+    {
+        this.categories = new ArrayList<>(categories == null ? List.of() : categories);
+        return this;
+    }
+
+    public List<String> getCategories() { return categories == null ? List.of() : List.copyOf(categories); }
 
     InterviewQuestion attachProblem(CodingProblem problem)
     {

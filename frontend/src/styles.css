@@ -354,3 +354,23 @@
 .usage-segment { flex-basis: 0; min-height: 1px; }
 .usage-dates { display: flex; gap: 2px; margin-left: calc(44px + var(--mantine-spacing-xs)); }
 .usage-date { flex: 1; text-align: center; white-space: nowrap; overflow: visible; min-width: 0; }
+
+/* Dashboard: scores out of 10 as horizontal bars (components/ScoreBarChart). One series, the billing chart's blue. */
+.score-chart { --score-bar: #257de0; display: flex; flex-direction: column; }
+[data-mantine-color-scheme='dark'] .score-chart { --score-bar: #338ced; }
+.score-row { display: grid; grid-template-columns: minmax(120px, 240px) 1fr; gap: var(--mantine-spacing-sm); align-items: center; min-height: 40px; padding: 4px 6px; border-radius: var(--mantine-radius-md); }
+.score-row.clickable { cursor: pointer; }
+.score-row.clickable:hover, .score-row.clickable:focus-visible { background: var(--app-subtle); }
+.score-label { display: flex; align-items: center; gap: 6px; min-width: 0; }
+/* Right padding leaves room for the value printed after a full bar. */
+.score-track { position: relative; height: 28px; margin-right: 40px; display: flex; align-items: center; }
+.score-grid { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--app-border); }
+.score-bar { position: relative; height: 18px; background: var(--score-bar); border-radius: 0 4px 4px 0; }
+.score-value { position: absolute; white-space: nowrap; }
+.score-axis { min-height: 0; padding-top: 0; }
+.score-axis .score-track { height: 16px; }
+.score-tick { position: absolute; transform: translateX(-50%); }
+.score-expanded { margin: 2px 6px 8px; padding: var(--mantine-spacing-sm); background: var(--app-subtle); border-radius: var(--mantine-radius-md); }
+
+/* Page-level tabs (Interviews, Dashboard): no full-width line under the tab row, only the active tab's underline. */
+.page-tabs .mantine-Tabs-list::before { display: none; }

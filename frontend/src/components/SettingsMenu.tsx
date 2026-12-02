@@ -1,8 +1,8 @@
 import { ActionIcon, Menu, Tooltip } from '@mantine/core';
-import { IconAdjustments, IconBuilding, IconReceipt, IconSettings } from '@tabler/icons-react';
+import { IconAdjustments, IconBuilding, IconChalkboard, IconReceipt, IconSettings } from '@tabler/icons-react';
 import { Link, useLocation } from 'react-router-dom';
 
-/** Gear button in the header with a menu of setup pages. */
+/** Gear button in the header with a menu of the whiteboard and the setup pages. */
 export function SettingsMenu() {
   const path = useLocation().pathname;
   const onSetupPage = path.startsWith('/companies') || path.startsWith('/preferences')
@@ -17,6 +17,10 @@ export function SettingsMenu() {
         </Tooltip>
       </Menu.Target>
       <Menu.Dropdown>
+        <Menu.Item component={Link} to="/whiteboard" leftSection={<IconChalkboard size={16} />}>
+          Whiteboard
+        </Menu.Item>
+        <Menu.Divider />
         <Menu.Item component={Link} to="/companies" leftSection={<IconBuilding size={16} />}>
           Companies
         </Menu.Item>

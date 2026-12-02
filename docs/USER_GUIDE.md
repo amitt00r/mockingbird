@@ -60,7 +60,7 @@ a staff engineer, a specialist or two) gives the AI more to choose from.
 
 ## 2. Start an interview
 
-On the **Dashboard**, press **Start interview**.
+On the **Interviews** page (the landing page), press **Start new**.
 
 ![Start an interview](screenshots/start-interview.jpg)
 
@@ -220,7 +220,7 @@ steps, with the current one's time against its share; it turns orange when you'r
 
 Hands-free auto-send is paused while the board is open, so you can think and draw. Press Submit when you're done.
 
-The **Whiteboard** button in the app header opens a full-window scratch board with the same components, outside any
+**Whiteboard** in the gear menu opens a full-window scratch board with the same components, outside any
 interview, for practising on your own.
 
 ## 5. Write code
@@ -276,7 +276,7 @@ Hands-free auto-send is paused while the editor is open, so you can think and ty
 
 ## 6. Read your report
 
-When the interview ends you're taken to the report. You can also open any past interview from the dashboard.
+When the interview ends you're taken to the report. You can also open any past interview from the Interviews page.
 
 ![Report summary](screenshots/report-summary.jpg)
 
@@ -325,7 +325,7 @@ It also works for questions you skipped or never reached. Each guide is generate
 
 ## 8. Reattempt and track progress
 
-Press **Re-attempt** on a report (or the circular button on a dashboard card) to retake an interview with **exactly the
+Press **Re-attempt** on a report (or the circular button on an interview card) to retake an interview with **exactly the
 same questions**, the same panel, the same round and the same settings (round type and pause). A re-attempt never asks
 the introduction again: it goes straight into the first main question. Follow-ups are generated fresh from your new
 answers. The new report compares each question's score with your previous attempt. Re-attempting a coding round from
@@ -333,14 +333,25 @@ before problems were shown on screen first writes up its problems in full (same 
 and the class and method to implement), and gives problems without tests their tests, so the retake looks like a new
 coding round with Run and hidden tests.
 
-The **Dashboard** tracks your progress:
+The **Interviews** page (the landing page) lists them:
 
-![Dashboard](screenshots/dashboard.jpg)
+![Interviews](screenshots/dashboard.jpg)
 
-- Totals: completed interviews, average and best score, questions attempted and time spent answering.
 - **Past interviews**: search by name, role, company or topic, filter by company or status, and sort. Each card shows the
   score, questions attempted, duration and the panel.
 - **Delete** (on the report) removes an interview together with all its reattempts.
+
+The **Dashboard** button in the header shows how you score by topic. At the top are your totals: completed interviews,
+average and best score, questions attempted and time spent answering. Below them is a tab per round type (standard,
+coding, system design) with its average and best interview score, then a bar chart of your average score out of 10 on
+every topic you were asked about (skipped questions count as 0, the introduction is left out). Hover a bar for the best
+and latest score, the number of questions and when you last practised it; switch to **Table** for the exact figures.
+Sort it weakest first (the default), strongest first, by most practised or by name, and click a bar to see each
+question on that topic with its score, linking to that report. Standard questions count under the one to three
+topics from the built-in list that they test (a round's focus topic always comes first). Coding problems count under their main technique's
+topic (e.g. every BFS, topological sort or union-find problem under Graphs), and system design problems under each
+of the catalog topics they cover, such as Caching and Distributed Systems, so one design can appear under several
+topics. Reattempts count as separate practice. System design adds your average score in each phase (scope, high-level design, deep dive, wrap-up).
 
 ## 9. Nikolai, your coach
 

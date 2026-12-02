@@ -7,6 +7,7 @@ import type {
   InterviewDetail,
   InterviewUsageDetail,
   UsageDashboard,
+  ProgressDashboard,
   InterviewMode,
   RoundType,
   RoundTypeInfo,
@@ -87,6 +88,10 @@ export const api = {
   },
   topics: {
     catalog: () => request<TopicCatalog>('/topics'),
+  },
+  progress: {
+    /** Scores by round type and topic over every completed interview. */
+    dashboard: () => request<ProgressDashboard>('/progress'),
   },
   roundTypes: {
     list: () => request<RoundTypeInfo[]>('/round-types'),

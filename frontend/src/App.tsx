@@ -1,12 +1,13 @@
 import { AppShell, Button, Container, Group, Image, Text, Title } from '@mantine/core';
-import { IconChalkboard } from '@tabler/icons-react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { IconChartBar } from '@tabler/icons-react';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useHeaderHidden } from './chrome';
 import { NikolaiWidget } from './components/NikolaiWidget';
 import { SettingsMenu } from './components/SettingsMenu';
 import BillingPage from './pages/BillingPage';
 import CompaniesPage from './pages/CompaniesPage';
 import CompanyPage from './pages/CompanyPage';
+import DashboardPage from './pages/DashboardPage';
 import InterviewPage from './pages/InterviewPage';
 import PastInterviewsPage from './pages/PastInterviewsPage';
 import PreferencesPage from './pages/PreferencesPage';
@@ -25,6 +26,7 @@ export default function App() {
 function Shell() {
   // Collapsed while the interview room's whiteboard is open (chrome.ts).
   const headerHidden = useHeaderHidden();
+  const onDashboard = useLocation().pathname.startsWith('/dashboard');
   return (
     <AppShell header={{ height: 60, collapsed: headerHidden }} padding="md">
       <AppShell.Header>
@@ -37,8 +39,9 @@ function Shell() {
               </Group>
             </Link>
             <Group gap="xs">
-              <Button component={Link} to="/whiteboard" variant="default" leftSection={<IconChalkboard size={16} />}>
-                Whiteboard
+              <Button component={Link} to="/dashboard" variant={onDashboard ? 'light' : 'default'}
+                leftSection={<IconChartBar size={16} />}>
+                Dashboard
               </Button>
               <SettingsMenu />
             </Group>
@@ -48,7 +51,7 @@ function Shell() {
       <AppShell.Main className="app-main">
         <Container size="xl" py="md">
           <Routes>
-            {/* Past interviews is the landing page; it links to starting a new one. */}
+            {/* Interviews is the landing page; it links to starting a new one. */}
             <Route path="/" element={<PastInterviewsPage />} />
             <Route path="/interviews/new" element={<PastInterviewsPage starting />} />
             <Route path="/interviews" element={<Navigate to="/" replace />} />
@@ -57,6 +60,7 @@ function Shell() {
             <Route path="/companies" element={<CompaniesPage />} />
             <Route path="/companies/:id" element={<CompanyPage />} />
             <Route path="/preferences" element={<PreferencesPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/billing" element={<BillingPage />} />
             <Route path="*" element={<Text>Page not found.</Text>} />
           </Routes>

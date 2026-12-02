@@ -124,10 +124,12 @@ reading list tied to the gaps in your answer.
 
 ![Ask Nikolai](docs/screenshots/ask-nikolai.jpg)
 
-### Dashboard and reattempts
+### Interviews, dashboard and reattempts
 
-Every past interview with its score, questions attempted and time spent. Retake any interview with the same questions
-and compare scores with your previous attempt, question by question.
+The landing page lists every past interview with its score, questions attempted and time spent. Retake any interview
+with the same questions and compare scores with your previous attempt, question by question. The **Dashboard** (header)
+shows your average score on every topic as a bar chart, one tab per round type (standard, coding, system design;
+system design also by phase), weakest first, with each topic's questions linking to their reports.
 
 ![Dashboard](docs/screenshots/dashboard.jpg)
 
