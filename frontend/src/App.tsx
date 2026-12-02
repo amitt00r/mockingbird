@@ -35,7 +35,7 @@ function Shell() {
             <Link to="/" className="brand">
               <Group gap={8}>
                 <Image src="/logo.png" alt="" w={36} h={36} />
-                <Title order={4}>AceIt</Title>
+                <Title order={4}>Mocking <Text span inherit fw={400}>Bird</Text></Title>
               </Group>
             </Link>
             <Group gap="xs">

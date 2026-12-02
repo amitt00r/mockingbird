@@ -1,4 +1,4 @@
-# AceIt
+# Mockingbird
 
 **AI mock interviews that feel like the real thing.** Set up the companies you're targeting and their interviewer
 panels, upload your resume, and step into a video-call style room where AI interviewers ask you questions out loud,
