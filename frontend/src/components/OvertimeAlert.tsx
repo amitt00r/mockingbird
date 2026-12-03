@@ -27,7 +27,7 @@ export function OvertimeAlert({ plannedMinutes, base, since, frozen = null }: {
   const total = base + (frozen ?? live);
   if (dismissed || plannedMinutes <= 0 || total < limit) return null;
   return (
-    <Alert color="blue" variant="light" p="xs" icon={<IconClockExclamation size={18} />} className="room-control"
+    <Alert color="accent" variant="light" p="xs" icon={<IconClockExclamation size={18} />} className="room-control"
       title="Over time" withCloseButton onClose={() => setDismissed(true)}>
       This interview was planned for {plannedMinutes} minutes and you have gone past that. Take your time to finish,
       or wrap up and end the interview.

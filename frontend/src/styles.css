@@ -15,6 +15,20 @@
   --stage: #1f2430;
   --tile: #2b3140;
 }
+/* Dark mode: Mantine makes the orange accent's light and outline variants (chips, badges, tab counts, icon buttons)
+   an opaque brown with near-white text, and any orange tint on dark grey still reads brown; use a neutral see-through
+   grey with orange text instead. html:root beats
+   Mantine's own :root rule. */
+html:root[data-mantine-color-scheme='dark'] {
+  --mantine-color-accent-light: rgba(255, 255, 255, 0.07);
+  --mantine-color-accent-light-hover: rgba(255, 255, 255, 0.12);
+  --mantine-color-accent-light-color: var(--mantine-color-ember-3);
+  --mantine-color-accent-outline: var(--mantine-color-ember-4);
+  --mantine-color-accent-outline-hover: rgba(255, 138, 26, 0.1);
+  --mantine-primary-color-light: var(--mantine-color-accent-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-accent-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-accent-light-color);
+}
 [data-mantine-color-scheme='dark'] {
   --app-bg: var(--mantine-color-dark-8);
   --app-surface: var(--mantine-color-dark-7);
@@ -131,6 +145,7 @@
   display: grid; place-items: center; gap: 6px; text-align: center; font-size: 2rem; font-weight: 700;
   color: #fff; width: 100%; height: 100%; background: linear-gradient(135deg, var(--mantine-color-indigo-6), var(--mantine-color-violet-6));
 }
+[data-mantine-color-scheme='dark'] .tile-initials { background: linear-gradient(135deg, var(--mantine-color-ember-4), var(--mantine-color-ember-8)); }
 .tile-initials small { font-size: 0.75rem; font-weight: 400; opacity: 0.85; padding: 0 8px; }
 .nameplate {
   position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px;
@@ -198,7 +213,13 @@
   box-shadow: 0 8px 24px rgba(59, 91, 219, 0.35); transition: transform 0.15s, box-shadow 0.15s;
 }
 .nikolai-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(59, 91, 219, 0.45); }
-.nikolai-fab:focus-visible { outline: 3px solid var(--mantine-color-indigo-3); outline-offset: 2px; }
+/* Dark mode: the logo's orange instead of indigo (no blue in dark mode). */
+[data-mantine-color-scheme='dark'] .nikolai-fab {
+  background: linear-gradient(135deg, var(--mantine-color-ember-4), var(--mantine-color-ember-8));
+  box-shadow: 0 8px 24px rgba(224, 101, 10, 0.35);
+}
+[data-mantine-color-scheme='dark'] .nikolai-fab:hover { box-shadow: 0 12px 28px rgba(224, 101, 10, 0.45); }
+.nikolai-fab:focus-visible { outline: 3px solid var(--mantine-color-accent-3); outline-offset: 2px; }
 .nikolai-fab img { width: 52px; height: 52px; border-radius: 50%; background: #fff; }
 .nikolai-panel {
   position: fixed; right: 24px; bottom: 96px; z-index: 199; width: min(420px, calc(100vw - 32px));
@@ -335,9 +356,10 @@
 /* A card's topics stay on one line, fading out where they run past the buttons. */
 .catalog-card-topics { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(to right, #000 85%, transparent); }
 /* Billing (components/UsageBarChart): per-day stacked bars. Series colours in fixed order, a light and a dark step
-   each (checked for colour-blind separation); light mode's orange/aqua are under 3:1, so the page offers a table. */
+   each (light: blue, orange, aqua, checked for colour-blind separation; dark: orange, pink, teal, no blue, told apart
+   by lightness as well as hue); light mode's orange/aqua are under 3:1, so the page offers a table. */
 .usage-chart { --usage-interviews: #257de0; --usage-nikolai: #f47230; --usage-other: #00b894; }
-[data-mantine-color-scheme='dark'] .usage-chart { --usage-interviews: #338ced; --usage-nikolai: #e76624; --usage-other: #00a888; }
+[data-mantine-color-scheme='dark'] .usage-chart { --usage-interviews: #ff8a1a; --usage-nikolai: #f06595; --usage-other: #20c997; }
 .usage-interviews { background: var(--usage-interviews); }
 .usage-nikolai { background: var(--usage-nikolai); }
 .usage-other { background: var(--usage-other); }
@@ -355,15 +377,16 @@
 .usage-dates { display: flex; gap: 2px; margin-left: calc(44px + var(--mantine-spacing-xs)); }
 .usage-date { flex: 1; text-align: center; white-space: nowrap; overflow: visible; min-width: 0; }
 
-/* Dashboard: scores out of 10 as horizontal bars (components/ScoreBarChart). One series, the billing chart's blue. */
-.score-chart { --score-bar: #257de0; display: flex; flex-direction: column; }
-[data-mantine-color-scheme='dark'] .score-chart { --score-bar: #338ced; }
+/* Dashboard: scores out of 10 as horizontal bars (components/ScoreBarChart). Each bar's colour follows its score,
+   red at 0 through yellow to green at 10: the component sets --score-hue (0-130) and each scheme sets the tone. */
+.score-chart { --score-sat: 65%; --score-light: 45%; display: flex; flex-direction: column; }
+[data-mantine-color-scheme='dark'] .score-chart { --score-sat: 60%; --score-light: 52%; }
 .score-row { display: grid; grid-template-columns: minmax(120px, 240px) 1fr; gap: var(--mantine-spacing-sm); align-items: center; min-height: 40px; padding: 4px 6px; border-radius: var(--mantine-radius-md); }
 .score-label { display: flex; align-items: center; gap: 6px; min-width: 0; }
 /* Right padding leaves room for the value printed after a full bar. */
 .score-track { position: relative; height: 28px; margin-right: 40px; display: flex; align-items: center; }
 .score-grid { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--app-border); }
-.score-bar { position: relative; height: 18px; background: var(--score-bar); border-radius: 0 4px 4px 0; }
+.score-bar { position: relative; height: 18px; background: hsl(var(--score-hue) var(--score-sat) var(--score-light)); border-radius: 0 4px 4px 0; }
 .score-value { position: absolute; white-space: nowrap; }
 .score-axis { min-height: 0; padding-top: 0; }
 .score-axis .score-track { height: 16px; }

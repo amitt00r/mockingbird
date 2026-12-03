@@ -8,7 +8,7 @@ export function CompanyLogo({ company, size = 64 }: { company: Pick<Company, 'na
   const initials = company.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   const src = company.logoUrl && company.logoUrl !== failedUrl ? company.logoUrl : null;
   return (
-    <Avatar src={src} size={size} radius="md" color="indigo" variant="light" alt={`${company.name} logo`}
+    <Avatar src={src} size={size} radius="md" color="accent" variant="light" alt={`${company.name} logo`}
       className={src ? 'company-logo' : undefined} imageProps={{ onError: () => setFailedUrl(company.logoUrl) }}>
       {initials}
     </Avatar>

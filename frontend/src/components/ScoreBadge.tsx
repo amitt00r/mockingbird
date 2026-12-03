@@ -14,7 +14,7 @@ export function ScoreBadge({ status, score }: { status: QuestionStatus; score: n
   const [statusLabel, color] = {
     ANSWERED: ['Answered', 'gray'],
     SKIPPED: ['Skipped', 'orange'],
-    CURRENT: ['In progress', 'indigo'],
+    CURRENT: ['In progress', 'accent'],
     NOT_ATTEMPTED: ['Not attempted', 'gray'],
   }[status];
   return <Badge color={color} variant="outline" size="lg">{statusLabel}</Badge>;
