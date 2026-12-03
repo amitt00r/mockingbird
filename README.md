@@ -69,8 +69,11 @@ after a pause you choose (3 to 60 s), so you practise talking without long silen
 
 An Excalidraw board with a palette of system-design components and well-known tools, plus the official AWS, Azure and
 Google Cloud architecture icons for the most-used services, downloaded on first start (see
-[Third-party assets](#third-party-assets)). Your drawing goes to the interviewers with your
-answer, and they read it together with what you said.
+[Third-party assets](#third-party-assets)). The **Components** palette has Core, AWS, Azure and GCP tabs, grouped by
+category with search: click a component to drop it in the middle of the board or drag it into place, and connect
+components with arrows. **Clear** empties the board in one undoable step. Your drawing goes to the interviewers with
+your answer, and they read it together with what you said. **Whiteboard** in the gear menu opens the same board full
+window for practising on your own.
 
 ![Whiteboard](docs/screenshots/whiteboard.jpg)
 
@@ -112,9 +115,11 @@ pick ones the company is known to ask that you haven't solved well recently.
 ### Detailed report
 
 An overall score out of 100 (the average of the main questions' overall scores;
-in a reattempt each question counts its best score so far), a summary, strengths, things to
-improve, per-topic min/max/last scores, and every question with your answer (and drawing or code), its score and
-feedback, each follow-up's score, and an overall score for the whole discussion of the question.
+in a reattempt each question counts its best score so far), then four tabs: **Summary** (a hiring-committee style
+assessment, strengths, things to improve and, for system design, scores by phase and red flags), **Full Report**
+(every question with your answer (and drawing or code), its score and feedback, each follow-up's score, and an
+overall score for the whole discussion of the question), **Scores By Topic** (per-topic min/max/last scores) and
+**Token Usage** (the AI tokens that attempt used).
 
 ![Report](docs/screenshots/report-summary.jpg)
 
@@ -127,7 +132,8 @@ reading list tied to the gaps in your answer.
 
 ### Interviews, dashboard and reattempts
 
-The landing page lists every past interview with its score, questions attempted and time spent. Retake any interview
+The landing page lists every past interview with its round type (Standard, Coding or System Design), score,
+questions attempted and time spent, with interviews still in progress on their own tab. Retake any interview
 with the same questions and compare scores with your previous attempt, question by question. The **Dashboard** (header)
 shows your average score on every topic as a bar chart, one tab per round type (standard, coding, system design;
 system design also by phase), weakest first.
@@ -155,7 +161,7 @@ Light or dark theme, Nikolai's voice, the hands-free pauses and code suggestions
 Every AI call's tokens (input, cached, output) with its model and date, in a ledger of their own that keeps the
 numbers after an interview is deleted. The **Billing** page (gear menu) charts tokens per day for interviews, Nikolai
 and problem write-ups, and lists them per interview attempt, by model and by activity; each report shows its own
-usage, with tokens per question and per answer.
+usage on its **Token Usage** tab, with tokens per question and per answer in the full report.
 
 ![Billing](docs/screenshots/billing.jpg)
 

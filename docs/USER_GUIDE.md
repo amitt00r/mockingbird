@@ -281,27 +281,40 @@ When the interview ends you're taken to the report. You can also open any past i
 
 ![Report summary](screenshots/report-summary.jpg)
 
+At the top are the overall score and the interview's details; below them (with a strip of every attempt's score
+when you've retaken it) the report is split into four tabs: **Summary**, **Full Report**, **Scores By Topic** and
+**Token Usage**.
+
 - **Overall score** out of 100: the average of each main question's overall score (below), with skipped and
   unreached questions counting as 0 and the introduction left out. In a reattempt each question counts its best score
   over this attempt and the earlier ones, so you can retake only the questions you missed. With it: the round, topics, panel, date, questions attempted, session length and time
   spent answering. **Resume** opens the resume you used.
+
+On the **Summary** tab:
+
 - **Summary**: a hiring-committee style assessment.
 - **Strengths** and **To improve**: specific and actionable, tied to your answers.
 
-Scroll down for the details:
+- **By phase** (system design rounds): a score out of 10 and feedback for each of the four steps, and any red flags
+  the interviewers saw (designing before understanding the requirements, over-engineering, ignoring trade-offs,
+  stubbornness).
+- **Job description**, if you gave one, to open.
+
+The **Full Report** tab has every question:
 
 ![Topics and questions](screenshots/report-topics-questions.jpg)
 
-- **By phase** (system design rounds): a score out of 10 and feedback for each of the four steps, and any red flags
-  the interviewers saw (designing before understanding the requirements, over-engineering, ignoring trade-offs,
-  stubbornness). Each design problem also has a **Design brief** you can open: the requirements and numbers the
-  interviewer answered from, and what a strong design covers. Each follow-up shows which step it was asked in.
-- **By topic** (when the round had focus topics): questions, answered, skipped and the min, max and last score
-  per topic, follow-ups included (skips count as 0).
 - **Questions**: every planned question with who asked it, your answer (and whiteboard or code, if you used them), its score out of 10
   and feedback, followed by each follow-up with its own score. **Overall** scores the whole discussion of the question
   out of 10, main answer and follow-ups together (a weak start you recovered from can still score well), with a line
-  on why; these are what the total is built from. Questions you skipped or never reached are marked as such.
+  on why; these are what the total is built from. Questions you skipped or never reached are marked as such. A coding
+  problem has its full statement to open, and each design problem a **Design brief**: the requirements and numbers the
+  interviewer answered from, and what a strong design covers. Each system design follow-up shows which step it was
+  asked in.
+
+**Scores By Topic** has, when the round had focus topics, the questions, answered, skipped and the min, max and last
+score per topic, follow-ups included (skips count as 0). **Token Usage** shows the AI tokens the attempt used (see
+[Billing](#11-billing)).
 
 Scores are calibrated like a demanding but fair interviewer: 3 is weak, 5 adequate, 7 strong, 9 to 10 exceptional.
 In coding rounds the interviewers don't hand you the approach: they answer clarifying questions, ask you to code the
@@ -339,7 +352,8 @@ The **Interviews** page (the landing page) lists them:
 ![Interviews](screenshots/interviews.jpg)
 
 - **Past interviews**: search by name, role, company or topic, filter by company or status, and sort. Each card shows the
-  score, questions attempted, duration and the panel.
+  round type (Standard, Coding or System Design), the candidate, the score, questions attempted, duration and the
+  panel. **In progress** lists interviews you haven't finished, also with their round type.
 - **Delete** (on the report) removes an interview together with all its reattempts.
 
 The **Dashboard** button in the header shows how you score by topic. At the top are your totals: completed interviews,
@@ -403,7 +417,7 @@ Open the gear menu and choose **Billing** to see how many AI tokens the app has 
 - **Nikolai**: his tokens per day and how many conversations you had.
 - **By model** and **By activity** (planning, scoring answers, final evaluation, Ask Nikolai, writing problems, chat).
 
-Each report also has an **AI usage** card for that attempt, shows the tokens for each question next to its scores, and
+Each report also has a **Token Usage** tab for that attempt, shows the tokens for each question next to its scores, and
 shows the tokens for each answer and follow-up under it.
 
 ## 12. Tips
