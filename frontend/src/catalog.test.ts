@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { attemptLabel, codingEntries, designEntries, filterCatalog, NO_FILTER, topicCounts } from './catalog';
+import { attemptLabel, codingEntries, designEntries, filterCatalog, NO_FILTER, solvedCounts, topicCounts } from './catalog';
 
 const design = designEntries([
   { slug: 'url-shortener', title: 'URL Shortener', description: 'Short links.', prompt: 'Design it.', aliases: ['tinyurl'],
-    topics: ['Scalability & Performance', 'Caching'], companies: ['google'], lastAttempt: null },
+    topics: ['Scalability & Performance', 'Caching'], companies: ['google'], lastAttempt: null, solved: false },
   { slug: 'chat-system', title: 'Chat Messaging System', description: 'Chat.', prompt: 'Design it.', aliases: ['whatsapp'],
-    topics: ['Distributed Systems'], companies: [], lastAttempt: { at: '2026-11-01T00:00:00Z', status: 'ANSWERED', score: 7 } },
+    topics: ['Distributed Systems'], companies: [], lastAttempt: { at: '2026-11-01T00:00:00Z', status: 'ANSWERED', score: 7 },
+    solved: true },
 ]);
 const coding = codingEntries([
   { id: 1, slug: 'two-sum', title: 'Two Sum', difficulty: 'EASY', kind: 'FUNCTION', concepts: ['Hashing', 'Arrays'],
-    companies: ['amazon'], written: true, summary: 'Find two numbers.', lastAttempt: null },
+    companies: ['amazon'], written: true, summary: 'Find two numbers.', lastAttempt: null, solved: true },
   { id: 2, slug: 'lru-cache', title: 'LRU Cache', difficulty: 'MEDIUM', kind: 'DESIGN', concepts: ['Design', 'Hashing'],
-    companies: [], written: false, summary: null, lastAttempt: null },
+    companies: [], written: false, summary: null, lastAttempt: null, solved: false },
 ]);
 
 describe('catalog', () => {
@@ -24,6 +25,20 @@ describe('catalog', () => {
     expect(filterCatalog(design, { ...NO_FILTER, topics: ['Caching', 'Distributed Systems'] })).toHaveLength(2);
     expect(filterCatalog(coding, { ...NO_FILTER, difficulty: 'MEDIUM' }).map((e) => e.key)).toEqual(['lru-cache']);
     expect(filterCatalog(design, { ...NO_FILTER, hideDone: true }).map((e) => e.key)).toEqual(['url-shortener']);
+  });
+
+  it('filters by attempted and counts what is solved per difficulty', () => {
+    expect(filterCatalog(design, { ...NO_FILTER, status: 'ATTEMPTED' }).map((e) => e.key)).toEqual(['chat-system']);
+    expect(filterCatalog(design, { ...NO_FILTER, status: 'NOT_ATTEMPTED' }).map((e) => e.key)).toEqual(['url-shortener']);
+    expect(filterCatalog(coding, { ...NO_FILTER, status: 'ATTEMPTED' })).toHaveLength(0);
+    expect(solvedCounts(coding)).toEqual({
+      total: { solved: 1, count: 2 },
+      byDifficulty: [
+        { difficulty: 'EASY', solved: 1, count: 1 },
+        { difficulty: 'MEDIUM', solved: 0, count: 1 },
+        { difficulty: 'HARD', solved: 0, count: 0 },
+      ],
+    });
   });
 
   it('counts topics, most common first', () => {

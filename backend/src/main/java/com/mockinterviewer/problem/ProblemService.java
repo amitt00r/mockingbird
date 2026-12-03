@@ -256,36 +256,35 @@ public class ProblemService
      * Picks one problem per slot for this candidate at this company (see {@link ProblemSelector} for the rules)
      * and returns each with its definition, writing up the ones that have none in a single AI call.
      */
-    public List<PickedProblem> pick(String candidateName, String companyName, List<SlotRequest> slots)
+    public List<PickedProblem> pick(Long candidateId, String companyName, List<SlotRequest> slots)
     {
-        return pick(candidateName, companyName, slots, List.of());
+        return pick(candidateId, companyName, slots, List.of());
     }
 
     /**
      * As above; {@code requiredSlugs} are problems the candidate chose: they fill the first slots, in order, whatever
      * the repeat rules say, and the remaining slots are picked as usual (never the same problem twice).
      */
-    public List<PickedProblem> pick(String candidateName, String companyName, List<SlotRequest> slots,
+    public List<PickedProblem> pick(Long candidateId, String companyName, List<SlotRequest> slots,
             List<String> requiredSlugs)
     {
-        return pick(candidateName, companyName, slots, requiredSlugs, ThreadLocalRandom.current());
+        return pick(candidateId, companyName, slots, requiredSlugs, ThreadLocalRandom.current());
     }
 
-    List<PickedProblem> pick(String candidateName, String companyName, List<SlotRequest> slots, Random random)
+    List<PickedProblem> pick(Long candidateId, String companyName, List<SlotRequest> slots, Random random)
     {
-        return pick(candidateName, companyName, slots, List.of(), random);
+        return pick(candidateId, companyName, slots, List.of(), random);
     }
 
-    List<PickedProblem> pick(String candidateName, String companyName, List<SlotRequest> slots,
+    List<PickedProblem> pick(Long candidateId, String companyName, List<SlotRequest> slots,
             List<String> requiredSlugs, Random random)
     {
-        String candidate = candidateKey(candidateName);
         List<Problem> catalog = catalogInFile();
         Map<String, Problem> bySlug = catalog.stream().collect(Collectors.toMap(Problem::getSlug, p -> p));
         List<Problem> required = requiredSlugs.stream().map(bySlug::get).filter(p -> p != null)
                 .limit(slots.size()).toList();
         Set<Long> requiredIds = required.stream().map(Problem::getId).collect(Collectors.toSet());
-        Map<Long, ProblemSelector.History> history = ProblemSelector.history(attempts.findByCandidate(candidate),
+        Map<Long, ProblemSelector.History> history = ProblemSelector.history(attempts.findByCandidate(candidateId),
                 Instant.now());
         Set<String> tags = companyTags(companyName, catalog);
         List<ProblemSelector.Pick> chosen = required.stream().map(p -> new ProblemSelector.Pick(p, -1)).toList();
@@ -299,7 +298,7 @@ public class ProblemService
         {
             throw new IllegalStateException("The problem catalog has too few problems for this round.");
         }
-        log.info("Picked problems for {} at {} (tags {}): {}", candidateName, companyName, tags,
+        log.info("Picked problems for candidate {} at {} (tags {}): {}", candidateId, companyName, tags,
                 picks.stream().map(p -> p.problem().getSlug()
                         + (p.level() < 0 ? " (chosen)" : p.level() > 0 ? " (level " + p.level() + ")" : ""))
                         .toList());
@@ -386,9 +385,13 @@ public class ProblemService
         return result;
     }
 
-    /** A catalog problem as the start form's catalog browser lists it: no write-up, only whether there is one. */
+    /**
+     * A catalog problem as the catalog browser and the Coding problems page list it: no write-up, only whether there
+     * is one. {@code solved}: any of the candidate's attempts solved it well ({@link ProblemAttempt#solvedWell}).
+     */
     public record CatalogItem(Long id, String slug, String title, Difficulty difficulty, ProblemKind kind,
-            List<String> concepts, List<String> companies, boolean written, String summary, LastAttempt lastAttempt)
+            List<String> concepts, List<String> companies, boolean written, String summary, LastAttempt lastAttempt,
+            boolean solved)
     {
     }
 
@@ -416,20 +419,24 @@ public class ProblemService
 
     /**
      * The catalog in file order, each with its concepts (main one first), a summary when it has been written up and,
-     * when {@code candidateName} is given,
-     * their most recent attempt that reached it.
+     * when {@code candidateId} is given, their most recent attempt that reached it and whether any attempt solved it.
      */
     @Transactional(readOnly = true)
-    public List<CatalogItem> catalogItems(String candidateName)
+    public List<CatalogItem> catalogItems(Long candidateId)
     {
         Map<Long, ProblemAttempt> last = new HashMap<>();
-        if (candidateName != null && !candidateName.isBlank())
+        Set<Long> solved = new HashSet<>();
+        if (candidateId != null)
         {
-            for (ProblemAttempt a : attempts.findByCandidate(candidateKey(candidateName)))
+            for (ProblemAttempt a : attempts.findByCandidate(candidateId))
             {
                 if (a.getStatus() != AttemptStatus.NOT_REACHED)
                 {
                     last.putIfAbsent(a.getProblem().getId(), a);
+                }
+                if (a.solvedWell())
+                {
+                    solved.add(a.getProblem().getId());
                 }
             }
         }
@@ -456,7 +463,8 @@ public class ProblemService
                             concepts, p.getCompanies().stream().sorted().toList(), written.containsKey(p.getId()),
                             written.get(p.getId()),
                             a == null ? null : new LastAttempt(a.getAttemptedAt(), a.getStatus(), a.getScore(),
-                                    a.getTestsPassed(), a.getTestsTotal()));
+                                    a.getTestsPassed(), a.getTestsTotal()),
+                            solved.contains(p.getId()));
                 }).toList();
     }
 
@@ -506,7 +514,7 @@ public class ProblemService
     }
 
     /** One problem's outcome in one ended interview. */
-    public record AttemptRecord(Long problemId, Long interviewId, Long questionId, String candidateName,
+    public record AttemptRecord(Long problemId, Long interviewId, Long questionId, Long candidateId,
             CodeLanguage language, AttemptStatus status, Integer score, Integer testsPassed, Integer testsTotal,
             int followUps, Integer responseSeconds, Instant attemptedAt)
     {
@@ -522,7 +530,7 @@ public class ProblemService
         for (AttemptRecord r : records)
         {
             problems.findById(r.problemId()).ifPresent(p -> attempts.save(new ProblemAttempt(p, r.interviewId(),
-                    r.questionId(), candidateKey(r.candidateName()), r.language(), r.status(), r.score(),
+                    r.questionId(), r.candidateId(), r.language(), r.status(), r.score(),
                     r.testsPassed(), r.testsTotal(), r.followUps(), r.responseSeconds(), r.attemptedAt())));
         }
     }
@@ -537,17 +545,26 @@ public class ProblemService
 
     /** The language this candidate last coded a catalog problem in, if any. */
     @Transactional(readOnly = true)
-    public Optional<CodeLanguage> lastLanguage(String candidateName)
+    public Optional<CodeLanguage> lastLanguage(Long candidateId)
     {
-        return attempts.findByCandidate(candidateKey(candidateName)).stream().map(ProblemAttempt::getLanguage)
+        return attempts.findByCandidate(candidateId).stream().map(ProblemAttempt::getLanguage)
                 .filter(l -> l != null).findFirst();
     }
 
     /** The candidate's attempts, newest first (tests and reports). */
     @Transactional(readOnly = true)
-    public List<ProblemAttempt> attemptsOf(String candidateName)
+    public List<ProblemAttempt> attemptsOf(Long candidateId)
     {
-        return attempts.findByCandidate(candidateKey(candidateName));
+        return attempts.findByCandidate(candidateId);
+    }
+
+    /** Links attempts recorded before candidates existed to the candidate of these interviews. */
+    public void assignCandidate(Long candidateId, Collection<Long> interviewIds)
+    {
+        if (!interviewIds.isEmpty())
+        {
+            attempts.assignCandidate(candidateId, interviewIds);
+        }
     }
 
     /**
@@ -588,12 +605,6 @@ public class ProblemService
         }
         definitions.deleteById(problemId);
         log.info("Problem {}: write-up reset", problemId);
-    }
-
-    /** The candidate's name as attempts are keyed: trimmed, spaces collapsed, lower case. */
-    public static String candidateKey(String name)
-    {
-        return name == null ? "" : name.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
     /** The catalog tags that name this company: its name (letters and digits) equal to, or starting with, a tag. */

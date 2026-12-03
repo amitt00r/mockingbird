@@ -1,9 +1,10 @@
 import { ActionIcon, Alert, Avatar, Badge, Button, Card, Center, Divider, Group, Loader, RingProgress, SegmentedControl, Select, SimpleGrid, Stack, Tabs, Text, TextInput, ThemeIcon, Title, Tooltip } from '@mantine/core';
-import { IconCircleCheck, IconClock, IconPlayerPlay, IconPlus, IconRefresh, IconSearch, IconSparkles, IconTrash } from '@tabler/icons-react';
+import { IconCircleCheck, IconClock, IconPlayerPlay, IconPlus, IconRefresh, IconSearch, IconSparkles, IconTrash, IconUserPlus } from '@tabler/icons-react';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, formatDate, formatDuration, modeLabel, roundTypeLabel, scoreColor } from '../api';
 import { avatarFor } from '../avatar';
+import { useCandidates } from '../candidates';
 import { CompanyLogo } from '../components/CompanyLogo';
 import StartInterviewModal from '../components/StartInterviewModal';
 import { confirmAction, notifyError } from '../feedback';
@@ -21,12 +22,21 @@ type StatusFilter = 'ALL' | 'COMPLETED' | 'ABANDONED';
 type Sort = 'newest' | 'oldest' | 'score';
 type Tab = 'past' | 'active';
 
-/** The landing page: interviews in progress and past ones. `starting` (the /interviews/new route) opens the start-interview modal over it. */
+/**
+ * The landing page: the active candidate's interviews in progress and past ones. `starting` (the /interviews/new route)
+ * opens the start-interview modal over it.
+ */
 export default function PastInterviewsPage({ starting = false }: { starting?: boolean }) {
   const navigate = useNavigate();
   const startModal = <StartInterviewModal opened={starting} onClose={() => navigate('/')} />;
-  const past = useAsync(() => api.interviews.list(['COMPLETED', 'ABANDONED']));
-  const active = useAsync(() => api.interviews.list(['IN_PROGRESS']));
+  // Loaded once the candidates are, for the one chosen in the header.
+  const { candidates, active: candidate } = useCandidates();
+  const ready = candidates !== null;
+  const candidateId = candidate?.id ?? null;
+  const past = useAsync(() => (ready ? api.interviews.list(['COMPLETED', 'ABANDONED'], candidateId)
+    : Promise.resolve(null)), [ready, candidateId]);
+  const active = useAsync(() => (ready ? api.interviews.list(['IN_PROGRESS'], candidateId) : Promise.resolve(null)),
+    [ready, candidateId]);
   const [query, setQuery] = useState('');
   const [companyId, setCompanyId] = useState<string>('ALL');
   const [status, setStatus] = useState<StatusFilter>('ALL');
@@ -75,6 +85,26 @@ export default function PastInterviewsPage({ starting = false }: { starting?: bo
   const tab: Tab = picked ?? (past.data?.length === 0 && (active.data?.length ?? 0) > 0 ? 'active' : 'past');
   const filtering = query !== '' || companyId !== 'ALL' || status !== 'ALL';
 
+  if (candidates?.length === 0) {
+    return (
+      <>
+      {startModal}
+      <Center mih="calc(100vh - 160px)">
+        <Stack align="center" gap="md" maw={560} ta="center">
+          <ThemeIcon size={72} radius="xl" variant="light"><IconUserPlus size={40} /></ThemeIcon>
+          <Title order={1}>Who is practising?</Title>
+          <Text c="dimmed" size="lg">
+            Add yourself with your resume. It is read once, and every interview is planned from it.
+          </Text>
+          <Button component={Link} to="/candidates" size="lg" leftSection={<IconUserPlus size={20} />}>
+            Add candidate
+          </Button>
+        </Stack>
+      </Center>
+      </>
+    );
+  }
+
   if (past.data?.length === 0 && active.data?.length === 0) {
     return (
       <>
@@ -82,7 +112,7 @@ export default function PastInterviewsPage({ starting = false }: { starting?: bo
       <Center mih="calc(100vh - 160px)">
         <Stack align="center" gap="md" maw={560} ta="center">
           <ThemeIcon size={72} radius="xl" variant="light"><IconSparkles size={40} /></ThemeIcon>
-          <Title order={1}>You have not given any interviews yet</Title>
+          <Title order={1}>{candidate ? `${candidate.name} has` : 'You have'} not given any interviews yet</Title>
           <Text c="dimmed" size="lg">Practise with AI interviewers that plan questions from your resume and the role.</Text>
           <Button component={Link} to="/interviews/new" size="lg" leftSection={<IconPlayerPlay size={20} />}>
             Start now

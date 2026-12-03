@@ -75,7 +75,7 @@ class InterviewCompletion
             int followUps = (int) turns.stream().filter(t -> t.isFollowUp() && t.isResolved()).count();
             List<Integer> times = turns.stream().map(InterviewTurn::getResponseSeconds).filter(x -> x != null).toList();
             records.add(new AttemptRecord(q.getCatalogProblemId(), interview.getId(), q.getId(),
-                    interview.getCandidateName(), language, status, score,
+                    interview.getCandidateId(), language, status, score,
                     lastTested == null ? null : lastTested.getTestsPassed(),
                     lastTested == null ? null : lastTested.getTestsTotal(), followUps,
                     times.isEmpty() ? null : times.stream().mapToInt(Integer::intValue).sum(), at));
@@ -105,7 +105,7 @@ class InterviewCompletion
                 case ANSWERED -> q.getOverallScore();
                 case NOT_REACHED -> null;
             };
-            records.add(new DesignService.AttemptRecord(q.getDesign().slug(), interview.getCandidateName(), status,
+            records.add(new DesignService.AttemptRecord(q.getDesign().slug(), interview.getCandidateId(), status,
                     score));
         }
         designs.recordAttempts(interview.getId(), at, records);

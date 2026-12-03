@@ -18,7 +18,7 @@ import java.time.Instant;
  * id (no foreign key): deleting an interview deletes its attempts explicitly.
  */
 @Entity
-@Table(indexes = {@Index(columnList = "candidateKey"), @Index(columnList = "interviewId")})
+@Table(indexes = {@Index(columnList = "candidateId"), @Index(columnList = "interviewId")})
 public class DesignAttempt
 {
 
@@ -33,9 +33,8 @@ public class DesignAttempt
     @Column(nullable = false)
     private Long interviewId;
 
-    /** The candidate's name, normalised ({@code ProblemService.candidateKey}). */
-    @Column(nullable = false, length = 120)
-    private String candidateKey;
+    /** Who made the attempt ({@code candidate.Candidate}, by id; deleted with the candidate's interviews). */
+    private Long candidateId;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private AttemptStatus status;
@@ -49,12 +48,12 @@ public class DesignAttempt
     {
     }
 
-    DesignAttempt(String slug, Long interviewId, String candidateKey, AttemptStatus status, Integer score,
+    DesignAttempt(String slug, Long interviewId, Long candidateId, AttemptStatus status, Integer score,
             Instant attemptedAt)
     {
         this.slug = slug;
         this.interviewId = interviewId;
-        this.candidateKey = candidateKey;
+        this.candidateId = candidateId;
         this.status = status;
         this.score = score;
         this.attemptedAt = attemptedAt;

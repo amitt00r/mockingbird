@@ -39,6 +39,11 @@ public class AiUsageContext
         {
             return new Tag(UsageSource.PROBLEM_CATALOG, null, null, null, null);
         }
+
+        public static Tag resume()
+        {
+            return new Tag(UsageSource.RESUME, null, null, null, null);
+        }
     }
 
     /** The tag of the innermost scope, or null outside any. */

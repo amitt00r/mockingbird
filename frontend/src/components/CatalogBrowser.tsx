@@ -1,11 +1,11 @@
-import { Badge, Button, Card, Chip, Group, Loader, Modal, Popover, ScrollArea, SegmentedControl, Stack, Switch, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
+import { Badge, Button, Card, Chip, Group, Loader, Modal, Popover, ScrollArea, SegmentedControl, Stack, Switch, Text, TextInput, ThemeIcon, Title, Tooltip, UnstyledButton } from '@mantine/core';
 import { IconCircleCheckFilled, IconCirclePlus, IconEye, IconFilter, IconHistory, IconSearch, IconX } from '@tabler/icons-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { attemptLabel, filterCatalog, NO_FILTER, topicCounts, type CatalogEntry, type CatalogFilter } from '../catalog';
 import type { Difficulty } from '../types';
 
 export const DIFFICULTY_COLOR: Record<Difficulty, string> = { EASY: 'teal', MEDIUM: 'yellow', HARD: 'red' };
-const DIFFICULTY_LABEL: Record<Difficulty, string> = { EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard' };
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = { EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard' };
 
 export function DifficultyBadge({ difficulty }: { difficulty: Difficulty | null }) {
   return difficulty && (
@@ -13,8 +13,26 @@ export function DifficultyBadge({ difficulty }: { difficulty: Difficulty | null 
   );
 }
 
+/** What a tick means for each kind of problem: coding problems are solved, system designs done well. */
+export const OUTCOME = {
+  coding: { label: 'Solved', column: 'Solved', verb: 'solved', rule: 'scored 6/10 or more, or passed every test' },
+  design: { label: 'Done well', column: 'Score', verb: 'done well', rule: 'scored 6/10 or more' },
+} as const;
+export type Outcome = (typeof OUTCOME)[keyof typeof OUTCOME];
+
+/** The green tick for a problem the candidate has solved (coding) or done well (system design). */
+export function SolvedMark({ size = 18, outcome = OUTCOME.coding }: { size?: number; outcome?: Outcome }) {
+  return (
+    <Tooltip label={`${outcome.label}: ${outcome.rule}`} withArrow>
+      <ThemeIcon variant="transparent" color="teal" size={size} aria-label={outcome.label} role="img" style={{ flexShrink: 0 }}>
+        <IconCircleCheckFilled size={size} />
+      </ThemeIcon>
+    </Tooltip>
+  );
+}
+
 /** An active filter under the search, with a button to remove it. */
-function FilterPill({ label, onRemove }: { label: string; onRemove: () => void }) {
+export function FilterPill({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
     <Badge variant="light" tt="none" size="lg" style={{ flexShrink: 0 }} rightSection={
       <UnstyledButton aria-label={`Remove filter ${label}`} onClick={onRemove} style={{ display: 'flex' }}>
@@ -59,6 +77,8 @@ export default function CatalogBrowser({ opened, onClose, title, topicLabel, ent
   const byKey = useMemo(() => new Map(entries.map((e) => [e.key, e])), [entries]);
   const hasDifficulty = entries.some((e) => e.difficulty);
   const hasHistory = entries.some((e) => e.lastAttempt);
+  // Only coding problems have a difficulty.
+  const outcome = hasDifficulty ? OUTCOME.coding : OUTCOME.design;
   const viewed = viewing ? byKey.get(viewing) ?? null : null;
 
   useEffect(() => {
@@ -182,6 +202,7 @@ export default function CatalogBrowser({ opened, onClose, title, topicLabel, ent
                   <Stack gap={6}>
                     <Group gap="xs" wrap="nowrap">
                       <Text fw={600}>{e.title}</Text>
+                      {e.solved && <SolvedMark outcome={outcome} />}
                       <DifficultyBadge difficulty={e.difficulty} />
                       {e.lastAttempt && (
                         <Text size="xs" c="dimmed" truncate><IconHistory size={11} /> {attemptLabel(e.lastAttempt)}</Text>

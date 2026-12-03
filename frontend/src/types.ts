@@ -267,6 +267,8 @@ export interface DesignProblemSummary {
   topics: string[];
   companies: string[];
   lastAttempt: LastAttempt | null;
+  /** Any of the candidate's attempts was done well (scored 6/10 or more). */
+  solved: boolean;
 }
 
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
@@ -286,6 +288,8 @@ export interface CodingCatalogItem {
   /** The statement's first paragraph, once written; null before. */
   summary: string | null;
   lastAttempt: LastAttempt | null;
+  /** Any of the candidate's attempts solved it (scored 6/10 or more, or passed every test). */
+  solved: boolean;
 }
 
 /** A system design round's evaluation by phase, and the red flags the interviewers saw. */
@@ -297,6 +301,8 @@ export interface DesignReview {
 /** Fields shared by the list and detail views of an interview. */
 interface InterviewBase {
   id: number;
+  /** Null only for an interview not yet linked to a candidate (the backend links them on startup). */
+  candidateId: number | null;
   candidateName: string;
   targetRole: string | null;
   companyId: number;
@@ -463,9 +469,9 @@ export interface NikolaiReply {
 
 // ---- Billing (AI token usage; mirrors billing/BillingDtos) ----
 
-export type UsageSource = 'INTERVIEW' | 'NIKOLAI' | 'PROBLEM_CATALOG' | 'OTHER';
+export type UsageSource = 'INTERVIEW' | 'NIKOLAI' | 'PROBLEM_CATALOG' | 'RESUME' | 'OTHER';
 export type AiAction = 'CHOOSE_PANEL' | 'ASSISTANT_CHAT' | 'EVALUATE_ANSWER' | 'PLAN_QUESTIONS'
-  | 'EVALUATE_INTERVIEW' | 'WRITE_STUDY_GUIDE' | 'WRITE_CODING_PROBLEMS';
+  | 'EVALUATE_INTERVIEW' | 'WRITE_STUDY_GUIDE' | 'WRITE_CODING_PROBLEMS' | 'READ_RESUME';
 
 /** Summed usage; `totalTokens` is everything sent and received, cached or not. */
 export interface UsageTotals {
@@ -553,4 +559,18 @@ export interface TopicProgress {
   bestScore: number | null;
   latestScore: number | null;
   lastPractised: string | null;
+}
+
+/** An enrolled candidate (`CandidateResponse`); every interview belongs to one. */
+export interface Candidate {
+  id: number;
+  name: string;
+  resumeFileName: string | null;
+  resumeContentType: string | null;
+  /** Length of the resume text the AI read from the file. */
+  resumeTextChars: number;
+  createdAt: string;
+  resumeUpdatedAt: string;
+  /** Every attempt counted. */
+  interviewCount: number;
 }

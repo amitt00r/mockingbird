@@ -14,7 +14,7 @@ const trim = (v: number, digits: number) => String(Number(v.toFixed(digits)));
 export const DAY_SERIES = [
   { key: 'interviews', label: 'Interviews' },
   { key: 'nikolai', label: 'Nikolai' },
-  { key: 'other', label: 'Problem write-ups' },
+  { key: 'other', label: 'Write-ups & resumes' },
 ] as const satisfies readonly { key: keyof DayUsage; label: string }[];
 
 export type DaySeriesKey = (typeof DAY_SERIES)[number]['key'];
@@ -23,6 +23,7 @@ export const SOURCE_LABELS: Record<UsageSource, string> = {
   INTERVIEW: 'Interviews',
   NIKOLAI: 'Nikolai',
   PROBLEM_CATALOG: 'Problem write-ups',
+  RESUME: 'Reading resumes',
   OTHER: 'Other',
 };
 
@@ -34,6 +35,7 @@ export const ACTION_LABELS: Record<AiAction, string> = {
   EVALUATE_INTERVIEW: 'Final evaluation',
   WRITE_STUDY_GUIDE: 'Ask Nikolai study guides',
   WRITE_CODING_PROBLEMS: 'Writing problems',
+  READ_RESUME: 'Reading resumes',
 };
 
 /** A "nice" axis maximum at or above `max` (1, 2, 2.5 or 5 × a power of ten) and its 4 even steps. */

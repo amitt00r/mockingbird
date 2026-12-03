@@ -13,7 +13,9 @@ public enum AiAction
     PLAN_QUESTIONS(ModelTier.MAIN, ReasoningDepth.THOROUGH, 16_000),
     EVALUATE_INTERVIEW(ModelTier.MAIN, ReasoningDepth.THOROUGH, 16_000),
     WRITE_STUDY_GUIDE(ModelTier.MAIN, ReasoningDepth.THOROUGH, 16_000),
-    WRITE_CODING_PROBLEMS(ModelTier.MAIN, ReasoningDepth.THOROUGH, 16_000);
+    WRITE_CODING_PROBLEMS(ModelTier.MAIN, ReasoningDepth.THOROUGH, 16_000),
+    /** Transcribing an uploaded resume to plain text, once per upload; the reply is the whole resume. */
+    READ_RESUME(ModelTier.EFFICIENCY, ReasoningDepth.QUICK, 16_000);
 
     private final ModelTier modelTier;
     private final ReasoningDepth reasoningDepth;

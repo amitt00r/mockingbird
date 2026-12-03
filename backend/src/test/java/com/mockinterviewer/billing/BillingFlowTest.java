@@ -16,6 +16,9 @@ import com.mockinterviewer.ai.UsageSource;
 import com.mockinterviewer.billing.BillingDtos.InterviewUsageDetail;
 import com.mockinterviewer.billing.BillingDtos.UsageDashboard;
 import com.mockinterviewer.common.AiResponseException;
+import com.mockinterviewer.candidate.Candidate;
+import com.mockinterviewer.candidate.CandidateRepository;
+import com.mockinterviewer.candidate.ResumeUpload;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.company.CompanyRepository;
 import com.mockinterviewer.interview.Interview;
@@ -24,7 +27,6 @@ import com.mockinterviewer.interview.InterviewQuestion;
 import com.mockinterviewer.interview.InterviewRepository;
 import com.mockinterviewer.interview.InterviewService;
 import com.mockinterviewer.interview.InterviewService.AnswerCommand;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.RoundRequest;
 import com.mockinterviewer.interview.InterviewService.StartCommand;
 import com.mockinterviewer.interview.InterviewTurn;
@@ -72,6 +74,7 @@ class BillingFlowTest
     private final InterviewRepository interviews;
     private final CompanyRepository companies;
     private final InterviewerRepository interviewers;
+    private final CandidateRepository candidates;
     private final MockMvc mvc;
 
     private final Map<Class<?>, Object> replies = new HashMap<>();
@@ -84,6 +87,7 @@ class BillingFlowTest
     {
         records.deleteAll();
         interviews.deleteAll();
+        candidates.deleteAll();
         interviewers.deleteAll();
         companies.deleteAll();
         company = companies.save(new Company("Acme", "Tech", "", "", null));
@@ -200,9 +204,15 @@ class BillingFlowTest
 
     private Interview start()
     {
-        return service.start(new StartCommand("Alex", "Backend Engineer", null, company.getId(),
-                InterviewMode.ONE_ON_ONE, RoundRequest.NONE, null, new ResumeUpload("cv.txt", "text/plain",
-                        "Alex - backend engineer, 5 years of Java and Spring, built payment APIs."
-                                .getBytes(StandardCharsets.UTF_8)), null));
+        return service.start(new StartCommand(alex().getId(), "Backend Engineer", null, company.getId(),
+                InterviewMode.ONE_ON_ONE, RoundRequest.NONE, null, null));
+    }
+
+    private Candidate alex()
+    {
+        return candidates.findAll().stream().filter(c -> c.getName().equals("Alex")).findFirst()
+                .orElseGet(() -> candidates.save(new Candidate("Alex", new ResumeUpload("cv.txt", "text/plain",
+                        "Alex - backend engineer, 8 years of Java".getBytes(StandardCharsets.UTF_8)),
+                        "Alex - backend engineer, 8 years building large distributed systems in Java.")));
     }
 }

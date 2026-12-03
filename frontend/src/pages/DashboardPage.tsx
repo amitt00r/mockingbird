@@ -2,6 +2,7 @@ import { Alert, Badge, Card, Group, Loader, SegmentedControl, Select, SimpleGrid
 import { IconChartBar, IconTable } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
 import { api, formatDate, scoreColor } from '../api';
+import { useCandidates } from '../candidates';
 import { InterviewStats, Stat } from '../components/InterviewStats';
 import { ScoreBarChart } from '../components/ScoreBarChart';
 import { formatAverage, sortTopics, TOPIC_SORTS, type TopicSort } from '../progress';
@@ -9,12 +10,18 @@ import type { RoundProgress, RoundType, RoundTypeInfo, TopicProgress } from '../
 import { useAsync } from '../useAsync';
 
 /**
- * The candidate's dashboard (header → Dashboard): the overall tiles, then a tab per round type with the average score
- * on each topic as bars, over every completed interview (reattempts included), from GET /api/progress.
+ * The active candidate's dashboard (header → Dashboard): the overall tiles, then a tab per round type with the average
+ * score on each topic as bars, over their completed interviews (reattempts included), from GET /api/progress.
  */
 export default function DashboardPage() {
-  const progress = useAsync(() => api.progress.dashboard());
-  const finished = useAsync(() => api.interviews.list(['COMPLETED', 'ABANDONED']));
+  // Loaded once the candidates are, for the one chosen in the header.
+  const { candidates, active } = useCandidates();
+  const ready = candidates !== null;
+  const candidateId = active?.id ?? null;
+  const progress = useAsync(() => (ready ? api.progress.dashboard(candidateId) : Promise.resolve(null)),
+    [ready, candidateId]);
+  const finished = useAsync(() => (ready ? api.interviews.list(['COMPLETED', 'ABANDONED'], candidateId)
+    : Promise.resolve(null)), [ready, candidateId]);
   const roundTypes = useAsync(() => api.roundTypes.list());
   const [tab, setTab] = useState<string | null>(null);
   const error = progress.error ?? finished.error;
@@ -28,13 +35,14 @@ export default function DashboardPage() {
       <div>
         <Title order={2}>Dashboard</Title>
         <Text c="dimmed">
-          How you score on each topic, by round type, over every completed interview. Skipped questions count as 0.
+          How {active ? active.name : 'you'} {active ? 'scores' : 'score'} on each topic, by round type, over every
+          completed interview. Skipped questions count as 0.
         </Text>
       </div>
 
       {error && <Alert color="red">{error}</Alert>}
       {finished.data && <InterviewStats interviews={finished.data} />}
-      {!progress.data && progress.loading && <Loader />}
+      {!progress.data && (progress.loading || !ready) && <Loader />}
       {rounds.length > 0 && (
         <Tabs value={current} onChange={setTab} keepMounted={false} className="page-tabs">
           <Tabs.List mb="md">

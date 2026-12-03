@@ -5,26 +5,39 @@ http://localhost:5173 (see [Quick start](../README.md#quick-start)).
 
 All screenshots use fictional demo companies, interviewers and a fictional candidate.
 
-- [1. Set up a company and its interviewers](#1-set-up-a-company-and-its-interviewers)
-- [2. Start an interview](#2-start-an-interview)
-- [3. The interview room](#3-the-interview-room)
-- [4. Draw on the whiteboard](#4-draw-on-the-whiteboard)
-- [5. Write code](#5-write-code)
-- [6. Read your report](#6-read-your-report)
-- [7. Ask Nikolai for a better answer](#7-ask-nikolai-for-a-better-answer)
-- [8. Reattempt and track progress](#8-reattempt-and-track-progress)
-- [9. Nikolai, your coach](#9-nikolai-your-coach)
-- [10. Preferences](#10-preferences)
-- [11. Billing](#11-billing)
-- [12. Tips](#12-tips)
+- [1. Add yourself as a candidate](#1-add-yourself-as-a-candidate)
+- [2. Set up a company and its interviewers](#2-set-up-a-company-and-its-interviewers)
+- [3. Start an interview](#3-start-an-interview)
+- [4. The interview room](#4-the-interview-room)
+- [5. Draw on the whiteboard](#5-draw-on-the-whiteboard)
+- [6. Write code](#6-write-code)
+- [7. Read your report](#7-read-your-report)
+- [8. Ask Nikolai for a better answer](#8-ask-nikolai-for-a-better-answer)
+- [9. Reattempt and track progress](#9-reattempt-and-track-progress)
+- [10. Nikolai, your coach](#10-nikolai-your-coach)
+- [11. Preferences](#11-preferences)
+- [12. Billing](#12-billing)
+- [13. Tips](#13-tips)
 - [Troubleshooting](#troubleshooting)
 
 ---
 
-## 1. Set up a company and its interviewers
+## 1. Add yourself as a candidate
+
+Up to three people can practise in one app, each with their own resume, interviews and dashboard. Add them on the
+**Candidates** page (the candidate button in the header → **Manage candidates**): a name and a resume (PDF or plain text, up to 10 MB). The resume is
+read into text once, when you add it; **View text** shows what the interviewers will read. **Edit** renames a
+candidate or replaces their resume (read again; interviews already taken keep the resume they were run with).
+**Delete** removes the candidate together with all their interviews; companies, interviewers and the problem
+catalogs stay.
+
+The candidate button in the header shows who is practising. Switching it switches everything: the interview lists,
+the Dashboard, who the start form starts an interview for, and whose interviews Nikolai talks about.
+
+## 2. Set up a company and its interviewers
 
 Interviews always happen at a company, run by that company's interviewers. A fresh install already has Google, Meta,
-Amazon, Apple and Netflix, each with ten fictional interviewers, so you can skip to [starting an interview](#2-start-an-interview)
+Amazon, Apple and Netflix, each with ten fictional interviewers, so you can skip to [starting an interview](#3-start-an-interview)
 and come back here when you want your own. They're only added while the app has no companies at all, so once you
 delete one it stays deleted. To add a company, open the gear menu in the header and choose **Companies**, then
 **Add company**.
@@ -56,23 +69,26 @@ Add at least one interviewer for one-on-one interviews and two or more for panel
 a staff engineer, a specialist or two) gives the AI more to choose from.
 
 > Tip: Nikolai can do this for you. Ask him "add Stripe with three interviewers" and he fills in sensible details.
-> See [section 9](#9-nikolai-your-coach).
+> See [section 10](#10-nikolai-your-coach).
 
-## 2. Start an interview
+## 3. Start an interview
 
 On the **Interviews** page (the landing page), press **Start new**.
 
 ![Start an interview](screenshots/start-interview.jpg)
 
-**About you**
+The interview is for the candidate chosen in the header (switch there first to practise as someone else); its
+questions are grounded in their resume. The form has **Company And Role** on the left and **Interview Settings**
+on the right. Before anyone is enrolled it asks you to add a candidate first.
 
-- **Your name** and **resume** (PDF or plain text, up to 10 MB). Questions are grounded in your resume.
+**Company And Role**
+
 - **Company**: only companies with interviewers are listed.
 - **Target role** (optional): inferred from the job description or resume if empty.
 - **Job description** (optional): paste the posting and questions are tailored to its requirements, including gaps
   between it and your resume.
 
-**Interview settings**
+**Interview Settings**
 
 Top to bottom: the introduction, the round type and its number of questions, focus topics (or the problem, for coding
 and system design rounds), the round name and description (standard rounds only), the format and the answer pause.
@@ -140,7 +156,7 @@ of those costs nothing to plan the round. A problem that hasn't been written up 
 ("Not written up yet"), and the first round that uses it (or **Show problem**) spends one AI call writing it (a few
 thousand tokens; Two Sum took about 6k). **Pick
 for me** may choose such problems, so starting that round can take up to half a minute longer the first time. The
-[Billing](#11-billing) page shows these calls as **Problem write-ups**.
+[Billing](#12-billing) page shows these calls as **Problem write-ups**.
 
 Press **Start interview**. It takes a few seconds while the AI:
 
@@ -149,7 +165,7 @@ Press **Start interview**. It takes a few seconds while the AI:
    best-placed interviewer.
 2. **Plans every question up front**: the introduction (unless you turned it off), then the main questions.
 
-## 3. The interview room
+## 4. The interview room
 
 You land in the lobby, **Ready to join?**. It names the company, the format and your interviewers, and shows your
 camera preview next to each interviewer's photo and title. The preview stays on your device and is never recorded;
@@ -196,7 +212,7 @@ The interview ends by itself after the last planned question and its follow-ups.
 feedback, a "Your interviewers are writing up feedback" message covers the room. It can take a minute, and the report
 opens as soon as it's ready.
 
-## 4. Draw on the whiteboard
+## 5. Draw on the whiteboard
 
 For design questions the interviewer will ask you to draw, and the whiteboard opens automatically (in a system design
 round, when you move from scoping to the high-level design). In a system design round the header also shows the four
@@ -224,7 +240,7 @@ Hands-free auto-send is paused while the board is open, so you can think and dra
 **Whiteboard** in the gear menu opens a full-window scratch board with the same components, outside any
 interview, for practising on your own.
 
-## 5. Write code
+## 6. Write code
 
 For coding questions (implement a function, write a SQL query, fix a snippet) the interviewer will ask you to write
 code, and the code editor opens automatically in the language asked for. In a coding (DSA) round every problem opens
@@ -275,7 +291,7 @@ gets the width.
 
 Hands-free auto-send is paused while the editor is open, so you can think and type. Press Submit when you're done.
 
-## 6. Read your report
+## 7. Read your report
 
 When the interview ends you're taken to the report. You can also open any past interview from the Interviews page.
 
@@ -314,14 +330,14 @@ The **Full Report** tab has every question:
 
 **Scores By Topic** has, when the round had focus topics, the questions, answered, skipped and the min, max and last
 score per topic, follow-ups included (skips count as 0). **Token Usage** shows the AI tokens the attempt used (see
-[Billing](#11-billing)).
+[Billing](#12-billing)).
 
 Scores are calibrated like a demanding but fair interviewer: 3 is weak, 5 adequate, 7 strong, 9 to 10 exceptional.
 In coding rounds the interviewers don't hand you the approach: they answer clarifying questions, ask you to code the
 approach you described, and give a small hint only when you're stuck. Hints count against a problem's score only when
 you needed them, and code that passes every test isn't marked down for style nitpicks.
 
-## 7. Ask Nikolai for a better answer
+## 8. Ask Nikolai for a better answer
 
 Every question and follow-up in a report shows your answer's score above it and an **Ask Nikolai** button under it.
 
@@ -337,7 +353,7 @@ It shows:
 
 It also works for questions you skipped or never reached. Each guide is generated once and saved with the report.
 
-## 8. Reattempt and track progress
+## 9. Reattempt and track progress
 
 Press **Re-attempt** on a report (or the circular button on an interview card) to retake an interview with **exactly the
 same questions**, the same panel, the same round and the same settings (round type and pause). A re-attempt never asks
@@ -356,7 +372,7 @@ The **Interviews** page (the landing page) lists them:
   panel. **In progress** lists interviews you haven't finished, also with their round type.
 - **Delete** (on the report) removes an interview together with all its reattempts.
 
-The **Dashboard** button in the header shows how you score by topic. At the top are your totals: completed interviews,
+**Dashboard** in the gear menu shows how you score by topic. At the top are your totals: completed interviews,
 average and best score, questions attempted and time spent answering. Below them is a tab per round type (standard,
 coding, system design) with its average and best interview score, then a bar chart of your average score out of 10 on
 every topic you were asked about (skipped questions count as 0, the introduction is left out). Hover a bar for the best
@@ -369,7 +385,16 @@ topics. Reattempts count as separate practice. System design adds your average s
 
 ![Dashboard](screenshots/dashboard.jpg)
 
-## 9. Nikolai, your coach
+**Problems** in the gear menu lists both problem catalogs, with a tab each for **Coding** and **System design**
+(the tab shows how many you have solved, e.g. 12/414). A green tick in the last column marks the problems the
+candidate chosen in the header has done: **Solved** for coding (scored 6/10 or more in any attempt, or passed every
+test), **Done well** for system design (scored 6/10 or more; its column is called **Score**). On the Coding tab, tiles at
+the top show how many are solved in all and per difficulty. Search by name and filter to problems you have or haven't attempted on the row; **Filters** beside them
+holds difficulty (coding) and the concepts or topics, with **Clear filters**, and click a problem to read it: a coding problem as the interview shows it (written up first if
+no round has used it yet), a system design problem with what it is, how the interviewer poses it and the topics it
+covers.
+
+## 10. Nikolai, your coach
 
 Nikolai is the friendly face in the bottom-right corner: a Russian career coach who can act inside the app for you.
 Press his face to open the chat.
@@ -385,13 +410,14 @@ Ask him in plain language, by typing or by voice:
 - "Start a panel interview at Lumora on Kafka and distributed systems." He confirms the details (company, format, round,
   topics and which resume) before starting, then opens the room.
 
-He reuses the resume from your last interview unless you attach a new one with the paperclip.
+He starts interviews for the candidate chosen in the header (or the one you name) with their resume. To add a
+candidate or replace a resume through him, attach the file with the paperclip and ask.
 
 The **headset** button in his header toggles hands-free. When it's on, he speaks his replies and listens when he
 finishes, sending what you say after a short pause. When it's off, he stays quiet and the mic only listens when you
 click it. **New chat** starts over.
 
-## 10. Preferences
+## 11. Preferences
 
 Open the gear menu and choose **Preferences**. Settings are saved in this browser.
 
@@ -402,7 +428,7 @@ Open the gear menu and choose **Preferences**. Settings are saved in this browse
 - **Interviews**: the default pause preselected when you start an interview.
 - **Code editor**: turn code suggestions (autocomplete) on or off.
 
-## 11. Billing
+## 12. Billing
 
 Open the gear menu and choose **Billing** to see how many AI tokens the app has used over the last 7, 30 or 90 days:
 
@@ -420,7 +446,7 @@ Open the gear menu and choose **Billing** to see how many AI tokens the app has 
 Each report also has a **Token Usage** tab for that attempt, shows the tokens for each question next to its scores, and
 shows the tokens for each answer and follow-up under it.
 
-## 12. Tips
+## 13. Tips
 
 - **Paste the job description.** It makes questions noticeably more targeted.
 - **Use focus topics for weak spots.** One or two topics give you a deep, focused round and a per-topic score.
@@ -441,4 +467,4 @@ shows the tokens for each answer and follow-up under it.
 | Starting an interview takes a while | Choosing the panel and planning the questions are two AI calls; expect several seconds |
 | **Run** says the code runner is getting ready | On first start the backend downloads the Java and Python Docker images in the background; try again in a minute |
 | **Run** is greyed out | Only Java and Python can be run, and only coding-round problems have tests |
-| Want a clean slate | Stop the backend and delete `backend/data/` (this deletes all companies, interviews and resumes) |
+| Want a clean slate | Stop the backend and delete `backend/data/` (this deletes all candidates, companies and interviews) |

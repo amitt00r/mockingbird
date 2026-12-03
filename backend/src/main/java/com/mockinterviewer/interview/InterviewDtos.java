@@ -227,7 +227,8 @@ public final class InterviewDtos
     }
 
     public record InterviewSummary(
-            Long id, String candidateName, String targetRole, Long companyId, String companyName, InterviewMode mode,
+            Long id, Long candidateId, String candidateName, String targetRole, Long companyId, String companyName,
+            InterviewMode mode,
             InterviewStatus status, Integer overallScore, List<InterviewerRef> interviewers, Instant startedAt,
             Instant completedAt, Long retakeOfId, int attempt, String companyLogoUrl, int attemptedQuestions,
             int skippedQuestions, int plannedQuestions, int answeringSeconds, Long durationSeconds,
@@ -237,7 +238,7 @@ public final class InterviewDtos
 
         static InterviewSummary from(Interview i)
         {
-            return new InterviewSummary(i.getId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
+            return new InterviewSummary(i.getId(), i.getCandidateId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
                     i.getCompany().getName(), i.getMode(), i.getStatus(), i.getOverallScore(),
                     i.getInterviewers().stream().map(InterviewerRef::from).toList(), i.getStartedAt(),
                     i.getCompletedAt(), originalIdOf(i), i.getAttempt(), i.getCompany().getLogoUrl(),
@@ -260,7 +261,8 @@ public final class InterviewDtos
     }
 
     public record InterviewDetail(
-            Long id, String candidateName, String targetRole, Long companyId, String companyName, InterviewMode mode,
+            Long id, Long candidateId, String candidateName, String targetRole, Long companyId, String companyName,
+            InterviewMode mode,
             InterviewStatus status, String jobDescription, List<InterviewerRef> interviewers,
             List<TurnResponse> turns, Long pendingTurnId, String resumeFileName, Integer overallScore, String summary, List<String> strengths,
             List<String> improvements, Instant startedAt, Instant completedAt, Long retakeOfId, int attempt,
@@ -273,7 +275,7 @@ public final class InterviewDtos
 
         public static InterviewDetail from(Interview i)
         {
-            return new InterviewDetail(i.getId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
+            return new InterviewDetail(i.getId(), i.getCandidateId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
                     i.getCompany().getName(), i.getMode(), i.getStatus(), i.getJobDescription(),
                     i.getInterviewers().stream().map(InterviewerRef::from).toList(),
                     i.getTurns().stream().map(TurnResponse::from).toList(),

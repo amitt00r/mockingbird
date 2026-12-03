@@ -27,7 +27,7 @@ class DesignRoundPlanner implements RoundPlanner
     {
         int intro = introduction ? 1 : 0;
         List<PlanSlot> designSlots = slots.subList(intro, slots.size());
-        List<DesignProblem> picked = designs.pick(interview.getCandidateName(), interview.getCompany().getName(),
+        List<DesignProblem> picked = designs.pick(interview.getCandidateId(), interview.getCompany().getName(),
                 designSlots.stream().map(PlanSlot::topic).toList(), requestedProblems);
         Interviewer opener = slots.getFirst().askedBy();
         String greeting = CodingScript.greeting(interview.getCandidateName(), opener, interview.getInterviewers(),

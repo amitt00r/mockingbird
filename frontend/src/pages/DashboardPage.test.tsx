@@ -37,6 +37,7 @@ describe('DashboardPage', () => {
   it('opens the first practised round type and draws topic bars weakest first', async () => {
     vi.spyOn(api.progress, 'dashboard').mockResolvedValue(dashboard);
     vi.spyOn(api.interviews, 'list').mockResolvedValue([]);
+    vi.spyOn(api.candidates, 'list').mockResolvedValue([]);
     vi.spyOn(api.roundTypes, 'list').mockResolvedValue([info('STANDARD', 'Standard'), info('CODING', 'Coding (DSA)'),
       info('SYSTEM_DESIGN', 'System design')]);
     renderWithMantine(<MemoryRouter><DashboardPage /></MemoryRouter>);

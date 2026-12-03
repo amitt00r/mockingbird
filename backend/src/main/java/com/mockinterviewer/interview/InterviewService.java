@@ -7,6 +7,9 @@ import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.StudyTopic;
 import com.mockinterviewer.ai.InterviewAi;
 import com.mockinterviewer.billing.BillingService;
+import com.mockinterviewer.candidate.Candidate;
+import com.mockinterviewer.candidate.CandidateService;
+import com.mockinterviewer.candidate.ResumeUpload;
 import com.mockinterviewer.ai.InterviewAi.PlanSlot;
 import com.mockinterviewer.code.CodeResults.RunResult;
 import com.mockinterviewer.code.CodeRunner;
@@ -23,14 +26,13 @@ import com.mockinterviewer.interviewer.Interviewer;
 import com.mockinterviewer.interviewer.InterviewerService;
 import com.mockinterviewer.problem.ProblemService;
 import com.mockinterviewer.topic.TopicCatalog;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -54,9 +56,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class InterviewService
 {
 
-    public static final long MAX_RESUME_BYTES = 10L * 1024 * 1024;
-    public static final int MIN_RESUME_TEXT_CHARS = 50;
-    public static final int MAX_NAME_CHARS = 100;
     public static final int MAX_ROLE_CHARS = 150;
     public static final int MIN_JOB_DESCRIPTION_CHARS = 50;
     public static final int MAX_JOB_DESCRIPTION_CHARS = 20_000;
@@ -74,6 +73,7 @@ public class InterviewService
 
     private final InterviewRepository interviews;
     private final CompanyService companies;
+    private final CandidateService candidates;
     private final InterviewerService interviewers;
     private final InterviewerAssigner assigner;
     private final InterviewAi ai;
@@ -88,10 +88,6 @@ public class InterviewService
     private final CodeEvaluation code;
     private final TurnFlow turns;
     private final InterviewCompletion completion;
-
-    public record ResumeUpload(String fileName, String contentType, byte[] data)
-    {
-    }
 
     /** The round being practised; every part is optional. {@code topics} restricts the main questions. */
     public record RoundRequest(String name, String description, List<String> topics)
@@ -124,13 +120,12 @@ public class InterviewService
     }
 
     /**
-     * Everything an interview is started with. {@code round} and {@code format} may be null (no round, the default
-     * format); {@code answerPauseSeconds} is the hands-free pause (seconds of silence before an answer is submitted;
-     * null = default).
+     * Everything an interview is started with. {@code candidateId} is who takes it (their name and resume text are
+     * used). {@code round} and {@code format} may be null (no round, the default format); {@code answerPauseSeconds}
+     * is the hands-free pause (seconds of silence before an answer is submitted; null = default).
      */
-    public record StartCommand(String candidateName, String targetRole, String jobDescription, Long companyId,
-            InterviewMode mode, RoundRequest round, FormatRequest format, ResumeUpload resume,
-            Integer answerPauseSeconds)
+    public record StartCommand(Long candidateId, String targetRole, String jobDescription, Long companyId,
+            InterviewMode mode, RoundRequest round, FormatRequest format, Integer answerPauseSeconds)
     {
 
         public StartCommand
@@ -149,14 +144,12 @@ public class InterviewService
      */
     public Interview start(StartCommand command)
     {
-        String candidateName = command.candidateName();
         String targetRole = command.targetRole();
         String jobDescription = command.jobDescription();
         Long companyId = command.companyId();
         InterviewMode mode = command.mode();
         RoundRequest round = command.round();
         FormatRequest format = command.format();
-        ResumeUpload resume = command.resume();
         Integer answerPauseSeconds = command.answerPauseSeconds();
         Map<String, String> errors = new LinkedHashMap<>();
         RoundType roundType = format.type() == null ? RoundType.STANDARD : format.type();
@@ -174,14 +167,11 @@ public class InterviewService
             errors.put("answerPauseSeconds", "Choose a pause between " + Interview.MIN_ANSWER_PAUSE_SECONDS + " and "
                     + Interview.MAX_ANSWER_PAUSE_SECONDS + " seconds.");
         }
-        String name = Values.blankToNull(candidateName);
-        if (name == null)
+        Candidate candidate = candidates.find(command.candidateId()).orElse(null);
+        if (candidate == null)
         {
-            errors.put("candidateName", "Enter your name.");
-        }
-        else if (name.length() > MAX_NAME_CHARS)
-        {
-            errors.put("candidateName", "Name must be " + MAX_NAME_CHARS + " characters or fewer.");
+            errors.put("candidateId", command.candidateId() == null ? "Choose who is taking the interview."
+                    : "That candidate no longer exists. Choose another.");
         }
         String role = Values.blankToNull(targetRole);
         if (role != null && role.length() > MAX_ROLE_CHARS)
@@ -237,14 +227,12 @@ public class InterviewService
                         + "least 2. Add another, or choose one-on-one.");
             }
         }
-        String contentType = checkResume(resume, errors);
         if (!errors.isEmpty())
         {
             throw new ValidationException(errors);
         }
 
-        Interview interview = new Interview(name, role, jd, company, mode, List.of(), resume.fileName(), contentType,
-                resume.data());
+        Interview interview = new Interview(candidate, role, jd, company, mode);
         interview.defineRound(roundName, roundDescription, topics);
         interview.setAnswerPauseSeconds(answerPauseSeconds);
         interview.defineFormat(roundType, questionCount, introduction);
@@ -261,7 +249,8 @@ public class InterviewService
                 : null;
         if (choice != null)
         {
-            log.debug("Panel choice for {} at {}: {}", name, company.getName(), choice.reasoning());
+            log.debug("Panel choice for candidate {} at {}: {}", candidate.getId(), company.getName(),
+                    choice.reasoning());
         }
         InterviewerAssigner.Assignment assignment = assigner.resolve(choice, roster, mode, slotCount, introduction);
         List<Interviewer> panel = assignment.panel();
@@ -357,58 +346,22 @@ public class InterviewService
         };
     }
 
-    /** Name and resume from the most recent interview: the defaults the assistant uses to start a new one. */
-    public record LatestProfile(String candidateName, String targetRole, ResumeUpload resume)
-    {
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<LatestProfile> latestProfile()
-    {
-        return interviews.findFirstByOrderByStartedAtDesc().map(i -> new LatestProfile(i.getCandidateName(),
-                i.getTargetRole(), new ResumeUpload(i.getResumeFileName(), i.getResumeContentType(), i.getResumeData())));
-    }
-
     /**
      * An interview with everything its report reads loaded: {@code id}'s, or the most recently started finished
-     * (completed or abandoned) one when null, falling back to the most recent of any status.
+     * (completed or abandoned) one when null, falling back to the most recent of any status; those defaults are
+     * {@code candidateId}'s when given, else anyone's.
      */
     @Transactional(readOnly = true)
-    public Optional<Interview> reportOf(Long id)
+    public Optional<Interview> reportOf(Long id, Long candidateId)
     {
+        List<InterviewStatus> finished = List.of(InterviewStatus.COMPLETED, InterviewStatus.ABANDONED);
         Optional<Interview> found = id != null ? interviews.findById(id)
-                : interviews.findFirstByStatusInOrderByStartedAtDesc(
-                        List.of(InterviewStatus.COMPLETED, InterviewStatus.ABANDONED))
-                        .or(interviews::findFirstByOrderByStartedAtDesc);
+                : candidateId != null
+                        ? interviews.findFirstByCandidate_IdAndStatusInOrderByStartedAtDesc(candidateId, finished)
+                                .or(() -> interviews.findFirstByCandidate_IdOrderByStartedAtDesc(candidateId))
+                        : interviews.findFirstByStatusInOrderByStartedAtDesc(finished)
+                                .or(interviews::findFirstByOrderByStartedAtDesc);
         return found.map(InterviewService::initialised);
-    }
-
-    /** A resume as used by one interview, for the assistant's resume tools. */
-    public record UsedResume(Long interviewId, String candidateName, String targetRole, String company,
-            java.time.Instant startedAt, ResumeUpload resume)
-    {
-    }
-
-    /** The resume an interview used: {@code interviewId}'s, or the most recent interview's when null. */
-    @Transactional(readOnly = true)
-    public Optional<UsedResume> resumeOf(Long interviewId)
-    {
-        Optional<Interview> found = interviewId == null ? interviews.findFirstByOrderByStartedAtDesc()
-                : interviews.findById(interviewId);
-        return found.map(InterviewService::usedResume);
-    }
-
-    /** Every interview's resume, newest interview first (callers group identical files). */
-    @Transactional(readOnly = true)
-    public List<UsedResume> usedResumes()
-    {
-        return interviews.findAllByOrderByStartedAtDesc().stream().map(InterviewService::usedResume).toList();
-    }
-
-    private static UsedResume usedResume(Interview i)
-    {
-        return new UsedResume(i.getId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getName(),
-                i.getStartedAt(), new ResumeUpload(i.getResumeFileName(), i.getResumeContentType(), i.getResumeData()));
     }
 
     @Transactional(readOnly = true)
@@ -417,13 +370,16 @@ public class InterviewService
         return initialised(find(id));
     }
 
+    /** Interviews with these statuses, newest first: one candidate's, or everyone's when {@code candidateId} is null. */
     @Transactional(readOnly = true)
-    public List<Interview> list(List<InterviewStatus> statuses)
+    public List<Interview> list(List<InterviewStatus> statuses, Long candidateId)
     {
-        List<Interview> found = interviews.findByStatusIn(statuses);
+        List<Interview> found = candidateId == null ? interviews.findByStatusIn(statuses)
+                : interviews.findByStatusInAndCandidate(statuses, candidateId);
         // The summaries count turns and the plan; load them while the session is open.
         found.forEach(i ->
         {
+            Hibernate.initialize(i.getCandidate());
             Hibernate.initialize(i.getTurns());
             Hibernate.initialize(i.getPlan());
             Hibernate.initialize(i.getFocusTopics());
@@ -635,6 +591,7 @@ public class InterviewService
     private static Interview initialised(Interview interview)
     {
         interview.getCompany().getName();
+        Hibernate.initialize(interview.getCandidate());
         interview.getInterviewers().size();
         interview.getFocusTopics().size();
         interview.getPlan().forEach(q -> q.getAskedBy().getName());
@@ -738,7 +695,11 @@ public class InterviewService
      */
     public void delete(Long id)
     {
-        Interview original = originalOf(find(id));
+        deleteWithAttempts(originalOf(find(id)));
+    }
+
+    private void deleteWithAttempts(Interview original)
+    {
         List<Interview> retakes = interviews.findByRetakeOfOrderByAttempt(original);
         List<Long> ids = new ArrayList<>(retakes.stream().map(Interview::getId).toList());
         ids.add(original.getId());
@@ -747,6 +708,92 @@ public class InterviewService
         billing.interviewsDeleted(ids);
         interviews.deleteAll(retakes);
         interviews.delete(original);
+    }
+
+    /**
+     * Deletes a candidate with all their transactional data: every interview (originals and reattempts) and its
+     * problem and design attempts. Companies, interviewers and the catalogs stay. Token usage records stay too, marked
+     * as belonging to deleted interviews, as when an interview is deleted.
+     */
+    public void deleteCandidate(Long candidateId)
+    {
+        Candidate candidate = candidates.get(candidateId);
+        List<Interview> theirs = interviews.findByCandidateOrderByStartedAtDesc(candidate);
+        deleteFamilies(theirs);
+        log.info("Candidate {}: deleted {} interview(s)", candidateId, theirs.size());
+        candidates.delete(candidate);
+    }
+
+    /** Deletes each of these interviews' originals with all their reattempts, once each. */
+    private void deleteFamilies(List<Interview> some)
+    {
+        Map<Long, Interview> originals = new LinkedHashMap<>();
+        some.forEach(i ->
+        {
+            Interview original = originalOf(i);
+            originals.putIfAbsent(original.getId(), original);
+        });
+        originals.values().forEach(this::deleteWithAttempts);
+    }
+
+    /** How many interviews (attempts counted separately) each candidate has, by candidate id. */
+    @Transactional(readOnly = true)
+    public Map<Long, Long> interviewCounts()
+    {
+        Map<Long, Long> counts = new LinkedHashMap<>();
+        interviews.countByCandidate().forEach(row -> counts.put((Long) row[0], (Long) row[1]));
+        return counts;
+    }
+
+    /**
+     * Interviews from before candidates have only a typed name and their own resume: makes a candidate for each name
+     * (case and spacing ignored), most recently used first, up to {@link CandidateService#MAX_CANDIDATES} in all,
+     * from the newest interview's name and resume (text read locally, no AI call), and links their interviews and
+     * attempts. Interviews under names beyond the limit are deleted, as deleting a candidate would. A no-op once every
+     * interview has a candidate.
+     */
+    public void backfillCandidates()
+    {
+        List<Interview> unlinked = interviews.findByCandidateIsNullOrderByStartedAtDesc();
+        if (unlinked.isEmpty())
+        {
+            return;
+        }
+        Map<String, Candidate> byName = new LinkedHashMap<>();
+        candidates.list().forEach(c -> byName.put(nameKey(c.getName()), c));
+        Map<String, List<Interview>> groups = new LinkedHashMap<>();
+        unlinked.forEach(i -> groups.computeIfAbsent(nameKey(i.getCandidateName()), k -> new ArrayList<>()).add(i));
+        for (Map.Entry<String, List<Interview>> group : groups.entrySet())
+        {
+            Candidate candidate = byName.get(group.getKey());
+            if (candidate == null && byName.size() < CandidateService.MAX_CANDIDATES)
+            {
+                Interview newest = group.getValue().getFirst();
+                candidate = candidates.adopt(newest.getCandidateName().strip(), new ResumeUpload(
+                        newest.getResumeFileName(), newest.getResumeContentType(), newest.getResumeData()));
+                byName.put(group.getKey(), candidate);
+                log.info("Candidate {} ({}) made from {} earlier interview(s)", candidate.getId(),
+                        candidate.getName(), group.getValue().size());
+            }
+            if (candidate == null)
+            {
+                log.warn("Deleting {} interview(s) by \"{}\": at most {} candidates can be enrolled",
+                        group.getValue().size(), group.getValue().getFirst().getCandidateName(),
+                        CandidateService.MAX_CANDIDATES);
+                deleteFamilies(group.getValue());
+                continue;
+            }
+            Candidate owner = candidate;
+            group.getValue().forEach(i -> i.belongTo(owner));
+            List<Long> ids = group.getValue().stream().map(Interview::getId).toList();
+            problems.assignCandidate(owner.getId(), ids);
+            designs.assignCandidate(owner.getId(), ids);
+        }
+    }
+
+    private static String nameKey(String name)
+    {
+        return name == null ? "" : name.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -907,53 +954,6 @@ public class InterviewService
             return Optional.of(initialised(interview));
         }
         throw new ConflictException("That question has already been answered. Reload to see where the interview is.");
-    }
-
-    /** Validates the resume into {@code errors}; returns the normalised content type (null if invalid). */
-    private static String checkResume(ResumeUpload resume, Map<String, String> errors)
-    {
-        if (resume == null || resume.data() == null || resume.data().length == 0)
-        {
-            errors.put("resume", "Upload your resume.");
-            return null;
-        }
-        if (resume.data().length > MAX_RESUME_BYTES)
-        {
-            errors.put("resume", "Resume must be 10 MB or smaller.");
-            return null;
-        }
-        String name = resume.fileName() == null ? "" : resume.fileName().toLowerCase();
-        String type = resume.contentType() == null ? "" : resume.contentType().toLowerCase();
-        if (type.equals("application/pdf") || name.endsWith(".pdf"))
-        {
-            if (!startsWith(resume.data(), "%PDF-"))
-            {
-                errors.put("resume", "That file isn't a valid PDF. Export your resume to PDF again, or upload text.");
-                return null;
-            }
-            return "application/pdf";
-        }
-        if (type.startsWith("text/") || name.endsWith(".txt") || name.endsWith(".md"))
-        {
-            String text;
-            try
-            {
-                text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(resume.data())).toString();
-            }
-            catch (CharacterCodingException e)
-            {
-                errors.put("resume", "That text file isn't readable (it must be UTF-8 text).");
-                return null;
-            }
-            if (text.replaceAll("\\s", "").length() < MIN_RESUME_TEXT_CHARS)
-            {
-                errors.put("resume", "That resume looks empty. Upload the full resume.");
-                return null;
-            }
-            return "text/plain";
-        }
-        errors.put("resume", "Resume must be a PDF or a plain-text (.txt/.md) file.");
-        return null;
     }
 
     private static boolean startsWith(byte[] data, String prefix)

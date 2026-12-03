@@ -2,12 +2,15 @@ package com.mockinterviewer.assistant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockinterviewer.ai.AiOutputs.PlannedQuestion;
+import com.mockinterviewer.ai.AiOutputs.ResumeTranscript;
 import com.mockinterviewer.ai.InterviewAi;
+import com.mockinterviewer.candidate.CandidateRepository;
 import com.mockinterviewer.company.CompanyRepository;
 import com.mockinterviewer.interview.InterviewRepository;
 import com.mockinterviewer.interviewer.InterviewerRepository;
@@ -35,6 +38,7 @@ class McpServerTest
     private final InterviewRepository interviews;
     private final InterviewerRepository interviewers;
     private final CompanyRepository companies;
+    private final CandidateRepository candidates;
     private final ObjectMapper json;
 
     private RestClient http;
@@ -48,8 +52,12 @@ class McpServerTest
     void setUp()
     {
         interviews.deleteAll();
+        candidates.deleteAll();
         interviewers.deleteAll();
         companies.deleteAll();
+        // The AI reads a resume given as text back as it is.
+        when(ai.readResume(any(), any(), anyBoolean())).thenAnswer(inv ->
+                new ResumeTranscript(true, new String((byte[]) inv.getArgument(1), java.nio.charset.StandardCharsets.UTF_8)));
         http = RestClient.builder().baseUrl("http://localhost:" + port).build();
     }
 
@@ -61,8 +69,7 @@ class McpServerTest
         JsonNode tools = rpc("tools/list", Map.of()).get("tools");
         assertThat(tools).extracting(t -> t.get("name").asText()).containsExactlyInAnyOrder("list_companies",
                 "add_company", "list_interviewers", "add_interviewer", "list_interviews", "get_interview", "list_design_problems",
-                "list_resumes", "get_resume",
-                "start_interview");
+                "list_candidates", "add_candidate", "update_candidate_resume", "get_resume", "start_interview");
 
         JsonNode added = call("add_company", Map.of("name", "Acme", "industry", "Rockets"));
         assertThat(added.get("isError").asBoolean()).isFalse();
@@ -89,7 +96,7 @@ class McpServerTest
     }
 
     @Test
-    void startInterviewNeedsAResumeThenReusesTheLastOne() throws Exception
+    void startInterviewNeedsAnEnrolledCandidateAndUsesTheirResume() throws Exception
     {
         when(ai.planInterview(any(), any())).thenReturn(List.of(new PlannedQuestion("Hello", "Tell me about you."),
                 new PlannedQuestion("A", "Question A?"), new PlannedQuestion("B", "Question B?")));
@@ -97,59 +104,65 @@ class McpServerTest
         call("add_interviewer", Map.of("company", "Acme", "name", "Priya", "voice",
                 "en-IN-Priya:MAI-Voice-2.1"));
 
-        assertThat(call("get_resume", Map.of()).get("isError").asBoolean()).as("no interviews yet").isTrue();
         assertThat(call("get_interview", Map.of()).get("isError").asBoolean()).as("no interviews yet").isTrue();
-        assertThat(text(call("list_resumes", Map.of()))).isEqualTo("[]");
+        JsonNode nobody = call("start_interview", Map.of("company", "Acme"));
+        assertThat(nobody.get("isError").asBoolean()).isTrue();
+        assertThat(text(nobody)).contains("No candidates are enrolled");
 
-        JsonNode noResume = call("start_interview", Map.of("company", "Acme", "candidateName", "Alex"));
+        JsonNode noResume = call("add_candidate", Map.of("name", "Alex"));
         assertThat(noResume.get("isError").asBoolean()).isTrue();
-        assertThat(text(noResume)).contains("No resume available");
-
+        assertThat(text(noResume)).contains("No resume");
         String resume = "Alex - backend engineer, 5 years of Java and Spring, built payment APIs and led a migration.";
-        JsonNode first = call("start_interview", Map.of("company", "Acme", "candidateName", "Alex",
-                "resumeText", resume, "topics", List.of("Kafka")));
+        JsonNode added = call("add_candidate", Map.of("name", "Alex", "resumeText", resume));
+        assertThat(added.get("isError").asBoolean()).as(text(added)).isFalse();
+
+        // The only candidate is used without being named; a time limit sets the question count.
+        JsonNode first = call("start_interview", Map.of("company", "Acme", "topics", List.of("Kafka")));
         assertThat(first.get("isError").asBoolean()).as(text(first)).isFalse();
-        // No introduction unless asked for: just the main questions.
         assertThat(json.readTree(text(first)).get("plannedQuestions").asInt()).isEqualTo(2);
         assertThat(json.readTree(text(first)).get("introduction").asBoolean()).isFalse();
-
-        // No name or resume given: both come from the last interview. A time limit sets the question count.
         JsonNode second = call("start_interview", Map.of("company", "acme", "durationMinutes", 30));
         JsonNode result = json.readTree(text(second));
-        assertThat(result.get("plannedQuestions").asInt()).isEqualTo(2);
         assertThat(result.get("plannedMinutes").asInt()).isEqualTo(24);
         assertThat(result.get("candidateName").asText()).isEqualTo("Alex");
-        assertThat(result.get("resume").asText()).contains("reused resume.txt");
+        assertThat(result.get("resume").asText()).isEqualTo("resume.txt");
         assertThat(result.get("url").asText()).startsWith("/interviews/");
 
-        // Both interviews used the same file: listed once, with both interviews; its text comes back as given.
-        JsonNode resumes = json.readTree(text(call("list_resumes", Map.of())));
-        assertThat(resumes).hasSize(1);
-        assertThat(resumes.get(0).get("type").asText()).isEqualTo("text");
-        assertThat(resumes.get(0).get("interviews")).hasSize(2);
-        JsonNode latest = json.readTree(text(call("get_resume", Map.of())));
-        assertThat(latest.get("text").asText()).isEqualTo(resume);
-        assertThat(latest.get("interviewId").asLong()).isEqualTo(result.get("interviewId").asLong());
-        JsonNode byId = json.readTree(text(call("get_resume",
-                Map.of("interviewId", json.readTree(text(first)).get("interviewId").asLong()))));
-        assertThat(byId.get("candidateName").asText()).isEqualTo("Alex");
-        // The whole interview: setup and every planned question with its status (none finished: the latest).
+        assertThat(json.readTree(text(call("get_resume", Map.of()))).get("text").asText()).isEqualTo(resume);
+        assertThat(text(call("list_candidates", Map.of()))).contains("\"name\":\"Alex\"", "\"interviewCount\":2");
+        assertThat(text(call("list_interviews", Map.of("candidate", "alex")))).contains("\"candidate\":\"Alex\"");
+
+        // With two candidates, one has to be named.
+        call("add_candidate", Map.of("name", "Sam Lee", "resumeText", "Sam Lee - data engineer, 7 years of Spark, "
+                + "Airflow and Python pipelines."));
+        JsonNode which = call("start_interview", Map.of("company", "Acme"));
+        assertThat(which.get("isError").asBoolean()).isTrue();
+        assertThat(text(which)).contains("Say which candidate", "Alex", "Sam Lee");
+        JsonNode sams = json.readTree(text(call("start_interview", Map.of("company", "Acme", "candidate", "sam"))));
+        assertThat(sams.get("candidateName").asText()).isEqualTo("Sam Lee");
+        call("update_candidate_resume", Map.of("candidate", "Sam Lee", "resumeText", "Sam Lee - staff data "
+                + "engineer, 8 years of Spark, Flink and Kafka streaming."));
+        assertThat(text(call("get_resume", Map.of("candidate", "Sam Lee")))).contains("Flink");
+
+        // At most three candidates.
+        call("add_candidate", Map.of("name", "Kim", "resumeText", resume.replace("Alex", "Kim")));
+        JsonNode fourth = call("add_candidate", Map.of("name", "Lee", "resumeText", resume.replace("Alex", "Lee")));
+        assertThat(fourth.get("isError").asBoolean()).isTrue();
+        assertThat(text(fourth)).contains("At most 3");
+
+        // The whole interview: setup and every planned question with its status.
         JsonNode report = json.readTree(text(call("get_interview",
                 Map.of("interviewId", json.readTree(text(first)).get("interviewId").asLong()))));
         assertThat(report.get("company").asText()).isEqualTo("Acme");
+        assertThat(report.get("candidateName").asText()).isEqualTo("Alex");
         assertThat(report.get("focusTopics").get(0).asText()).contains("Kafka");
         assertThat(report.get("questions")).hasSize(2);
         assertThat(report.get("questions").get(0).get("question").asText()).isEqualTo("Tell me about you.");
         assertThat(report.get("questions").get(0).get("status").asText()).isEqualTo("CURRENT");
         assertThat(report.get("questions").get(1).get("followUps")).isEmpty();
-        assertThat(json.readTree(text(call("get_interview", Map.of()))).get("id").asLong())
-                .isEqualTo(result.get("interviewId").asLong());
         assertThat(text(call("get_interview", Map.of("interviewId", 999_999)))).contains("No interview with id");
-        JsonNode missing = call("get_resume", Map.of("interviewId", 999_999));
-        assertThat(missing.get("isError").asBoolean()).isTrue();
-        assertThat(text(missing)).contains("No interview with id 999999");
 
-        JsonNode panel = call("start_interview", Map.of("company", "Acme", "mode", "PANEL"));
+        JsonNode panel = call("start_interview", Map.of("company", "Acme", "candidate", "Alex", "mode", "PANEL"));
         assertThat(panel.get("isError").asBoolean()).isTrue();
         assertThat(text(panel)).contains("panel needs at least 2");
     }
@@ -165,8 +178,8 @@ class McpServerTest
 
         // Naming the system is enough: the round type follows, typos are forgiven, no AI call is needed.
         String resume = "Alex - backend engineer, 8 years building large distributed systems in Java and Go.";
-        JsonNode started = call("start_interview", Map.of("company", "Globex", "candidateName", "Alex",
-                "resumeText", resume, "designProblem", "Url Shorter"));
+        call("add_candidate", Map.of("name", "Alex", "resumeText", resume));
+        JsonNode started = call("start_interview", Map.of("company", "Globex", "designProblem", "Url Shorter"));
         assertThat(started.get("isError").asBoolean()).as(text(started)).isFalse();
         JsonNode result = json.readTree(text(started));
         assertThat(result.get("roundType").asText()).isEqualTo("SYSTEM_DESIGN");

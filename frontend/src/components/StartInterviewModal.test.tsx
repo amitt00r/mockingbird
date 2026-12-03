@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithMantine } from '../test/render';
 import { api } from '../api';
-import type { RoundTypeInfo } from '../types';
+import type { Candidate, RoundTypeInfo } from '../types';
 import StartInterviewModal from './StartInterviewModal';
 
 const base = { summary: 'How it runs.', openEndedFollowUps: false, topicCategories: [], topics: [], phases: [] };
@@ -16,6 +16,11 @@ const TYPES: RoundTypeInfo[] = [
   { ...base, type: 'SYSTEM_DESIGN', label: 'System Design', unit: 'problem', units: 'problems', minQuestions: 1,
     maxQuestions: 1, defaultQuestions: 1, minutesPerQuestion: 60, planning: 'CATALOG', topics: ['Caching'] },
 ];
+
+const candidate = (id: number, name: string): Candidate => ({ id, name, resumeFileName: `${name.toLowerCase()}.pdf`,
+  resumeContentType: 'application/pdf', resumeTextChars: 900, createdAt: '2026-11-01T10:00:00Z',
+  resumeUpdatedAt: '2026-11-01T10:00:00Z', interviewCount: 0 });
+const CANDIDATES = [candidate(1, 'Alex'), candidate(2, 'Sam')];
 
 /** The labels of the settings column's fields, top to bottom. */
 const order = (labels: string[]) => labels.map((l) => screen.queryAllByText(l)[0])
@@ -33,6 +38,8 @@ describe('StartInterviewModal', () => {
     vi.spyOn(api.roundTypes, 'list').mockResolvedValue(TYPES);
     vi.spyOn(api.designProblems, 'list').mockResolvedValue([]);
     vi.spyOn(api.problems, 'list').mockResolvedValue([]);
+    vi.spyOn(api.candidates, 'list').mockResolvedValue(CANDIDATES);
+    localStorage.clear();
   });
 
   const open = () => renderWithMantine(<MemoryRouter><StartInterviewModal opened onClose={() => {}} /></MemoryRouter>);
@@ -69,5 +76,17 @@ describe('StartInterviewModal', () => {
     expect(screen.getByRole('button', { name: /Start interview · ~60 min/ })).toBeTruthy();
     await userEvent.click(screen.getByText('Choose from the catalog'));
     expect((screen.getByRole('textbox', { name: 'Problems' }) as HTMLInputElement).disabled).toBe(true);
+  });
+  it('uses the candidate chosen in the header without asking, and fetches the catalog for them', async () => {
+    localStorage.setItem('candidate:active', '2');
+    const problems = vi.spyOn(api.problems, 'list');
+    open();
+    await screen.findByRole('radio', { name: 'Coding (DSA)' });
+    expect(await screen.findByText("Hi, Sam! Let's set up your next mock interview.")).toBeTruthy();
+    // No candidate picker: the form uses whoever is chosen in the header.
+    expect(screen.queryByRole('radiogroup', { name: 'Candidate' })).toBeNull();
+    expect(screen.queryByText('Sam')).toBeNull();
+    await userEvent.click(screen.getByRole('radio', { name: 'Coding (DSA)' }));
+    expect(problems).toHaveBeenLastCalledWith(2);
   });
 });

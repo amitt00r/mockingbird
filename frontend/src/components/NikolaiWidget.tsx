@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { nikolaiAvatar } from '../avatar';
-import { NIKOLAI, nikolaiGreeting, useNikolaiHidden, useNikolaiVoice } from '../nikolai';
+import { useCandidates } from '../candidates';
+import { firstName, NIKOLAI, nikolaiGreeting, useNikolaiHidden, useNikolaiVoice } from '../nikolai';
 import { cancelListening, checkSpeech, listen, ListenCancelled, speak, stopSpeaking, type Listener } from '../speech';
 import type { NikolaiLink } from '../types';
 import { DATA_CHANGED } from '../useAsync';
@@ -24,7 +25,8 @@ interface ChatMessage {
 const IDLE_MIC_MS = 30_000;
 
 /** Tools that change data; after them, open pages reload. */
-const WRITE_TOOLS = new Set(['add_company', 'add_interviewer', 'start_interview']);
+const WRITE_TOOLS = new Set(['add_company', 'add_interviewer', 'add_candidate', 'update_candidate_resume',
+  'start_interview']);
 
 /**
  * Nikolai: a floating button (bottom right) that opens a chat with the in-app assistant. Type or dictate (the mic
@@ -36,8 +38,11 @@ export function NikolaiWidget() {
   const hidden = useNikolaiHidden();
   const navigate = useNavigate();
   const location = useLocation();
+  // His tools default to the candidate chosen in the header.
+  const { active: activeCandidate, activeId: activeCandidateId } = useCandidates();
+  const userName = firstName(activeCandidate?.name);
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [{ from: 'nikolai', text: nikolaiGreeting() }]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [{ from: 'nikolai', text: nikolaiGreeting(userName) }]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [input, setInput] = useState('');
   const [resume, setResume] = useState<File | null>(null);
@@ -50,6 +55,13 @@ export function NikolaiWidget() {
   const [mic, setMic] = useState<'off' | 'starting' | 'on'>('off');
   const [partial, setPartial] = useState('');
   const greeted = useRef(false);
+  // Bumped by New chat (and a candidate change), so a reply still on its way to the old conversation is dropped.
+  const chatEpoch = useRef(0);
+  // Until the chat starts, the opening line follows the candidate chosen in the header (they load after mount).
+  useEffect(() => {
+    if (greeted.current) return;
+    setMessages((m) => (m.length === 1 ? [{ from: 'nikolai', text: nikolaiGreeting(userName) }] : m));
+  }, [userName]);
   const listener = useRef<Listener | null>(null);
   const starting = useRef(false); // listen() still connecting
   const inputRef = useRef('');
@@ -160,10 +172,15 @@ export function NikolaiWidget() {
     updateInput('');
     setResume(null);
     setSending(true);
+    const epoch = chatEpoch.current;
     try {
       const viewing = /^\/interviews\/(\d+)/.exec(location.pathname);
       const reply = await api.nikolai.chat(conversationId, message || 'Here is my resume.', attachment,
-        viewing ? Number(viewing[1]) : null);
+        viewing ? Number(viewing[1]) : null, activeCandidateId);
+      if (epoch !== chatEpoch.current) {
+        api.nikolai.forget(reply.conversationId).catch(() => { /* it expires on its own */ });
+        return;
+      }
       setConversationId(reply.conversationId);
       setMessages((m) => [...m, { from: 'nikolai', text: reply.reply, links: reply.links }]);
       if (reply.toolsUsed.some((t) => WRITE_TOOLS.has(t))) window.dispatchEvent(new Event(DATA_CHANGED));
@@ -174,6 +191,7 @@ export function NikolaiWidget() {
         void say(reply.reply);
       }
     } catch (err) {
+      if (epoch !== chatEpoch.current) return;
       setMessages((m) => [...m, { from: 'nikolai', text: (err as Error).message, error: true }]);
       if (attachment) setResume(attachment); // let them retry with it
     } finally {
@@ -238,18 +256,32 @@ export function NikolaiWidget() {
     setHandsFree(!handsFree);
   };
 
-  /** Clears the chat back to the greeting and starts a fresh session (the server forgets the old one). */
+  /**
+   * Clears the chat back to the greeting and starts a fresh session (the server forgets the old one). With the
+   * chat closed he stays quiet and greets when it is next opened.
+   */
   const newChat = () => {
+    chatEpoch.current++;
     hush();
     void stopMic(false);
     if (conversationId) api.nikolai.forget(conversationId).catch(() => { /* it expires on its own */ });
     setConversationId(null);
-    const greeting = nikolaiGreeting();
+    const greeting = nikolaiGreeting(userName);
     setMessages([{ from: 'nikolai', text: greeting }]);
-    void say(greeting);
+    if (open) void say(greeting);
+    else greeted.current = false;
     updateInput('');
     setResume(null);
   };
+
+  // Switching candidate in the header starts a fresh session for them, greeting them by name. A chat never opened
+  // needs nothing: its greeting already follows the candidate.
+  const shownCandidate = useRef(activeCandidateId);
+  useEffect(() => {
+    if (shownCandidate.current === activeCandidateId) return;
+    shownCandidate.current = activeCandidateId;
+    if (greeted.current || conversationId) newChat();
+  }, [activeCandidateId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {

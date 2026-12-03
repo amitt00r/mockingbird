@@ -42,7 +42,8 @@ and the app isn't affiliated with any of these companies. Edit or delete them li
 
 ### Rounds and focus topics
 
-Upload your resume, pick the company and format, choose a standard round, a system design round (one system to design: browse the built-in catalog of 40 classic problems by topic and choose one, ask Nikolai for one by name, e.g. "URL shortener" or "WhatsApp", or let the app pick one, on a topic if you like and run in four timed steps: clarify the requirements, high-level design on the whiteboard, deep dive, wrap-up; the interviewer answers your questions from a hidden brief with consistent numbers, and the report scores each step and names any red flags) or a coding (DSA) round (2 algorithm
+Enrol up to three candidates, each with their own resume (read into text once, when uploaded), interviews and
+dashboard; the header switches between them. Pick the company and format, choose a standard round, a system design round (one system to design: browse the built-in catalog of 40 classic problems by topic and choose one, ask Nikolai for one by name, e.g. "URL shortener" or "WhatsApp", or let the app pick one, on a topic if you like and run in four timed steps: clarify the requirements, high-level design on the whiteboard, deep dive, wrap-up; the interviewer answers your questions from a hidden brief with consistent numbers, and the report scores each step and names any red flags) or a coding (DSA) round (2 algorithm
 problems by default: each shown in full beside the code editor, with worked examples, Excalidraw-style diagrams and
 constraints, the class and method already written out, a **Run** button that runs your code against the examples, and
 hidden tests run on submit so the interviewer knows whether it works; you can browse the built-in catalog of about 400 classic problems by concept and difficulty and choose them, or let the app pick them, never one you scored 6/10 or more on (or passed every test of) in the last 3 months, nor one you were asked in the last week), how many questions and whether to start with an introduction (off by default), name
@@ -134,9 +135,10 @@ reading list tied to the gaps in your answer.
 
 The landing page lists every past interview with its round type (Standard, Coding or System Design), score,
 questions attempted and time spent, with interviews still in progress on their own tab. Retake any interview
-with the same questions and compare scores with your previous attempt, question by question. The **Dashboard** (header)
+with the same questions and compare scores with your previous attempt, question by question. The **Dashboard** (gear menu)
 shows your average score on every topic as a bar chart, one tab per round type (standard, coding, system design;
-system design also by phase), weakest first.
+system design also by phase), weakest first. **Problems** (gear menu) lists the coding and system design catalogs
+on two tabs, with a green tick on every problem you have solved and how many you have solved per difficulty.
 
 ![Interviews](docs/screenshots/interviews.jpg)
 
@@ -145,7 +147,8 @@ system design also by phase), weakest first.
 ### Nikolai, your coach
 
 A friendly in-app assistant (a Russian career coach persona, voiced) who can list and add companies and interviewers,
-read any past interview in full (answers, code, scores and feedback) to coach you on it, look up resumes, and start
+read any past interview in full (answers, code, scores and feedback) to coach you on it, add candidates and read or
+replace their resumes, and start
 an interview for you, by chat or voice.
 
 ![Nikolai](docs/screenshots/nikolai.jpg)
@@ -171,7 +174,7 @@ usage on its **Token Usage** tab, with tokens per question and per answer in the
   client can drive the app.
 - **Choice of AI provider.** Anthropic Claude (default) or OpenAI, including OpenAI-compatible servers such as a local
   Ollama or vLLM.
-- **Private by design.** Everything (companies, interviews, resumes) stays in a local database on your machine. The
+- **Private by design.** Everything (candidates and their resumes, companies, interviews) stays in a local database on your machine. The
   camera preview never leaves the browser, and API keys stay on the backend.
 
 **New here? Read the [User guide](docs/USER_GUIDE.md)** for a step-by-step walkthrough.
@@ -234,7 +237,7 @@ cd frontend && npm install && npm run dev   # http://localhost:5173, proxies /ap
 ```
 
 A fresh install already has five starter companies (Google, Meta, Amazon, Apple, Netflix) with ten interviewers each,
-so you can start an interview right away; add your own companies too (see the [User guide](docs/USER_GUIDE.md#1-set-up-a-company-and-its-interviewers)).
+so you can start an interview right away; add your own companies too (see the [User guide](docs/USER_GUIDE.md#2-set-up-a-company-and-its-interviewers)).
 
 ## Configuration
 
@@ -314,7 +317,7 @@ The key stays on the backend; the browser only receives short-lived tokens from 
 
 | What | Where |
 |---|---|
-| Database (companies, interviewers, interviews, resumes) | H2 file in `backend/data/` (delete the folder to reset) |
+| Database (candidates and resumes, companies, interviewers, interviews) | H2 file in `backend/data/` (delete the folder to reset) |
 | Interviewer photos | `backend/data/uploads/` (`app.uploads.dir`); catalog faces in `frontend/public/faces/` |
 | Code runs (temporary, deleted after each run) | `backend/data/code-runs/` (`app.code-runner.work-dir`) |
 | Company logos | Any image URL, or a file you place in `frontend/public/companies/` and reference as `/companies/<file>` |
@@ -325,7 +328,8 @@ committed.
 ## Use with Claude Code (MCP)
 
 The backend serves an MCP server at `/mcp` (local connections only) with tools to list and add companies and
-interviewers, list interviews and resumes, read a resume, and start an interview:
+interviewers, list and add candidates and read or replace their resumes, list and read interviews, and start an
+interview:
 
 ```bash
 claude mcp add --transport http interview-me http://localhost:8888/mcp

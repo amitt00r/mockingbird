@@ -1,0 +1,2 @@
+Transcribe the resume above as plain text. If the document is not a resume or CV, set resume to false and leave \
+the text empty.

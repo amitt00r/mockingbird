@@ -9,10 +9,8 @@ import com.mockinterviewer.interview.InterviewDtos.InterviewSummary;
 import com.mockinterviewer.interview.InterviewDtos.SkipRequest;
 import com.mockinterviewer.interview.InterviewDtos.StudyGuideResponse;
 import com.mockinterviewer.interview.InterviewService.FormatRequest;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.RoundRequest;
 import jakarta.validation.Valid;
-import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -29,11 +27,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/interviews")
@@ -43,12 +39,16 @@ public class InterviewController
 
     private final InterviewService service;
 
-    /** Past interviews by default; pass {@code status=IN_PROGRESS} to find unfinished sessions. */
+    /**
+     * Past interviews by default; pass {@code status=IN_PROGRESS} to find unfinished sessions. {@code candidateId}
+     * keeps one candidate's (everyone's without it).
+     */
     @GetMapping
     public List<InterviewSummary> list(
-            @RequestParam(defaultValue = "COMPLETED,ABANDONED") List<InterviewStatus> status)
+            @RequestParam(defaultValue = "COMPLETED,ABANDONED") List<InterviewStatus> status,
+            @RequestParam(required = false) Long candidateId)
     {
-        return service.list(status).stream().map(InterviewSummary::from).toList();
+        return service.list(status, candidateId).stream().map(InterviewSummary::from).toList();
     }
 
     @GetMapping("/{id}")
@@ -61,7 +61,7 @@ public class InterviewController
     @ResponseStatus(HttpStatus.CREATED)
     public InterviewDetail start(
             // All optional here so the service can check every field and report all problems together.
-            @RequestParam(required = false) String candidateName,
+            @RequestParam(required = false) Long candidateId,
             @RequestParam(required = false) String targetRole,
             @RequestParam(required = false) String jobDescription,
             @RequestParam(required = false) Long companyId,
@@ -72,8 +72,7 @@ public class InterviewController
             @RequestParam(required = false) RoundType roundType,
             @RequestParam(required = false) Integer questionCount,
             @RequestParam(required = false) Boolean includeIntroduction,
-            @RequestPart(required = false) MultipartFile resume,
-            WebRequest request) throws IOException
+            WebRequest request)
     {
         // Repeated "topics" parts, in priority order. Read raw: binding a List would split a lone value on commas.
         String[] topicValues = request.getParameterValues("topics");
@@ -81,13 +80,11 @@ public class InterviewController
         // System design rounds: repeated "problems" parts, catalog problems asked for by name, in order.
         String[] problemValues = request.getParameterValues("problems");
         List<String> problems = problemValues == null ? List.of() : List.of(problemValues);
-        ResumeUpload upload = resume == null ? null
-                : new ResumeUpload(resume.getOriginalFilename(), resume.getContentType(), resume.getBytes());
         RoundRequest round = new RoundRequest(roundName, roundDescription, topics);
         FormatRequest format = new FormatRequest(roundType, questionCount, includeIntroduction, problems);
         return InterviewDetail.from(service.start(new InterviewService.StartCommand(
-                candidateName, targetRole, jobDescription, companyId, mode, round,
-                format, upload, answerPauseSeconds)));
+                candidateId, targetRole, jobDescription, companyId, mode, round,
+                format, answerPauseSeconds)));
     }
 
     @PostMapping("/{id}/answers")

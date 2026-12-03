@@ -2,8 +2,12 @@ package com.mockinterviewer.assistant;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mockinterviewer.candidate.Candidate;
+import com.mockinterviewer.candidate.CandidateService;
+import com.mockinterviewer.candidate.ResumeUpload;
 import com.mockinterviewer.common.AiResponseException;
 import com.mockinterviewer.common.BadRequestException;
+import com.mockinterviewer.common.ConflictException;
 import com.mockinterviewer.common.NotFoundException;
 import com.mockinterviewer.common.ValidationException;
 import com.mockinterviewer.company.CompanyDtos.CompanyRequest;
@@ -16,7 +20,6 @@ import com.mockinterviewer.interview.InterviewDtos.QuestionResult;
 import com.mockinterviewer.interview.InterviewMode;
 import com.mockinterviewer.interview.InterviewService;
 import com.mockinterviewer.interview.InterviewService.FormatRequest;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.RoundRequest;
 import com.mockinterviewer.interview.InterviewService.StartCommand;
 import com.mockinterviewer.interview.InterviewStatus;
@@ -42,8 +45,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * The app's actions as tools: list and add companies and interviewers, list interviews, read one in full, list the
- * resumes they used, read a resume, start an interview. Defined
+ * The app's actions as tools: list and add companies and interviewers, list, add and update candidates and read
+ * their resumes, list interviews, read one in full, start an interview. Defined
  * once and served twice: to MCP clients through {@link McpServerConfig} (/mcp) and to Claude in Nikolai's chat
  * ({@link NikolaiService}). Handlers go through the same services as the REST API, so validation
  * and duplicate checks are identical. Results are JSON text; failures come back as error results, not exceptions,
@@ -60,9 +63,20 @@ public class AssistantTools
     private final CompanyService companies;
     private final InterviewerService interviewers;
     private final InterviewService interviews;
+    private final CandidateService candidates;
     private final DesignService designs;
     private final Validator validator;
     private final ObjectMapper json;
+
+    /**
+     * What the caller knows beyond the arguments: a resume attached in Nikolai's chat and the candidate chosen in the
+     * app (whose interviews "my interviews" means). MCP clients have neither.
+     */
+    public record ToolContext(ResumeUpload attachedResume, Long activeCandidateId)
+    {
+
+        public static final ToolContext NONE = new ToolContext(null, null);
+    }
 
     /** A tool's name, description and JSON input schema. */
     public record ToolDef(String name, String description, Map<String, Object> inputSchema)
@@ -126,9 +140,30 @@ public class AssistantTools
                                         + "Korean name Korean-accented English; if unclear, US or British English) "
                                         + "and pick a voice of that accent and gender from this list:\n"
                                         + VoiceCatalog.describe())), List.of("company", "name", "voice"))),
-                new ToolDef("list_interviews",
-                        "List interviews, most recent first, with status and overall score (0-100).",
+                new ToolDef("list_candidates",
+                        "List the enrolled candidates (at most " + CandidateService.MAX_CANDIDATES + "): id, name, "
+                                + "resume file and how many interviews each has. Every interview belongs to one.",
+                        object(Map.of(), List.of())),
+                new ToolDef("add_candidate",
+                        "Enrol a candidate with their resume (at most " + CandidateService.MAX_CANDIDATES + " in "
+                                + "all). The resume is the one attached in the chat, else resumeText; it is read "
+                                + "into text once, which takes a few seconds.",
                         object(props(
+                                "name", str("The candidate's full name."),
+                                "resumeText", str("The resume as plain text, when no file is attached.")),
+                                List.of("name"))),
+                new ToolDef("update_candidate_resume",
+                        "Replace a candidate's resume with the one attached in the chat, else resumeText. Later "
+                                + "interviews use the new one; past interviews keep the resume they were run with.",
+                        object(props(
+                                "candidate", str(candidateArgument()),
+                                "resumeText", str("The resume as plain text, when no file is attached.")),
+                                List.of())),
+                new ToolDef("list_interviews",
+                        "List interviews, most recent first, with candidate, status and overall score (0-100).",
+                        object(props(
+                                "candidate", str("Candidate id or name; defaults to the candidate chosen in the app, "
+                                        + "else everyone's."),
                                 "status", enumeration("Which interviews: in_progress, finished (completed or "
                                         + "abandoned) or all. Defaults to all.", "in_progress", "finished", "all"),
                                 "limit", integer("At most this many, 1-50. Defaults to 10.", 1, 50)), List.of())),
@@ -148,28 +183,18 @@ public class AssistantTools
                                 + "start_interview as designProblem.",
                         object(props("topic", str("Only problems on this topic, e.g. 'Caching' (optional).")),
                                 List.of())),
-                new ToolDef("list_resumes",
-                        "List the resumes used in past interviews, most recently used first: file name, type, "
-                                + "candidate, target role and which interviews used it. Identical files are listed "
-                                + "once. Read one with get_resume.",
-                        object(props("limit", integer("At most this many, 1-50. Defaults to 10.", 1, 50)),
-                                List.of())),
                 new ToolDef("get_resume",
-                        "Get the text of the resume an interview used: the most recent interview's by default, "
-                                + "or the given interview's (ids from list_resumes or list_interviews). PDFs are "
-                                + "returned as their extracted text.",
-                        object(props("interviewId", integer("Interview id; omit for the most recent interview.", 1,
-                                Integer.MAX_VALUE)), List.of())),
+                        "Get a candidate's resume as text, as the interviewers read it.",
+                        object(props("candidate", str(candidateArgument())), List.of())),
                 new ToolDef("start_interview",
-                        "Start a mock interview at a company. Claude plans every question up front, which takes "
-                                + "up to a minute; the result has the interview's URL. The candidate name and resume "
-                                + "default to those of the most recent interview; a resume attached in chat or "
-                                + "given as resumeText takes precedence.",
+                        "Start a mock interview at a company for an enrolled candidate, with their resume. Claude "
+                                + "plans every question up front, which takes up to a minute; the result has the "
+                                + "interview's URL.",
                         object(props(
                                 "company", str("Company id or name. It needs at least one interviewer (two for "
                                         + "a panel)."),
                                 "mode", enumeration("ONE_ON_ONE (default) or PANEL.", "ONE_ON_ONE", "PANEL"),
-                                "candidateName", str("Candidate's name; defaults to the last interview's."),
+                                "candidate", str(candidateArgument()),
                                 "targetRole", str("Role being interviewed for, e.g. 'Senior Backend Engineer'."),
                                 "jobDescription", str("Full job posting text (at least 50 characters) to tailor "
                                         + "the questions to."),
@@ -195,15 +220,13 @@ public class AssistantTools
                                 "topics", Map.of("type", "array", "items", Map.of("type", "string"),
                                         "description", "Focus topics in priority order, e.g. ['Kafka', 'Java Core']; "
                                                 + "every main question is then about one of them."),
-                                "resumeText", str("The candidate's resume as plain text, when not reusing the "
-                                        + "last one."),
                                 "answerPauseSeconds", integer("Hands-free answering: seconds of silence before an "
                                         + "answer is submitted (3-60, default 10). Shorter trains speaking "
                                         + "continuously.", 3, 60)), List.of("company"))));
     }
 
-    /** Runs a tool. {@code attachedResume} is a resume uploaded in Nikolai's chat, if any (MCP clients: null). */
-    public ToolResult call(String name, Map<String, Object> args, ResumeUpload attachedResume)
+    /** Runs a tool; {@code context} is what Nikolai's chat knows ({@link ToolContext#NONE} for MCP clients). */
+    public ToolResult call(String name, Map<String, Object> args, ToolContext context)
     {
         Map<String, Object> a = args == null ? Map.of() : args;
         try
@@ -214,12 +237,14 @@ public class AssistantTools
                 case "add_company" -> addCompany(a);
                 case "list_interviewers" -> listInterviewers(a);
                 case "add_interviewer" -> addInterviewer(a);
-                case "list_interviews" -> listInterviews(a);
-                case "get_interview" -> getInterview(a);
+                case "list_candidates" -> listCandidates();
+                case "add_candidate" -> addCandidate(a, context);
+                case "update_candidate_resume" -> updateCandidateResume(a, context);
+                case "list_interviews" -> listInterviews(a, context);
+                case "get_interview" -> getInterview(a, context);
                 case "list_design_problems" -> listDesignProblems(a);
-                case "list_resumes" -> listResumes(a);
-                case "get_resume" -> getResume(a);
-                case "start_interview" -> startInterview(a, attachedResume);
+                case "get_resume" -> getResume(a, context);
+                case "start_interview" -> startInterview(a, context);
                 default -> ToolResult.error("Unknown tool: " + name);
             };
             log.info("Assistant tool {} -> {}", name, result.error() ? "error: " + result.text() : "ok");
@@ -230,7 +255,8 @@ public class AssistantTools
             return ToolResult.error("Please fix: " + e.getErrors().entrySet().stream()
                     .map(en -> en.getKey() + ": " + en.getValue()).collect(Collectors.joining("; ")));
         }
-        catch (BadRequestException | NotFoundException | AiResponseException | IllegalArgumentException e)
+        catch (BadRequestException | NotFoundException | ConflictException | AiResponseException
+                | IllegalArgumentException e)
         {
             return ToolResult.error(e.getMessage());
         }
@@ -270,8 +296,11 @@ public class AssistantTools
         return ToolResult.ok(write(interviewerSummary(i)), "/companies/" + c.id(), "Open " + c.name());
     }
 
-    private ToolResult listInterviews(Map<String, Object> a)
+    private ToolResult listInterviews(Map<String, Object> a, ToolContext context)
     {
+        String ref = string(a, "candidate");
+        Long candidateId = ref != null && !ref.isBlank() ? resolveCandidate(ref, context).getId()
+                : context.activeCandidateId();
         String status = string(a, "status");
         List<InterviewStatus> statuses = switch (status == null ? "all" : status.toLowerCase(Locale.ROOT))
         {
@@ -281,10 +310,11 @@ public class AssistantTools
         };
         Integer limit = integerArg(a, "limit");
         int max = limit == null ? 10 : Math.max(1, Math.min(50, limit));
-        List<Map<String, Object>> rows = interviews.list(statuses).stream().limit(max).map(i ->
+        List<Map<String, Object>> rows = interviews.list(statuses, candidateId).stream().limit(max).map(i ->
         {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", i.getId());
+            row.put("candidate", i.getCandidateName());
             row.put("company", i.getCompany().getName());
             row.put("status", i.getStatus().name());
             row.put("overallScore", i.getOverallScore());
@@ -298,10 +328,10 @@ public class AssistantTools
         return ToolResult.ok(write(rows));
     }
 
-    private ToolResult getInterview(Map<String, Object> a)
+    private ToolResult getInterview(Map<String, Object> a, ToolContext context)
     {
         Integer id = integerArg(a, "interviewId");
-        var found = interviews.reportOf(id == null ? null : id.longValue());
+        var found = interviews.reportOf(id == null ? null : id.longValue(), context.activeCandidateId());
         if (found.isEmpty())
         {
             return ToolResult.error(id == null ? "There are no interviews yet." : "No interview with id " + id + ".");
@@ -399,94 +429,130 @@ public class AssistantTools
         return ToolResult.ok(write(list));
     }
 
-    private ToolResult listResumes(Map<String, Object> a)
+    private ToolResult listCandidates()
     {
-        Integer limit = integerArg(a, "limit");
-        int max = limit == null ? 10 : Math.max(1, Math.min(50, limit));
-        // Grouped by file content, in order of most recent use (the list is newest interview first).
-        Map<String, Map<String, Object>> byFile = new LinkedHashMap<>();
-        for (var used : interviews.usedResumes())
+        Map<Long, Long> counts = interviews.interviewCounts();
+        return ToolResult.ok(write(candidates.list().stream().map(c ->
         {
-            Map<String, Object> row = byFile.computeIfAbsent(ResumeText.fingerprint(used.resume()), k ->
-            {
-                Map<String, Object> r = new LinkedHashMap<>();
-                r.put("latestInterviewId", used.interviewId());
-                r.put("fileName", used.resume().fileName());
-                r.put("type", ResumeText.isPdf(used.resume()) ? "pdf" : "text");
-                r.put("sizeBytes", used.resume().data() == null ? 0 : used.resume().data().length);
-                r.put("candidateName", used.candidateName());
-                r.put("targetRole", used.targetRole());
-                r.put("lastUsed", String.valueOf(used.startedAt()));
-                r.put("interviews", new ArrayList<Map<String, Object>>());
-                return r;
-            });
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> uses = (List<Map<String, Object>>) row.get("interviews");
-            uses.add(Map.of("id", used.interviewId(), "company", used.company()));
-        }
-        return ToolResult.ok(write(byFile.values().stream().limit(max).toList()));
+            Map<String, Object> row = candidateSummary(c);
+            row.put("interviewCount", counts.getOrDefault(c.getId(), 0L));
+            return row;
+        }).toList()));
     }
 
-    private ToolResult getResume(Map<String, Object> a)
+    private ToolResult addCandidate(Map<String, Object> a, ToolContext context)
     {
-        Integer id = integerArg(a, "interviewId");
-        var used = interviews.resumeOf(id == null ? null : id.longValue());
-        if (used.isEmpty())
+        ResumeUpload resume = resumeFrom(a, context);
+        if (resume == null)
         {
-            return ToolResult.error(id == null ? "There are no interviews yet, so no resume to read."
-                    : "No interview with id " + id + ".");
+            return ToolResult.error("No resume: ask the user to attach their resume (PDF or .txt) or give it as text.");
         }
-        var u = used.get();
-        String text = ResumeText.extract(u.resume());
-        boolean truncated = text.length() > MAX_RESUME_TEXT_CHARS;
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("interviewId", u.interviewId());
-        out.put("company", u.company());
-        out.put("candidateName", u.candidateName());
-        out.put("targetRole", u.targetRole());
-        out.put("fileName", u.resume().fileName());
-        out.put("type", ResumeText.isPdf(u.resume()) ? "pdf" : "text");
-        out.put("truncated", truncated);
-        out.put("text", truncated ? text.substring(0, MAX_RESUME_TEXT_CHARS) : text);
+        Candidate added = candidates.create(string(a, "name"), resume);
+        return ToolResult.ok(write(candidateSummary(added)), "/candidates", "Open Candidates");
+    }
+
+    private ToolResult updateCandidateResume(Map<String, Object> a, ToolContext context)
+    {
+        Candidate candidate = resolveCandidate(string(a, "candidate"), context);
+        ResumeUpload resume = resumeFrom(a, context);
+        if (resume == null)
+        {
+            return ToolResult.error("No resume: ask the user to attach the new resume (PDF or .txt) or give it as "
+                    + "text.");
+        }
+        Candidate updated = candidates.update(candidate.getId(), null, resume);
+        return ToolResult.ok(write(candidateSummary(updated)), "/candidates", "Open Candidates");
+    }
+
+    private ToolResult getResume(Map<String, Object> a, ToolContext context)
+    {
+        Candidate candidate = resolveCandidate(string(a, "candidate"), context);
+        Map<String, Object> out = candidateSummary(candidate);
+        out.put("text", candidate.getResumeText());
         return ToolResult.ok(write(out));
     }
 
-    private ToolResult startInterview(Map<String, Object> a, ResumeUpload attachedResume)
+    /** The resume given as text (MCP clients), else the one attached in Nikolai's chat; null when neither. */
+    private static ResumeUpload resumeFrom(Map<String, Object> a, ToolContext context)
     {
-        CompanyResponse c = resolveCompany(string(a, "company"));
-        var latest = interviews.latestProfile();
         String resumeText = string(a, "resumeText");
-        ResumeUpload resume;
-        String resumeSource;
         if (resumeText != null && !resumeText.isBlank())
         {
             if (resumeText.length() > MAX_RESUME_TEXT_CHARS)
             {
-                return ToolResult.error("resumeText is too long (max " + MAX_RESUME_TEXT_CHARS + " characters).");
+                throw new IllegalArgumentException("resumeText is too long (max " + MAX_RESUME_TEXT_CHARS
+                        + " characters).");
             }
-            resume = new ResumeUpload("resume.txt", "text/plain", resumeText.getBytes(StandardCharsets.UTF_8));
-            resumeSource = "resume text given";
+            return new ResumeUpload("resume.txt", "text/plain", resumeText.getBytes(StandardCharsets.UTF_8));
         }
-        else if (attachedResume != null)
+        return context.attachedResume();
+    }
+
+    private Map<String, Object> candidateSummary(Candidate c)
+    {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", c.getId());
+        m.put("name", c.getName());
+        m.put("resumeFile", c.getResumeFileName());
+        m.put("resumeUpdatedAt", String.valueOf(c.getResumeUpdatedAt()));
+        return m;
+    }
+
+    /**
+     * A candidate by id or name (exact, case ignored, then a unique partial match); without one, the candidate chosen
+     * in the app, else the only one enrolled.
+     */
+    private Candidate resolveCandidate(String ref, ToolContext context)
+    {
+        List<Candidate> all = candidates.list();
+        String names = all.stream().map(Candidate::getName).collect(Collectors.joining(", "));
+        if (ref == null || ref.isBlank())
         {
-            resume = attachedResume;
-            resumeSource = "attached " + attachedResume.fileName();
+            if (context.activeCandidateId() != null)
+            {
+                var active = candidates.find(context.activeCandidateId());
+                if (active.isPresent())
+                {
+                    return active.get();
+                }
+            }
+            if (all.size() == 1)
+            {
+                return all.getFirst();
+            }
+            throw new IllegalArgumentException(all.isEmpty()
+                    ? "No candidates are enrolled yet. Add one first (add_candidate, with their resume)."
+                    : "Say which candidate: " + names + ".");
         }
-        else if (latest.isPresent())
+        String r = ref.strip();
+        if (r.matches("\\d+"))
         {
-            resume = latest.get().resume();
-            resumeSource = "reused " + resume.fileName() + " from the last interview";
+            return candidates.get(Long.parseLong(r));
         }
-        else
+        var exact = all.stream().filter(c -> c.getName().equalsIgnoreCase(r)).findFirst();
+        if (exact.isPresent())
         {
-            return ToolResult.error("No resume available: there are no earlier interviews to reuse one from. Ask "
-                    + "the candidate to attach a resume (PDF or .txt) or provide it as text.");
+            return exact.get();
         }
-        String candidate = string(a, "candidateName");
-        if ((candidate == null || candidate.isBlank()) && latest.isPresent())
+        String lower = r.toLowerCase(Locale.ROOT);
+        List<Candidate> partial = all.stream().filter(c -> c.getName().toLowerCase(Locale.ROOT).contains(lower)).toList();
+        if (partial.size() == 1)
         {
-            candidate = latest.get().candidateName();
+            return partial.getFirst();
         }
+        throw new IllegalArgumentException((partial.isEmpty() ? "No candidate matches '" : "Several candidates match '")
+                + r + "'. Candidates: " + (names.isEmpty() ? "none yet" : names) + ".");
+    }
+
+    private static String candidateArgument()
+    {
+        return "Candidate id or name; defaults to the candidate chosen in the app, else the only one enrolled.";
+    }
+
+    private ToolResult startInterview(Map<String, Object> a, ToolContext context)
+    {
+        CompanyResponse c = resolveCompany(string(a, "company"));
+        Candidate candidate = resolveCandidate(string(a, "candidate"), context);
         String mode = string(a, "mode");
         InterviewMode interviewMode;
         try
@@ -517,12 +583,12 @@ public class AssistantTools
             questionCount = roundType.format().questionsFor(durationMinutes);
         }
         Interview started = interviews.start(new StartCommand(
-                candidate, string(a, "targetRole"), string(a, "jobDescription"), c.id(),
+                candidate.getId(), string(a, "targetRole"), string(a, "jobDescription"), c.id(),
                 interviewMode, new RoundRequest(string(a, "roundName"), string(a, "roundDescription"),
                         stringList(a, "topics")),
                 new FormatRequest(roundType, questionCount, booleanArg(a, "includeIntroduction"),
                         designProblem == null ? List.of() : List.of(designProblem)),
-                resume, integerArg(a, "answerPauseSeconds")));
+                integerArg(a, "answerPauseSeconds")));
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("interviewId", started.getId());
@@ -538,7 +604,7 @@ public class AssistantTools
         out.put("plannedQuestions", started.getPlannedQuestions());
         out.put("plannedMinutes", started.plannedMinutes());
         out.put("answerPauseSeconds", started.getAnswerPauseSeconds());
-        out.put("resume", resumeSource);
+        out.put("resume", candidate.getResumeFileName());
         return ToolResult.ok(write(out), "/interviews/" + started.getId(), "Join the interview");
     }
 

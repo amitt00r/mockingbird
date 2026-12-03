@@ -12,7 +12,9 @@ import com.mockinterviewer.ai.chat.ToolCall;
 import com.mockinterviewer.ai.chat.ToolOutcome;
 import com.mockinterviewer.assistant.AssistantTools.ToolResult;
 import com.mockinterviewer.common.AiResponseException;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
+import com.mockinterviewer.assistant.AssistantTools.ToolContext;
+import com.mockinterviewer.candidate.CandidateService;
+import com.mockinterviewer.candidate.ResumeUpload;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -45,6 +47,7 @@ public class NikolaiService
 
     private final ChatProvider chats;
     private final AssistantTools tools;
+    private final CandidateService candidates;
     private final Map<String, Conversation> conversations = new ConcurrentHashMap<>();
 
     /** A link the chat window shows under Nikolai's reply. */
@@ -62,6 +65,9 @@ public class NikolaiService
     {
         private final Chat chat;
         private ResumeUpload resume;
+
+        /** The candidate chosen in the app as Nikolai was last told; a note goes with the message when it changes. */
+        private Long candidateId;
         private Instant lastUsed = Instant.now();
 
         Conversation(Chat chat)
@@ -73,9 +79,11 @@ public class NikolaiService
     /**
      * Sends the user's message (and optional newly attached resume) and runs the model's tool calls until it replies.
      * A blank or unknown {@code conversationId} starts a new conversation. {@code viewingInterviewId} is the
-     * interview whose page the user has open, if any, so "this interview" means something.
+     * interview whose page the user has open, if any, so "this interview" means something; {@code candidateId} is the
+     * candidate chosen in the app, whose interviews and resume the tools use by default.
      */
-    public ChatReply chat(String conversationId, String text, ResumeUpload attachment, Long viewingInterviewId)
+    public ChatReply chat(String conversationId, String text, ResumeUpload attachment, Long viewingInterviewId,
+            Long candidateId)
     {
         evictStale();
         String id = conversationId == null || !conversations.containsKey(conversationId)
@@ -91,7 +99,17 @@ public class NikolaiService
             {
                 conversation.resume = attachment;
                 userText += "\n\n[The user attached a resume: " + attachment.fileName()
-                        + ". start_interview will use it instead of the last interview's resume.]";
+                        + ". add_candidate and update_candidate_resume use it.]";
+            }
+            if (candidateId != null && !candidateId.equals(conversation.candidateId))
+            {
+                var chosen = candidates.find(candidateId);
+                if (chosen.isPresent())
+                {
+                    conversation.candidateId = candidateId;
+                    userText += "\n\n[The candidate chosen in the app is " + chosen.get().getName() + " (id "
+                            + candidateId + "); tools default to them.]";
+                }
             }
             if (viewingInterviewId != null)
             {
@@ -130,7 +148,8 @@ public class NikolaiService
                     List<ToolOutcome> results = new ArrayList<>();
                     for (ToolCall call : step.toolCalls())
                     {
-                        ToolResult result = tools.call(call.name(), call.arguments(), conversation.resume);
+                        ToolResult result = tools.call(call.name(), call.arguments(),
+                                new ToolContext(conversation.resume, conversation.candidateId));
                         used.add(call.name());
                         if (!result.error() && result.navigateTo() != null)
                         {

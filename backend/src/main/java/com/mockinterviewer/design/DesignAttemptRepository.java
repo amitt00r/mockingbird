@@ -10,7 +10,12 @@ import org.springframework.data.repository.query.Param;
 public interface DesignAttemptRepository extends JpaRepository<DesignAttempt, Long>
 {
 
-    List<DesignAttempt> findByCandidateKeyOrderByAttemptedAtDesc(String candidateKey);
+    List<DesignAttempt> findByCandidateIdOrderByAttemptedAtDesc(Long candidateId);
+
+    /** Links attempts recorded before candidates existed to the candidate of their interview. */
+    @Modifying
+    @Query("update DesignAttempt a set a.candidateId = :candidateId where a.interviewId in :ids")
+    void assignCandidate(@Param("candidateId") Long candidateId, @Param("ids") Collection<Long> interviewIds);
 
     boolean existsByInterviewId(Long interviewId);
 

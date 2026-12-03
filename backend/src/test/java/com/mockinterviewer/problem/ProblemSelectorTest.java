@@ -111,7 +111,7 @@ class ProblemSelectorTest
 
     private static ProblemAttempt attempt(Problem p, Integer score, Integer passed, Integer total, int daysAgo)
     {
-        return new ProblemAttempt(p, 1L, 1L, "alex", null, AttemptStatus.ANSWERED, score, passed, total, 0, null,
+        return new ProblemAttempt(p, 1L, 1L, 1L, null, AttemptStatus.ANSWERED, score, passed, total, 0, null,
                 NOW.minus(Duration.ofDays(daysAgo)));
     }
 

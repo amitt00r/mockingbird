@@ -37,6 +37,10 @@ final class InterviewPrompts
     /** The system prompt for writing catalog problems: no interview, resume or candidate involved. */
     public static final String CATALOG_SYSTEM = PromptTemplates.text("problems/system");
 
+    /** Reading an uploaded resume into plain text: system prompt and task. */
+    public static final String RESUME_SYSTEM = PromptTemplates.text("candidate/resume-system");
+    public static final String RESUME_TASK = PromptTemplates.text("candidate/resume-task");
+
     /**
      * Ways to ask the candidate to introduce themselves, one per line. One is picked at random per interview so the
      * opener doesn't always come out as the stock "tell me about yourself".

@@ -2,7 +2,7 @@ package com.mockinterviewer.assistant;
 
 import com.mockinterviewer.assistant.NikolaiService.ChatReply;
 import com.mockinterviewer.common.BadRequestException;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
+import com.mockinterviewer.candidate.ResumeUpload;
 import java.io.IOException;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +34,8 @@ public class NikolaiController
     public ChatReply chat(@RequestParam(required = false) String conversationId,
             @RequestParam(required = false) String message,
             @RequestPart(required = false) MultipartFile resume,
-            @RequestParam(required = false) Long viewingInterviewId) throws IOException
+            @RequestParam(required = false) Long viewingInterviewId,
+            @RequestParam(required = false) Long candidateId) throws IOException
     {
         if ((message == null || message.isBlank()) && resume == null)
         {
@@ -44,7 +45,8 @@ public class NikolaiController
         {
             throw new BadRequestException("That message is too long (max " + MAX_MESSAGE_CHARS + " characters).");
         }
-        return nikolai.chat(conversationId, message, resume == null ? null : upload(resume), viewingInterviewId);
+        return nikolai.chat(conversationId, message, resume == null ? null : upload(resume), viewingInterviewId,
+                candidateId);
     }
 
     /** Ends a conversation so a new chat starts fresh. */
@@ -55,7 +57,7 @@ public class NikolaiController
         nikolai.forget(conversationId);
     }
 
-    /** Same rules as the start form: a PDF or a .txt/.md file up to 10 MB. */
+    /** Same rules as enrolling a candidate: a PDF or a .txt/.md file up to 10 MB. */
     private static ResumeUpload upload(MultipartFile file) throws IOException
     {
         String name = file.getOriginalFilename() == null ? "resume" : file.getOriginalFilename();

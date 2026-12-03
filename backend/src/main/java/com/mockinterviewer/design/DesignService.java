@@ -92,20 +92,20 @@ public class DesignService
 
     /** One problem per slot ({@code slotTopics}: each slot's focus topic or null); see {@link DesignSelector}. */
     @Transactional(readOnly = true)
-    public List<DesignProblem> pick(String candidateName, String companyName, List<String> slotTopics)
+    public List<DesignProblem> pick(Long candidateId, String companyName, List<String> slotTopics)
     {
-        return pick(candidateName, companyName, slotTopics, List.of());
+        return pick(candidateId, companyName, slotTopics, List.of());
     }
 
     /** As above; {@code requiredSlugs} (asked for by name) fill the first slots, in order. */
     @Transactional(readOnly = true)
-    public List<DesignProblem> pick(String candidateName, String companyName, List<String> slotTopics,
+    public List<DesignProblem> pick(Long candidateId, String companyName, List<String> slotTopics,
             List<String> requiredSlugs)
     {
-        return pick(candidateName, companyName, slotTopics, requiredSlugs, ThreadLocalRandom.current());
+        return pick(candidateId, companyName, slotTopics, requiredSlugs, ThreadLocalRandom.current());
     }
 
-    List<DesignProblem> pick(String candidateName, String companyName, List<String> slotTopics,
+    List<DesignProblem> pick(Long candidateId, String companyName, List<String> slotTopics,
             List<String> requiredSlugs, Random random)
     {
         List<DesignProblem> required = requiredSlugs.stream().map(catalog::find)
@@ -115,21 +115,20 @@ public class DesignService
         all.forEach(p -> known.addAll(p.companies()));
         Set<String> tags = ProblemService.matchCompanyTags(companyName, known);
         List<DesignSelector.Pick> picks = new DesignSelector(all,
-                DesignSelector.history(attempts.findByCandidateKeyOrderByAttemptedAtDesc(
-                        ProblemService.candidateKey(candidateName))),
+                DesignSelector.history(attempts.findByCandidateIdOrderByAttemptedAtDesc(candidateId)),
                 tags, random, Instant.now()).pick(slotTopics, required);
         if (picks.size() < slotTopics.size())
         {
             throw new IllegalStateException("The system design catalog is empty.");
         }
-        log.info("Picked designs for {} at {} (tags {}): {}", candidateName, companyName, tags, picks.stream()
+        log.info("Picked designs for candidate {} at {} (tags {}): {}", candidateId, companyName, tags, picks.stream()
                 .map(p -> p.problem().slug() + (p.level() < 0 ? " (asked for)" : p.level() > 0 ? " (level " + p.level() + ")" : ""))
                 .toList());
         return picks.stream().map(DesignSelector.Pick::problem).toList();
     }
 
     /** How the candidate did on one design problem in an ended interview. */
-    public record AttemptRecord(String slug, String candidateName, AttemptStatus status, Integer score)
+    public record AttemptRecord(String slug, Long candidateId, AttemptStatus status, Integer score)
     {
     }
 
@@ -142,7 +141,7 @@ public class DesignService
         }
         for (AttemptRecord r : records)
         {
-            attempts.save(new DesignAttempt(r.slug(), interviewId, ProblemService.candidateKey(r.candidateName()),
+            attempts.save(new DesignAttempt(r.slug(), interviewId, r.candidateId(),
                     r.status(), r.score(), at));
         }
     }
@@ -155,17 +154,16 @@ public class DesignService
         }
     }
 
-    /** Each problem's most recent attempt the candidate reached (answered or skipped), by slug; empty without a name. */
+    /** Each problem's most recent attempt the candidate reached (answered or skipped), by slug; empty without one. */
     @Transactional(readOnly = true)
-    public Map<String, DesignAttempt> lastAttempts(String candidateName)
+    public Map<String, DesignAttempt> lastAttempts(Long candidateId)
     {
         Map<String, DesignAttempt> last = new HashMap<>();
-        if (candidateName == null || candidateName.isBlank())
+        if (candidateId == null)
         {
             return last;
         }
-        for (DesignAttempt a : attempts.findByCandidateKeyOrderByAttemptedAtDesc(
-                ProblemService.candidateKey(candidateName)))
+        for (DesignAttempt a : attempts.findByCandidateIdOrderByAttemptedAtDesc(candidateId))
         {
             if (a.getStatus() != AttemptStatus.NOT_REACHED)
             {
@@ -175,10 +173,32 @@ public class DesignService
         return last;
     }
 
+    /** The slugs of the problems the candidate has done well ({@link DesignAttempt#doneWell}) at least once. */
+    @Transactional(readOnly = true)
+    public Set<String> solvedSlugs(Long candidateId)
+    {
+        Set<String> solved = new HashSet<>();
+        if (candidateId != null)
+        {
+            attempts.findByCandidateIdOrderByAttemptedAtDesc(candidateId).stream().filter(DesignAttempt::doneWell)
+                    .forEach(a -> solved.add(a.getSlug()));
+        }
+        return solved;
+    }
+
     /** The candidate's attempts, newest first (tests). */
     @Transactional(readOnly = true)
-    public List<DesignAttempt> attemptsOf(String candidateName)
+    public List<DesignAttempt> attemptsOf(Long candidateId)
     {
-        return attempts.findByCandidateKeyOrderByAttemptedAtDesc(ProblemService.candidateKey(candidateName));
+        return attempts.findByCandidateIdOrderByAttemptedAtDesc(candidateId);
+    }
+
+    /** Links attempts recorded before candidates existed to the candidate of these interviews. */
+    public void assignCandidate(Long candidateId, Collection<Long> interviewIds)
+    {
+        if (!interviewIds.isEmpty())
+        {
+            attempts.assignCandidate(candidateId, interviewIds);
+        }
     }
 }

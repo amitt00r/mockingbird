@@ -25,11 +25,13 @@ import com.mockinterviewer.ai.InterviewAi.PlanSlot;
 import com.mockinterviewer.ai.TokenUsage;
 import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.common.ConflictException;
+import com.mockinterviewer.candidate.Candidate;
+import com.mockinterviewer.candidate.CandidateRepository;
+import com.mockinterviewer.candidate.ResumeUpload;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.company.CompanyRepository;
 import com.mockinterviewer.interview.InterviewService.AnswerCommand;
 import com.mockinterviewer.interview.InterviewService.FormatRequest;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.RoundRequest;
 import com.mockinterviewer.interview.InterviewService.StartCommand;
 import com.mockinterviewer.interviewer.Interviewer;
@@ -108,8 +110,10 @@ class InterviewFlowTest
     private final ProblemAttemptRepository problemAttempts;
     private final ProblemDefinitionRepository problemDefinitions;
     private final ProgressService progress;
+    private final CandidateRepository candidates;
 
     private Company company;
+    private Candidate alex;
 
     @MockitoBean InterviewAi ai;
 
@@ -117,11 +121,13 @@ class InterviewFlowTest
     void setUp()
     {
         interviews.deleteAll();
+        candidates.deleteAll();
         problemAttempts.deleteAll();
         problemDefinitions.deleteAll();
         interviewers.deleteAll();
         companies.deleteAll();
         company = companies.save(new Company("Acme " + System.nanoTime(), "Tech", "", "System design", null));
+        alex = candidate("Alex");
         interviewers.save(new Interviewer("Priya", "Staff Engineer", 12, "Java", "", null, company));
         interviewers.save(new Interviewer("Sam", "EM", 9, "Leadership", "", null, company));
         // max-questions=2, so the plan is the introduction plus 2 main questions.
@@ -158,21 +164,23 @@ class InterviewFlowTest
     void startReportsEveryInvalidFieldAtOnceWithoutPlanning() throws Exception
     {
         mvc.perform(multipart("/api/interviews")
-                        .file(new MockMultipartFile("resume", "cv.pdf", "application/pdf", "not a pdf".getBytes()))
-                        .param("candidateName", "  ")
                         .param("jobDescription", "Too short.")
                         .param("mode", "PANEL"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.candidateName").exists())
+                .andExpect(jsonPath("$.errors.candidateId").value(containsString("Choose")))
                 .andExpect(jsonPath("$.errors.jobDescription").exists())
-                .andExpect(jsonPath("$.errors.companyId").exists())
-                .andExpect(jsonPath("$.errors.resume").exists());
+                .andExpect(jsonPath("$.errors.companyId").exists());
+        mvc.perform(multipart("/api/interviews")
+                        .param("candidateId", "999999")
+                        .param("companyId", String.valueOf(company.getId()))
+                        .param("mode", "ONE_ON_ONE"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.candidateId").value(containsString("no longer exists")));
 
         Company solo = companies.save(new Company("Solo " + System.nanoTime(), "", "", "", null));
         interviewers.save(new Interviewer("Lee", "Engineer", 5, "", "", null, solo));
         mvc.perform(multipart("/api/interviews")
-                        .file(new MockMultipartFile("resume", "cv.txt", "text/plain", resumeBytes()))
-                        .param("candidateName", "Alex")
+                        .param("candidateId", String.valueOf(alex.getId()))
                         .param("companyId", String.valueOf(solo.getId()))
                         .param("mode", "PANEL"))
                 .andExpect(status().isBadRequest())
@@ -321,7 +329,7 @@ class InterviewFlowTest
                 .isEqualTo(55);
 
         // The progress dashboard counts every attempt: introductions and unreached questions left out, skips as 0.
-        RoundProgress standard = progress.dashboard().rounds().stream()
+        RoundProgress standard = progress.dashboard(alex.getId()).rounds().stream()
                 .filter(r -> r.roundType() == RoundType.STANDARD).findFirst().orElseThrow();
         assertThat(standard.interviews()).isEqualTo(3);
         assertThat(standard.averageScore()).isEqualTo(62);
@@ -385,10 +393,9 @@ class InterviewFlowTest
     @Test
     void answerPauseIsSavedCopiedToReattemptsAndValidated() throws Exception
     {
-        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         Interview started = service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, null, cv, 5));
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, null, 5));
         mvc.perform(get("/api/interviews/" + started.getId())).andExpect(jsonPath("$.answerPauseSeconds").value(5));
         service.end(started.getId());
         assertThat(service.reattempt(started.getId()).getAnswerPauseSeconds()).isEqualTo(5);
@@ -396,8 +403,8 @@ class InterviewFlowTest
         assertThat(start(InterviewMode.ONE_ON_ONE).getAnswerPauseSeconds()).as("default").isEqualTo(10);
 
         assertThatThrownBy(() -> service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, null, cv, 2)))
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, null, 2)))
                 .isInstanceOfSatisfying(com.mockinterviewer.common.ValidationException.class,
                         e -> assertThat(e.getErrors()).containsKey("answerPauseSeconds"));
     }
@@ -410,9 +417,9 @@ class InterviewFlowTest
                 new PlannedQuestion("Queues", "Kafka vs SQS?"),
                 new PlannedQuestion("Leadership", "Lead a migration?")));
         Interview started = service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
                 RoundRequest.NONE, new FormatRequest(null, 3, false),
-                new ResumeUpload("cv.txt", "text/plain", resumeBytes()), null));
+                null));
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<PlanSlot>> slots = ArgumentCaptor.forClass(List.class);
@@ -442,9 +449,9 @@ class InterviewFlowTest
                 new PlannedQuestion("Billing", "Walk me through our billing flow.", false, CodeEditor.NONE,
                         List.of("API Design"))));
         Interview started = service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
                 new RoundRequest(null, null, List.of("Kafka", "Our Billing Platform")), new FormatRequest(null, 2, true),
-                new ResumeUpload("cv.txt", "text/plain", resumeBytes()), null));
+                null));
 
         assertThat(started.getPlan()).extracting(InterviewQuestion::getCategories).containsExactly(
                 List.of(),
@@ -461,28 +468,27 @@ class InterviewFlowTest
     @Test
     void questionCountIsChosenPerInterviewAndValidated()
     {
-        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         when(ai.planInterview(any(), any())).thenAnswer(inv ->
         {
             List<PlanSlot> s = inv.getArgument(1);
             return s.stream().map(slot -> new PlannedQuestion("T", "Q?")).toList();
         });
         Interview started = service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(RoundType.STANDARD, 4, null), cv, null));
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.STANDARD, 4, null), null));
         assertThat(started.getPlan()).as("no introduction unless asked for").hasSize(4);
         assertThat(started.hasIntroduction()).isFalse();
         assertThat(started.mainQuestions()).isEqualTo(4);
 
         assertThatThrownBy(() -> service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(null, Interview.MAX_QUESTIONS + 1, null), cv, null)))
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(null, Interview.MAX_QUESTIONS + 1, null), null)))
                 .isInstanceOfSatisfying(com.mockinterviewer.common.ValidationException.class,
                         e -> assertThat(e.getErrors()).containsKey("questionCount"));
         assertThatThrownBy(() -> service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
                 new RoundRequest(null, null, List.of("Kafka", "Redis", "Java Core")),
-                new FormatRequest(null, 2, null), cv, null)))
+                new FormatRequest(null, 2, null), null)))
                 .as("more topics than questions")
                 .isInstanceOfSatisfying(com.mockinterviewer.common.ValidationException.class,
                         e -> assertThat(e.getErrors()).containsKey("topics"));
@@ -491,10 +497,9 @@ class InterviewFlowTest
     @Test
     void aCodingRoundHasTwoProblemsByDefaultEachInTheCodeEditor() throws Exception
     {
-        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         Interview started = service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(RoundType.CODING, null, true), cv, null));
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, null, true), null));
 
         // Picked from the catalog in code: no planning or panel call, one call writing up both new problems.
         verify(ai, never()).planInterview(any(), any());
@@ -532,7 +537,7 @@ class InterviewFlowTest
                 .andExpect(jsonPath("$.questions[1].problem.signature.methods[0].parameters[0].type").value("TREE_NODE"));
         service.end(started.getId());
         // Ended before any problem was reached: recorded, but they don't count as seen.
-        assertThat(problems.attemptsOf("Alex")).extracting(ProblemAttempt::getStatus)
+        assertThat(problems.attemptsOf(alex.getId())).extracting(ProblemAttempt::getStatus)
                 .containsOnly(AttemptStatus.NOT_REACHED).hasSize(2);
         Interview retake = service.reattempt(started.getId());
         assertThat(retake.getPlan()).extracting(InterviewQuestion::getText)
@@ -544,16 +549,16 @@ class InterviewFlowTest
 
         // Written once: the next round reuses the stored write-ups.
         Interview again = service.start(new StartCommand(
-                "Alex", "Python Developer", null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 1, null), cv, null));
+                alex.getId(), "Python Developer", null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 1, null), null));
         assertThat(again.getPlan().getFirst().getProblem().title()).isEqualTo("Alpha Trees");
         assertThat(again.getPlan().getFirst().getText()).startsWith("Hi Alex, I'm ").endsWith("Spoken Alpha Trees.");
         assertThat(again.getPlan().getFirst().getCodeLanguage()).as("the role names Python").isEqualTo(CodeLanguage.PYTHON);
         verify(ai, times(1)).writeCatalogProblems(any());
 
         assertThatThrownBy(() -> service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(RoundType.CODING, Interview.MAX_CODING_PROBLEMS + 1, null), cv,
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, Interview.MAX_CODING_PROBLEMS + 1, null),
                 null)))
                 .isInstanceOfSatisfying(com.mockinterviewer.common.ValidationException.class,
                         e -> assertThat(e.getErrors()).containsKey("questionCount"));
@@ -562,10 +567,9 @@ class InterviewFlowTest
     @Test
     void olderCodingRoundsGetTheirProblemsWrittenOnceForTheOriginalAndEveryAttempt()
     {
-        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         Long id = service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
-                new FormatRequest(RoundType.CODING, null, true), cv, null)).getId();
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
+                new FormatRequest(RoundType.CODING, null, true), null)).getId();
         service.end(id);
         // As if planned before problems were structured: the questions are only the text that was read out.
         Interview legacy = service.get(id);
@@ -597,13 +601,12 @@ class InterviewFlowTest
     @Test
     void aCandidateIsNotAskedACodingProblemTheySolvedWellOrSawThisWeek()
     {
-        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         FormatRequest oneProblem = new FormatRequest(RoundType.CODING, 1, null);
 
         // Alex scores 6/10 on the company's tagged medium problem: solved well.
-        Interview first = playOneProblem("Alex", 6);
+        Interview first = playOneProblem(alex.getId(), 6);
         assertThat(first.getPlan().getFirst().getProblem().title()).isEqualTo("Alpha Trees");
-        assertThat(problems.attemptsOf("alex")).singleElement().satisfies(a ->
+        assertThat(problems.attemptsOf(alex.getId())).singleElement().satisfies(a ->
         {
             assertThat(a.getProblem().getSlug()).isEqualTo("alpha-trees");
             assertThat(a.getStatus()).isEqualTo(AttemptStatus.ANSWERED);
@@ -615,30 +618,30 @@ class InterviewFlowTest
         });
 
         // So the next round gets the other medium problem, and answering it poorly still keeps it out for a week.
-        Interview second = playOneProblem("Alex", 3);
+        Interview second = playOneProblem(alex.getId(), 3);
         assertThat(second.getPlan().getFirst().getProblem().title()).isEqualTo("Beta Graphs");
 
         // With no medium problem left, the difficulty widens rather than repeating one.
-        Interview third = service.start(new StartCommand("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, oneProblem, cv, null));
+        Interview third = service.start(new StartCommand(alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, oneProblem, null));
         assertThat(third.getPlan().getFirst().getProblem().title()).isIn("Gamma Heaps", "Delta Arrays");
         verify(ai, times(3)).writeCatalogProblems(any());
 
         // Another candidate gets the tagged problem, from its stored write-up: no AI call.
-        Interview sams = service.start(new StartCommand("Sam", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, oneProblem, cv, null));
+        Interview sams = service.start(new StartCommand(sam().getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, oneProblem, null));
         assertThat(sams.getPlan().getFirst().getProblem().title()).isEqualTo("Alpha Trees");
         verify(ai, times(3)).writeCatalogProblems(any());
 
         // Deleting an interview deletes its attempts.
         service.delete(first.getId());
-        assertThat(problems.attemptsOf("Alex")).extracting(a -> a.getProblem().getSlug()).containsExactly("beta-graphs");
+        assertThat(problems.attemptsOf(alex.getId())).extracting(a -> a.getProblem().getSlug()).containsExactly("beta-graphs");
     }
 
     @Test
     void codingRoundsFromBeforeTheCatalogAreLinkedToItByTitleAndCountAsPractice()
     {
-        Interview done = playOneProblem("Alex", 8);
+        Interview done = playOneProblem(alex.getId(), 8);
         // As if played before the catalog existed: no link, no attempts, no stored write-up.
         Interview legacy = service.get(done.getId());
         legacy.getPlan().forEach(q -> q.linkCatalog(null));
@@ -649,20 +652,19 @@ class InterviewFlowTest
         service.backfillProblemAttempts();
 
         assertThat(service.get(done.getId()).getPlan().getFirst().getCatalogProblemId()).isNotNull();
-        assertThat(problems.attemptsOf("Alex")).singleElement()
+        assertThat(problems.attemptsOf(alex.getId())).singleElement()
                 .satisfies(a -> assertThat(a.getScore()).isEqualTo(8));
         assertThat(problemDefinitions.count()).as("its write-up is offered to the catalog").isEqualTo(1);
         service.backfillProblemAttempts();
-        assertThat(problems.attemptsOf("Alex")).as("only once").hasSize(1);
+        assertThat(problems.attemptsOf(alex.getId())).as("only once").hasSize(1);
     }
 
     /** Starts a one-problem coding round for {@code name}, answers it in 60 s and ends it with {@code score}. */
-    private Interview playOneProblem(String name, int score)
+    private Interview playOneProblem(Long candidateId, int score)
     {
         Long id = service.start(new StartCommand(
-                name, null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
-                new FormatRequest(RoundType.CODING, 1, null), new ResumeUpload("cv.txt", "text/plain", resumeBytes()),
-                null)).getId();
+                candidateId, null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
+                new FormatRequest(RoundType.CODING, 1, null), null)).getId();
         decide(NextAction.END, score, "");
         when(ai.finalEvaluation(any())).thenReturn(new FinalEvaluation(
                 List.of(new QuestionScore(1, score, "ok")), "ok", List.of("a"), List.of("b")));
@@ -695,10 +697,9 @@ class InterviewFlowTest
     @Test
     void submittedCodeIsRunAgainstEveryTestAndRunOnlyUsesTheExamples() throws Exception
     {
-        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         Interview started = service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 1, null), cv, null));
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 1, null), null));
         Long questionId = started.getPlan().getFirst().getId();
 
         mvc.perform(post("/api/interviews/" + started.getId() + "/questions/" + questionId + "/run")
@@ -892,8 +893,7 @@ class InterviewFlowTest
     {
         // max-questions=2 here, so at most 2 topics.
         mvc.perform(multipart("/api/interviews")
-                        .file(new MockMultipartFile("resume", "cv.txt", "text/plain", resumeBytes()))
-                        .param("candidateName", "Alex")
+                        .param("candidateId", String.valueOf(alex.getId()))
                         .param("companyId", String.valueOf(company.getId()))
                         .param("mode", "ONE_ON_ONE")
                         .param("roundName", "x".repeat(101))
@@ -908,8 +908,7 @@ class InterviewFlowTest
     void aSingleTopicContainingCommasStaysOneTopic() throws Exception
     {
         mvc.perform(multipart("/api/interviews")
-                        .file(new MockMultipartFile("resume", "cv.txt", "text/plain", resumeBytes()))
-                        .param("candidateName", "Alex")
+                        .param("candidateId", String.valueOf(alex.getId()))
                         .param("companyId", String.valueOf(company.getId()))
                         .param("mode", "ONE_ON_ONE")
                         .param("topics", "observability (logs, metrics, tracing)"))
@@ -1091,8 +1090,8 @@ class InterviewFlowTest
         interviewers.save(new Interviewer("Lee", "Engineer", 5, "", "", null, solo));
 
         Interview started = service.start(new StartCommand(
-                "Alex", "Backend Engineer", null, solo.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, null, new ResumeUpload("cv.txt", "text/plain", resumeBytes()), null));
+                alex.getId(), "Backend Engineer", null, solo.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, null, null));
 
         verify(ai, never()).assignPanel(any(), any(), anyInt(), any());
         assertThat(started.getInterviewers()).extracting(Interviewer::getName).containsExactly("Lee");
@@ -1101,25 +1100,24 @@ class InterviewFlowTest
     @Test
     void aCodingRoundCanBeGivenChosenProblems() throws Exception
     {
-        ResumeUpload cv = new ResumeUpload("cv.txt", "text/plain", resumeBytes());
         // Delta Arrays is easy, so it would never be picked first; chosen, it is asked anyway, one problem only.
         Interview started = service.start(new StartCommand(
-                "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(RoundType.CODING, null, false, List.of("Delta Arrays")), cv,
+                alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, null, false, List.of("Delta Arrays")),
                 null));
         assertThat(started.mainQuestions()).isEqualTo(1);
         assertThat(started.getPlan()).extracting(q -> q.getProblem().title()).containsExactly("Delta Arrays");
 
         // One chosen, two asked for: the other is picked as usual.
-        Interview mixed = service.start(new StartCommand("Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE,
-                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 2, false, List.of("gamma-heaps")), cv, null));
+        Interview mixed = service.start(new StartCommand(alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 2, false, List.of("gamma-heaps")), null));
         assertThat(mixed.getPlan()).extracting(q -> q.getProblem().title()).startsWith("Gamma Heaps").hasSize(2)
                 .doesNotHaveDuplicates();
 
         assertThat(org.assertj.core.api.Assertions.catchThrowableOfType(com.mockinterviewer.common.ValidationException.class,
                 () -> service.start(new StartCommand(
-                        "Alex", null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
-                        new FormatRequest(RoundType.CODING, null, false, List.of("Omega Strings")), cv, null)))
+                        alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE, RoundRequest.NONE,
+                        new FormatRequest(RoundType.CODING, null, false, List.of("Omega Strings")), null)))
                 .getErrors().get("problems")).contains("no coding problem called \"Omega Strings\"");
     }
 
@@ -1154,14 +1152,26 @@ class InterviewFlowTest
     private Interview start(InterviewMode mode, RoundRequest round)
     {
         // With the introduction (no longer the default), as most of these tests were written for.
-        return service.start(new StartCommand("Alex", "Backend Engineer", null, company.getId(), mode, round,
-                new FormatRequest(null, null, true), new ResumeUpload("cv.txt", "text/plain", resumeBytes()), null));
+        return service.start(new StartCommand(alex.getId(), "Backend Engineer", null, company.getId(), mode, round,
+                new FormatRequest(null, null, true), null));
     }
 
     private void decide(NextAction action, int score, String followUp)
     {
         when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean()))
                 .thenReturn(new TurnDecision(score, "ok", action, followUp));
+    }
+
+    private Candidate candidate(String name)
+    {
+        return candidates.save(new Candidate(name, new ResumeUpload("cv.txt", "text/plain", resumeBytes()),
+                new String(resumeBytes(), StandardCharsets.UTF_8)));
+    }
+
+    private Candidate sam()
+    {
+        return candidates.findAll().stream().filter(c -> c.getName().equals("Sam")).findFirst()
+                .orElseGet(() -> candidate("Sam"));
     }
 
     private static byte[] resumeBytes()

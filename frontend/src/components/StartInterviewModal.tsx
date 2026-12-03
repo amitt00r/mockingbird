@@ -1,22 +1,23 @@
-import { Alert, Anchor, Button, FileInput, Group, Modal, NumberInput, Paper, Select, SegmentedControl, SimpleGrid, Stack, Switch, Text, TextInput, Textarea, ThemeIcon, Title } from '@mantine/core';
-import { IconAdjustments, IconFileText, IconPlayerPlay, IconUser } from '@tabler/icons-react';
+import { Alert, Anchor, Button, Group, Modal, NumberInput, Paper, Select, SegmentedControl, SimpleGrid, Stack, Switch, Text, TextInput, Textarea, ThemeIcon, Title } from '@mantine/core';
+import { IconAdjustments, IconBriefcase, IconPlayerPlay, IconRocket, IconUserPlus } from '@tabler/icons-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api';
+import { setActiveCandidate, useCandidates } from '../candidates';
+import { firstName } from '../nikolai';
+import CandidateFormModal from './CandidateFormModal';
 import TopicPicker from './TopicPicker';
 import ProblemChooser, { type ChoiceMode } from './ProblemChooser';
 import CodingStatement from './CodingStatement';
 import { codingEntries, designEntries, topicCounts } from '../catalog';
-import { useDebouncedValue } from '@mantine/hooks';
 import type { InterviewMode, RoundType, RoundTypeInfo, TopicCatalog } from '../types';
 import { INTERVIEW_PAUSE, usePref } from '../preferences';
 import { useAsync } from '../useAsync';
 
-type Field = 'candidateName' | 'targetRole' | 'jobDescription' | 'companyId' | 'mode' | 'answerPauseSeconds' | 'roundName'
-  | 'roundDescription' | 'topics' | 'resume' | 'questionCount' | 'problems';
+type Field = 'targetRole' | 'jobDescription' | 'companyId' | 'mode' | 'answerPauseSeconds' | 'roundName'
+  | 'roundDescription' | 'topics' | 'questionCount' | 'problems';
 type Errors = Partial<Record<Field, string>>;
 
-const MAX_RESUME_BYTES = 10 * 1024 * 1024;
 const MIN_JOB_DESCRIPTION = 50;
 const MAX_ROUND_NAME = 100;
 const MAX_ROUND_DESCRIPTION = 2000;
@@ -76,7 +77,10 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
   const [choice, setChoice] = useState<ChoiceMode>('auto');
   const [chosen, setChosen] = useState<string[]>([]);
   const [designTopic, setDesignTopic] = useState<string | null>(null);
-  const [candidateName, setCandidateName] = useState('');
+  // Who takes it: the candidate chosen in the header; choosing another here switches the header too.
+  const { candidates, active } = useCandidates();
+  const userName = firstName(active?.name);
+  const [addingCandidate, setAddingCandidate] = useState(false);
   const [targetRole, setTargetRole] = useState('');
   const [jobDescription, setJobDescription] = useState('');
   const [companyId, setCompanyId] = useState<number | ''>('');
@@ -103,13 +107,13 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
   // How long the round is meant to take; the room notes when it runs over.
   const shownCount = choosing ? (chosen.length || Number(questionCount)) : Number(questionCount);
   const plannedMinutes = (shownCount || 0) * type.minutesPerQuestion;
-  // The catalog for the chosen type, with this candidate's last attempts once their name is typed.
-  const [catalogName] = useDebouncedValue(candidateName, 600);
+  // The catalog for the chosen type, with this candidate's last attempts.
+  const candidateId = active?.id ?? null;
   const { data: designList, loading: designLoading } = useAsync(
-    () => (isDesign ? api.designProblems.list(catalogName) : Promise.resolve(null)), [isDesign, catalogName]);
+    () => (isDesign ? api.designProblems.list(candidateId) : Promise.resolve(null)), [isDesign, candidateId]);
   const isCoding = isCatalog && !isDesign;
   const { data: codingList, loading: codingLoading, reload: reloadCoding } = useAsync(
-    () => (isCoding ? api.problems.list(catalogName) : Promise.resolve(null)), [isCoding, catalogName]);
+    () => (isCoding ? api.problems.list(candidateId) : Promise.resolve(null)), [isCoding, candidateId]);
   const entries = useMemo(() => (isDesign ? designEntries(designList ?? [])
     : isCoding ? codingEntries(codingList ?? []) : []), [isDesign, isCoding, designList, codingList]);
   // System design picks on one topic: those the catalog covers well, with how many problems each has.
@@ -126,7 +130,6 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
   useEffect(() => {
     if (opened) setAnswerPause(String(defaultPause));
   }, [opened, defaultPause]);
-  const [resume, setResume] = useState<File | null>(null);
   const [starting, setStarting] = useState(false);
   const [stage, setStage] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
@@ -145,8 +148,6 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
   /** The same checks the server makes, so most problems show up without a round trip. */
   const check = (): Errors => {
     const found: Errors = {};
-    if (!candidateName.trim()) found.candidateName = 'Enter your name.';
-    else if (candidateName.trim().length > 100) found.candidateName = 'Name must be 100 characters or fewer.';
     if (targetRole.trim().length > 150) found.targetRole = 'Target role must be 150 characters or fewer.';
     const jd = jobDescription.trim();
     if (jd && jd.length < MIN_JOB_DESCRIPTION) {
@@ -176,9 +177,6 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
     else if (mode === 'PANEL' && selected.interviewerCount < 2) {
       found.companyId = `${selected.name} has only one interviewer, but a panel needs at least 2.`;
     }
-    if (!resume) found.resume = 'Upload your resume.';
-    else if (resume.size > MAX_RESUME_BYTES) found.resume = 'Resume must be 10 MB or smaller.';
-    else if (!/\.(pdf|txt|md)$/i.test(resume.name)) found.resume = 'Resume must be a PDF or a .txt/.md file.';
     return found;
   };
 
@@ -187,11 +185,11 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
     const found = check();
     setErrors(found);
     setError(null);
-    if (Object.keys(found).length > 0 || !resume || companyId === '' || questionCount === '') return;
+    if (Object.keys(found).length > 0 || !active || companyId === '' || questionCount === '') return;
     setStarting(true);
     try {
       const interview = await api.interviews.start({
-        candidateName, targetRole, jobDescription, companyId, mode, resume,
+        candidateId: active.id, targetRole, jobDescription, companyId, mode,
         // A catalog round's name and description don't shape its problems, so they aren't asked for.
         roundName: isCatalog ? '' : roundName,
         roundDescription: isCatalog ? '' : roundDescription,
@@ -202,7 +200,9 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
       });
       navigate(`/interviews/${interview.id}`);
     } catch (err) {
-      if (err instanceof ApiError && Object.keys(err.errors).length > 0) setErrors(err.errors as Errors);
+      // The candidate has no field here, so a problem with them shows as a message.
+      if (err instanceof ApiError && err.errors.candidateId) setError(err.errors.candidateId);
+      else if (err instanceof ApiError && Object.keys(err.errors).length > 0) setErrors(err.errors as Errors);
       else setError((err as Error).message);
       setStarting(false);
     }
@@ -227,154 +227,165 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
 
   return (
     <Modal opened={opened} onClose={onClose} size="min(1200px, calc(100vw - 48px))" padding="xl"
+      classNames={{ content: 'start-form', body: 'start-form-body' }}
       centered closeOnClickOutside={!starting} closeOnEscape={!starting} withCloseButton={!starting}
       title={
-        <Group gap="xs">
-          <IconPlayerPlay size={20} color="var(--mantine-primary-color-filled)" />
-          <Title order={3}>Start a mock interview</Title>
+        <Group gap="sm" wrap="nowrap">
+          <ThemeIcon variant="light" size="lg"><IconRocket size={20} /></ThemeIcon>
+          {/* Greets the candidate chosen in the header by first name. */}
+          <Title order={3}>
+            {userName ? `Hi, ${userName}! ` : ''}Let's set up your next mock interview.
+          </Title>
         </Group>
       }>
-      <Text c="dimmed" mt={-8} mb="lg">
-        Your interviewers plan the questions up front from your resume, the role and the company.
-      </Text>
       {missingSetup && (
         <Alert color="yellow" mb="md">
           Add a <Anchor component={Link} to="/companies">company</Anchor> with at least one interviewer before starting.
         </Alert>
       )}
-      <form onSubmit={submit} noValidate>
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
-          <Stack gap="md">
-            <SectionTitle icon={<IconUser size={16} />} title="About you" />
-            <TextInput label="Your name" required value={candidateName} error={errors.candidateName}
-              onChange={(e) => { setCandidateName(e.currentTarget.value); clear('candidateName'); }} />
-            <FileInput label="Resume" description="PDF or .txt, up to 10 MB" required placeholder="Choose your resume"
-              accept=".pdf,.txt,.md,application/pdf,text/plain" value={resume} error={errors.resume} clearable
-              leftSection={<IconFileText size={16} />}
-              onChange={(f) => { setResume(f); clear('resume'); }} />
-            <Select label="Company" required placeholder="Select a company…" searchable
-              value={companyId === '' ? null : String(companyId)} error={errors.companyId}
-              onChange={(v) => { setCompanyId(v ? Number(v) : ''); clear('companyId'); }}
-              data={(companies ?? []).map((c) => ({
-                value: String(c.id),
-                label: `${c.name}${c.interviewerCount === 0 ? ' (no interviewers yet)' : ''}`,
-                disabled: c.interviewerCount === 0,
-              }))} />
-            {errors.companyId && selected && (
-              <Anchor component={Link} to={`/companies/${selected.id}`} size="sm" mt={-8}>
-                Add interviewers to {selected.name}
-              </Anchor>
-            )}
-            <TextInput label="Target role" value={targetRole} placeholder="Senior Backend Engineer"
-              error={errors.targetRole}
-              onChange={(e) => { setTargetRole(e.currentTarget.value); clear('targetRole'); }} />
-            <Textarea label="Job description" description="Tailors questions to the posting's requirements"
-              autosize minRows={8} maxRows={16} maxLength={20000} value={jobDescription} error={errors.jobDescription}
-              onChange={(e) => { setJobDescription(e.currentTarget.value); clear('jobDescription'); }}
-              placeholder="Paste the job posting" />
-          </Stack>
-
-          <Paper withBorder p="lg" className="settings-panel">
-            <Stack gap="md">
-              <SectionTitle icon={<IconAdjustments size={16} />} title="Interview settings" />
-              <Switch mt="xs" label="Start with an introduction" checked={introduction}
-                description="You introduce yourself first; turn off to go straight into the questions"
-                onChange={(e) => setIntroduction(e.currentTarget.checked)} />
-              <Stack gap={4}>
-                <Group align="flex-end" gap="md" wrap="nowrap">
-                  <Stack gap={4} style={{ flex: 1 }}>
-                    <Text size="sm" fw={500}>Round type</Text>
-                    <SegmentedControl value={roundType} fullWidth
-                      onChange={(v) => {
-                        const next = roundTypes?.find((t) => t.type === v);
-                        if (!next) return;
-                        setRoundType(next.type);
-                        setQuestionCount(next.defaultQuestions);
-                        setChoice('auto');
-                        setChosen([]);
-                        setDesignTopic(null);
-                        clear('problems');
-                        const other = topicsOutside(topicCatalog, next);
-                        setTopics((t) => t.filter((topic) => !other.has(topic)));
-                        clear('questionCount');
-                        clear('topics');
-                      }}
-                      data={(roundTypes ?? [FALLBACK_TYPE]).map((t) => ({ value: t.type, label: t.label }))} />
+      {/* The title, intro and footer stay put; only the fields scroll (.start-form in styles.css). */}
+      <form onSubmit={submit} noValidate className="start-form-form">
+        <div className="start-form-scroll">
+          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl" p={4}>
+            <Stack gap="xl">
+              {/* Who takes it is the candidate chosen in the header; this only shows before anyone is enrolled. */}
+              {candidates?.length === 0 && (
+                <Alert color="yellow" title="Who is practising?">
+                  <Stack gap="xs" align="flex-start">
+                    <Text size="sm">Add yourself with your resume. It is read once; every interview is planned from it.</Text>
+                    <Button size="xs" leftSection={<IconUserPlus size={14} />} onClick={() => setAddingCandidate(true)}>
+                      Add candidate
+                    </Button>
                   </Stack>
-                  {/* Always shown; fixed for system design (one problem), and following the chosen problems in a catalog. */}
-                  <NumberInput w={130} label={capitalise(type.units)} min={type.minQuestions}
-                    max={maxQuestions} allowDecimal={false} allowNegative={false} clampBehavior="strict"
-                    disabled={fixedCount || choosing} value={choosing ? (chosen.length || questionCount) : questionCount}
-                    onChange={(v) => { setQuestionCount(typeof v === 'number' ? v : ''); clear('questionCount'); clear('topics'); }} />
-                </Group>
-                {errors.questionCount && <Text size="xs" c="red">{errors.questionCount}</Text>}
-                <Text size="xs" c="dimmed">
-                  {type.summary}
-                  {fixedCount ? ` Always ${maxQuestions} ${maxQuestions === 1 ? type.unit : type.units}.`
-                    : choosing ? ` One ${type.unit} for each you choose, up to ${maxQuestions}.`
-                      : ` ${capitalise(type.units)}: ${type.minQuestions}–${maxQuestions}, not counting the introduction.`}
-                  {plannedMinutes > 0 && ` About ${plannedMinutes} minutes.`}
-                </Text>
-              </Stack>
-              {isCatalog && (
-                <ProblemChooser
-                  heading={isDesign ? 'Problem' : 'Problems'}
-                  hint={isDesign ? 'One system to design per interview.'
-                    : `Up to ${maxQuestions} problems. Choose them yourself, or get ones you haven't done recently.`}
-                  mode={choice} onModeChange={(m) => { setChoice(m); clear('problems'); clear('topics'); }}
-                  entries={entries} loading={isDesign ? designLoading : codingLoading} max={maxQuestions}
-                  value={chosen} onChange={(keys) => { setChosen(keys); clear('problems'); }}
-                  browserTitle={isDesign ? 'System design problems' : 'Coding problems'}
-                  topicLabel={isDesign ? 'Topics' : 'Concepts'}
-                  renderProblem={isCoding ? (e) => e.problemId !== undefined && (
-                    <CodingStatement problemId={e.problemId} written={!!e.written} onWritten={reloadCoding} />) : undefined}
-                  error={errors.problems ?? (isDesign ? errors.topics : undefined)}
-                  auto={isDesign ? (
-                    <Select label="Topic" placeholder="Any topic" clearable searchable data={designTopics}
-                      value={designTopic} onChange={(t) => { setDesignTopic(t); clear('topics'); }}
-                      description="You get a problem on it that you haven't done in the last week, or done well in the last 3 months." />
-                  ) : topicPicker} />
+                </Alert>
               )}
-              {!isCatalog && topicPicker}
-              {/* A standard round is written for its name and description; catalog rounds aren't shaped by them. */}
-              {!isCatalog && (
-                <>
-                  <TextInput label="Round name" value={roundName} maxLength={MAX_ROUND_NAME}
-                    placeholder="Round 2 – Backend deep dive" error={errors.roundName}
-                    onChange={(e) => { setRoundName(e.currentTarget.value); clear('roundName'); }} />
-                  <Textarea label="Round description" autosize minRows={2} maxRows={6}
-                    maxLength={MAX_ROUND_DESCRIPTION} value={roundDescription} error={errors.roundDescription}
-                    placeholder="What this round covers and how it's run, e.g. focus on trade-offs and production experience, no puzzles"
-                    onChange={(e) => { setRoundDescription(e.currentTarget.value); clear('roundDescription'); }} />
-                </>
-              )}
-              <Stack gap={4}>
-                <Text size="sm" fw={500}>Format</Text>
-                <SegmentedControl value={mode} fullWidth
-                  onChange={(m) => { setMode(m as InterviewMode); clear('mode'); clear('companyId'); }}
-                  data={[{ value: 'ONE_ON_ONE', label: 'One-on-one' }, { value: 'PANEL', label: 'Panel' }]} />
-                {errors.mode && <Text size="xs" c="red">{errors.mode}</Text>}
-                <Text size="xs" c="dimmed">
-                  The AI picks the company's interviewers who best fit your resume, role and round, and who asks each question.
-                </Text>
-              </Stack>
-              <Stack gap={4}>
-                <Text size="sm" fw={500}>Pause before your answer is sent</Text>
-                <SegmentedControl value={answerPause} fullWidth onChange={(v) => { setAnswerPause(v); clear('answerPauseSeconds'); }}
-                  data={PAUSE_OPTIONS.map((s) => ({ value: String(s), label: `${s}s` }))} />
-                {errors.answerPauseSeconds && <Text size="xs" c="red">{errors.answerPauseSeconds}</Text>}
-                <Text size="xs" c="dimmed">
-                  In hands-free mode, your answer is submitted once you have been silent this long; speaking again
-                  resets the timer. A shorter pause trains you to keep talking: in a real interview, long silences
-                  between thoughts come across as hesitation, so practise thinking out loud. Start at 10s and work
-                  down to 5s. Set your default in Settings → Preferences.
-                </Text>
+              <Stack gap="md">
+                <SectionTitle icon={<IconBriefcase size={16} />} title="Company And Role" />
+                <Select label="Company" required placeholder="Select a company…" searchable
+                  value={companyId === '' ? null : String(companyId)} error={errors.companyId}
+                  onChange={(v) => { setCompanyId(v ? Number(v) : ''); clear('companyId'); }}
+                  data={(companies ?? []).map((c) => ({
+                    value: String(c.id),
+                    label: `${c.name}${c.interviewerCount === 0 ? ' (no interviewers yet)' : ''}`,
+                    disabled: c.interviewerCount === 0,
+                  }))} />
+                {errors.companyId && selected && (
+                  <Anchor component={Link} to={`/companies/${selected.id}`} size="sm" mt={-8}>
+                    Add interviewers to {selected.name}
+                  </Anchor>
+                )}
+                <TextInput label="Target role" value={targetRole} placeholder="Senior Backend Engineer"
+                  error={errors.targetRole}
+                  onChange={(e) => { setTargetRole(e.currentTarget.value); clear('targetRole'); }} />
+                <Textarea label="Job description" description="Tailors questions to the posting's requirements"
+                  autosize minRows={8} maxRows={16} maxLength={20000} value={jobDescription} error={errors.jobDescription}
+                  onChange={(e) => { setJobDescription(e.currentTarget.value); clear('jobDescription'); }}
+                  placeholder="Paste the job posting" />
               </Stack>
             </Stack>
-          </Paper>
-        </SimpleGrid>
 
-        <Stack gap="xs" mt="xl">
+            <Paper withBorder p="lg" className="settings-panel">
+              <Stack gap="md">
+                <SectionTitle icon={<IconAdjustments size={16} />} title="Interview Settings" />
+                <Switch mt="xs" label="Start with an introduction" checked={introduction}
+                  description="You introduce yourself first; turn off to go straight into the questions"
+                  onChange={(e) => setIntroduction(e.currentTarget.checked)} />
+                <Stack gap={4}>
+                  <Group align="flex-end" gap="md" wrap="nowrap">
+                    <Stack gap={4} style={{ flex: 1 }}>
+                      <Text size="sm" fw={500}>Round type</Text>
+                      <SegmentedControl value={roundType} fullWidth
+                        onChange={(v) => {
+                          const next = roundTypes?.find((t) => t.type === v);
+                          if (!next) return;
+                          setRoundType(next.type);
+                          setQuestionCount(next.defaultQuestions);
+                          setChoice('auto');
+                          setChosen([]);
+                          setDesignTopic(null);
+                          clear('problems');
+                          const other = topicsOutside(topicCatalog, next);
+                          setTopics((t) => t.filter((topic) => !other.has(topic)));
+                          clear('questionCount');
+                          clear('topics');
+                        }}
+                        data={(roundTypes ?? [FALLBACK_TYPE]).map((t) => ({ value: t.type, label: t.label }))} />
+                    </Stack>
+                    {/* Always shown; fixed for system design (one problem), and following the chosen problems in a catalog. */}
+                    <NumberInput w={130} label={capitalise(type.units)} min={type.minQuestions}
+                      max={maxQuestions} allowDecimal={false} allowNegative={false} clampBehavior="strict"
+                      disabled={fixedCount || choosing} value={choosing ? (chosen.length || questionCount) : questionCount}
+                      onChange={(v) => { setQuestionCount(typeof v === 'number' ? v : ''); clear('questionCount'); clear('topics'); }} />
+                  </Group>
+                  {errors.questionCount && <Text size="xs" c="red">{errors.questionCount}</Text>}
+                  <Text size="xs" c="dimmed">
+                    {type.summary}
+                    {fixedCount ? ` Always ${maxQuestions} ${maxQuestions === 1 ? type.unit : type.units}.`
+                      : choosing ? ` One ${type.unit} for each you choose, up to ${maxQuestions}.`
+                        : ` ${capitalise(type.units)}: ${type.minQuestions}–${maxQuestions}, not counting the introduction.`}
+                    {plannedMinutes > 0 && ` About ${plannedMinutes} minutes.`}
+                  </Text>
+                </Stack>
+                {isCatalog && (
+                  <ProblemChooser
+                    heading={isDesign ? 'Problem' : 'Problems'}
+                    hint={isDesign ? 'One system to design per interview.'
+                      : `Up to ${maxQuestions} problems. Choose them yourself, or get ones you haven't done recently.`}
+                    mode={choice} onModeChange={(m) => { setChoice(m); clear('problems'); clear('topics'); }}
+                    entries={entries} loading={isDesign ? designLoading : codingLoading} max={maxQuestions}
+                    value={chosen} onChange={(keys) => { setChosen(keys); clear('problems'); }}
+                    browserTitle={isDesign ? 'System design problems' : 'Coding problems'}
+                    topicLabel={isDesign ? 'Topics' : 'Concepts'}
+                    renderProblem={isCoding ? (e) => e.problemId !== undefined && (
+                      <CodingStatement problemId={e.problemId} written={!!e.written} onWritten={reloadCoding} />) : undefined}
+                    error={errors.problems ?? (isDesign ? errors.topics : undefined)}
+                    auto={isDesign ? (
+                      <Select label="Topic" placeholder="Any topic" clearable searchable data={designTopics}
+                        value={designTopic} onChange={(t) => { setDesignTopic(t); clear('topics'); }}
+                        description="You get a problem on it that you haven't done in the last week, or done well in the last 3 months." />
+                    ) : topicPicker} />
+                )}
+                {!isCatalog && topicPicker}
+                {/* A standard round is written for its name and description; catalog rounds aren't shaped by them. */}
+                {!isCatalog && (
+                  <>
+                    <TextInput label="Round name" value={roundName} maxLength={MAX_ROUND_NAME}
+                      placeholder="Round 2 – Backend deep dive" error={errors.roundName}
+                      onChange={(e) => { setRoundName(e.currentTarget.value); clear('roundName'); }} />
+                    <Textarea label="Round description" autosize minRows={2} maxRows={6}
+                      maxLength={MAX_ROUND_DESCRIPTION} value={roundDescription} error={errors.roundDescription}
+                      placeholder="What this round covers and how it's run, e.g. focus on trade-offs and production experience, no puzzles"
+                      onChange={(e) => { setRoundDescription(e.currentTarget.value); clear('roundDescription'); }} />
+                  </>
+                )}
+                <Stack gap={4}>
+                  <Text size="sm" fw={500}>Format</Text>
+                  <SegmentedControl value={mode} fullWidth
+                    onChange={(m) => { setMode(m as InterviewMode); clear('mode'); clear('companyId'); }}
+                    data={[{ value: 'ONE_ON_ONE', label: 'One-on-one' }, { value: 'PANEL', label: 'Panel' }]} />
+                  {errors.mode && <Text size="xs" c="red">{errors.mode}</Text>}
+                  <Text size="xs" c="dimmed">
+                    The AI picks the company's interviewers who best fit your resume, role and round, and who asks each question.
+                  </Text>
+                </Stack>
+                <Stack gap={4}>
+                  <Text size="sm" fw={500}>Pause before your answer is sent</Text>
+                  <SegmentedControl value={answerPause} fullWidth onChange={(v) => { setAnswerPause(v); clear('answerPauseSeconds'); }}
+                    data={PAUSE_OPTIONS.map((s) => ({ value: String(s), label: `${s}s` }))} />
+                  {errors.answerPauseSeconds && <Text size="xs" c="red">{errors.answerPauseSeconds}</Text>}
+                  <Text size="xs" c="dimmed">
+                    In hands-free mode, your answer is submitted once you have been silent this long; speaking again
+                    resets the timer. A shorter pause trains you to keep talking: in a real interview, long silences
+                    between thoughts come across as hesitation, so practise thinking out loud. Start at 10s and work
+                    down to 5s. Set your default in Settings → Preferences.
+                  </Text>
+                </Stack>
+              </Stack>
+            </Paper>
+          </SimpleGrid>
+        </div>
+
+        <Stack gap="xs" pt="md">
           {Object.keys(errors).length > 0 && <Alert color="red">Please fix the highlighted fields.</Alert>}
           {error && <Alert color="red">{error}</Alert>}
           <Group justify="flex-end" gap="sm">
@@ -382,14 +393,16 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
               <Text size="sm" c="dimmed">{STAGES[stage]} This can take up to a minute.</Text>
             )}
             <Button variant="default" onClick={onClose} disabled={starting}>Cancel</Button>
-            {/* Choosing from the catalog: nothing to start until a problem is chosen. */}
-            <Button type="submit" size="md" loading={starting} disabled={missingSetup || (choosing && chosen.length === 0)}
+            {/* Nothing to start without a candidate, or, choosing from the catalog, until a problem is chosen. */}
+            <Button type="submit" size="md" loading={starting} disabled={missingSetup || !active || (choosing && chosen.length === 0)}
               leftSection={<IconPlayerPlay size={18} />} loaderProps={{ type: 'dots' }}>
               Start interview{plannedMinutes > 0 && ` · ~${plannedMinutes} min`}
             </Button>
           </Group>
         </Stack>
       </form>
+      <CandidateFormModal opened={addingCandidate} candidate={null} onClose={() => setAddingCandidate(false)}
+        onSaved={(saved) => setActiveCandidate(saved.id)} />
     </Modal>
   );
 }

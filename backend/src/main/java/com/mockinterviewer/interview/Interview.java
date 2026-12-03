@@ -1,6 +1,7 @@
 package com.mockinterviewer.interview;
 
 import com.mockinterviewer.ai.TokenUsage;
+import com.mockinterviewer.candidate.Candidate;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.interviewer.Interviewer;
 import jakarta.persistence.Basic;
@@ -60,6 +61,15 @@ public class Interview
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /**
+     * Who took it; every interview belongs to one (null only on rows from before candidates, until the startup
+     * backfill links them). Eager: lists and reports show the name after the transaction.
+     */
+    @ManyToOne
+    private Candidate candidate;
+
+    /** The name as given when the interview started; the candidate's current name is shown when there is one. */
     @Column(nullable = false)
     private String candidateName;
     private String targetRole;
@@ -150,6 +160,14 @@ public class Interview
     @Column(length = 10 * 1024 * 1024)
     private byte[] resumeData;
 
+    /**
+     * The candidate's resume text (read by the AI when it was uploaded) as it was when this interview started, so a
+     * later resume change doesn't change what this interview and its reattempts are about. Null on interviews from
+     * before candidates, which send the file instead.
+     */
+    @Column(columnDefinition = "TEXT")
+    private String resumeText;
+
     /** 0-100, set when the interview is completed. */
     private Integer overallScore;
     @Column(columnDefinition = "TEXT")
@@ -200,6 +218,22 @@ public class Interview
         this.resumeData = resumeData;
     }
 
+    /** A new interview for {@code candidate}, with a copy of their resume and its text. */
+    public Interview(Candidate candidate, String targetRole, String jobDescription, Company company,
+            InterviewMode mode)
+    {
+        this(candidate.getName(), targetRole, jobDescription, company, mode, List.of(), candidate.getResumeFileName(),
+                candidate.getResumeContentType(), candidate.getResumeData());
+        this.candidate = candidate;
+        this.resumeText = candidate.getResumeText();
+    }
+
+    /** Links an interview from before candidates to the candidate made for it (startup backfill). */
+    public void belongTo(Candidate candidate)
+    {
+        this.candidate = candidate;
+    }
+
     /** Seats the panel chosen for a new interview (lead first); before the plan is written. */
     public void assignPanel(List<Interviewer> panel)
     {
@@ -217,6 +251,8 @@ public class Interview
                 original.getJobDescription(), original.getCompany(), original.getMode(), original.getInterviewers(),
                 original.getResumeFileName(), original.getResumeContentType(), original.getResumeData());
         copy.defineRound(original.getRoundName(), original.getRoundDescription(), original.getFocusTopics());
+        copy.candidate = original.getCandidate();
+        copy.resumeText = original.getResumeText();
         copy.retakeOf = original;
         copy.attempt = attempt;
         copy.answerPauseSeconds = original.getAnswerPauseSeconds();
@@ -493,7 +529,14 @@ public class Interview
 
     public Long getId() { return id; }
 
-    public String getCandidateName() { return candidateName; }
+    public String getCandidateName() { return candidate != null ? candidate.getName() : candidateName; }
+
+    public Candidate getCandidate() { return candidate; }
+
+    /** The candidate's id, null on rows not yet linked to one. */
+    public Long getCandidateId() { return candidate == null ? null : candidate.getId(); }
+
+    public String getResumeText() { return resumeText; }
 
     public String getTargetRole() { return targetRole; }
 

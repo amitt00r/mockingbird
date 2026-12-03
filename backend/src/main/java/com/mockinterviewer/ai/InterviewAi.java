@@ -9,6 +9,7 @@ import com.mockinterviewer.ai.AiOutputs.ProblemLanguage;
 import com.mockinterviewer.ai.AiOutputs.ProblemSet;
 import com.mockinterviewer.ai.AiOutputs.ProblemTestSet;
 import com.mockinterviewer.ai.AiOutputs.ProblemTests;
+import com.mockinterviewer.ai.AiOutputs.ResumeTranscript;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.TurnDecision;
 import com.mockinterviewer.common.AiResponseException;
@@ -123,6 +124,19 @@ public class InterviewAi
         return problems.size() < count || problems.stream().limit(count).anyMatch(p -> blank(p.spokenPrompt())
                 || blank(p.statement()) || p.signature() == null || p.signature().methods() == null
                 || p.signature().methods().isEmpty());
+    }
+
+    /**
+     * Reads an uploaded resume into plain text, once per upload: a PDF goes as the PDF, so the model sees its layout
+     * (columns, scanned pages) rather than what text extraction makes of it. {@code resume} is false when the file
+     * isn't a resume.
+     */
+    public ResumeTranscript readResume(String fileName, byte[] data, boolean pdf)
+    {
+        return AiUsageContext.with(AiUsageContext.Tag.resume(), () -> provider.structured(ResumeTranscript.class,
+                AiAction.READ_RESUME, InterviewPrompts.RESUME_SYSTEM,
+                List.of(new AiContent.Document(RESUME_TITLE, data, pdf), new AiContent.Text(InterviewPrompts.RESUME_TASK)),
+                "ResumeTranscript for " + fileName).value());
     }
 
     /**
@@ -308,11 +322,17 @@ public class InterviewAi
     }
 
     /**
-     * The resume as text: a PDF's extracted text costs far fewer tokens than the PDF (pages are read as images
+     * The resume as text: the candidate's AI-read text copied when the interview started. Interviews from before
+     * candidates send the file: a PDF's extracted text costs far fewer tokens than the PDF (pages are read as images
      * too) and is the same on every call. A PDF with too little text (scanned) is sent as the PDF.
      */
     static AiContent resume(Interview interview)
     {
+        if (interview.getResumeText() != null)
+        {
+            return new AiContent.Document(RESUME_TITLE, interview.getResumeText().getBytes(StandardCharsets.UTF_8),
+                    false);
+        }
         byte[] data = interview.getResumeData();
         if (interview.isPdfResume())
         {

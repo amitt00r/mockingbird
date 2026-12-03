@@ -42,7 +42,7 @@ class CodingRoundPlanner implements RoundPlanner
             requests.add(new SlotRequest(codingSlots.get(i).topic(),
                     i == 0 ? Set.of(Difficulty.MEDIUM) : Set.of(Difficulty.MEDIUM, Difficulty.HARD)));
         }
-        List<PickedProblem> picked = problems.pick(interview.getCandidateName(), interview.getCompany().getName(),
+        List<PickedProblem> picked = problems.pick(interview.getCandidateId(), interview.getCompany().getName(),
                 requests, requestedProblems);
         CodeLanguage language = codingLanguage(interview);
         Interviewer opener = slots.getFirst().askedBy();
@@ -83,7 +83,7 @@ class CodingRoundPlanner implements RoundPlanner
         {
             return python ? CodeLanguage.PYTHON : CodeLanguage.JAVA;
         }
-        return problems.lastLanguage(interview.getCandidateName())
+        return problems.lastLanguage(interview.getCandidateId())
                 .filter(l -> l == CodeLanguage.JAVA || l == CodeLanguage.PYTHON).orElse(CodeLanguage.JAVA);
     }
 }

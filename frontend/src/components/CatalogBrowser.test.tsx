@@ -9,18 +9,18 @@ import ProblemChooser, { type ChoiceMode } from './ProblemChooser';
 
 const DESIGN = designEntries([
   { slug: 'url-shortener', title: 'URL Shortener', description: 'Turns long links into short ones.', prompt: 'Design it.',
-    aliases: ['tinyurl'], topics: ['Scalability & Performance', 'Caching'], companies: ['google'], lastAttempt: null },
+    aliases: ['tinyurl'], topics: ['Scalability & Performance', 'Caching'], companies: ['google'], lastAttempt: null, solved: false },
   { slug: 'chat-system', title: 'Chat Messaging System', description: 'Real-time messaging.', prompt: 'Design it.',
     aliases: ['whatsapp'], topics: ['Distributed Systems'], companies: [],
-    lastAttempt: { at: new Date(Date.now() - 2 * 86_400_000).toISOString(), status: 'ANSWERED', score: 6 } },
+    lastAttempt: { at: new Date(Date.now() - 2 * 86_400_000).toISOString(), status: 'ANSWERED', score: 6 }, solved: true },
 ]);
 const CODING = codingEntries([
   { id: 1, slug: 'two-sum', title: 'Two Sum', difficulty: 'EASY', kind: 'FUNCTION', concepts: ['Hashing'],
-    companies: [], written: true, summary: 'Find two numbers that add up to a target.', lastAttempt: null },
+    companies: [], written: true, summary: 'Find two numbers that add up to a target.', lastAttempt: null, solved: false },
   { id: 2, slug: 'lru-cache', title: 'LRU Cache', difficulty: 'MEDIUM', kind: 'DESIGN', concepts: ['Design'],
-    companies: [], written: false, summary: null, lastAttempt: null },
+    companies: [], written: false, summary: null, lastAttempt: null, solved: false },
   { id: 3, slug: 'word-ladder', title: 'Word Ladder', difficulty: 'HARD', kind: 'FUNCTION', concepts: ['Graphs'],
-    companies: [], written: false, summary: null, lastAttempt: null },
+    companies: [], written: false, summary: null, lastAttempt: null, solved: false },
 ]);
 
 const view = (e: { title: string }) => <div>Problem body of {e.title}</div>;

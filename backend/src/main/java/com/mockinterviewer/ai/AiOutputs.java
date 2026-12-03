@@ -405,4 +405,12 @@ public final class AiOutputs
             String feedback)
     {
     }
+
+    public record ResumeTranscript(
+            @JsonPropertyDescription("True when the document is a resume or CV; false for anything else (a cover letter, a job posting, an empty or unreadable file).")
+            boolean resume,
+            @JsonPropertyDescription("The whole resume as plain text, transcribed faithfully in its own order; empty when resume is false.")
+            String text)
+    {
+    }
 }

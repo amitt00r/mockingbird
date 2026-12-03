@@ -46,30 +46,43 @@ export function setNikolaiVoice(id: string) {
  * Openers: each gives his name and asks what to do, in a different mood, without listing what he can do (the
  * system prompt keeps it that way in his replies too). One is picked at random, never the same twice in a row.
  */
+// {name} is the user's first name; without one, ", {name}" / " {name}" is left out.
 const GREETINGS = [
-  'Privet! I am Nikolai. What shall we work on today?',
-  'Ah, there you are! Nikolai, at your service. Tell me, what do you need?',
-  'Dobry den! My name is Nikolai. So, what are we doing today, my friend?',
-  'Nikolai here. Nu, how can I help?',
-  'Zdravstvuyte! I am Nikolai, your coach. Where do we begin?',
-  'Hello, hello! Nikolai is listening. What is on your mind?',
-  'Privet, my friend. It is Nikolai. What would you like me to do?',
-  'Nikolai, reporting for duty! What is the plan today?',
-  'Ah, a visitor! I am Nikolai. Davai, tell me what you need.',
-  'Good to see you. I am Nikolai. How can I be useful today?',
-  'Nikolai here, tea in hand and ready. What shall we do?',
-  'Khorosho, you are back! Nikolai at your side. What is first?',
+  'Privet, {name}! What shall we work on today?',
+  'Ah, there you are, {name}! Tell me, what do you need?',
+  'Dobry den, {name}! So, what are we doing today?',
+  'Nu, {name}, how can I help?',
+  'Zdravstvuyte, {name}! Where do we begin?',
+  'Hello, hello, {name}! What is on your mind?',
+  'Privet, {name}. What would you like me to do?',
+  'Ready when you are, {name}! What is the plan today?',
+  'Ah, {name}! Davai, tell me what you need.',
+  'Good to see you, {name}. How can I be useful today?',
+  'Tea in hand and ready, {name}. What shall we do?',
+  'Khorosho, {name}, you are back! What is first?',
 ];
 
 let lastGreeting = -1;
 
-/** A random greeting, different from the previous one. */
-export function nikolaiGreeting(): string {
+/** The first word of a name ("Amit Toor" → "Amit"), or null. */
+export function firstName(name: string | null | undefined): string | null {
+  return name?.trim().split(/\s+/)[0] || null;
+}
+
+/** A random greeting addressed to `name` (a first name) when given, different from the previous one. */
+export function nikolaiGreeting(name?: string | null): string {
   let i = Math.floor(Math.random() * GREETINGS.length);
   if (i === lastGreeting) i = (i + 1) % GREETINGS.length;
   lastGreeting = i;
-  return GREETINGS[i];
+  return greetingText(GREETINGS[i], name);
 }
+
+/** Fills a greeting template; exported for tests. */
+export function greetingText(template: string, name?: string | null): string {
+  return name ? template.replace('{name}', name) : template.replace(/,? \{name\}/, '');
+}
+
+export const GREETING_TEMPLATES: readonly string[] = GREETINGS;
 
 let hiders = 0;
 const listeners = new Set<() => void>();

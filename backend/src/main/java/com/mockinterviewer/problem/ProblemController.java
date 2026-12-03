@@ -20,11 +20,11 @@ class ProblemController
 
     private final ProblemService problems;
 
-    /** The coding catalog for the start form's catalog browser; {@code candidate} adds their last attempts. */
+    /** The coding catalog for the catalog browser and the Problems page; {@code candidateId} adds their last attempts and what they solved. */
     @GetMapping
-    List<ProblemService.CatalogItem> list(@RequestParam(required = false) String candidate)
+    List<ProblemService.CatalogItem> list(@RequestParam(required = false) Long candidateId)
     {
-        return problems.catalogItems(candidate);
+        return problems.catalogItems(candidateId);
     }
 
     /** A problem's statement, examples and constraints as the candidate will see them; 204 when not written yet. */

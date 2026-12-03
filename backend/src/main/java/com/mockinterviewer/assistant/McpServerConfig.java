@@ -63,7 +63,8 @@ public class McpServerConfig
                                 .build(),
                         (context, request) ->
                         {
-                            AssistantTools.ToolResult result = tools.call(def.name(), request.arguments(), null);
+                            AssistantTools.ToolResult result = tools.call(def.name(), request.arguments(),
+                                    AssistantTools.ToolContext.NONE);
                             return McpSchema.CallToolResult.builder()
                                     .addTextContent(result.text())
                                     .isError(result.error())

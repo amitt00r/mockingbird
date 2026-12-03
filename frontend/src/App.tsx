@@ -1,16 +1,18 @@
-import { AppShell, Button, Container, Group, Image, Text, Title } from '@mantine/core';
-import { IconChartBar } from '@tabler/icons-react';
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AppShell, Container, Group, Image, Text, Title } from '@mantine/core';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useHeaderHidden } from './chrome';
+import { CandidateSwitcher } from './components/CandidateSwitcher';
 import { NikolaiWidget } from './components/NikolaiWidget';
 import { SettingsMenu } from './components/SettingsMenu';
 import BillingPage from './pages/BillingPage';
+import CandidatesPage from './pages/CandidatesPage';
 import CompaniesPage from './pages/CompaniesPage';
 import CompanyPage from './pages/CompanyPage';
 import DashboardPage from './pages/DashboardPage';
 import InterviewPage from './pages/InterviewPage';
 import PastInterviewsPage from './pages/PastInterviewsPage';
 import PreferencesPage from './pages/PreferencesPage';
+import ProblemsPage from './pages/ProblemsPage';
 import WhiteboardPage from './pages/WhiteboardPage';
 
 export default function App() {
@@ -26,7 +28,6 @@ export default function App() {
 function Shell() {
   // Collapsed while the interview room's whiteboard is open (chrome.ts).
   const headerHidden = useHeaderHidden();
-  const onDashboard = useLocation().pathname.startsWith('/dashboard');
   return (
     <AppShell header={{ height: 60, collapsed: headerHidden }} padding="md">
       <AppShell.Header>
@@ -39,10 +40,7 @@ function Shell() {
               </Group>
             </Link>
             <Group gap="xs">
-              <Button component={Link} to="/dashboard" variant={onDashboard ? 'light' : 'default'}
-                leftSection={<IconChartBar size={16} />}>
-                Dashboard
-              </Button>
+              <CandidateSwitcher />
               <SettingsMenu />
             </Group>
           </Group>
@@ -57,10 +55,12 @@ function Shell() {
             <Route path="/interviews" element={<Navigate to="/" replace />} />
             <Route path="/interviews/:id" element={<InterviewPage />} />
             <Route path="/interviewers" element={<Navigate to="/companies" replace />} />
+            <Route path="/candidates" element={<CandidatesPage />} />
             <Route path="/companies" element={<CompaniesPage />} />
             <Route path="/companies/:id" element={<CompanyPage />} />
             <Route path="/preferences" element={<PreferencesPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/problems" element={<ProblemsPage />} />
             <Route path="/billing" element={<BillingPage />} />
             <Route path="*" element={<Text>Page not found.</Text>} />
           </Routes>

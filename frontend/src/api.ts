@@ -1,4 +1,5 @@
 import type {
+  Candidate,
   Company,
   CodeDiagnostic,
   CodeSubmission,
@@ -62,6 +63,28 @@ export const api = {
     /** One interview attempt's usage, per question and per answer. */
     interview: (id: number) => request<InterviewUsageDetail>(`/billing/interviews/${id}`),
   },
+  candidates: {
+    list: () => request<Candidate[]>('/candidates'),
+    /** Enrols a candidate; the AI reads the resume first, which takes a few seconds. */
+    create: (name: string, resume: File) => {
+      const form = new FormData();
+      form.append('name', name);
+      form.append('resume', resume);
+      return request<Candidate>('/candidates', { method: 'POST', body: form });
+    },
+    /** Renames and/or replaces the resume (read by the AI again); a null part stays as it is. */
+    update: (id: number, name: string | null, resume: File | null) => {
+      const form = new FormData();
+      if (name !== null) form.append('name', name);
+      if (resume) form.append('resume', resume);
+      return request<Candidate>(`/candidates/${id}`, { method: 'PUT', body: form });
+    },
+    /** Deletes the candidate with every interview they took. */
+    remove: (id: number) => request<void>(`/candidates/${id}`, { method: 'DELETE' }),
+    /** The resume as the AI read it: what the interviewers are given. */
+    resumeText: (id: number) => request<{ text: string }>(`/candidates/${id}/resume/text`).then((r) => r.text),
+    resumeUrl: (id: number) => `/api/candidates/${id}/resume`,
+  },
   code: {
     /** Compile or syntax errors, for the editor's red underlines; nothing is run. */
     check: (code: CodeSubmission, signal?: AbortSignal) =>
@@ -90,21 +113,22 @@ export const api = {
     catalog: () => request<TopicCatalog>('/topics'),
   },
   progress: {
-    /** Scores by round type and topic over every completed interview. */
-    dashboard: () => request<ProgressDashboard>('/progress'),
+    /** Scores by round type and topic over a candidate's completed interviews. */
+    dashboard: (candidateId: number | null) =>
+      request<ProgressDashboard>(`/progress${candidateId ? `?candidateId=${candidateId}` : ''}`),
   },
   roundTypes: {
     list: () => request<RoundTypeInfo[]>('/round-types'),
   },
   designProblems: {
-    /** With `candidate`, each problem carries their last attempt. */
-    list: (candidate = '') => request<DesignProblemSummary[]>(
-      `/design-problems${candidate.trim() ? `?candidate=${encodeURIComponent(candidate.trim())}` : ''}`),
+    /** With a candidate, each problem carries their last attempt. */
+    list: (candidateId: number | null = null) => request<DesignProblemSummary[]>(
+      `/design-problems${candidateId ? `?candidateId=${candidateId}` : ''}`),
   },
   problems: {
-    /** The coding catalog; with `candidate`, each problem carries their last attempt. */
-    list: (candidate = '') => request<CodingCatalogItem[]>(
-      `/problems${candidate.trim() ? `?candidate=${encodeURIComponent(candidate.trim())}` : ''}`),
+    /** The coding catalog; with a candidate, each problem carries their last attempt. */
+    list: (candidateId: number | null = null) => request<CodingCatalogItem[]>(
+      `/problems${candidateId ? `?candidateId=${candidateId}` : ''}`),
     /** The statement as the candidate will see it, or null when it hasn't been written yet. */
     statement: (id: number) => request<CodingProblem | null>(`/problems/${id}/statement`),
     /** Writes the statement first if needed (one AI call, up to about half a minute). */
@@ -112,13 +136,16 @@ export const api = {
   },
   nikolai: {
     /**
-     * One chat message, optionally with a resume for starting interviews; `viewingInterviewId` is the interview whose
-     * page is open, so Nikolai knows which one "this interview" is.
+     * One chat message, optionally with a resume (to enrol a candidate or replace their resume); `viewingInterviewId`
+     * is the interview whose page is open, so Nikolai knows which one "this interview" is, and `candidateId` the
+     * candidate chosen in the header, whom his tools use by default.
      */
-    chat: (conversationId: string | null, message: string, resume: File | null, viewingInterviewId?: number | null) => {
+    chat: (conversationId: string | null, message: string, resume: File | null, viewingInterviewId?: number | null,
+      candidateId?: number | null) => {
       const form = new FormData();
       if (conversationId) form.append('conversationId', conversationId);
       if (viewingInterviewId) form.append('viewingInterviewId', String(viewingInterviewId));
+      if (candidateId) form.append('candidateId', String(candidateId));
       form.append('message', message);
       if (resume) form.append('resume', resume);
       return request<NikolaiReply>('/nikolai/chat', { method: 'POST', body: form });
@@ -128,11 +155,13 @@ export const api = {
       request<void>(`/nikolai/chat/${encodeURIComponent(conversationId)}`, { method: 'DELETE' }),
   },
   interviews: {
-    list: (statuses: InterviewStatus[]) =>
-      request<InterviewSummary[]>(`/interviews?status=${statuses.join(',')}`),
+    /** One candidate's interviews with these statuses (everyone's without a candidate). */
+    list: (statuses: InterviewStatus[], candidateId: number | null = null) =>
+      request<InterviewSummary[]>(`/interviews?status=${statuses.join(',')}${candidateId ? `&candidateId=${candidateId}` : ''}`),
     get: (id: number) => request<InterviewDetail>(`/interviews/${id}`),
     start: (input: {
-      candidateName: string;
+      /** Who takes it: their name and resume are used. */
+      candidateId: number;
       targetRole: string;
       jobDescription: string;
       companyId: number;
@@ -147,10 +176,9 @@ export const api = {
       topics: string[];
       /** System design rounds: catalog problems to ask, by title, in order (empty: the app picks). */
       problems?: string[];
-      resume: File;
     }) => {
       const form = new FormData();
-      form.append('candidateName', input.candidateName);
+      form.append('candidateId', String(input.candidateId));
       form.append('targetRole', input.targetRole);
       form.append('jobDescription', input.jobDescription);
       form.append('companyId', String(input.companyId));
@@ -164,7 +192,6 @@ export const api = {
       // One part per topic, in priority order.
       input.topics.forEach((t) => form.append('topics', t));
       (input.problems ?? []).forEach((p) => form.append('problems', p));
-      form.append('resume', input.resume);
       return request<InterviewDetail>('/interviews', { method: 'POST', body: form });
     },
     /**

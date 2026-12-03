@@ -21,7 +21,7 @@ import java.time.Instant;
  * explicitly.
  */
 @Entity
-@Table(indexes = {@Index(columnList = "candidateKey"), @Index(columnList = "interviewId")})
+@Table(indexes = {@Index(columnList = "candidateId"), @Index(columnList = "interviewId")})
 public class ProblemAttempt
 {
 
@@ -38,9 +38,8 @@ public class ProblemAttempt
     @Column(nullable = false)
     private Long questionId;
 
-    /** The candidate's name, normalised ({@link ProblemService#candidateKey}). */
-    @Column(nullable = false, length = 120)
-    private String candidateKey;
+    /** Who made the attempt ({@code candidate.Candidate}, by id; deleted with the candidate's interviews). */
+    private Long candidateId;
     @Enumerated(EnumType.STRING)
     @Column(length = 16)
     private CodeLanguage language;
@@ -65,14 +64,14 @@ public class ProblemAttempt
     {
     }
 
-    public ProblemAttempt(Problem problem, Long interviewId, Long questionId, String candidateKey,
+    public ProblemAttempt(Problem problem, Long interviewId, Long questionId, Long candidateId,
             CodeLanguage language, AttemptStatus status, Integer score, Integer testsPassed, Integer testsTotal,
             int followUps, Integer responseSeconds, Instant attemptedAt)
     {
         this.problem = problem;
         this.interviewId = interviewId;
         this.questionId = questionId;
-        this.candidateKey = candidateKey;
+        this.candidateId = candidateId;
         this.language = language;
         this.status = status;
         this.score = score;
@@ -98,7 +97,7 @@ public class ProblemAttempt
 
     public Long getQuestionId() { return questionId; }
 
-    public String getCandidateKey() { return candidateKey; }
+    public Long getCandidateId() { return candidateId; }
 
     public CodeLanguage getLanguage() { return language; }
 

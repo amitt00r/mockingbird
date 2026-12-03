@@ -29,9 +29,9 @@ public class ProgressService
     private final InterviewService interviews;
     private final ProblemRepository problems;
 
-    public ProgressDashboard dashboard()
+    public ProgressDashboard dashboard(Long candidateId)
     {
-        List<Interview> completed = interviews.list(List.of(InterviewStatus.COMPLETED));
+        List<Interview> completed = interviews.list(List.of(InterviewStatus.COMPLETED), candidateId);
         Set<Long> problemIds = completed.stream()
                 .flatMap(i -> i.mainPlan().stream())
                 .map(InterviewQuestion::getCatalogProblemId)

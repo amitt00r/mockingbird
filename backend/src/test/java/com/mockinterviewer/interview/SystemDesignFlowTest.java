@@ -17,13 +17,15 @@ import com.mockinterviewer.ai.AiOutputs.PhaseScore;
 import com.mockinterviewer.ai.AiOutputs.QuestionScore;
 import com.mockinterviewer.ai.AiOutputs.TurnDecision;
 import com.mockinterviewer.ai.InterviewAi;
+import com.mockinterviewer.candidate.Candidate;
+import com.mockinterviewer.candidate.CandidateRepository;
+import com.mockinterviewer.candidate.ResumeUpload;
 import com.mockinterviewer.company.Company;
 import com.mockinterviewer.company.CompanyRepository;
 import com.mockinterviewer.design.DesignAttemptRepository;
 import com.mockinterviewer.design.DesignService;
 import com.mockinterviewer.interview.InterviewService.AnswerCommand;
 import com.mockinterviewer.interview.InterviewService.FormatRequest;
-import com.mockinterviewer.interview.InterviewService.ResumeUpload;
 import com.mockinterviewer.interview.InterviewService.RoundRequest;
 import com.mockinterviewer.interview.InterviewService.StartCommand;
 import com.mockinterviewer.interviewer.Interviewer;
@@ -50,6 +52,7 @@ class SystemDesignFlowTest
     private final InterviewRepository interviews;
     private final CompanyRepository companies;
     private final InterviewerRepository interviewers;
+    private final CandidateRepository candidates;
     private final DesignAttemptRepository designAttempts;
     private final DesignService designs;
     private final MockMvc mvc;
@@ -62,6 +65,7 @@ class SystemDesignFlowTest
     void setUp()
     {
         interviews.deleteAll();
+        candidates.deleteAll();
         designAttempts.deleteAll();
         interviewers.deleteAll();
         companies.deleteAll();
@@ -143,7 +147,7 @@ class SystemDesignFlowTest
         assertThat(review.phases()).extracting(DesignReview.PhaseReview::phase).containsExactly(DesignPhase.values());
         assertThat(review.phases()).extracting(DesignReview.PhaseReview::score).containsExactly(8, 7, 6, null);
         assertThat(review.redFlags()).containsExactly("Skipped estimates");
-        assertThat(designs.attemptsOf("Alex")).singleElement()
+        assertThat(designs.attemptsOf(alex().getId())).singleElement()
                 .satisfies(a ->
                 {
                     assertThat(a.getStatus()).isEqualTo(AttemptStatus.ANSWERED);
@@ -161,10 +165,10 @@ class SystemDesignFlowTest
         String first = i.getPlan().getFirst().getDesign().slug();
         Interview next = start(RoundRequest.NONE);
         assertThat(next.getPlan().getFirst().getDesign().slug()).isNotEqualTo(first);
-        mvc.perform(get("/api/design-problems").param("candidate", " alex "))
+        mvc.perform(get("/api/design-problems").param("candidateId", String.valueOf(alex().getId())))
                 .andExpect(jsonPath("$[?(@.slug == '" + first + "')].lastAttempt.score").value(7));
         service.delete(id);
-        assertThat(designs.attemptsOf("Alex")).isEmpty();
+        assertThat(designs.attemptsOf(alex().getId())).isEmpty();
     }
 
     @Test
@@ -262,14 +266,20 @@ class SystemDesignFlowTest
     private Interview start(RoundRequest round, FormatRequest format)
     {
         return service.start(new StartCommand(
-                "Alex", "Senior Backend Engineer", null, company.getId(), InterviewMode.ONE_ON_ONE,
-                round, format,
-                new ResumeUpload("cv.txt", "text/plain", ("Alex - backend engineer, 8 years building large "
-                        + "distributed systems in Java.").getBytes(StandardCharsets.UTF_8)), null));
+                alex().getId(), "Senior Backend Engineer", null, company.getId(), InterviewMode.ONE_ON_ONE,
+                round, format, null));
     }
 
     private void designTurn(TurnDecision decision)
     {
         when(ai.nextDesignTurn(any(), any(), anyBoolean(), anyBoolean(), any())).thenReturn(decision);
+    }
+
+    private Candidate alex()
+    {
+        return candidates.findAll().stream().filter(c -> c.getName().equals("Alex")).findFirst()
+                .orElseGet(() -> candidates.save(new Candidate("Alex", new ResumeUpload("cv.txt", "text/plain",
+                        "Alex - backend engineer, 8 years of Java".getBytes(StandardCharsets.UTF_8)),
+                        "Alex - backend engineer, 8 years building large distributed systems in Java.")));
     }
 }

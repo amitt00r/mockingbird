@@ -11,8 +11,13 @@ public interface ProblemAttemptRepository extends JpaRepository<ProblemAttempt, 
 {
 
     /** Every attempt by one candidate, newest first, with its problem. */
-    @Query("select a from ProblemAttempt a join fetch a.problem where a.candidateKey = :key order by a.attemptedAt desc")
-    List<ProblemAttempt> findByCandidate(@Param("key") String candidateKey);
+    @Query("select a from ProblemAttempt a join fetch a.problem where a.candidateId = :id order by a.attemptedAt desc")
+    List<ProblemAttempt> findByCandidate(@Param("id") Long candidateId);
+
+    /** Links attempts recorded before candidates existed to the candidate of their interview. */
+    @Modifying
+    @Query("update ProblemAttempt a set a.candidateId = :candidateId where a.interviewId in :ids")
+    void assignCandidate(@Param("candidateId") Long candidateId, @Param("ids") Collection<Long> interviewIds);
 
     boolean existsByInterviewId(Long interviewId);
 

@@ -29,7 +29,7 @@ class DesignSelectorTest
 
     private static DesignAttempt attempt(String slug, AttemptStatus status, Integer score, Duration ago)
     {
-        return new DesignAttempt(slug, 1L, "alex", status, score, NOW.minus(ago));
+        return new DesignAttempt(slug, 1L, 1L, status, score, NOW.minus(ago));
     }
 
     private static List<String> pick(Map<String, DesignSelector.History> history, Set<String> tags,

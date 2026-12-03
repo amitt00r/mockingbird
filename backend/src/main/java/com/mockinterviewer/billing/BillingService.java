@@ -187,8 +187,8 @@ public class BillingService implements AiUsageListener
         {
             List<AiUsageRecord> day = byDay.getOrDefault(d, List.of());
             days.add(new DayUsage(d, tokens(day, UsageSource.INTERVIEW), tokens(day, UsageSource.NIKOLAI),
-                    day.stream().filter(r -> r.getSource() == UsageSource.PROBLEM_CATALOG
-                            || r.getSource() == UsageSource.OTHER).mapToLong(r -> r.usage().totalTokens()).sum(),
+                    day.stream().filter(r -> r.getSource() != UsageSource.INTERVIEW
+                            && r.getSource() != UsageSource.NIKOLAI).mapToLong(r -> r.usage().totalTokens()).sum(),
                     day.size()));
         }
         return days;

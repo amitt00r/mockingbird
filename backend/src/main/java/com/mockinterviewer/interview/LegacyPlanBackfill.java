@@ -6,7 +6,9 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 /**
- * On startup (after the problem catalog is seeded), gives pre-planning interviews a plan
+ * On startup (after the problem catalog is seeded), gives interviews from before candidates a candidate
+ * ({@link InterviewService#backfillCandidates()}, first, so attempts recorded below have one), gives pre-planning
+ * interviews a plan
  * ({@link InterviewService#backfillLegacyPlans()}) and links earlier coding rounds to the problem catalog
  * ({@link InterviewService#backfillProblemAttempts()}).
  */
@@ -20,6 +22,7 @@ class LegacyPlanBackfill implements ApplicationRunner
     @Override
     public void run(ApplicationArguments args)
     {
+        interviews.backfillCandidates();
         interviews.backfillLegacyPlans();
         interviews.backfillProblemAttempts();
     }
