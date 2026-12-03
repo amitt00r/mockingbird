@@ -7,7 +7,11 @@ backend/data/
 frontend/public/companies/
 # Official AWS/Azure icons: licensed for diagrams, not redistribution; import your own copy (see its README)
 frontend/public/whiteboard-icons/*
+# Official icon packages downloaded by scripts/import-cloud-icons.py --download
+frontend/.cache/
 !frontend/public/whiteboard-icons/README.md
+# Generated source sheets for the whiteboard Core icons (the cut icons are committed)
+frontend/public/whiteboard-core/source/
 # Gemini source grids for the interviewer faces (the cut faces themselves are committed)
 frontend/public/faces/gemini/
 frontend/node_modules/

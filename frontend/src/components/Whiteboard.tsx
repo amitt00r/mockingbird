@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import { confirmAction } from '../feedback';
 import { isEmpty, liveElements, sceneVersion, type Scene } from '../whiteboard';
 import ComponentPanel from './ComponentPanel';
+import { BOARD_FONT } from './whiteboardLibrary';
 
 /**
  * Our own sidebar, holding only the component palette. It replaces Excalidraw's default one (Search and Library
@@ -20,8 +21,8 @@ const PALETTE = 'components';
  * The Excalidraw editor for the interview room and the standalone /whiteboard page (WhiteboardPage). Loaded lazily
  * because Excalidraw is a large bundle. `initial` is the board to start from; `onChange` fires only when the drawing
  * itself changes, not on selection, scrolling or zooming, so the room can treat it as the candidate being active.
- * The Components sidebar (ComponentPanel) holds ready-made components, grouped: Core (generic system design
- * components and shapes, whiteboardLibrary.ts), AWS and Azure (official icons). It opens, docked, on an empty
+ * The Components sidebar (ComponentPanel) holds ready-made components, grouped: Core (basic shapes and our system
+ * design and tool icons), AWS, Azure and GCP (official icons, most-used services). It opens, docked, on an empty
  * board so it is found and stays open while the candidate places components; the Components button top left
  * reopens it. Excalidraw's menu (top left) is hidden; a Clear button beside Undo/Redo empties the board (undoable).
  * The palette docks on the left and the shape settings sit on the right (styles.css), so `swapUiOffsets` corrects
@@ -66,6 +67,8 @@ export default function Whiteboard({ initial, onChange, topRight }: {
       <Excalidraw
         initialData={{
           elements: initial?.elements ?? [], files: initial?.files, scrollToContent: true,
+          // New text uses the plain sans font; the font picker still offers the others.
+          appState: { currentItemFontFamily: BOARD_FONT },
         }}
         excalidrawAPI={(editor) => {
           // Called from the editor's constructor, and in development twice (StrictMode builds a throwaway copy):

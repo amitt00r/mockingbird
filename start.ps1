@@ -72,6 +72,21 @@ try {
         & npm install
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
+    # The cloud icons can't be in the repository (their licences allow diagrams, not redistribution), so fetch them
+    # from the vendors once. Never fatal: without them only the whiteboard's AWS/Azure/GCP tabs are empty.
+    $icons = 'public\whiteboard-icons\index.json'
+    if (-not $env:SKIP_CLOUD_ICONS -and -not ((Test-Path $icons) -and (Get-Item $icons).Length -gt 0)) {
+        $python = @('python3', 'python', 'py') | Where-Object { Get-Command $_ -ErrorAction SilentlyContinue } | Select-Object -First 1
+        if ($python) {
+            Write-Host 'Downloading the official cloud architecture icons for the whiteboard (once)...'
+            & $python -I scripts\import-cloud-icons.py --download --if-missing
+            if ($LASTEXITCODE -ne 0) {
+                Write-Host "Could not download the cloud icons; the whiteboard's cloud tabs stay empty." -ForegroundColor Yellow
+            }
+        } else {
+            Write-Host "Install Python to get the whiteboard's AWS/Azure/GCP icons (see public\whiteboard-icons\README.md)." -ForegroundColor Yellow
+        }
+    }
     Write-Host 'Starting frontend; open the Local URL Vite prints below (normally http://localhost:5173). Ctrl+C stops both.'
     & npm run dev
 } finally {

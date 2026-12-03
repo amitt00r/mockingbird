@@ -205,11 +205,12 @@ steps, with the current one's time against its share; it turns orange when you'r
 
 ![Whiteboard](screenshots/whiteboard.jpg)
 
-- The **Components** palette on the left has three tabs:
-  - **Core**: basic shapes plus system-design building blocks (clients, gateways, load balancers, services, queues,
-    caches, databases and more).
-  - **AWS** and **Azure**: the official architecture icons. They aren't shipped with the app; until you import them
-    (see [Third-party assets](../README.md#third-party-assets)) these tabs show how.
+- The **Components** palette on the left has four tabs, with every category open:
+  - **Core**: basic shapes plus system-design icons (clients, gateways, load balancers, services, queues, caches,
+    databases and more) and well-known tools (Redis, Kafka, PostgreSQL, Nginx, ...).
+  - **AWS**, **Azure** and **GCP**: the official architecture icons for the most-used services of each cloud. They
+    aren't shipped with the app: the start scripts and the Docker build download them from the vendors on first run
+    (see [Third-party assets](../README.md#third-party-assets)); until then these tabs show how to add them.
 
   Search the palette, then click a component to drop it in the middle of the board, or drag it where you want it.
 - Connect components with the arrow tool (press `a`). Arrows stick to the components they connect.

@@ -67,8 +67,9 @@ after a pause you choose (3 to 60 s), so you practise talking without long silen
 
 ### Shared whiteboard
 
-An Excalidraw board with a palette of system-design components, plus the official AWS and Azure architecture icons
-once you import them (see [Third-party assets](#third-party-assets)). Your drawing goes to the interviewers with your
+An Excalidraw board with a palette of system-design components and well-known tools, plus the official AWS, Azure and
+Google Cloud architecture icons for the most-used services, downloaded on first start (see
+[Third-party assets](#third-party-assets)). Your drawing goes to the interviewers with your
 answer, and they read it together with what you said.
 
 ![Whiteboard](docs/screenshots/whiteboard.jpg)
@@ -346,18 +347,28 @@ the whiteboard, the code editor, and so on.
 
 ## Third-party assets
 
-The whiteboard's AWS and Azure tabs use the official
-[AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) and
-[Azure Public Service Icons](https://learn.microsoft.com/azure/architecture/icons/). Their terms cover creating
-architecture diagrams, not republishing the icon sets, so **they are not included in this repository**. To enable those
-tabs, download both packages and run the import script (two minutes; steps in
-[`frontend/public/whiteboard-icons/README.md`](frontend/public/whiteboard-icons/README.md)):
+The whiteboard's AWS, Azure and GCP tabs use the official
+[AWS Architecture Icons](https://aws.amazon.com/architecture/icons/),
+[Azure Public Service Icons](https://learn.microsoft.com/azure/architecture/icons/) and
+[Google Cloud icons](https://cloud.google.com/icons). Their terms cover creating architecture diagrams, not
+republishing the icon sets, so **they are not included in this repository**. Instead they are downloaded from the
+vendors' own sites the first time you start the app (about 3 MB, a few seconds), and only the most-used services are
+kept:
+
+- `./start.sh` / `start.ps1` do it when the icons are missing (needs Python 3).
+- `docker compose up --build` does it while building the frontend image.
+- Set `SKIP_CLOUD_ICONS=1` (or `--build-arg SKIP_CLOUD_ICONS=1` for Docker) to skip it. If the download fails, the app
+  still starts and only the cloud tabs are empty.
+
+To fetch them yourself, or later:
 
 ```bash
-cd frontend && python3 -I scripts/import-cloud-icons.py <unzipped AWS dir> <unzipped Azure dir>
+cd frontend && python3 -I scripts/import-cloud-icons.py --download
 ```
 
-The Core components work without them.
+Other options (your own downloaded packages, every icon instead of the curated list) are in
+[`frontend/public/whiteboard-icons/README.md`](frontend/public/whiteboard-icons/README.md). The Core tab's icons are
+AI-generated for this app and ship with it in `frontend/public/whiteboard-core/`.
 
 Interviewers without an uploaded photo get a face from a local catalog of 50 AI-generated professional headshots
 (British, American, Indian and Japanese, women and men, late 20s to late 50s), matched to their voice's accent and

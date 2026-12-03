@@ -313,7 +313,7 @@
 .component-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0 calc(var(--mantine-spacing-xs) * -1); padding: 0 var(--mantine-spacing-xs); }
 .component-tile { padding: 6px 2px; border-radius: var(--mantine-radius-md); cursor: grab; }
 .component-tile:hover { background: var(--mantine-color-default-hover); }
-.component-thumb { height: 44px; width: 100%; display: flex; justify-content: center; }
+.component-thumb { height: 56px; width: 100%; display: flex; justify-content: center; }
 /* Core previews are drawn dark-on-transparent; flip them the way Excalidraw's dark theme flips the board. */
 [data-mantine-color-scheme='dark'] .component-thumb.core { filter: invert(93%) hue-rotate(180deg); }
 

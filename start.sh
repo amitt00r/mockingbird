@@ -5,7 +5,8 @@
 #   ./start.sh
 #
 # Set ANTHROPIC_API_KEY first, or OPENAI_API_KEY with app.ai.provider: openai (and optionally AZURE_SPEECH_KEY /
-# AZURE_SPEECH_REGION for voice).
+# AZURE_SPEECH_REGION for voice). On the first run it also downloads the official AWS, Azure and Google Cloud icons for
+# the whiteboard (needs python3; SKIP_CLOUD_ICONS=1 skips it).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -72,6 +73,17 @@ cd "$ROOT/frontend"
 if [ ! -d node_modules ]; then
   echo "Installing frontend dependencies..."
   npm install
+fi
+# The cloud icons can't be in the repository (their licences allow diagrams, not redistribution), so fetch them from
+# the vendors once. Never fatal: without them only the whiteboard's AWS/Azure/GCP tabs are empty.
+if [ -z "${SKIP_CLOUD_ICONS:-}" ] && [ ! -s public/whiteboard-icons/index.json ]; then
+  if command -v python3 >/dev/null 2>&1; then
+    echo "Downloading the official cloud architecture icons for the whiteboard (once)..."
+    python3 -I scripts/import-cloud-icons.py --download --if-missing \
+      || echo "Warning: could not download the cloud icons; the whiteboard's cloud tabs stay empty." >&2
+  else
+    echo "Note: install python3 to get the whiteboard's AWS/Azure/GCP icons (see public/whiteboard-icons/README.md)." >&2
+  fi
 fi
 echo "Starting frontend; open the Local URL Vite prints below (normally http://localhost:5173). Ctrl+C stops both."
 npm run dev

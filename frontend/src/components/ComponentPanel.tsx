@@ -6,23 +6,27 @@ import {
 } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { useEffect, useMemo, useState } from 'react';
-import { coreComponents } from './whiteboardLibrary';
+import { CORE_ICONS } from './coreIcons';
+import { coreComponents, type CoreGroup, BOARD_FONT } from './whiteboardLibrary';
 
 /**
- * The whiteboard's component panel (a tab of Excalidraw's sidebar): Core (generic components and shapes,
- * whiteboardLibrary.ts) and the official AWS and Azure architecture icons (public/whiteboard-icons, listed in
- * cloudIcons.json), each grouped by category, with search. Click places a component in the middle of the visible
- * board; dragging drops it where it is released (as Excalidraw library data, which the editor accepts on drop).
+ * The whiteboard's component panel (a tab of Excalidraw's sidebar): Core (basic shapes, whiteboardLibrary.ts, then our
+ * own system design and tool icons, coreIcons.ts, in public/whiteboard-core) and the official AWS, Azure and Google
+ * Cloud architecture icons, cut down to the most-used services by scripts/import-cloud-icons.py (public/whiteboard-icons,
+ * listed in its index.json), each grouped by category, with search. Click places a component in the middle of the
+ * visible board; dragging drops it where it is released (as Excalidraw library data, which the editor accepts on drop).
  *
- * Cloud icons are placed as an image, an invisible box over it (arrows bind to it; it carries
- * `customData.component`, e.g. "Amazon DynamoDB") and a label below (`customData.iconLabel`), grouped, so
- * `outline()` in src/whiteboard.ts names them and their connections.
+ * Icons are placed as an image, an invisible box over it (arrows bind to it; it carries `customData.component`, e.g.
+ * "Amazon DynamoDB") and a label below (`customData.iconLabel`), grouped, so `outline()` in src/whiteboard.ts names
+ * them and their connections.
  */
 
-type Provider = 'Core' | 'AWS' | 'Azure';
+type Provider = 'Core' | 'AWS' | 'Azure' | 'GCP';
+type Cloud = 'AWS' | 'Azure' | 'GCP';
 
 interface CloudIcon {
-  provider: 'AWS' | 'Azure';
+  /** Core icons are ours (public/whiteboard-core); AWS/Azure are the vendors' (public/whiteboard-icons). */
+  provider: Cloud | 'Core';
   category: string;
   name: string;
   file: string;
@@ -42,6 +46,9 @@ interface Group {
 }
 
 const ICON_BASE = `${import.meta.env.BASE_URL}whiteboard-icons/`;
+const CORE_ICON_BASE = `${import.meta.env.BASE_URL}whiteboard-core/`;
+const iconUrl = (icon: CloudIcon) => (icon.provider === 'Core' ? CORE_ICON_BASE : ICON_BASE) + icon.file;
+const iconMime = (icon: CloudIcon) => (icon.file.endsWith('.svg') ? 'image/svg+xml' : icon.file.endsWith('.webp') ? 'image/webp' : 'image/png');
 
 /**
  * The cloud icon list, written next to the icons by scripts/import-cloud-icons.py. The icons are not in the
@@ -56,17 +63,32 @@ function loadCloudIcons(): Promise<CloudIcon[]> {
     .catch(() => []);
   return cloudIconsPromise;
 }
-const ICON_SIZE = 64;
+const ICON_SIZE = 96;
 const STROKE = '#1e1e1e';
 
-function coreGroups(): Group[] {
-  return coreComponents().map(({ category, items }) => ({
+function libraryGroups(groups: CoreGroup[], prefix: string): Group[] {
+  return groups.map(({ category, items }) => ({
     category,
-    items: items.map((c) => ({ key: `core:${c.name}`, name: c.name, elements: () => c.elements })),
+    items: items.map((c) => ({ key: `${prefix}:${c.name}`, name: c.name, elements: () => c.elements })),
   }));
 }
 
-function cloudGroups(icons: CloudIcon[], provider: 'AWS' | 'Azure'): Group[] {
+/** Core: the basic shapes, then our icons (generic categories first, tools after). */
+function coreGroups(): Group[] {
+  return [
+    ...libraryGroups(coreComponents(), 'core'),
+    ...CORE_ICONS.map(({ category, icons }) => ({
+      category,
+      items: icons.map(([name, file]): Item => {
+        const icon: CloudIcon = { provider: 'Core', category, name, file };
+        let template: readonly ExcalidrawElement[] | null = null;
+        return { key: `core:${file}`, name, icon, elements: () => (template ??= iconTemplate(icon)) };
+      }),
+    })),
+  ];
+}
+
+function cloudGroups(icons: CloudIcon[], provider: Cloud): Group[] {
   const groups = new Map<string, Item[]>();
   for (const icon of icons) {
     if (icon.provider !== provider) continue;
@@ -80,7 +102,9 @@ function cloudGroups(icons: CloudIcon[], provider: 'AWS' | 'Azure'): Group[] {
 
 /** What the outline calls the icon: its service name, with the provider when the name doesn't say. */
 function componentName(icon: CloudIcon) {
+  if (icon.provider === 'Core') return icon.name;
   if (icon.provider === 'AWS') return /^(AWS|Amazon)\b/.test(icon.name) ? icon.name : `AWS ${icon.name}`;
+  if (icon.provider === 'GCP') return /^(Google|Cloud)\b/.test(icon.name) ? icon.name : `Google Cloud ${icon.name}`;
   return /^(Azure|Microsoft)\b/i.test(icon.name) ? icon.name : `Azure ${icon.name}`;
 }
 
@@ -112,20 +136,20 @@ function iconTemplate(icon: CloudIcon): readonly ExcalidrawElement[] {
       customData: { component: componentName(icon) },
     },
     {
-      type: 'text', x: 0, y: ICON_SIZE + 8, text: wrap(icon.name), fontSize: 14, textAlign: 'center',
+      type: 'text', x: 0, y: ICON_SIZE + 8, text: wrap(icon.name), fontSize: 16, fontFamily: BOARD_FONT, textAlign: 'center',
       strokeColor: STROKE, groupIds: [group], customData: { iconLabel: true },
     },
   ], { regenerateIds: false });
   return [image, body, { ...label, x: ICON_SIZE / 2 - label.width / 2 }];
 }
 
-/** Each icon's SVG, fetched once and handed to the editor as an image file. */
+/** Each icon's image, fetched once and handed to the editor as an image file. */
 const files = new Map<string, Promise<BinaryFileData>>();
 
 function iconFile(icon: CloudIcon): Promise<BinaryFileData> {
   let file = files.get(icon.file);
   if (!file) {
-    file = fetch(ICON_BASE + icon.file)
+    file = fetch(iconUrl(icon))
       .then((res) => {
         if (!res.ok) throw new Error(`Couldn't load the ${icon.name} icon`);
         return res.arrayBuffer();
@@ -133,10 +157,10 @@ function iconFile(icon: CloudIcon): Promise<BinaryFileData> {
       .then((bytes) => new Promise<BinaryFileData>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve({
-          id: fileId(icon), mimeType: 'image/svg+xml', dataURL: reader.result as DataURL, created: Date.now(),
+          id: fileId(icon), mimeType: iconMime(icon), dataURL: reader.result as DataURL, created: Date.now(),
         });
         reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(new Blob([bytes], { type: 'image/svg+xml' }));
+        reader.readAsDataURL(new Blob([bytes], { type: iconMime(icon) }));
       }));
     file.catch(() => files.delete(icon.file));
     files.set(icon.file, file);
@@ -208,14 +232,14 @@ function onDragStart(event: React.DragEvent, api: ExcalidrawImperativeAPI, item:
   ]));
 }
 
-/** A Core component's preview, drawn by Excalidraw itself so it looks like what gets placed. */
+/** A Core shape's preview, drawn by Excalidraw itself (without a separate label, which the tile shows). */
 const previews = new Map<string, Promise<string>>();
 
 function preview(item: Item) {
   let url: Promise<string> | undefined = previews.get(item.key);
   if (!url) {
     const svg: Promise<SVGSVGElement> = exportToSvg({
-      elements: item.elements(), files: null, exportPadding: 4, skipInliningFonts: true,
+      elements: item.elements().filter((e) => !e.customData?.iconLabel), files: null, exportPadding: 4, skipInliningFonts: true,
       appState: { exportBackground: false, viewBackgroundColor: 'transparent' },
     });
     url = svg.then((el) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(el.outerHTML)}`);
@@ -225,7 +249,7 @@ function preview(item: Item) {
 }
 
 function Tile({ item, api }: { item: Item; api: ExcalidrawImperativeAPI | null }) {
-  const [src, setSrc] = useState(item.icon ? ICON_BASE + item.icon.file : null);
+  const [src, setSrc] = useState(item.icon ? iconUrl(item.icon) : null);
   useEffect(() => {
     if (item.icon) return;
     let live = true;
@@ -252,7 +276,8 @@ function Tile({ item, api }: { item: Item; api: ExcalidrawImperativeAPI | null }
   );
 }
 
-const PROVIDERS: Provider[] = ['Core', 'AWS', 'Azure'];
+const PROVIDERS: Provider[] = ['Core', 'AWS', 'Azure', 'GCP'];
+const isCloud = (p: Provider): p is Cloud => p !== 'Core';
 
 export default function ComponentPanel({ api }: { api: ExcalidrawImperativeAPI | null }) {
   const [provider, setProvider] = useState<Provider>('Core');
@@ -264,12 +289,12 @@ export default function ComponentPanel({ api }: { api: ExcalidrawImperativeAPI |
     return () => { live = false; };
   }, []);
   const groups = useMemo(
-    () => (provider === 'Core' ? coreGroups() : cloudGroups(icons ?? [], provider)), [provider, icons]);
-  const missingIcons = provider !== 'Core' && icons !== null && groups.length === 0;
-  // Which categories are expanded, per provider: Core starts fully open, the long cloud lists closed.
-  const [open, setOpen] = useState<Record<Provider, string[]>>(() => ({
-    Core: coreGroups().map((g) => g.category), AWS: [], Azure: [],
-  }));
+    () => (isCloud(provider) ? cloudGroups(icons ?? [], provider) : coreGroups()),
+    [provider, icons]);
+  const missingIcons = isCloud(provider) && icons !== null && groups.length === 0;
+  // Which categories the user has closed, per provider: every category starts open (the cloud ones too, which load
+  // later), so the remembered state is what was collapsed, not what is open.
+  const [closed, setClosed] = useState<Record<Provider, string[]>>({ Core: [], AWS: [], Azure: [], GCP: [] });
 
   const q = query.trim().toLowerCase();
   const shown = q
@@ -284,14 +309,14 @@ export default function ComponentPanel({ api }: { api: ExcalidrawImperativeAPI |
         onChange={(v) => setProvider(v as Provider)} />
       <TextInput
         size="xs"
-        placeholder={`Search ${provider === 'Core' ? 'components' : `${provider} icons`}`}
+        placeholder={`Search ${isCloud(provider) ? `${provider} icons` : 'components'}`}
         leftSection={<IconSearch size={14} />}
         rightSection={query && <CloseButton size="xs" aria-label="Clear search" onClick={() => setQuery('')} />}
         value={query}
         onChange={(e) => setQuery(e.currentTarget.value)}
       />
       <div className="component-list">
-        {provider !== 'Core' && icons === null && <Text size="sm" c="dimmed" ta="center" mt="md">Loading icons…</Text>}
+        {isCloud(provider) && icons === null && <Text size="sm" c="dimmed" ta="center" mt="md">Loading icons…</Text>}
         {missingIcons && (
           <Text size="sm" c="dimmed" ta="center" mt="md">
             {provider} icons aren't installed. Download the official icon packages and run
@@ -308,8 +333,10 @@ export default function ComponentPanel({ api }: { api: ExcalidrawImperativeAPI |
           variant="default"
           chevronPosition="left"
           // While searching, every group with a match is open.
-          value={q ? shown.map((g) => g.category) : open[provider]}
-          onChange={(value) => !q && setOpen((o) => ({ ...o, [provider]: value }))}
+          value={q ? shown.map((g) => g.category) : groups.map((g) => g.category).filter((c) => !closed[provider].includes(c))}
+          onChange={(value) => !q && setClosed((o) => ({
+            ...o, [provider]: groups.map((g) => g.category).filter((c) => !value.includes(c)),
+          }))}
         >
           {shown.map((g) => (
             <Accordion.Item key={g.category} value={g.category}>
