@@ -1,0 +1,113 @@
+{
+  "topic": "Min-heap of free seats",
+  "title": "Seat Reservation Manager",
+  "spokenPrompt": "I'd like you to design a reservation system for n numbered seats where each reservation takes the lowest-numbered free seat, and seats can be given back. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `SeatManager` for `n` seats numbered `1` to `n`:\n\n`SeatManager(n)` creates the manager with all seats free. `reserve()` reserves the smallest-numbered free seat and returns its number. `unreserve(seatNumber)` makes that seat free again.\n\n`reserve` is only called when a seat is free, and `unreserve` only for a reserved seat.",
+  "examples": [
+    {
+      "input": "SeatManager(4), reserve(), reserve(), reserve(), unreserve(2), reserve(), reserve()",
+      "output": "[null,1,2,3,null,2,4]",
+      "explanation": "Seat 2 is returned, so it is reserved again before seat 4.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "SeatManager(1), reserve(), unreserve(1), reserve()",
+      "output": "[null,1,null,1]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 10^5",
+    "1 <= seatNumber <= n",
+    "reserve is only called when at least one seat is free",
+    "unreserve is only called for a reserved seat",
+    "At most 10^5 calls are made"
+  ],
+  "signature": {
+    "className": "SeatManager",
+    "methods": [
+      {
+        "name": "SeatManager",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "reserve",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "unreserve",
+        "parameters": [
+          {
+            "name": "seatNumber",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"SeatManager\",[4]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[2]],[\"reserve\",[]],[\"reserve\",[]]]",
+      "expected": "[null,1,2,3,null,2,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"SeatManager\",[1]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]]]",
+      "expected": "[null,1,null,1]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"SeatManager\",[1]],[\"reserve\",[]]]",
+      "expected": "[null,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SeatManager\",[3]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[2]]]",
+      "expected": "[null,1,2,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SeatManager\",[5]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[2]],[\"unreserve\",[1]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[2]],[\"unreserve\",[1]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]]]",
+      "expected": "[null,1,null,1,2,null,null,1,null,1,null,1,2,null,null,1,null,1,2,null,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SeatManager\",[10]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[4]],[\"unreserve\",[3]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[4]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[8]],[\"unreserve\",[6]],[\"unreserve\",[7]],[\"reserve\",[]],[\"unreserve\",[5]],[\"unreserve\",[2]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[7]],[\"unreserve\",[9]],[\"unreserve\",[4]],[\"unreserve\",[1]],[\"unreserve\",[3]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[10]],[\"reserve\",[]],[\"unreserve\",[4]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[6]],[\"reserve\",[]]]",
+      "expected": "[null,1,2,3,4,null,null,3,4,null,4,5,6,7,8,null,null,null,6,null,null,2,5,7,8,9,10,null,null,null,null,null,1,3,null,4,null,4,7,null,6]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SeatManager\",[100000]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[2]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[7]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[2]],[\"unreserve\",[7]],[\"unreserve\",[6]],[\"unreserve\",[5]],[\"unreserve\",[3]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[2]],[\"unreserve\",[4]],[\"reserve\",[]],[\"unreserve\",[3]],[\"unreserve\",[8]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]]]",
+      "expected": "[null,1,2,3,null,1,4,5,null,2,6,7,null,7,8,null,null,null,null,null,2,3,null,null,2,null,null,3,4,5,6]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SeatManager\",[4]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[2]],[\"unreserve\",[4]],[\"reserve\",[]],[\"unreserve\",[2]],[\"unreserve\",[3]],[\"unreserve\",[1]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[3]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[1]],[\"reserve\",[]],[\"unreserve\",[4]],[\"unreserve\",[1]],[\"unreserve\",[3]],[\"unreserve\",[2]]]",
+      "expected": "[null,1,2,null,1,3,4,null,null,2,null,null,null,1,null,1,null,1,null,1,2,3,null,3,4,null,1,null,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SeatManager\",[4]],[\"reserve\",[]],[\"reserve\",[]],[\"reserve\",[]],[\"unreserve\",[3]],[\"unreserve\",[1]],[\"reserve\",[]],[\"reserve\",[]]]",
+      "expected": "[null,1,2,3,null,null,1,3]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass SeatManager {\n    private final PriorityQueue<Integer> returned = new PriorityQueue<>();\n    private int next = 1;\n\n    public SeatManager(int n) {\n    }\n\n    public int reserve() {\n        return returned.isEmpty() ? next++ : returned.poll();\n    }\n\n    public void unreserve(int seatNumber) {\n        returned.offer(seatNumber);\n    }\n}"
+}

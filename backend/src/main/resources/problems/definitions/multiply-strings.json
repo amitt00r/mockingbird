@@ -1,0 +1,119 @@
+{
+  "topic": "Grade-school multiplication by digits",
+  "title": "Multiply Strings",
+  "spokenPrompt": "You're given two non-negative integers as strings, and I'd like their product as a string, without converting them to built-in big numbers. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two non-negative integers `num1` and `num2` written as strings. Return their product, also as a string.\n\nDo not use a built-in big-integer library or convert the inputs to integers directly. The result has no leading zeros (the product zero is `\"0\"`).",
+  "examples": [
+    {
+      "input": "num1 = \"2\", num2 = \"3\"",
+      "output": "\"6\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "num1 = \"123\", num2 = \"456\"",
+      "output": "\"56088\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "num1 = \"0\", num2 = \"52\"",
+      "output": "\"0\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= num1.length, num2.length <= 200",
+    "num1 and num2 consist of digits only",
+    "Neither number has a leading zero, except the number 0 itself"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "multiply",
+        "parameters": [
+          {
+            "name": "num1",
+            "type": "STRING"
+          },
+          {
+            "name": "num2",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"2\",\"3\"]",
+      "expected": "\"6\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"123\",\"456\"]",
+      "expected": "\"56088\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"0\",\"52\"]",
+      "expected": "\"0\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"9\",\"9\"]",
+      "expected": "\"81\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"1\",\"1\"]",
+      "expected": "\"1\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"10\",\"10\"]",
+      "expected": "\"100\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"999\",\"0\"]",
+      "expected": "\"0\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"99999\",\"99999\"]",
+      "expected": "\"9999800001\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"519539874435154885396735002500\",\"9485945775409402279306125\"]",
+      "expected": "\"4928327077054888805383937987620358355974646200140312500\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"67918534429086189797771599535258622473733910719642427934155872213359373665593511523046532082115890660025663805655820611570780638974828394070118132350386302268534008101649750791847975120144252449552005\",\"94942761865817618273814730897722156671442137381579279780404748156863311563544409500762553480457542640813130189912758575519265861361914588233452766951275761968624814715594329920364478738584456857295181\"]",
+      "expected": "\"6448373240576065282409957302334190896228909455605612395290801236307832069689623791884376185686344953584636893762805120331173078509618048334853302544727923306035268173922016593155943814842130429839789015876387618241098675748467100792278123464094564656360986632629729492980322961952220848814416063492486840843515649292835770350248513060973642041332814524876189396291001527277907764988706482659495387905\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"100000000000000000000\",\"1\"]",
+      "expected": "\"100000000000000000000\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public String multiply(String num1, String num2) {\n        int m = num1.length(), n = num2.length();\n        int[] digits = new int[m + n];\n        for (int i = m - 1; i >= 0; i--) {\n            for (int j = n - 1; j >= 0; j--) {\n                int sum = (num1.charAt(i) - '0') * (num2.charAt(j) - '0') + digits[i + j + 1];\n                digits[i + j + 1] = sum % 10;\n                digits[i + j] += sum / 10;\n            }\n        }\n        StringBuilder out = new StringBuilder();\n        for (int d : digits) if (out.length() > 0 || d != 0) out.append(d);\n        return out.length() == 0 ? \"0\" : out.toString();\n    }\n}"
+}

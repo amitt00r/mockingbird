@@ -1,0 +1,111 @@
+{
+  "topic": "Ordered map of interval starts",
+  "title": "Data Stream as Disjoint Intervals",
+  "spokenPrompt": "Non-negative integers arrive one at a time, and at any point I'd like the numbers seen so far summarised as a sorted list of disjoint intervals. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `SummaryRanges` that receives a stream of non-negative integers and summarises the numbers seen so far as disjoint intervals:\n\n`SummaryRanges()` creates the object with an empty stream. `addNum(value)` adds `value` to the stream. `getIntervals()` returns the numbers seen so far as a list of disjoint intervals `[start, end]` covering exactly those numbers, sorted by `start`; consecutive numbers are merged into one interval. Adding a number already seen changes nothing.",
+  "examples": [
+    {
+      "input": "SummaryRanges(), addNum(1), getIntervals(), addNum(3), getIntervals(), addNum(7), getIntervals(), addNum(2), getIntervals(), addNum(6), getIntervals()",
+      "output": "[null,null,[[1,1]],null,[[1,1],[3,3]],null,[[1,1],[3,3],[7,7]],null,[[1,3],[7,7]],null,[[1,3],[6,7]]]",
+      "explanation": "Adding 2 joins [1,1] and [3,3] into [1,3]; adding 6 extends [7,7] to [6,7].",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"panels\":[{\"caption\":\"Numbers added: 1, 3, 7, 2, 6\",\"intervals\":[[1,1],[2,2],[3,3],[6,6],[7,7]]},{\"caption\":\"Last getIntervals()\",\"intervals\":[[1,3],[6,7]]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "SummaryRanges(), addNum(5), addNum(5), getIntervals()",
+      "output": "[null,null,null,[[5,5]]]",
+      "explanation": "A repeated number changes nothing.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"panels\":[{\"caption\":\"Numbers added: 5, 5\",\"intervals\":[[5,5]]},{\"caption\":\"Last getIntervals()\",\"intervals\":[[5,5]]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= value <= 10^4",
+    "At most 3 * 10^4 calls are made to addNum and getIntervals",
+    "At most 100 calls are made to getIntervals"
+  ],
+  "signature": {
+    "className": "SummaryRanges",
+    "methods": [
+      {
+        "name": "SummaryRanges",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "addNum",
+        "parameters": [
+          {
+            "name": "value",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "getIntervals",
+        "parameters": [],
+        "returnType": "INT_MATRIX"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[1]],[\"getIntervals\",[]],[\"addNum\",[3]],[\"getIntervals\",[]],[\"addNum\",[7]],[\"getIntervals\",[]],[\"addNum\",[2]],[\"getIntervals\",[]],[\"addNum\",[6]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,[[1,1]],null,[[1,1],[3,3]],null,[[1,1],[3,3],[7,7]],null,[[1,3],[7,7]],null,[[1,3],[6,7]]]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[5]],[\"addNum\",[5]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,null,[[5,5]]]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[0]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,[[0,0]]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[10000]],[\"getIntervals\",[]],[\"addNum\",[0]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,[[10000,10000]],null,[[0,0],[10000,10000]]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[3]],[\"addNum\",[1]],[\"addNum\",[2]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,null,null,[[1,3]]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[4]],[\"getIntervals\",[]],[\"addNum\",[2]],[\"getIntervals\",[]],[\"addNum\",[6]],[\"getIntervals\",[]],[\"addNum\",[3]],[\"getIntervals\",[]],[\"addNum\",[5]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,[[4,4]],null,[[2,2],[4,4]],null,[[2,2],[4,4],[6,6]],null,[[2,4],[6,6]],null,[[2,6]]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[6]],[\"addNum\",[30]],[\"addNum\",[8]],[\"addNum\",[28]],[\"addNum\",[2]],[\"getIntervals\",[]],[\"addNum\",[4]],[\"addNum\",[23]],[\"addNum\",[8]],[\"addNum\",[0]],[\"addNum\",[7]],[\"getIntervals\",[]],[\"addNum\",[2]],[\"addNum\",[2]],[\"addNum\",[10]],[\"addNum\",[13]],[\"addNum\",[8]],[\"getIntervals\",[]],[\"addNum\",[1]],[\"addNum\",[22]],[\"addNum\",[20]],[\"addNum\",[22]],[\"addNum\",[6]],[\"getIntervals\",[]],[\"addNum\",[26]],[\"addNum\",[28]],[\"addNum\",[8]],[\"addNum\",[0]],[\"addNum\",[11]],[\"getIntervals\",[]],[\"addNum\",[17]],[\"addNum\",[8]],[\"addNum\",[15]],[\"addNum\",[0]],[\"addNum\",[0]],[\"getIntervals\",[]],[\"addNum\",[17]],[\"addNum\",[3]],[\"addNum\",[18]],[\"addNum\",[24]],[\"addNum\",[4]],[\"getIntervals\",[]],[\"addNum\",[12]],[\"addNum\",[8]],[\"addNum\",[11]],[\"addNum\",[18]],[\"addNum\",[20]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,null,null,null,null,[[2,2],[6,6],[8,8],[28,28],[30,30]],null,null,null,null,null,[[0,0],[2,2],[4,4],[6,8],[23,23],[28,28],[30,30]],null,null,null,null,null,[[0,0],[2,2],[4,4],[6,8],[10,10],[13,13],[23,23],[28,28],[30,30]],null,null,null,null,null,[[0,2],[4,4],[6,8],[10,10],[13,13],[20,20],[22,23],[28,28],[30,30]],null,null,null,null,null,[[0,2],[4,4],[6,8],[10,11],[13,13],[20,20],[22,23],[26,26],[28,28],[30,30]],null,null,null,null,null,[[0,2],[4,4],[6,8],[10,11],[13,13],[15,15],[17,17],[20,20],[22,23],[26,26],[28,28],[30,30]],null,null,null,null,null,[[0,4],[6,8],[10,11],[13,13],[15,15],[17,18],[20,20],[22,24],[26,26],[28,28],[30,30]],null,null,null,null,null,[[0,4],[6,8],[10,13],[15,15],[17,18],[20,20],[22,24],[26,26],[28,28],[30,30]]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[90]],[\"addNum\",[29]],[\"addNum\",[8]],[\"addNum\",[34]],[\"addNum\",[11]],[\"addNum\",[46]],[\"addNum\",[67]],[\"addNum\",[89]],[\"addNum\",[63]],[\"addNum\",[70]],[\"addNum\",[32]],[\"addNum\",[24]],[\"getIntervals\",[]],[\"addNum\",[41]],[\"addNum\",[40]],[\"addNum\",[4]],[\"addNum\",[27]],[\"addNum\",[95]],[\"addNum\",[65]],[\"addNum\",[98]],[\"addNum\",[77]],[\"addNum\",[9]],[\"addNum\",[22]],[\"addNum\",[44]],[\"addNum\",[31]],[\"getIntervals\",[]],[\"addNum\",[92]],[\"addNum\",[73]],[\"addNum\",[2]],[\"addNum\",[74]],[\"addNum\",[43]],[\"addNum\",[14]],[\"addNum\",[42]],[\"addNum\",[10]],[\"addNum\",[86]],[\"addNum\",[36]],[\"addNum\",[51]],[\"addNum\",[61]],[\"getIntervals\",[]],[\"addNum\",[83]],[\"addNum\",[26]],[\"addNum\",[87]],[\"addNum\",[25]],[\"addNum\",[82]],[\"addNum\",[80]],[\"addNum\",[23]],[\"addNum\",[71]],[\"addNum\",[93]],[\"addNum\",[12]],[\"addNum\",[33]],[\"addNum\",[48]],[\"getIntervals\",[]],[\"addNum\",[91]],[\"addNum\",[66]],[\"addNum\",[45]],[\"addNum\",[21]],[\"addNum\",[75]],[\"addNum\",[35]],[\"addNum\",[7]],[\"addNum\",[68]],[\"addNum\",[58]],[\"addNum\",[15]],[\"addNum\",[50]],[\"addNum\",[13]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,null,null,null,null,[[8,8],[11,11],[24,24],[29,29],[32,32],[34,34],[46,46],[63,63],[67,67],[70,70],[89,90]],null,null,null,null,null,null,null,null,null,null,null,null,[[4,4],[8,9],[11,11],[22,22],[24,24],[27,27],[29,29],[31,32],[34,34],[40,41],[44,44],[46,46],[63,63],[65,65],[67,67],[70,70],[77,77],[89,90],[95,95],[98,98]],null,null,null,null,null,null,null,null,null,null,null,null,[[2,2],[4,4],[8,11],[14,14],[22,22],[24,24],[27,27],[29,29],[31,32],[34,34],[36,36],[40,44],[46,46],[51,51],[61,61],[63,63],[65,65],[67,67],[70,70],[73,74],[77,77],[86,86],[89,90],[92,92],[95,95],[98,98]],null,null,null,null,null,null,null,null,null,null,null,null,[[2,2],[4,4],[8,12],[14,14],[22,27],[29,29],[31,34],[36,36],[40,44],[46,46],[48,48],[51,51],[61,61],[63,63],[65,65],[67,67],[70,71],[73,74],[77,77],[80,80],[82,83],[86,87],[89,90],[92,93],[95,95],[98,98]],null,null,null,null,null,null,null,null,null,null,null,null,[[2,2],[4,4],[7,15],[21,27],[29,29],[31,36],[40,46],[48,48],[50,51],[58,58],[61,61],[63,63],[65,68],[70,71],[73,75],[77,77],[80,80],[82,83],[86,87],[89,93],[95,95],[98,98]]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[3353]],[\"addNum\",[857]],[\"addNum\",[4081]],[\"addNum\",[9686]],[\"addNum\",[3349]],[\"addNum\",[5597]],[\"addNum\",[5755]],[\"addNum\",[6464]],[\"addNum\",[8391]],[\"addNum\",[2144]],[\"getIntervals\",[]],[\"addNum\",[9689]],[\"addNum\",[1787]],[\"addNum\",[9564]],[\"addNum\",[8612]],[\"addNum\",[740]],[\"addNum\",[1428]],[\"addNum\",[5979]],[\"addNum\",[5804]],[\"addNum\",[1755]],[\"addNum\",[6821]],[\"getIntervals\",[]],[\"addNum\",[9098]],[\"addNum\",[7929]],[\"addNum\",[3365]],[\"addNum\",[4002]],[\"addNum\",[886]],[\"addNum\",[8978]],[\"addNum\",[393]],[\"addNum\",[3086]],[\"addNum\",[2408]],[\"addNum\",[3740]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,null,null,[[857,857],[2144,2144],[3349,3349],[3353,3353],[4081,4081],[5597,5597],[5755,5755],[6464,6464],[8391,8391],[9686,9686]],null,null,null,null,null,null,null,null,null,null,[[740,740],[857,857],[1428,1428],[1755,1755],[1787,1787],[2144,2144],[3349,3349],[3353,3353],[4081,4081],[5597,5597],[5755,5755],[5804,5804],[5979,5979],[6464,6464],[6821,6821],[8391,8391],[8612,8612],[9564,9564],[9686,9686],[9689,9689]],null,null,null,null,null,null,null,null,null,null,[[393,393],[740,740],[857,857],[886,886],[1428,1428],[1755,1755],[1787,1787],[2144,2144],[2408,2408],[3086,3086],[3349,3349],[3353,3353],[3365,3365],[3740,3740],[4002,4002],[4081,4081],[5597,5597],[5755,5755],[5804,5804],[5979,5979],[6464,6464],[6821,6821],[7929,7929],[8391,8391],[8612,8612],[8978,8978],[9098,9098],[9564,9564],[9686,9686],[9689,9689]]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SummaryRanges\",[]],[\"addNum\",[20]],[\"addNum\",[18]],[\"addNum\",[16]],[\"addNum\",[14]],[\"getIntervals\",[]],[\"addNum\",[12]],[\"addNum\",[10]],[\"addNum\",[8]],[\"addNum\",[6]],[\"getIntervals\",[]],[\"addNum\",[4]],[\"addNum\",[2]],[\"addNum\",[1]],[\"addNum\",[3]],[\"getIntervals\",[]],[\"addNum\",[5]],[\"addNum\",[7]],[\"addNum\",[9]],[\"addNum\",[11]],[\"getIntervals\",[]],[\"addNum\",[13]],[\"addNum\",[15]],[\"addNum\",[17]],[\"addNum\",[19]],[\"getIntervals\",[]]]",
+      "expected": "[null,null,null,null,null,[[14,14],[16,16],[18,18],[20,20]],null,null,null,null,[[6,6],[8,8],[10,10],[12,12],[14,14],[16,16],[18,18],[20,20]],null,null,null,null,[[1,4],[6,6],[8,8],[10,10],[12,12],[14,14],[16,16],[18,18],[20,20]],null,null,null,null,[[1,12],[14,14],[16,16],[18,18],[20,20]],null,null,null,null,[[1,20]]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass SummaryRanges {\n    private final TreeMap<Integer, Integer> intervals = new TreeMap<>();\n\n    public SummaryRanges() {\n    }\n\n    public void addNum(int value) {\n        Map.Entry<Integer, Integer> before = intervals.floorEntry(value);\n        if (before != null && before.getValue() >= value) return;\n        int start = value, end = value;\n        if (before != null && before.getValue() == value - 1) start = before.getKey();\n        Integer after = intervals.higherKey(value);\n        if (after != null && after == value + 1) {\n            end = intervals.remove(after);\n        }\n        intervals.put(start, end);\n    }\n\n    public int[][] getIntervals() {\n        int[][] out = new int[intervals.size()][];\n        int i = 0;\n        for (Map.Entry<Integer, Integer> e : intervals.entrySet()) out[i++] = new int[] {e.getKey(), e.getValue()};\n        return out;\n    }\n}"
+}

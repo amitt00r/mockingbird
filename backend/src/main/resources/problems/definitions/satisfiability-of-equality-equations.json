@@ -1,0 +1,122 @@
+{
+  "topic": "Union-find on letters",
+  "title": "Satisfiability of Equality Equations",
+  "spokenPrompt": "You're given equations between single-letter variables, each saying two variables are equal or not equal, and I'd like to know whether integers can be assigned so that all of them hold. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of strings `equations`, each of length 4, of the form `\"a==b\"` or `\"a!=b\"`, where `a` and `b` are lowercase letters (not necessarily different) naming one-letter variables.\n\nReturn `true` if it is possible to assign integers to the variable names so that all the equations hold, otherwise `false`.",
+  "examples": [
+    {
+      "input": "equations = [\"a==b\",\"b!=a\"]",
+      "output": "false",
+      "explanation": "a cannot both equal and differ from b.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"a\",\"b\"],\"edges\":[[\"a\",\"b\",\"=\"],[\"b\",\"a\",\"\\u2260\"]],\"highlightEdges\":[[\"b\",\"a\"]]}"
+      }
+    },
+    {
+      "input": "equations = [\"b==a\",\"a==b\"]",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"a\",\"b\"],\"edges\":[[\"b\",\"a\",\"=\"],[\"a\",\"b\",\"=\"]]}"
+      }
+    },
+    {
+      "input": "equations = [\"a==b\",\"b==c\",\"a!=c\"]",
+      "output": "false",
+      "explanation": "a equals c through b.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"a\",\"b\",\"c\"],\"edges\":[[\"a\",\"b\",\"=\"],[\"b\",\"c\",\"=\"],[\"a\",\"c\",\"\\u2260\"]],\"highlightEdges\":[[\"a\",\"c\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= equations.length <= 500",
+    "equations[i].length == 4",
+    "equations[i][0] and equations[i][3] are lowercase letters",
+    "equations[i][1] is '=' or '!'",
+    "equations[i][2] is '='"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "equationsPossible",
+        "parameters": [
+          {
+            "name": "equations",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"a==b\",\"b!=a\"]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[\"b==a\",\"a==b\"]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a==b\",\"b==c\",\"a!=c\"]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a==a\"]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a!=a\"]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a!=b\"]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[\"c==c\",\"b==d\",\"x!=z\"]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a==b\",\"c==d\",\"a!=d\"]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[\"d!=d\",\"c!=b\",\"b!=a\",\"a!=a\",\"c==d\",\"a!=b\",\"a==a\",\"b!=d\",\"a==b\",\"c==b\"]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[\"c==a\",\"e!=b\",\"f==c\",\"h!=d\",\"e==g\",\"c!=e\",\"f==e\",\"f==d\",\"h!=h\",\"e!=g\",\"e==f\",\"g!=d\",\"h==h\",\"b!=f\",\"h!=f\",\"c==a\",\"c!=h\",\"e==f\",\"g==g\",\"f!=g\",\"e==g\",\"h==h\",\"d!=g\",\"d!=d\",\"f!=b\",\"b==e\",\"b==f\",\"b==c\",\"c!=g\",\"c==e\"]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[\"e==x\",\"g==z\",\"b==i\",\"f==u\",\"y==h\",\"l==w\",\"z==z\",\"q==o\",\"l==p\",\"j==q\",\"z==u\",\"n==g\",\"r==z\",\"c!=y\",\"m==v\",\"r==u\",\"l==a\",\"e!=b\",\"v==o\",\"t==f\",\"x==o\",\"h==x\",\"e!=p\",\"h!=k\",\"n!=k\",\"l==h\",\"g!=t\",\"m==p\",\"b==v\",\"l==n\",\"t==d\",\"s==e\",\"h==g\",\"z==p\",\"j==o\",\"l==l\",\"o!=c\",\"c==i\",\"c==x\",\"u==m\",\"w==g\",\"k==b\",\"e==v\",\"i!=i\",\"j==p\",\"f==g\",\"f==s\",\"l!=j\",\"c!=l\",\"d==g\"]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[\"e==d\",\"e==a\",\"f!=d\",\"b!=c\",\"a==b\"]]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    private final int[] parent = new int[26];\n\n    public boolean equationsPossible(String[] equations) {\n        for (int i = 0; i < 26; i++) parent[i] = i;\n        for (String e : equations) {\n            if (e.charAt(1) == '=') parent[find(e.charAt(0) - 'a')] = find(e.charAt(3) - 'a');\n        }\n        for (String e : equations) {\n            if (e.charAt(1) == '!' && find(e.charAt(0) - 'a') == find(e.charAt(3) - 'a')) return false;\n        }\n        return true;\n    }\n\n    private int find(int x) {\n        while (parent[x] != x) x = parent[x] = parent[parent[x]];\n        return x;\n    }\n}"
+}

@@ -1,0 +1,119 @@
+{
+  "topic": "Interval DP, or length minus the longest palindromic subsequence",
+  "title": "Minimum Insertion Steps to Make a String Palindrome",
+  "spokenPrompt": "You're given a string, and you can insert any character anywhere. I'd like the fewest insertions that turn it into a palindrome. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s`. In one step you can insert any character at any position of the string. Return the minimum number of steps needed to make `s` a palindrome, a string that reads the same forwards and backwards.",
+  "examples": [
+    {
+      "input": "s = \"zzazz\"",
+      "output": "0",
+      "explanation": "It is already a palindrome.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"mbadm\"",
+      "output": "2",
+      "explanation": "Insert two letters, for example to make \"mbdadbm\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"interview\"",
+      "output": "6",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 500",
+    "s consists of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minInsertions",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"zzazz\"]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[\"mbadm\"]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[\"interview\"]",
+      "expected": "6",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"abc\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"race\"]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcba\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaabbbbabbaababbbbbaabbbbbaba\"]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[\"jfeecjaifcfjeffgjdegigjhicfceijaddhehcgdhgfjifcfadcjbdfijdgjabjjeihjiiiieacbccbcfcibficjahhciheiijaagjdbjiiejejjbfdaeach\"]",
+      "expected": "65",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcdefghijklmnopqrstuvwxyz\"]",
+      "expected": "25",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int minInsertions(String s) {\n        int n = s.length();\n        int[][] common = new int[n + 1][n + 1];\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= n; j++) {\n                common[i][j] = s.charAt(i - 1) == s.charAt(n - j) ? common[i - 1][j - 1] + 1\n                        : Math.max(common[i - 1][j], common[i][j - 1]);\n            }\n        }\n        return n - common[n][n];\n    }\n}"
+}

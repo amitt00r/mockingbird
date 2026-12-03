@@ -1,0 +1,138 @@
+{
+  "topic": "Open trips plus route totals",
+  "title": "Design Underground System",
+  "spokenPrompt": "I'd like you to design a system that records passengers checking in and out of stations and reports the average travel time between any two stations. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `UndergroundSystem`:\n\n`UndergroundSystem()` creates the system. `checkIn(id, stationName, t)` records that the passenger with card `id` checks in at `stationName` at time `t`; a passenger is checked in to at most one place at a time. `checkOut(id, stationName, t)` records that the passenger checks out at `stationName` at time `t`. `getAverageTime(startStation, endStation)` returns the average time of all completed trips that checked in at `startStation` and out at `endStation`.\n\nTrips are directional: A to B and B to A are different. Every `checkOut` matches an earlier `checkIn`, and `getAverageTime` is only called for a pair with at least one completed trip. Answers within `10^-5` are accepted.",
+  "examples": [
+    {
+      "input": "UndergroundSystem(), checkIn(11, \"Oval\", 2), checkIn(12, \"Kew\", 5), checkOut(11, \"Bank\", 9), checkOut(12, \"Oval\", 25), checkIn(13, \"Oval\", 30), checkOut(13, \"Bank\", 40), getAverageTime(\"Oval\", \"Bank\"), getAverageTime(\"Kew\", \"Oval\")",
+      "output": "[null,null,null,null,null,null,null,8.5,20.0]",
+      "explanation": "Oval to Bank took 7 and 10, averaging 8.5; Kew to Oval took 20.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "UndergroundSystem(), checkIn(1, \"A\", 1), checkOut(1, \"B\", 4), checkIn(1, \"B\", 5), checkOut(1, \"A\", 7), getAverageTime(\"A\", \"B\"), getAverageTime(\"B\", \"A\")",
+      "output": "[null,null,null,null,null,3.0,2.0]",
+      "explanation": "Trips are directional.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= id, t <= 10^6",
+    "1 <= stationName.length <= 10",
+    "Station names are English letters and digits",
+    "At most 2 * 10^4 calls are made",
+    "Times are increasing across calls"
+  ],
+  "signature": {
+    "className": "UndergroundSystem",
+    "methods": [
+      {
+        "name": "UndergroundSystem",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "checkIn",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "INT"
+          },
+          {
+            "name": "stationName",
+            "type": "STRING"
+          },
+          {
+            "name": "t",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "checkOut",
+        "parameters": [
+          {
+            "name": "id",
+            "type": "INT"
+          },
+          {
+            "name": "stationName",
+            "type": "STRING"
+          },
+          {
+            "name": "t",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "getAverageTime",
+        "parameters": [
+          {
+            "name": "startStation",
+            "type": "STRING"
+          },
+          {
+            "name": "endStation",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "DOUBLE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"UndergroundSystem\",[]],[\"checkIn\",[11,\"Oval\",2]],[\"checkIn\",[12,\"Kew\",5]],[\"checkOut\",[11,\"Bank\",9]],[\"checkOut\",[12,\"Oval\",25]],[\"checkIn\",[13,\"Oval\",30]],[\"checkOut\",[13,\"Bank\",40]],[\"getAverageTime\",[\"Oval\",\"Bank\"]],[\"getAverageTime\",[\"Kew\",\"Oval\"]]]",
+      "expected": "[null,null,null,null,null,null,null,8.5,20.0]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"UndergroundSystem\",[]],[\"checkIn\",[1,\"A\",1]],[\"checkOut\",[1,\"B\",4]],[\"checkIn\",[1,\"B\",5]],[\"checkOut\",[1,\"A\",7]],[\"getAverageTime\",[\"A\",\"B\"]],[\"getAverageTime\",[\"B\",\"A\"]]]",
+      "expected": "[null,null,null,null,null,3.0,2.0]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"UndergroundSystem\",[]],[\"checkIn\",[2,\"A\",34]],[\"checkOut\",[2,\"B\",37]],[\"checkIn\",[1,\"C\",40]],[\"checkIn\",[3,\"A\",42]],[\"checkIn\",[2,\"C\",45]],[\"checkOut\",[2,\"B\",48]],[\"checkIn\",[2,\"A\",53]],[\"getAverageTime\",[\"C\",\"B\"]],[\"getAverageTime\",[\"A\",\"B\"]],[\"checkOut\",[2,\"C\",60]],[\"checkIn\",[2,\"C\",64]],[\"checkOut\",[3,\"C\",68]],[\"checkIn\",[3,\"B\",69]],[\"checkOut\",[2,\"B\",70]],[\"getAverageTime\",[\"A\",\"B\"]],[\"checkIn\",[2,\"C\",76]],[\"getAverageTime\",[\"C\",\"B\"]],[\"getAverageTime\",[\"A\",\"B\"]],[\"checkOut\",[3,\"C\",86]],[\"checkIn\",[3,\"B\",90]],[\"checkOut\",[1,\"B\",93]]]",
+      "expected": "[null,null,null,null,null,null,null,null,3.0,3.0,null,null,null,null,null,3.0,null,4.5,3.0,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"UndergroundSystem\",[]],[\"checkIn\",[5,\"North\",5]],[\"checkIn\",[2,\"West\",8]],[\"checkIn\",[4,\"West\",17]],[\"checkIn\",[1,\"North\",22]],[\"checkOut\",[1,\"South\",24]],[\"checkIn\",[3,\"South\",28]],[\"getAverageTime\",[\"North\",\"South\"]],[\"checkOut\",[5,\"West\",35]],[\"checkOut\",[2,\"South\",40]],[\"checkIn\",[1,\"South\",43]],[\"getAverageTime\",[\"West\",\"South\"]],[\"checkOut\",[3,\"West\",50]],[\"checkOut\",[1,\"North\",53]],[\"checkOut\",[4,\"North\",55]],[\"getAverageTime\",[\"West\",\"North\"]],[\"getAverageTime\",[\"West\",\"North\"]],[\"getAverageTime\",[\"West\",\"South\"]],[\"checkIn\",[3,\"South\",70]],[\"checkOut\",[3,\"North\",73]],[\"checkIn\",[5,\"West\",74]],[\"checkOut\",[5,\"East\",77]],[\"checkIn\",[4,\"North\",79]],[\"checkIn\",[3,\"West\",80]],[\"checkOut\",[4,\"West\",82]],[\"checkOut\",[3,\"East\",86]],[\"checkIn\",[3,\"South\",91]],[\"checkIn\",[2,\"North\",92]],[\"checkOut\",[3,\"West\",95]],[\"checkIn\",[4,\"South\",98]],[\"checkOut\",[2,\"South\",102]],[\"checkIn\",[5,\"East\",104]],[\"getAverageTime\",[\"South\",\"West\"]],[\"checkOut\",[5,\"West\",110]],[\"checkIn\",[2,\"South\",111]],[\"checkIn\",[5,\"South\",114]],[\"getAverageTime\",[\"West\",\"North\"]],[\"checkIn\",[1,\"North\",120]],[\"checkOut\",[1,\"South\",123]],[\"getAverageTime\",[\"North\",\"West\"]],[\"checkOut\",[2,\"East\",128]],[\"checkOut\",[5,\"East\",132]],[\"checkIn\",[1,\"South\",135]],[\"checkIn\",[5,\"South\",138]],[\"getAverageTime\",[\"North\",\"South\"]],[\"getAverageTime\",[\"West\",\"North\"]],[\"checkOut\",[1,\"North\",144]],[\"getAverageTime\",[\"East\",\"West\"]],[\"getAverageTime\",[\"South\",\"West\"]],[\"checkOut\",[5,\"West\",148]],[\"checkIn\",[2,\"South\",152]],[\"checkOut\",[4,\"North\",154]],[\"checkIn\",[1,\"East\",155]],[\"checkIn\",[4,\"East\",156]],[\"getAverageTime\",[\"West\",\"North\"]],[\"checkOut\",[2,\"North\",162]]]",
+      "expected": "[null,null,null,null,null,null,null,2.0,null,null,null,32.0,null,null,null,38.0,38.0,32.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,13.0,null,null,null,38.0,null,null,16.5,null,null,null,null,5.0,38.0,null,6.0,13.0,null,null,null,null,null,38.0,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"UndergroundSystem\",[]],[\"checkIn\",[3,\"s3\",9]],[\"checkIn\",[10,\"s5\",19]],[\"checkOut\",[3,\"s4\",22]],[\"checkOut\",[10,\"s1\",24]],[\"getAverageTime\",[\"s3\",\"s4\"]],[\"checkIn\",[10,\"s5\",29]],[\"checkIn\",[6,\"s3\",30]],[\"getAverageTime\",[\"s5\",\"s1\"]],[\"checkIn\",[8,\"s4\",34]],[\"checkOut\",[10,\"s2\",37]],[\"getAverageTime\",[\"s5\",\"s1\"]],[\"checkOut\",[6,\"s5\",43]],[\"getAverageTime\",[\"s3\",\"s5\"]],[\"checkIn\",[2,\"s4\",49]],[\"checkOut\",[8,\"s5\",50]],[\"checkIn\",[7,\"s4\",53]],[\"checkOut\",[7,\"s3\",56]],[\"getAverageTime\",[\"s5\",\"s1\"]],[\"checkOut\",[2,\"s2\",65]],[\"getAverageTime\",[\"s3\",\"s4\"]],[\"getAverageTime\",[\"s3\",\"s4\"]],[\"getAverageTime\",[\"s3\",\"s5\"]],[\"checkIn\",[6,\"s3\",77]],[\"checkOut\",[6,\"s5\",81]],[\"checkIn\",[9,\"s2\",86]],[\"checkOut\",[9,\"s1\",87]],[\"checkIn\",[10,\"s5\",89]],[\"checkIn\",[1,\"s5\",91]],[\"checkIn\",[7,\"s4\",95]],[\"getAverageTime\",[\"s5\",\"s2\"]],[\"checkOut\",[1,\"s4\",99]],[\"getAverageTime\",[\"s4\",\"s5\"]],[\"checkIn\",[2,\"s2\",106]],[\"getAverageTime\",[\"s5\",\"s1\"]],[\"getAverageTime\",[\"s5\",\"s4\"]],[\"getAverageTime\",[\"s3\",\"s4\"]],[\"checkOut\",[2,\"s3\",117]],[\"checkOut\",[7,\"s2\",120]],[\"checkIn\",[6,\"s4\",123]],[\"checkIn\",[9,\"s1\",126]],[\"checkOut\",[9,\"s5\",129]],[\"checkOut\",[10,\"s2\",132]],[\"checkIn\",[2,\"s1\",133]],[\"checkOut\",[2,\"s5\",137]],[\"checkOut\",[6,\"s2\",142]],[\"getAverageTime\",[\"s2\",\"s1\"]],[\"getAverageTime\",[\"s3\",\"s4\"]],[\"checkIn\",[1,\"s2\",147]],[\"checkIn\",[6,\"s1\",150]],[\"checkOut\",[1,\"s3\",155]],[\"getAverageTime\",[\"s2\",\"s3\"]],[\"checkOut\",[6,\"s2\",162]],[\"getAverageTime\",[\"s5\",\"s2\"]],[\"checkIn\",[9,\"s1\",166]],[\"getAverageTime\",[\"s2\",\"s3\"]],[\"checkOut\",[9,\"s3\",172]],[\"checkIn\",[7,\"s3\",173]],[\"checkIn\",[6,\"s4\",178]],[\"checkIn\",[8,\"s1\",181]],[\"checkIn\",[2,\"s2\",186]],[\"checkIn\",[5,\"s4\",188]],[\"checkIn\",[4,\"s4\",192]],[\"checkOut\",[7,\"s4\",194]],[\"checkIn\",[9,\"s5\",196]],[\"checkIn\",[1,\"s4\",197]],[\"getAverageTime\",[\"s4\",\"s5\"]],[\"getAverageTime\",[\"s3\",\"s5\"]],[\"checkOut\",[5,\"s5\",207]],[\"checkOut\",[4,\"s2\",208]],[\"checkIn\",[10,\"s4\",211]],[\"checkOut\",[2,\"s5\",212]],[\"checkOut\",[6,\"s5\",213]],[\"checkOut\",[8,\"s2\",214]],[\"checkIn\",[4,\"s5\",217]],[\"checkIn\",[7,\"s3\",221]],[\"getAverageTime\",[\"s1\",\"s5\"]],[\"checkIn\",[8,\"s2\",227]]]",
+      "expected": "[null,null,null,null,null,13.0,null,null,5.0,null,null,5.0,null,13.0,null,null,null,null,5.0,null,13.0,13.0,13.0,null,null,null,null,null,null,null,8.0,null,16.0,null,5.0,8.0,13.0,null,null,null,null,null,null,null,null,null,1.0,13.0,null,null,null,9.5,null,25.5,null,9.5,null,null,null,null,null,null,null,null,null,null,16.0,8.5,null,null,null,null,null,null,null,null,3.5,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"UndergroundSystem\",[]],[\"checkIn\",[2,\"X\",4]],[\"checkOut\",[2,\"Y\",8]],[\"checkIn\",[1,\"Y\",9]],[\"checkOut\",[1,\"X\",12]],[\"getAverageTime\",[\"Y\",\"X\"]],[\"checkIn\",[2,\"Y\",21]],[\"checkOut\",[2,\"X\",22]],[\"getAverageTime\",[\"X\",\"Y\"]],[\"getAverageTime\",[\"Y\",\"X\"]],[\"getAverageTime\",[\"X\",\"Y\"]],[\"checkIn\",[1,\"Y\",34]],[\"checkOut\",[1,\"X\",39]],[\"getAverageTime\",[\"Y\",\"X\"]],[\"getAverageTime\",[\"X\",\"Y\"]],[\"getAverageTime\",[\"Y\",\"X\"]],[\"checkIn\",[2,\"X\",52]],[\"checkIn\",[1,\"X\",53]],[\"checkOut\",[1,\"Y\",55]],[\"checkIn\",[1,\"Y\",58]],[\"checkOut\",[2,\"Y\",61]],[\"checkIn\",[2,\"X\",66]],[\"checkOut\",[1,\"X\",69]],[\"getAverageTime\",[\"X\",\"Y\"]],[\"getAverageTime\",[\"Y\",\"X\"]],[\"checkIn\",[1,\"Y\",81]],[\"getAverageTime\",[\"X\",\"Y\"]],[\"getAverageTime\",[\"X\",\"Y\"]],[\"checkOut\",[1,\"X\",88]],[\"checkIn\",[1,\"Y\",89]],[\"checkOut\",[2,\"Y\",91]],[\"checkOut\",[1,\"X\",96]],[\"checkIn\",[2,\"X\",99]],[\"getAverageTime\",[\"Y\",\"X\"]],[\"checkOut\",[2,\"Y\",108]],[\"getAverageTime\",[\"X\",\"Y\"]],[\"getAverageTime\",[\"Y\",\"X\"]],[\"checkIn\",[1,\"Y\",123]],[\"getAverageTime\",[\"X\",\"Y\"]],[\"checkOut\",[1,\"X\",128]],[\"getAverageTime\",[\"X\",\"Y\"]]]",
+      "expected": "[null,null,null,null,null,3.0,null,null,4.0,2.0,4.0,null,null,3.0,4.0,3.0,null,null,null,null,null,null,null,5.0,5.0,null,5.0,5.0,null,null,null,null,null,5.666666666666667,null,9.8,5.666666666666667,null,9.8,null,9.8]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"UndergroundSystem\",[]],[\"checkIn\",[3,\"Oval\",19]],[\"checkIn\",[4,\"Kew\",20]],[\"checkIn\",[5,\"Oval\",23]],[\"checkOut\",[5,\"Bank\",28]],[\"checkIn\",[1,\"Kew\",29]],[\"checkOut\",[4,\"Oval\",33]],[\"checkOut\",[3,\"Bank\",37]],[\"getAverageTime\",[\"Kew\",\"Oval\"]],[\"checkOut\",[1,\"Bank\",39]],[\"getAverageTime\",[\"Kew\",\"Oval\"]],[\"checkIn\",[6,\"Oval\",47]],[\"checkOut\",[6,\"Kew\",48]],[\"checkIn\",[2,\"Oval\",50]],[\"getAverageTime\",[\"Oval\",\"Bank\"]],[\"checkIn\",[5,\"Kew\",53]],[\"checkIn\",[3,\"Bank\",56]],[\"getAverageTime\",[\"Kew\",\"Bank\"]],[\"checkIn\",[6,\"Oval\",59]],[\"checkOut\",[3,\"Kew\",62]],[\"checkIn\",[1,\"Kew\",64]],[\"checkOut\",[1,\"Oval\",69]],[\"getAverageTime\",[\"Kew\",\"Oval\"]],[\"getAverageTime\",[\"Oval\",\"Kew\"]],[\"checkOut\",[5,\"Oval\",76]],[\"checkOut\",[6,\"Kew\",81]],[\"checkIn\",[5,\"Bank\",83]],[\"checkOut\",[5,\"Oval\",84]],[\"checkOut\",[2,\"Kew\",88]],[\"checkIn\",[6,\"Bank\",92]],[\"checkIn\",[2,\"Kew\",95]],[\"getAverageTime\",[\"Kew\",\"Oval\"]],[\"getAverageTime\",[\"Oval\",\"Bank\"]],[\"getAverageTime\",[\"Oval\",\"Bank\"]],[\"checkOut\",[6,\"Oval\",106]],[\"checkIn\",[4,\"Oval\",111]],[\"checkIn\",[3,\"Kew\",114]],[\"checkOut\",[2,\"Oval\",117]],[\"checkOut\",[4,\"Kew\",119]],[\"checkIn\",[5,\"Oval\",124]],[\"checkOut\",[5,\"Kew\",129]],[\"checkOut\",[3,\"Oval\",132]],[\"getAverageTime\",[\"Bank\",\"Oval\"]],[\"getAverageTime\",[\"Bank\",\"Kew\"]],[\"getAverageTime\",[\"Kew\",\"Bank\"]],[\"getAverageTime\",[\"Kew\",\"Bank\"]],[\"getAverageTime\",[\"Oval\",\"Bank\"]],[\"checkIn\",[2,\"Bank\",156]],[\"checkOut\",[2,\"Oval\",161]],[\"checkIn\",[5,\"Oval\",164]],[\"checkIn\",[1,\"Bank\",165]],[\"checkOut\",[5,\"Bank\",167]],[\"checkOut\",[1,\"Kew\",168]],[\"checkIn\",[4,\"Oval\",169]],[\"checkIn\",[6,\"Oval\",174]],[\"checkIn\",[5,\"Bank\",175]],[\"checkOut\",[4,\"Bank\",180]],[\"getAverageTime\",[\"Kew\",\"Bank\"]],[\"checkOut\",[5,\"Kew\",184]],[\"checkOut\",[6,\"Kew\",189]],[\"getAverageTime\",[\"Oval\",\"Kew\"]],[\"getAverageTime\",[\"Oval\",\"Kew\"]],[\"getAverageTime\",[\"Oval\",\"Kew\"]],[\"checkIn\",[1,\"Oval\",201]],[\"getAverageTime\",[\"Oval\",\"Kew\"]],[\"getAverageTime\",[\"Kew\",\"Bank\"]]]",
+      "expected": "[null,null,null,null,null,null,null,null,13.0,null,13.0,null,null,null,11.5,null,null,10.0,null,null,null,null,9.0,1.0,null,null,null,null,null,null,null,13.666666666666666,11.5,11.5,null,null,null,null,null,null,null,null,7.5,6.0,10.0,10.0,11.5,null,null,null,null,null,null,null,null,null,null,10.0,null,null,14.833333333333334,14.833333333333334,14.833333333333334,null,14.833333333333334,10.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"UndergroundSystem\",[]],[\"checkIn\",[4,\"P\",5]],[\"checkIn\",[3,\"P\",6]],[\"checkOut\",[3,\"Q\",7]],[\"getAverageTime\",[\"P\",\"Q\"]],[\"checkOut\",[4,\"Q\",9]],[\"checkIn\",[4,\"Q\",13]],[\"checkIn\",[3,\"P\",17]],[\"checkIn\",[2,\"P\",19]],[\"checkIn\",[1,\"Q\",24]],[\"checkOut\",[3,\"Q\",29]],[\"checkIn\",[3,\"P\",34]],[\"checkOut\",[2,\"Q\",36]],[\"checkOut\",[1,\"P\",37]],[\"checkIn\",[2,\"Q\",40]],[\"getAverageTime\",[\"P\",\"Q\"]],[\"checkOut\",[3,\"Q\",47]],[\"checkOut\",[4,\"P\",48]],[\"getAverageTime\",[\"Q\",\"P\"]],[\"getAverageTime\",[\"P\",\"Q\"]],[\"checkIn\",[4,\"Q\",55]],[\"checkOut\",[4,\"P\",56]],[\"checkOut\",[2,\"P\",61]],[\"getAverageTime\",[\"Q\",\"P\"]],[\"checkIn\",[3,\"Q\",66]],[\"checkIn\",[4,\"P\",67]],[\"getAverageTime\",[\"Q\",\"P\"]],[\"checkOut\",[3,\"P\",70]],[\"checkOut\",[4,\"Q\",75]],[\"getAverageTime\",[\"P\",\"Q\"]],[\"getAverageTime\",[\"P\",\"Q\"]],[\"getAverageTime\",[\"Q\",\"P\"]],[\"checkIn\",[1,\"P\",89]],[\"checkOut\",[1,\"Q\",94]],[\"getAverageTime\",[\"Q\",\"P\"]],[\"checkIn\",[1,\"Q\",99]],[\"getAverageTime\",[\"P\",\"Q\"]],[\"checkOut\",[1,\"P\",106]],[\"checkIn\",[2,\"Q\",110]],[\"checkIn\",[4,\"Q\",111]],[\"checkIn\",[1,\"P\",112]],[\"checkIn\",[3,\"Q\",116]],[\"checkOut\",[2,\"P\",121]],[\"checkOut\",[4,\"P\",123]],[\"checkIn\",[4,\"Q\",128]],[\"getAverageTime\",[\"P\",\"Q\"]],[\"checkOut\",[1,\"Q\",137]],[\"checkIn\",[2,\"Q\",141]],[\"checkOut\",[3,\"P\",145]],[\"checkIn\",[1,\"Q\",149]],[\"checkIn\",[3,\"Q\",150]]]",
+      "expected": "[null,null,null,null,1.0,null,null,null,null,null,null,null,null,null,null,8.5,null,null,24.0,9.4,null,null,null,17.5,null,null,17.5,null,null,9.166666666666666,9.166666666666666,14.8,null,null,14.8,null,8.571428571428571,null,null,null,null,null,null,null,null,8.571428571428571,null,null,null,null,null]",
+      "hidden": true
+    }
+  ],
+  "compare": "FLOAT",
+  "referenceSolution": "import java.util.*;\n\nclass UndergroundSystem {\n    private final Map<Integer, String> stationOf = new HashMap<>();\n    private final Map<Integer, Integer> timeOf = new HashMap<>();\n    private final Map<String, long[]> routes = new HashMap<>();\n\n    public UndergroundSystem() {\n    }\n\n    public void checkIn(int id, String stationName, int t) {\n        stationOf.put(id, stationName);\n        timeOf.put(id, t);\n    }\n\n    public void checkOut(int id, String stationName, int t) {\n        String route = stationOf.remove(id) + \"->\" + stationName;\n        long[] totals = routes.computeIfAbsent(route, r -> new long[2]);\n        totals[0] += t - timeOf.remove(id);\n        totals[1]++;\n    }\n\n    public double getAverageTime(String startStation, String endStation) {\n        long[] totals = routes.get(startStation + \"->\" + endStation);\n        return (double) totals[0] / totals[1];\n    }\n}"
+}

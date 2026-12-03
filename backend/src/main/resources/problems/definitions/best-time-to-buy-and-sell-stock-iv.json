@@ -1,0 +1,110 @@
+{
+  "topic": "DP over transactions used",
+  "title": "Best Time to Buy and Sell Stock IV",
+  "spokenPrompt": "You're given a stock's daily prices and a number k, and may complete at most k transactions, holding at most one share at a time. I'd like the maximum profit. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer `k` and an array `prices` where `prices[i]` is the price of a stock on day `i`. Find the maximum profit you can achieve with at most `k` transactions, where a transaction is buying one share and later selling it.\n\nYou may hold at most one share at a time, so you must sell before you buy again. Return `0` if no profit is possible.",
+  "examples": [
+    {
+      "input": "k = 2, prices = [2,4,1]",
+      "output": "2",
+      "explanation": "Buy at 2 and sell at 4.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[2,4,1],\"highlight\":[0,1],\"labels\":[[0,\"buy\"],[1,\"sell\"]]}"
+      }
+    },
+    {
+      "input": "k = 2, prices = [3,2,6,5,0,3]",
+      "output": "7",
+      "explanation": "Buy at 2 and sell at 6, then buy at 0 and sell at 3: 4 + 3 = 7.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[3,2,6,5,0,3],\"highlight\":[1,2,4,5],\"labels\":[[1,\"buy\"],[2,\"sell\"],[4,\"buy\"],[5,\"sell\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= k <= 100",
+    "1 <= prices.length <= 1000",
+    "0 <= prices[i] <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "maxProfit",
+        "parameters": [
+          {
+            "name": "k",
+            "type": "INT"
+          },
+          {
+            "name": "prices",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[2,[2,4,1]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[2,[3,2,6,5,0,3]]",
+      "expected": "7",
+      "hidden": false
+    },
+    {
+      "input": "[1,[5]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[1,[1,5,2,8]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[3,[1,5,2,8]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[100,[1,2,1,2,1,2]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[2,[5,4,3,2,1]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[3,[36,31,25,42,47,39,19,33,8,45,23,42,36,27,49,11,6,3,45,23,24,44,39,24,41,29,41,3,13,19]]",
+      "expected": "105",
+      "hidden": true
+    },
+    {
+      "input": "[5,[611,74,928,720,137,69,935,781,933,35,936,135,608,238,832,664,739,575,729,22,212,34,556,593,278,86,91,417,628,48,115,264,69,760,363,233,112,99,824,459,220,753,202,543,305,947,450,404,286,174,646,71,499,679,871,435,678,418,515,132]]",
+      "expected": "4346",
+      "hidden": true
+    },
+    {
+      "input": "[1,[691,166,767,635,240,863,189,237,8,453,809,450,956,996,556,567,629,320,463,614,383,529,597,317,174,833,580,707,444,84,224,700,426,688,171,579,880,680,453,78]]",
+      "expected": "988",
+      "hidden": true
+    },
+    {
+      "input": "[4,[1,3,2,8,4,9,2,6]]",
+      "expected": "17",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int maxProfit(int k, int[] prices) {\n        int[] buy = new int[k + 1], sell = new int[k + 1];\n        java.util.Arrays.fill(buy, Integer.MIN_VALUE);\n        for (int p : prices) {\n            for (int t = 1; t <= k; t++) {\n                buy[t] = Math.max(buy[t], sell[t - 1] - p);\n                sell[t] = Math.max(sell[t], buy[t] + p);\n            }\n        }\n        return sell[k];\n    }\n}"
+}

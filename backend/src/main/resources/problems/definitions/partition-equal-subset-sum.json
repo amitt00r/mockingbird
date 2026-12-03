@@ -1,0 +1,119 @@
+{
+  "topic": "0/1 knapsack on half the sum",
+  "title": "Partition Equal Subset Sum",
+  "spokenPrompt": "You're given a list of positive integers, and I'd like to know whether it can be split into two groups with equal sums. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` of positive integers. Return `true` if the elements can be divided into two groups, each element in exactly one group, whose sums are equal; otherwise return `false`.",
+  "examples": [
+    {
+      "input": "nums = [1,5,11,5]",
+      "output": "true",
+      "explanation": "[1,5,5] and [11] both sum to 11.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = [1,2,3,5]",
+      "output": "false",
+      "explanation": "The total is 11, which cannot be split evenly.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = [2,2,3,5]",
+      "output": "false",
+      "explanation": "The total is 12, but no group sums to 6.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 200",
+    "1 <= nums[i] <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "canPartition",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,5,11,5]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3,5]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[2,2,3,5]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[100,100]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[3,3,3,4,5]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,5]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[35,89,59,80,72,41,15,33,48,6,12,31,78,99,74,81,9,58,18,8,53,61,16,21,20,79,82,55,47,1,44,98,88,90,83,57,11,29,79,16,58,10,44,14,28,14,46,49,30,74]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[38,2,2,6,40,10,38,28,12,38,22,4,24,2,40,20,12,38,38,34,18,18,32,16,16,22,4,2,40,2,1]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[14,9,8,4,3,2]]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean canPartition(int[] nums) {\n        int total = 0;\n        for (int x : nums) total += x;\n        if (total % 2 != 0) return false;\n        int half = total / 2;\n        boolean[] reachable = new boolean[half + 1];\n        reachable[0] = true;\n        for (int x : nums) {\n            for (int s = half; s >= x; s--) reachable[s] |= reachable[s - x];\n        }\n        return reachable[half];\n    }\n}"
+}

@@ -10,7 +10,7 @@
       "explanation": "Standing to the right of the tree you see 1 at the top level, 3 on the second level and 4 on the third level. Node 5 is hidden behind 4.",
       "diagram": {
         "kind": "BINARY_TREE",
-        "data": "[1,2,3,null,5,null,4]"
+        "data": "{\"values\":[1,2,3,null,5,null,4],\"highlight\":[0,2,6]}"
       }
     },
     {
@@ -19,7 +19,7 @@
       "explanation": "The third level contains only node 4, which is the left child of 2. Nothing hides it, so it is visible.",
       "diagram": {
         "kind": "BINARY_TREE",
-        "data": "[1,2,3,4]"
+        "data": "{\"values\":[1,2,3,4],\"highlight\":[0,2,3]}"
       }
     },
     {
@@ -27,8 +27,8 @@
       "output": "[]",
       "explanation": "An empty tree has nothing to see.",
       "diagram": {
-        "kind": "BINARY_TREE",
-        "data": "[]"
+        "kind": "NONE",
+        "data": ""
       }
     }
   ],

@@ -1,0 +1,120 @@
+{
+  "topic": "Two-way letter-to-word mapping",
+  "title": "Word Pattern",
+  "spokenPrompt": "You're given a pattern of letters and a sentence, and I'd like to know whether the sentence follows the pattern, with each letter standing for one word and each word for one letter. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given a `pattern` and a string `s` of words separated by single spaces, return `true` if `s` follows the pattern: there is a one-to-one correspondence between the letters of `pattern` and the words of `s`, so each letter always stands for the same word, different letters stand for different words, and the number of words equals the number of letters.",
+  "examples": [
+    {
+      "input": "pattern = \"xyyx\", s = \"sun moon moon sun\"",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "pattern = \"xyyx\", s = \"sun moon moon star\"",
+      "output": "false",
+      "explanation": "x would stand for both sun and star.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "pattern = \"xx\", s = \"sun moon\"",
+      "output": "false",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= pattern.length <= 300",
+    "pattern contains only lowercase English letters",
+    "1 <= s.length <= 3000",
+    "s contains only lowercase English letters and single spaces, with no leading or trailing spaces"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "wordPattern",
+        "parameters": [
+          {
+            "name": "pattern",
+            "type": "STRING"
+          },
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"xyyx\",\"sun moon moon sun\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"xyyx\",\"sun moon moon star\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"xx\",\"sun moon\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"dog\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\"dog dog\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa\",\"dog dog dog\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"abc\",\"b c a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"abba\",\"dog cat cat dog\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaa\",\"dog dog dog dog\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"abababababababababab\",\"red blue red blue red blue red blue red blue red blue red blue red blue red blue red blue\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcabcabcabcabc\",\"x y x x y x x y x x y x x y x\"]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public boolean wordPattern(String pattern, String s) {\n        String[] words = s.split(\" \");\n        if (words.length != pattern.length()) return false;\n        Map<Character, String> letterToWord = new HashMap<>();\n        Map<String, Character> wordToLetter = new HashMap<>();\n        for (int i = 0; i < words.length; i++) {\n            char c = pattern.charAt(i);\n            String w = words[i];\n            if (!w.equals(letterToWord.getOrDefault(c, w)) || c != wordToLetter.getOrDefault(w, c)) return false;\n            letterToWord.put(c, w);\n            wordToLetter.put(w, c);\n        }\n        return true;\n    }\n}"
+}

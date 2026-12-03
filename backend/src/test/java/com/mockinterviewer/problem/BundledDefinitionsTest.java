@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockinterviewer.ai.AiOutputs.CodingProblem;
+import com.mockinterviewer.ai.AiOutputs.DiagramKind;
+import com.mockinterviewer.ai.AiOutputs.ProblemExample;
 import com.mockinterviewer.ai.AiOutputs.ProblemLanguage;
 import com.mockinterviewer.ai.AiOutputs.ProblemTest;
 import com.mockinterviewer.code.CodeChecker;
@@ -73,7 +75,46 @@ class BundledDefinitionsTest
                 assertThat(input.isArray()).as("input is a JSON array: " + t.input()).isTrue();
                 JSON.readTree(t.expected());
             }
+            for (ProblemExample e : p.examples())
+            {
+                if (e.diagram() != null && e.diagram().kind() != DiagramKind.NONE)
+                {
+                    assertThat(drawable(e.diagram().kind(), JSON.readTree(e.diagram().data())))
+                            .as("diagram of " + e.input() + ": " + e.diagram().data()).isTrue();
+                }
+            }
         }));
+    }
+
+    /** Whether a diagram's data has the shape its kind needs (see `AiOutputs.Diagram`), panels included. */
+    private static boolean drawable(DiagramKind kind, JsonNode data)
+    {
+        if (data.has("panels"))
+        {
+            boolean any = false;
+            for (JsonNode panel : data.get("panels"))
+            {
+                DiagramKind own = panel.has("kind") ? DiagramKind.valueOf(panel.get("kind").asText()) : kind;
+                if (!drawable(own, panel))
+                {
+                    return false;
+                }
+                any = true;
+            }
+            return any;
+        }
+        return switch (kind)
+        {
+            case NONE -> false;
+            case BINARY_TREE, ARRAY, BARS -> data.isArray() || data.path("values").isArray();
+            case LINKED_LIST -> data.path("values").isArray();
+            case GRID -> data.path("cells").isArray() && data.get("cells").get(0).isArray();
+            case GRAPH -> data.path("nodes").isArray() && data.path("edges").isArray();
+            case INTERVALS -> data.path("intervals").isArray() || data.path("rows").isArray();
+            case POINTS -> data.path("points").isArray();
+            case TRIANGLE -> data.path("rows").isArray();
+            case NARY_TREE -> data.path("root").isObject();
+        };
     }
 
     @TestFactory

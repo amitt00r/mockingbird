@@ -1,0 +1,108 @@
+{
+  "topic": "Topological sort by layers",
+  "title": "Parallel Courses",
+  "spokenPrompt": "You're given courses with prerequisite pairs, and you may take any number of courses per semester once their prerequisites are done. I'd like the fewest semesters to take them all, or minus one if it's impossible. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer `n`, the number of courses labelled `1` to `n`, and an array `relations` where `relations[i] = [prevCourse, nextCourse]` means `prevCourse` must be taken before `nextCourse`.\n\nIn one semester you may take any number of courses, as long as you took all their prerequisites in earlier semesters. Return the minimum number of semesters needed to take every course, or `-1` if it is impossible.",
+  "examples": [
+    {
+      "input": "n = 3, relations = [[1,3],[2,3]]",
+      "output": "2",
+      "explanation": "Take courses 1 and 2 in the first semester and course 3 in the second.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"1\",\"2\",\"3\"],\"edges\":[[\"1\",\"3\"],[\"2\",\"3\"]],\"directed\":true,\"layout\":\"LAYERS\"}"
+      }
+    },
+    {
+      "input": "n = 3, relations = [[1,2],[2,3],[3,1]]",
+      "output": "-1",
+      "explanation": "The prerequisites form a cycle.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"1\",\"2\",\"3\"],\"edges\":[[\"1\",\"2\"],[\"2\",\"3\"],[\"3\",\"1\"]],\"directed\":true,\"layout\":\"LAYERS\"}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 5000",
+    "1 <= relations.length <= 5000",
+    "relations[i].length == 2",
+    "1 <= prevCourse, nextCourse <= n",
+    "prevCourse != nextCourse",
+    "All pairs are distinct"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minimumSemesters",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "relations",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[3,[[1,3],[2,3]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[3,[[1,2],[2,3],[3,1]]]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[2,[[1,2]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[2,[[1,2],[2,1]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[4,[[1,2],[3,4]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[5,[[1,2],[2,3],[3,4],[4,5]]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[10,[[9,3],[9,10],[6,8],[6,7],[6,5],[6,10],[6,1],[8,3],[8,2],[8,5],[7,10],[7,4],[2,5],[2,10]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[20,[[14,16],[20,3],[20,17],[3,4],[3,7],[4,7],[15,18],[2,17],[1,8],[1,17],[5,7],[5,8],[7,11],[7,19],[8,17]]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[15,[[6,15],[6,12],[3,13],[3,11],[8,5],[8,10],[8,2],[9,15],[4,5],[4,14],[15,10],[15,1],[13,11],[13,2],[5,11],[5,7],[5,2],[10,7],[7,2],[15,6]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[30,[[30,15],[30,25],[26,27],[26,12],[26,1],[26,23],[26,24],[9,15],[9,19],[9,23],[9,20],[15,3],[17,20],[22,4],[22,6],[22,27],[22,3],[22,5],[22,28],[29,18],[29,10],[18,3],[18,14],[18,7],[10,4],[13,16],[4,6],[6,20],[25,21],[11,3],[27,12],[3,14],[3,24],[19,7],[1,14],[5,16],[28,23]]]",
+      "expected": "5",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int minimumSemesters(int n, int[][] relations) {\n        List<List<Integer>> after = new ArrayList<>();\n        for (int i = 0; i <= n; i++) after.add(new ArrayList<>());\n        int[] waiting = new int[n + 1];\n        for (int[] r : relations) {\n            after.get(r[0]).add(r[1]);\n            waiting[r[1]]++;\n        }\n        ArrayDeque<Integer> ready = new ArrayDeque<>();\n        for (int i = 1; i <= n; i++) if (waiting[i] == 0) ready.offer(i);\n        int semesters = 0, taken = 0;\n        while (!ready.isEmpty()) {\n            semesters++;\n            for (int size = ready.size(); size > 0; size--) {\n                int course = ready.poll();\n                taken++;\n                for (int next : after.get(course)) if (--waiting[next] == 0) ready.offer(next);\n            }\n        }\n        return taken == n ? semesters : -1;\n    }\n}"
+}

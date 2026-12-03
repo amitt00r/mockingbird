@@ -1,0 +1,110 @@
+{
+  "topic": "Linked list: close the ring, then cut",
+  "title": "Rotate List",
+  "spokenPrompt": "You're given a linked list and a number k, and I'd like the list rotated k places to the right. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `head` of a linked list and a non-negative integer `k`. Rotate the list to the right by `k` places: each place moves the last node to the front. Return the head of the rotated list.\n\n`k` may be much larger than the length of the list. An empty list stays empty (`null`).",
+  "examples": [
+    {
+      "input": "head = [1,2,3,4,5], k = 2",
+      "output": "[4,5,1,2,3]",
+      "explanation": "The last two nodes move to the front.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"head\",\"values\":[1,2,3,4,5]},{\"caption\":\"Result\",\"values\":[4,5,1,2,3]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "head = [0,1,2], k = 4",
+      "output": "[2,0,1]",
+      "explanation": "Rotating 3 places gives the same list, so 4 places is like 1.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"head\",\"values\":[0,1,2]},{\"caption\":\"Result\",\"values\":[2,0,1]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "The list has between 0 and 500 nodes",
+    "-100 <= Node.val <= 100",
+    "0 <= k <= 2 * 10^9"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "rotateRight",
+        "parameters": [
+          {
+            "name": "head",
+            "type": "LIST_NODE"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "LIST_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,4,5],2]",
+      "expected": "[4,5,1,2,3]",
+      "hidden": false
+    },
+    {
+      "input": "[[0,1,2],4]",
+      "expected": "[2,0,1]",
+      "hidden": false
+    },
+    {
+      "input": "[[],0]",
+      "expected": "null",
+      "hidden": true
+    },
+    {
+      "input": "[[],5]",
+      "expected": "null",
+      "hidden": true
+    },
+    {
+      "input": "[[1],99]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],0]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],1]",
+      "expected": "[2,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],2]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10],2000000000]",
+      "expected": "[6,7,8,9,10,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[-7,15,66,-28,84,-67,12,94,94,-40,-11,-1,24,99,-38,36,60,100,-54,-98,-32,-83,79,95,-10,-90,48,-73,52,-47,33,-31,44,60,-81,73,50,31,-92,-91],17]",
+      "expected": "[95,-10,-90,48,-73,52,-47,33,-31,44,60,-81,73,50,31,-92,-91,-7,15,66,-28,84,-67,12,94,94,-40,-11,-1,24,99,-38,36,60,100,-54,-98,-32,-83,79]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,3,2,1],3]",
+      "expected": "[3,2,1,5,4]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public ListNode rotateRight(ListNode head, int k) {\n        if (head == null) return null;\n        int length = 1;\n        ListNode tail = head;\n        while (tail.next != null) {\n            tail = tail.next;\n            length++;\n        }\n        k %= length;\n        if (k == 0) return head;\n        ListNode newTail = head;\n        for (int i = 1; i < length - k; i++) newTail = newTail.next;\n        ListNode newHead = newTail.next;\n        newTail.next = null;\n        tail.next = head;\n        return newHead;\n    }\n}"
+}

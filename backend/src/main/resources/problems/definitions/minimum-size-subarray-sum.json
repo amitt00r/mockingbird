@@ -1,0 +1,124 @@
+{
+  "topic": "Sliding window: shrink while valid",
+  "title": "Minimum Size Subarray Sum",
+  "spokenPrompt": "You're given an array of positive integers and a target, and I'd like the length of the shortest stretch whose sum reaches at least the target. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of positive integers `nums` and a positive integer `target`. Return the minimal length of a contiguous subarray whose sum is greater than or equal to `target`, or `0` if there is none.",
+  "examples": [
+    {
+      "input": "target = 7, nums = [2,3,1,2,4,3]",
+      "output": "2",
+      "explanation": "`[4,3]` sums to 7.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[2,3,1,2,4,3],\"ranges\":[[4,5,\"sum 7\"]]}"
+      }
+    },
+    {
+      "input": "target = 4, nums = [1,4,4]",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,4,4],\"ranges\":[[1,1,\"sum 4\"]]}"
+      }
+    },
+    {
+      "input": "target = 11, nums = [1,1,1,1,1]",
+      "output": "0",
+      "explanation": "The whole array sums to only 5.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,1,1,1,1]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= target <= 10^9",
+    "1 <= nums.length <= 10^5",
+    "1 <= nums[i] <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minSubArrayLen",
+        "parameters": [
+          {
+            "name": "target",
+            "type": "INT"
+          },
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[7,[2,3,1,2,4,3]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[4,[1,4,4]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[11,[1,1,1,1,1]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[1,[1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[2,[1]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[5,[5,1,1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[15,[1,2,3,4,5]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[100,[10,10,10,10,10,10,10,10,10,10]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[1000000000,[10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[50,[1,1,15,18,10,20,2,1,13,18,1,6,4,17,7,16,16,18,17,3,10,2,9,11,13,8,18,1,19,17,17,14,12,9,12,9,14,9,19,15,12,8,1,15,9,1,2,16,6,9]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[11,[1,2,3,4,5]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[213,[12,28,83,4,25,26,25,2,25,25,25,12]]",
+      "expected": "8",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int minSubArrayLen(int target, int[] nums) {\n        int left = 0, sum = 0, best = Integer.MAX_VALUE;\n        for (int right = 0; right < nums.length; right++) {\n            sum += nums[right];\n            while (sum >= target) {\n                best = Math.min(best, right - left + 1);\n                sum -= nums[left++];\n            }\n        }\n        return best == Integer.MAX_VALUE ? 0 : best;\n    }\n}"
+}

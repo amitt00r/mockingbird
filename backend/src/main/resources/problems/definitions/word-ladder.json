@@ -1,0 +1,118 @@
+{
+  "topic": "Graph BFS over words",
+  "title": "Word Ladder",
+  "spokenPrompt": "You're given a start word, a target word and a dictionary, and you may change one letter at a time as long as every step is a dictionary word. I'd like the length of the shortest such chain. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two words `beginWord` and `endWord` and a list of words `wordList`. A transformation sequence is `beginWord -> s1 -> s2 -> ... -> sk` where each adjacent pair of words differs in exactly one letter and every `si` is in `wordList`, with `sk == endWord`. `beginWord` itself does not need to be in `wordList`.\n\nReturn the number of words in the shortest transformation sequence, counting `beginWord`, or `0` if no sequence exists.",
+  "examples": [
+    {
+      "input": "beginWord = \"hit\", endWord = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"]",
+      "output": "5",
+      "explanation": "hit -> hot -> dot -> dog -> cog has 5 words.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"hit\",\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"],\"edges\":[[\"hit\",\"hot\"],[\"hot\",\"dot\"],[\"hot\",\"lot\"],[\"dot\",\"dog\"],[\"dot\",\"lot\"],[\"dog\",\"log\"],[\"dog\",\"cog\"],[\"lot\",\"log\"],[\"log\",\"cog\"]],\"highlight\":[\"hit\",\"cog\"],\"highlightEdges\":[[\"cog\",\"dog\"],[\"dog\",\"dot\"],[\"dot\",\"hot\"],[\"hot\",\"hit\"]]}"
+      }
+    },
+    {
+      "input": "beginWord = \"hit\", endWord = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\"]",
+      "output": "0",
+      "explanation": "\"cog\" is not in the list.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"hit\",\"hot\",\"dot\",\"dog\",\"lot\",\"log\"],\"edges\":[[\"hit\",\"hot\"],[\"hot\",\"dot\"],[\"hot\",\"lot\"],[\"dot\",\"dog\"],[\"dot\",\"lot\"],[\"dog\",\"log\"],[\"lot\",\"log\"]],\"highlight\":[\"hit\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= beginWord.length <= 10",
+    "endWord.length == beginWord.length",
+    "1 <= wordList.length <= 5000",
+    "wordList[i].length == beginWord.length",
+    "All words consist of lowercase English letters",
+    "beginWord != endWord",
+    "All words in wordList are distinct"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "ladderLength",
+        "parameters": [
+          {
+            "name": "beginWord",
+            "type": "STRING"
+          },
+          {
+            "name": "endWord",
+            "type": "STRING"
+          },
+          {
+            "name": "wordList",
+            "type": "STRING_LIST"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"hit\",\"cog\",[\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"]]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[\"hit\",\"cog\",[\"hot\",\"dot\",\"dog\",\"lot\",\"log\"]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"c\",[\"a\",\"b\",\"c\"]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\"cd\",[\"ad\",\"cd\"]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\"cd\",[\"ce\",\"cd\"]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"hot\",\"dog\",[\"hot\",\"dog\"]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"hot\",\"dog\",[\"hot\",\"dot\",\"dog\"]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"lost\",\"cost\",[\"most\",\"fist\",\"lost\",\"cost\",\"fish\"]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"leet\",\"code\",[\"lest\",\"leet\",\"lose\",\"code\",\"lode\",\"robe\",\"lost\"]]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[\"cold\",\"warm\",[\"cord\",\"card\",\"ward\",\"warm\",\"word\",\"worm\",\"wore\",\"core\",\"corm\"]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[\"red\",\"tax\",[\"ted\",\"tex\",\"red\",\"tax\",\"tad\",\"den\",\"rex\",\"pee\"]]",
+      "expected": "4",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int ladderLength(String beginWord, String endWord, List<String> wordList) {\n        Set<String> words = new HashSet<>(wordList);\n        if (!words.contains(endWord)) return 0;\n        ArrayDeque<String> queue = new ArrayDeque<>();\n        queue.offer(beginWord);\n        words.remove(beginWord);\n        for (int length = 1; !queue.isEmpty(); length++) {\n            for (int size = queue.size(); size > 0; size--) {\n                char[] word = queue.poll().toCharArray();\n                if (new String(word).equals(endWord)) return length;\n                for (int i = 0; i < word.length; i++) {\n                    char original = word[i];\n                    for (char c = 'a'; c <= 'z'; c++) {\n                        if (c == original) continue;\n                        word[i] = c;\n                        String next = new String(word);\n                        if (words.remove(next)) queue.offer(next);\n                    }\n                    word[i] = original;\n                }\n            }\n        }\n        return 0;\n    }\n}"
+}

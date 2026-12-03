@@ -1,0 +1,104 @@
+{
+  "topic": "Binary search on the answer",
+  "title": "Sqrt(x)",
+  "spokenPrompt": "Given a non-negative integer, I'd like its square root rounded down, without using any built-in power or square root function. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given a non-negative integer `x`, return the square root of `x` rounded down to the nearest integer. The returned integer should be non-negative too.\n\nYou must not use any built-in exponent function or operator, such as `Math.pow` or `x ** 0.5`, or a square root function.",
+  "examples": [
+    {
+      "input": "x = 30",
+      "output": "5",
+      "explanation": "The square root of 30 is about 5.48, rounded down to 5.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "x = 49",
+      "output": "7",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= x <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "mySqrt",
+        "parameters": [
+          {
+            "name": "x",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[30]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[49]",
+      "expected": "7",
+      "hidden": false
+    },
+    {
+      "input": "[0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[2]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[3]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[4]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[2147395599]",
+      "expected": "46339",
+      "hidden": true
+    },
+    {
+      "input": "[2147395600]",
+      "expected": "46340",
+      "hidden": true
+    },
+    {
+      "input": "[2147483647]",
+      "expected": "46340",
+      "hidden": true
+    },
+    {
+      "input": "[59418932]",
+      "expected": "7708",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int mySqrt(int x) {\n        long lo = 0, hi = x;\n        while (lo < hi) {\n            long mid = (lo + hi + 1) / 2;\n            if (mid * mid <= x) lo = mid;\n            else hi = mid - 1;\n        }\n        return (int) lo;\n    }\n}"
+}

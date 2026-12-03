@@ -1,0 +1,105 @@
+{
+  "topic": "Monotonic stack",
+  "title": "Largest Rectangle in Histogram",
+  "spokenPrompt": "You're given the bar heights of a histogram where every bar is one unit wide, and I'd like the area of the largest rectangle that fits entirely inside it. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `heights` describing a histogram: bar `i` is `heights[i]` tall and every bar is `1` wide, with the bars standing side by side.\n\nReturn the area of the largest rectangle that lies entirely within the histogram. Its sides are parallel to the bars and its bottom sits on the base line.",
+  "examples": [
+    {
+      "input": "heights = [2,1,5,6,2,3]",
+      "output": "10",
+      "explanation": "The bars at indexes 2 and 3 (heights 5 and 6) hold a rectangle of height 5 and width 2.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[2,1,5,6,2,3],\"highlight\":[2,3],\"fill\":\"RECTANGLE\"}"
+      }
+    },
+    {
+      "input": "heights = [2,4]",
+      "output": "4",
+      "explanation": "",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[2,4],\"highlight\":[0,1],\"fill\":\"RECTANGLE\"}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= heights.length <= 10^5",
+    "0 <= heights[i] <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "largestRectangleArea",
+        "parameters": [
+          {
+            "name": "heights",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[2,1,5,6,2,3]]",
+      "expected": "10",
+      "hidden": false
+    },
+    {
+      "input": "[[2,4]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[7]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,3,2,1]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[2,0,2]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[6,2,5,4,5,1,6]]",
+      "expected": "12",
+      "hidden": true
+    },
+    {
+      "input": "[[6007,2061,4655,4329,9068,6987,5333,2833,3079,4271,3495,6758,5678,7398,3887,4679,3301,354,8493,7390,3534,3376,8906,306,5644,5516,3531,1050,8601,9910,3859,5448,5076,3283,5985,4732,2735,7326,9712,6241,5959,7093,6262,9673,4460,8857,8754,3168,1279,1438]]",
+      "expected": "54700",
+      "hidden": true
+    },
+    {
+      "input": "[[3,6,5,7,4,8,1,0]]",
+      "expected": "20",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int largestRectangleArea(int[] heights) {\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        int best = 0, n = heights.length;\n        for (int i = 0; i <= n; i++) {\n            int h = i == n ? 0 : heights[i];\n            while (!stack.isEmpty() && heights[stack.peek()] >= h) {\n                int height = heights[stack.pop()];\n                int left = stack.isEmpty() ? -1 : stack.peek();\n                best = Math.max(best, height * (i - left - 1));\n            }\n            stack.push(i);\n        }\n        return best;\n    }\n}"
+}

@@ -1,0 +1,113 @@
+{
+  "topic": "Walk both strings from the end",
+  "title": "Backspace String Compare",
+  "spokenPrompt": "You're given two strings where a hash character means backspace, and I'd like to know whether both type out the same text, ideally with constant extra space. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given two strings `s` and `t`, return `true` if they are equal when both are typed into empty text editors, where `'#'` means a backspace character. Backspacing on empty text keeps it empty.\n\nCan you solve it in `O(n)` time and `O(1)` space?",
+  "examples": [
+    {
+      "input": "s = \"cat#r\", t = \"cr\"",
+      "output": "false",
+      "explanation": "\"cat#r\" types \"car\", not \"cr\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"ab##\", t = \"c#d#\"",
+      "output": "true",
+      "explanation": "Both type nothing.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"x#y\", t = \"y#x\"",
+      "output": "false",
+      "explanation": "The first types \"y\" and the second \"x\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length, t.length <= 200",
+    "s and t contain only lowercase letters and '#'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "backspaceCompare",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "t",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"cat#r\",\"cr\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"ab##\",\"c#d#\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"x#y\",\"y#x\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"#\",\"a#\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"a##b\",\"b\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"bxj##tw\",\"bxo#j##tw\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa####a####bbabbaa##babaa##bb#\",\"b#b##aba###ab#bb#bbab#abb#ba#b\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaa##a##a##aaaa#####a#aaa#aaa#a#aaaa#aaaa#a##aa##a###a#########aaaaaa#aaa#a#a#a##aaaaaa#a###a#aaa#aa##aa#a#a##aa###aa#a##aa#a#aaaaaaaa#a###a######a###a##a##aa#a#aa#a#a###aa#aaa#a#a######a#aaaa#aa###a#\",\"a\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"y#fo##f\",\"y#f#o##f\"]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean backspaceCompare(String s, String t) {\n        int i = s.length() - 1, j = t.length() - 1;\n        while (true) {\n            i = next(s, i);\n            j = next(t, j);\n            if (i < 0 || j < 0) return i < 0 && j < 0;\n            if (s.charAt(i--) != t.charAt(j--)) return false;\n        }\n    }\n\n    private int next(String s, int i) {\n        int skip = 0;\n        while (i >= 0) {\n            if (s.charAt(i) == '#') skip++;\n            else if (skip > 0) skip--;\n            else break;\n            i--;\n        }\n        return i;\n    }\n}"
+}

@@ -1,0 +1,118 @@
+{
+  "topic": "A single set bit",
+  "title": "Power of Two",
+  "spokenPrompt": "Given an integer, I'd like to know whether it's a power of two, ideally without loops. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given an integer `n`, return `true` if it is a power of two, that is, `n == 2^x` for some integer `x >= 0`, and `false` otherwise. Can you solve it without loops or recursion?",
+  "examples": [
+    {
+      "input": "n = 64",
+      "output": "true",
+      "explanation": "64 = 2^6.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 24",
+      "output": "false",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 1",
+      "output": "true",
+      "explanation": "1 = 2^0.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "-2^31 <= n <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isPowerOfTwo",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[64]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[24]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[1]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[0]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[-2]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[-2147483648]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[2]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[3]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[1073741824]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[2147483647]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[629407276]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[536870913]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean isPowerOfTwo(int n) {\n        return n > 0 && (n & (n - 1)) == 0;\n    }\n}"
+}

@@ -1,0 +1,101 @@
+{
+  "topic": "Trie walk through complete words",
+  "title": "Longest Word in Dictionary",
+  "spokenPrompt": "You're given a list of words, and I'd like the longest one that can be built a letter at a time, where every prefix along the way is also in the list. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of strings `words`. Return the longest word in `words` that can be built one character at a time by other words in `words`: every prefix of it (of length 1 up to its own length minus one) is also in `words`. If several words qualify, return the lexicographically smallest of them; if none does, return the empty string.",
+  "examples": [
+    {
+      "input": "words = [\"s\",\"su\",\"sun\",\"sunn\",\"sunny\",\"moon\"]",
+      "output": "\"sunny\"",
+      "explanation": "\"sunny\" is built letter by letter from \"s\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "words = [\"t\",\"to\",\"tea\",\"te\",\"tee\",\"teem\",\"team\",\"toast\"]",
+      "output": "\"team\"",
+      "explanation": "\"team\" and \"teem\" both qualify; \"team\" is smaller.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= words.length <= 1000",
+    "1 <= words[i].length <= 30",
+    "words[i] consists of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "longestWord",
+        "parameters": [
+          {
+            "name": "words",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"s\",\"su\",\"sun\",\"sunn\",\"sunny\",\"moon\"]]",
+      "expected": "\"sunny\"",
+      "hidden": false
+    },
+    {
+      "input": "[[\"t\",\"to\",\"tea\",\"te\",\"tee\",\"teem\",\"team\",\"toast\"]]",
+      "expected": "\"team\"",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a\"]]",
+      "expected": "\"a\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ab\"]]",
+      "expected": "\"\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"b\",\"a\"]]",
+      "expected": "\"a\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"ab\",\"abc\",\"abd\"]]",
+      "expected": "\"abc\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"x\",\"xy\",\"xyz\",\"y\",\"yz\"]]",
+      "expected": "\"xyz\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aaaa\",\"ab\",\"abb\",\"abbb\",\"b\",\"ba\",\"baaa\",\"bab\",\"bb\",\"bba\",\"bbaa\",\"bbbb\"]]",
+      "expected": "\"abbb\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aabc\",\"aabcb\",\"aac\",\"aacb\",\"ab\",\"abaab\",\"abacb\",\"abb\",\"ac\",\"aca\",\"acab\",\"acb\",\"acc\",\"accaa\",\"accbb\",\"b\",\"ba\",\"baa\",\"baacb\",\"babba\",\"bac\",\"bacab\",\"bb\",\"bba\",\"bbb\",\"bbcaa\",\"bbcb\",\"bbcc\",\"bc\",\"bcaaa\",\"bcabc\",\"bcbaa\",\"bcbcb\",\"bccc\",\"bcccc\",\"c\",\"caacb\",\"caacc\",\"cabba\",\"cac\",\"cacb\",\"cb\",\"cba\",\"cbab\",\"cbb\",\"cbc\",\"cbcca\",\"cc\",\"cca\",\"ccc\"]]",
+      "expected": "\"aacb\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"m\",\"mo\",\"moc\",\"moch\",\"mocha\",\"mochas\",\"mz\"]]",
+      "expected": "\"mochas\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String longestWord(String[] words) {\n        String[] sorted = words.clone();\n        Arrays.sort(sorted);\n        Set<String> built = new HashSet<>();\n        String best = \"\";\n        for (String w : sorted) {\n            if (w.length() == 1 || built.contains(w.substring(0, w.length() - 1))) {\n                built.add(w);\n                if (w.length() > best.length()) best = w;\n            }\n        }\n        return best;\n    }\n}"
+}

@@ -10,7 +10,7 @@
       "explanation": "With one stop allowed, 0 -> 2 -> 3 costs 600 and 0 -> 1 -> 3 costs 700. The cheaper 0 -> 1 -> 2 -> 3 needs two stops.",
       "diagram": {
         "kind": "GRAPH",
-        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\",\"100\"],[\"1\",\"2\",\"100\"],[\"2\",\"3\",\"100\"],[\"0\",\"2\",\"500\"],[\"1\",\"3\",\"600\"]],\"directed\":true}"
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\",\"100\"],[\"1\",\"2\",\"100\"],[\"2\",\"3\",\"100\"],[\"0\",\"2\",\"500\"],[\"1\",\"3\",\"600\"]],\"directed\":true,\"highlight\":[\"0\",\"3\"],\"highlightEdges\":[[\"0\",\"2\"],[\"2\",\"3\"]]}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "-1",
       "explanation": "No flight reaches city 2.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\"],\"edges\":[[\"0\",\"1\",\"50\"]],\"directed\":true,\"highlight\":[\"0\",\"2\"]}"
       }
     }
   ],

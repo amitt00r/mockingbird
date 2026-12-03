@@ -1,0 +1,105 @@
+{
+  "topic": "Greedy: last occurrence",
+  "title": "Partition Labels",
+  "spokenPrompt": "You're given a string, and I'd like you to cut it into as many pieces as possible so that each letter appears in only one piece, then tell me the piece sizes. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` of lowercase letters. Split it into as many contiguous parts as possible so that each letter appears in at most one part. Joining the parts in order must give back `s`.\n\nReturn the sizes of the parts, in order.",
+  "examples": [
+    {
+      "input": "s = \"abacdcdeffe\"",
+      "output": "[3,4,4]",
+      "explanation": "The parts are \"aba\", \"cdcd\" and \"effe\": no letter appears in two of them.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"a\",\"b\",\"a\",\"c\",\"d\",\"c\",\"d\",\"e\",\"f\",\"f\",\"e\"],\"ranges\":[[0,2,\"3\"],[3,6,\"4\"],[7,10,\"4\"]]}"
+      }
+    },
+    {
+      "input": "s = \"xyzzyx\"",
+      "output": "[6]",
+      "explanation": "x appears at both ends, so the whole string is one part.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"x\",\"y\",\"z\",\"z\",\"y\",\"x\"],\"ranges\":[[0,5,\"6\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 500",
+    "s consists of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "partitionLabels",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"abacdcdeffe\"]",
+      "expected": "[3,4,4]",
+      "hidden": false
+    },
+    {
+      "input": "[\"xyzzyx\"]",
+      "expected": "[6]",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\"]",
+      "expected": "[1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaa\"]",
+      "expected": "[4]",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcabc\"]",
+      "expected": "[6]",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcdef\"]",
+      "expected": "[1,1,1,1,1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[\"ababcbacadefegdehijhklij\"]",
+      "expected": "[9,7,8]",
+      "hidden": true
+    },
+    {
+      "input": "[\"caedbdedda\"]",
+      "expected": "[1,9]",
+      "hidden": true
+    },
+    {
+      "input": "[\"qwertyqwertyzzzzzmnbvm\"]",
+      "expected": "[12,5,5]",
+      "hidden": true
+    },
+    {
+      "input": "[\"eccbbbbdec\"]",
+      "expected": "[10]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<Integer> partitionLabels(String s) {\n        int[] last = new int[26];\n        for (int i = 0; i < s.length(); i++) last[s.charAt(i) - 'a'] = i;\n        List<Integer> sizes = new ArrayList<>();\n        int start = 0, end = 0;\n        for (int i = 0; i < s.length(); i++) {\n            end = Math.max(end, last[s.charAt(i) - 'a']);\n            if (i == end) {\n                sizes.add(end - start + 1);\n                start = i + 1;\n            }\n        }\n        return sizes;\n    }\n}"
+}

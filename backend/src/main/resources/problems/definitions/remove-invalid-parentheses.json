@@ -1,0 +1,125 @@
+{
+  "topic": "BFS by number of removals",
+  "title": "Remove Invalid Parentheses",
+  "spokenPrompt": "You're given a string of parentheses and letters, and I'd like every distinct valid string you can get by removing as few parentheses as possible. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` of parentheses and letters. Remove the minimum number of parentheses to make the string valid, and return all the distinct valid strings that use that minimum number of removals, in any order.\n\nA string is valid if its parentheses are balanced: every `'('` is closed by a later `')'` and every `')'` closes an earlier `'('`. Letters may appear anywhere and are never removed.",
+  "examples": [
+    {
+      "input": "s = \"(()))()\"",
+      "output": "[\"(())()\"]",
+      "explanation": "Remove one of the closing parentheses before the last pair.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"x(y))z()\"",
+      "output": "[\"x(y)z()\"]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \")(\"",
+      "output": "[\"\"]",
+      "explanation": "Both must go, leaving the empty string.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 25",
+    "s consists of lowercase English letters, '(' and ')'",
+    "There are at most 20 parentheses in s"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "removeInvalidParentheses",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"(()))()\"]",
+      "expected": "[\"(())()\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\"x(y))z()\"]",
+      "expected": "[\"x(y)z()\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\")(\"]",
+      "expected": "[\"\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "[\"a\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"()\"]",
+      "expected": "[\"()\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"(\"]",
+      "expected": "[\"\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"x(y\"]",
+      "expected": "[\"xy\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"(((k()((\"]",
+      "expected": "[\"(k)\",\"k()\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"((())\"]",
+      "expected": "[\"(())\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"())(()\"]",
+      "expected": "[\"()()\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"bbbb(()((a((b(b)\"]",
+      "expected": "[\"bbbb(()abb)\",\"bbbb()(abb)\",\"bbbb()a(bb)\",\"bbbb()ab(b)\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\")(f)((a)(b)(c))))\"]",
+      "expected": "[\"(f((a(b)(c))))\",\"(f((a)(b(c))))\",\"(f((a)(b)(c)))\",\"(f)((a(b(c))))\",\"(f)((a(b)(c)))\",\"(f)((a)(b(c)))\",\"(f)((a)(b)(c))\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"(()(()(()\"]",
+      "expected": "[\"(()())\",\"(())()\",\"()(())\",\"()()()\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<String> removeInvalidParentheses(String s) {\n        int open = 0, close = 0;\n        for (char c : s.toCharArray()) {\n            if (c == '(') open++;\n            else if (c == ')') {\n                if (open > 0) open--; else close++;\n            }\n        }\n        Set<String> result = new HashSet<>();\n        remove(s, 0, open, close, result);\n        return new ArrayList<>(result);\n    }\n\n    private void remove(String s, int start, int open, int close, Set<String> result) {\n        if (open == 0 && close == 0) {\n            if (valid(s)) result.add(s);\n            return;\n        }\n        for (int i = start; i < s.length(); i++) {\n            if (i > start && s.charAt(i) == s.charAt(i - 1)) continue;\n            String rest = s.substring(0, i) + s.substring(i + 1);\n            if (s.charAt(i) == '(' && open > 0) remove(rest, i, open - 1, close, result);\n            else if (s.charAt(i) == ')' && close > 0) remove(rest, i, open, close - 1, result);\n        }\n    }\n\n    private boolean valid(String s) {\n        int depth = 0;\n        for (char c : s.toCharArray()) {\n            if (c == '(') depth++;\n            else if (c == ')' && --depth < 0) return false;\n        }\n        return depth == 0;\n    }\n}"
+}

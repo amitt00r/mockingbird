@@ -1,0 +1,122 @@
+{
+  "topic": "Common binary prefix",
+  "title": "Bitwise AND of Numbers Range",
+  "spokenPrompt": "Given two integers left and right, I'd like the bitwise AND of every number from left to right, inclusive, without looping over them all. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given two integers `left` and `right` that describe the range `[left, right]`, return the bitwise AND of all numbers in this range, inclusive.",
+  "examples": [
+    {
+      "input": "left = 5, right = 7",
+      "output": "4",
+      "explanation": "5, 6 and 7 are 101, 110 and 111 in binary; only the top bit is set in all three.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "left = 0, right = 0",
+      "output": "0",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "left = 1, right = 2147483647",
+      "output": "0",
+      "explanation": "The range covers numbers with no bits in common.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= left <= right <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "rangeBitwiseAnd",
+        "parameters": [
+          {
+            "name": "left",
+            "type": "INT"
+          },
+          {
+            "name": "right",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[5,7]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[0,0]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[1,2147483647]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[7,7]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[6,7]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[8,15]",
+      "expected": "8",
+      "hidden": true
+    },
+    {
+      "input": "[12,13]",
+      "expected": "12",
+      "hidden": true
+    },
+    {
+      "input": "[2147483646,2147483647]",
+      "expected": "2147483646",
+      "hidden": true
+    },
+    {
+      "input": "[1073741824,2147483647]",
+      "expected": "1073741824",
+      "hidden": true
+    },
+    {
+      "input": "[600000,700000]",
+      "expected": "524288",
+      "hidden": true
+    },
+    {
+      "input": "[4194304,4344304]",
+      "expected": "4194304",
+      "hidden": true
+    },
+    {
+      "input": "[26,30]",
+      "expected": "24",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int rangeBitwiseAnd(int left, int right) {\n        while (right > left) right &= right - 1;\n        return right;\n    }\n}"
+}

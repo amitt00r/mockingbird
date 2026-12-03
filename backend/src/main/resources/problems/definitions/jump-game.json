@@ -1,0 +1,110 @@
+{
+  "topic": "Greedy: furthest reach",
+  "title": "Jump Game",
+  "spokenPrompt": "You start at the first position of an array where each value says how far you may jump from there. I'd like to know whether you can reach the last position. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums`. You start at index `0`, and from index `i` you may jump forward by any number of steps from `1` to `nums[i]` (a value of `0` means you cannot move from there).\n\nReturn `true` if you can reach the last index, otherwise `false`.",
+  "examples": [
+    {
+      "input": "nums = [2,3,1,1,4]",
+      "output": "true",
+      "explanation": "Jump 1 step to index 1, then 3 steps to the end.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[2,3,1,1,4]}"
+      }
+    },
+    {
+      "input": "nums = [3,2,1,0,4]",
+      "output": "false",
+      "explanation": "Every path lands on index 3, whose value is 0.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[3,2,1,0,4]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^4",
+    "0 <= nums[i] <= 10^5"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "canJump",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[2,3,1,1,4]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[3,2,1,0,4]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[5]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,0]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[2,0,0]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,0,1]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[100000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[0,3,2,2,3,3,3,2,3,0,3,1,3,1,2,3,2,1,3,3,1,3,1,2,0,3,0,1,3,2,0,1,3,1,2,1,1,0,1,3,1,2,1,1,0,1,3,2,0,3]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[4,0,0,0,0,1]]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean canJump(int[] nums) {\n        int reach = 0;\n        for (int i = 0; i < nums.length; i++) {\n            if (i > reach) return false;\n            reach = Math.max(reach, i + nums[i]);\n        }\n        return true;\n    }\n}"
+}

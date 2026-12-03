@@ -1,0 +1,121 @@
+{
+  "topic": "Stack of partial results",
+  "title": "Decode String",
+  "spokenPrompt": "You're given a string compressed with a repeat notation, where a number followed by brackets means repeat what's inside that many times, and the brackets can nest. I'd like you to expand it. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an encoded string `s`. The rule is `k[text]`: the `text` inside the brackets is repeated exactly `k` times, where `k` is a positive integer. Brackets may be nested. Return the decoded string.\n\nThe input is always well formed: brackets are balanced, every number is followed by `[`, digits appear only as repeat counts, and the original text contains only lowercase letters.",
+  "examples": [
+    {
+      "input": "s = \"3[a]2[bc]\"",
+      "output": "\"aaabcbc\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"3[a2[c]]\"",
+      "output": "\"accaccacc\"",
+      "explanation": "Inside first: 2[c] is \"cc\", so a2[c] is \"acc\", repeated 3 times.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"2[abc]3[cd]ef\"",
+      "output": "\"abcabccdcdcdef\"",
+      "explanation": "Plain letters outside brackets are kept as they are.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 30",
+    "s consists of lowercase English letters, digits and '[' ']'",
+    "Every repeat count is in the range [1, 300]",
+    "The decoded string has at most 10^5 characters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "decodeString",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"3[a]2[bc]\"]",
+      "expected": "\"aaabcbc\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"3[a2[c]]\"]",
+      "expected": "\"accaccacc\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"2[abc]3[cd]ef\"]",
+      "expected": "\"abcabccdcdcdef\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "\"a\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"abc\"]",
+      "expected": "\"abc\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"1[z]\"]",
+      "expected": "\"z\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"10[a]\"]",
+      "expected": "\"aaaaaaaaaa\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"2[2[2[b]]]\"]",
+      "expected": "\"bbbbbbbb\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab3[c]de\"]",
+      "expected": "\"abcccde\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"3[z]2[2[y]pq4[2[jk]e1[f]]]ef\"]",
+      "expected": "\"zzzyypqjkjkefjkjkefjkjkefjkjkefyypqjkjkefjkjkefjkjkefjkjkefef\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"100[ab]\"]",
+      "expected": "\"abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"2[a]3[b]c\"]",
+      "expected": "\"aabbbc\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String decodeString(String s) {\n        ArrayDeque<StringBuilder> texts = new ArrayDeque<>();\n        ArrayDeque<Integer> counts = new ArrayDeque<>();\n        StringBuilder current = new StringBuilder();\n        int number = 0;\n        for (char c : s.toCharArray()) {\n            if (Character.isDigit(c)) {\n                number = number * 10 + (c - '0');\n            } else if (c == '[') {\n                texts.push(current);\n                counts.push(number);\n                current = new StringBuilder();\n                number = 0;\n            } else if (c == ']') {\n                StringBuilder outer = texts.pop();\n                outer.append(current.toString().repeat(counts.pop()));\n                current = outer;\n            } else {\n                current.append(c);\n            }\n        }\n        return current.toString();\n    }\n}"
+}

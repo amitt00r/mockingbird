@@ -1,0 +1,110 @@
+{
+  "topic": "Sliding window with a count map",
+  "title": "Longest Substring with At Most K Distinct Characters",
+  "spokenPrompt": "You're given a string and a number k, and I'd like the length of the longest piece of it that uses at most k different characters. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` and an integer `k`. Return the length of the longest substring of `s` that contains at most `k` distinct characters. If `k` is `0`, the answer is `0`.",
+  "examples": [
+    {
+      "input": "s = \"eceba\", k = 2",
+      "output": "3",
+      "explanation": "\"ece\" uses two distinct characters.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"e\",\"c\",\"e\",\"b\",\"a\"],\"ranges\":[[0,2,\"length 3\"]]}"
+      }
+    },
+    {
+      "input": "s = \"aa\", k = 1",
+      "output": "2",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"a\",\"a\"],\"ranges\":[[0,1,\"length 2\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 5 * 10^4",
+    "0 <= k <= 50",
+    "s consists of English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "lengthOfLongestSubstringKDistinct",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"eceba\",2]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[\"aa\",1]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"abc\",5]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"abaccc\",2]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[\"aAbB\",2]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcadcacacaca\",3]",
+      "expected": "11",
+      "hidden": true
+    },
+    {
+      "input": "[\"dccbabdbcdaebcbedbabdcddbadebbebaeacaeebeeccccbbdd\",3]",
+      "expected": "11",
+      "hidden": true
+    },
+    {
+      "input": "[\"xyzzyxzzzzyxw\",2]",
+      "expected": "5",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int lengthOfLongestSubstringKDistinct(String s, int k) {\n        Map<Character, Integer> counts = new HashMap<>();\n        int left = 0, best = 0;\n        for (int right = 0; right < s.length(); right++) {\n            counts.merge(s.charAt(right), 1, Integer::sum);\n            while (counts.size() > k) {\n                char out = s.charAt(left++);\n                if (counts.merge(out, -1, Integer::sum) == 0) counts.remove(out);\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}"
+}

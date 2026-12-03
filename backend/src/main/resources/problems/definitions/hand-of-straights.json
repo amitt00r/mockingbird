@@ -1,0 +1,115 @@
+{
+  "topic": "Greedy from the smallest card",
+  "title": "Hand of Straights",
+  "spokenPrompt": "You're given a hand of cards with numbers on them and a group size, and I'd like to know whether the whole hand can be split into groups of that size, each a run of consecutive numbers. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `hand` where `hand[i]` is the value written on a card, and an integer `groupSize`. Return `true` if the cards can be rearranged into groups of exactly `groupSize` cards each, every card used once, where each group's values are consecutive (such as `3, 4, 5`). Otherwise return `false`.",
+  "examples": [
+    {
+      "input": "hand = [1,2,3,6,2,3,4,7,8], groupSize = 3",
+      "output": "true",
+      "explanation": "The groups are [1,2,3], [2,3,4] and [6,7,8].",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "hand = [1,2,3,4,5], groupSize = 4",
+      "output": "false",
+      "explanation": "Five cards cannot be split into groups of four.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= hand.length <= 10^4",
+    "0 <= hand[i] <= 10^9",
+    "1 <= groupSize <= hand.length"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isNStraightHand",
+        "parameters": [
+          {
+            "name": "hand",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "groupSize",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,6,2,3,4,7,8],3]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3,4,5],4]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[5],1]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1],2]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],2]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,3],2]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,3,4,5],3]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,2,3,3,4],3]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1000000000,999999999],2]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,2,2,2,3,3,3,4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,9,10,10,10,11,11,11,12,12,12],4]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,2,2,2,3,3,3,4,4,4,5,5,5,6,6,6,7,7,7,8,8,8,9,9,9,10,10,10,11,11,11,12,12,20],4]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[8,10,12],3]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public boolean isNStraightHand(int[] hand, int groupSize) {\n        if (hand.length % groupSize != 0) return false;\n        TreeMap<Integer, Integer> counts = new TreeMap<>();\n        for (int card : hand) counts.merge(card, 1, Integer::sum);\n        while (!counts.isEmpty()) {\n            int start = counts.firstKey();\n            int n = counts.get(start);\n            for (int card = start; card < start + groupSize; card++) {\n                Integer have = counts.get(card);\n                if (have == null || have < n) return false;\n                if (have == n) counts.remove(card); else counts.put(card, have - n);\n            }\n        }\n        return true;\n    }\n}"
+}

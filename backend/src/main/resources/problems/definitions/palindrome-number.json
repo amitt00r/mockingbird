@@ -1,0 +1,128 @@
+{
+  "topic": "Reverse half the digits",
+  "title": "Palindrome Number",
+  "spokenPrompt": "Given an integer, I'd like to know whether it reads the same forwards and backwards, ideally without converting it to a string. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given an integer `x`, return `true` if `x` is a palindrome, reading the same forward and backward, and `false` otherwise. Negative numbers are not palindromes, because of the minus sign. Can you solve it without converting the integer to a string?",
+  "examples": [
+    {
+      "input": "x = 4774",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "x = -55",
+      "output": "false",
+      "explanation": "Read backwards it is \"55-\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "x = 120",
+      "output": "false",
+      "explanation": "Backwards it would be 021.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "-2^31 <= x <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isPalindrome",
+        "parameters": [
+          {
+            "name": "x",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[4774]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[-55]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[120]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[0]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[7]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[10]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[11]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[1000000001]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[2147447412]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[2147483647]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[-2147483648]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[123454321]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[12344321]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[1234421]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean isPalindrome(int x) {\n        if (x < 0 || (x % 10 == 0 && x != 0)) return false;\n        int back = 0;\n        while (x > back) {\n            back = back * 10 + x % 10;\n            x /= 10;\n        }\n        return x == back || x == back / 10;\n    }\n}"
+}

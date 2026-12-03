@@ -1,0 +1,114 @@
+{
+  "topic": "Trees: BFS alternating direction",
+  "title": "Binary Tree Zigzag Level Order Traversal",
+  "spokenPrompt": "You're given a binary tree, and I'd like its values level by level, reading the first level left to right, the next right to left, and alternating from there. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree. Return its zigzag level order traversal: one list per level from the root down, where the root's level is read left to right, the next level right to left, the one after left to right again, and so on. An empty tree gives an empty list.",
+  "examples": [
+    {
+      "input": "root = [3,9,20,null,null,15,7]",
+      "output": "[[3],[20,9],[15,7]]",
+      "explanation": "The second level is read right to left: 20, then 9.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[3,9,20,null,null,15,7]}"
+      }
+    },
+    {
+      "input": "root = [1]",
+      "output": "[[1]]",
+      "explanation": "",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[1]}"
+      }
+    },
+    {
+      "input": "root = []",
+      "output": "[]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 0 and 2000 nodes",
+    "-100 <= Node.val <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "zigzagLevelOrder",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "INT_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,9,20,null,null,15,7]]",
+      "expected": "[[3],[20,9],[15,7]]",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "[[1]]",
+      "hidden": false
+    },
+    {
+      "input": "[[]]",
+      "expected": "[]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "[[1],[2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "[[1],[3,2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7]]",
+      "expected": "[[1],[3,2],[4,5,6,7]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,null,null,5]]",
+      "expected": "[[1],[3,2],[4,5]]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,-1,1,null,-2,2]]",
+      "expected": "[[0],[1,-1],[-2,2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]]",
+      "expected": "[[1],[3,2],[4,5,6,7],[15,14,13,12,11,10,9,8]]",
+      "hidden": true
+    },
+    {
+      "input": "[[-48,-40,-4,-66,74,-83,31,-66,null,66,null,-63,-94,18,11,null,-96,19,50,null,null,-21,-16,71,86,null,null,-75,null,null,null,null,null,null,null,null,-2,-65,null,70,null,null,23,null,null,-62,-2,null,null,null,null,null,null,-18,null,-25,-85]]",
+      "expected": "[[-48],[-4,-40],[-66,74,-83,31],[11,18,-94,-63,66,-66],[-96,19,50,-21,-16,71,86],[70,-65,-2,-75],[23,-62,-2],[-18],[-25,-85]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2,null,3,null,4]]",
+      "expected": "[[1],[2],[3],[4]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<Integer>> zigzagLevelOrder(TreeNode root) {\n        List<List<Integer>> result = new ArrayList<>();\n        if (root == null) return result;\n        ArrayDeque<TreeNode> queue = new ArrayDeque<>();\n        queue.offer(root);\n        boolean leftToRight = true;\n        while (!queue.isEmpty()) {\n            LinkedList<Integer> level = new LinkedList<>();\n            for (int size = queue.size(); size > 0; size--) {\n                TreeNode node = queue.poll();\n                if (leftToRight) level.addLast(node.val); else level.addFirst(node.val);\n                if (node.left != null) queue.offer(node.left);\n                if (node.right != null) queue.offer(node.right);\n            }\n            result.add(level);\n            leftToRight = !leftToRight;\n        }\n        return result;\n    }\n}"
+}

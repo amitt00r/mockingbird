@@ -1,0 +1,110 @@
+{
+  "topic": "Prefix sums with first-seen positions",
+  "title": "Maximum Size Subarray Sum Equals k",
+  "spokenPrompt": "You're given an array of integers and a target k, and I'd like the length of the longest contiguous stretch that sums to exactly k. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and an integer `k`. Return the maximum length of a subarray that sums to `k`, or `0` if there is none.",
+  "examples": [
+    {
+      "input": "nums = [1,-1,5,-2,3], k = 3",
+      "output": "4",
+      "explanation": "[1,-1,5,-2] sums to 3.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,-1,5,-2,3],\"ranges\":[[0,3,\"sum 3\"]]}"
+      }
+    },
+    {
+      "input": "nums = [-2,-1,2,1], k = 1",
+      "output": "2",
+      "explanation": "[-1,2] sums to 1.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[-2,-1,2,1],\"ranges\":[[1,2,\"sum 1\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 2 * 10^5",
+    "-10^4 <= nums[i] <= 10^4",
+    "-10^9 <= k <= 10^9"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "maxSubArrayLen",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,-1,5,-2,3],3]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[-2,-1,2,1],1]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[5],5]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[5],4]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0],0]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3],6]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[1,-1,1,-1],0]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[-3,-3,-2,4,0,1,-1,3,4,-5,1,1,3,-2,4,-5,5,3,-4,1,2,-1,5,-5,4,-3,-1,-3,-5,1,-3,4,5,5,-5,-1,3,0,-4,-3,5,2,4,-5,-5,1,5,-5,1,5],3]",
+      "expected": "49",
+      "hidden": true
+    },
+    {
+      "input": "[[-631,-7977,-5298,-9560,4667,-99,1502,-6114,-9765,3804,-5652,-8040,-1844,409,2719,8156,723,-8177,3257,2817,-7885,9545,1246,-559,6543,2998,-1275,5434,3097,-7440,5728,6641,4364,-5963,-8036,2567,6904,3665,-8915,-2740,1489,1112,-1447,8816,1022,-4897,-6614,-4413,7579,-8635,2224,-3459,2535,-9533,6983,7711,8341,6259,-6699,-6763],0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000],1000000000]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[3,4,-7,1,3,3,1,-4],7]",
+      "expected": "6",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int maxSubArrayLen(int[] nums, int k) {\n        Map<Long, Integer> first = new HashMap<>();\n        first.put(0L, -1);\n        long sum = 0;\n        int best = 0;\n        for (int i = 0; i < nums.length; i++) {\n            sum += nums[i];\n            Integer start = first.get(sum - k);\n            if (start != null) best = Math.max(best, i - start);\n            first.putIfAbsent(sum, i);\n        }\n        return best;\n    }\n}"
+}

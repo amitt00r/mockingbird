@@ -1,0 +1,128 @@
+{
+  "topic": "Sliding window: shrink when valid",
+  "title": "Minimum Window Substring",
+  "spokenPrompt": "You're given two strings, and I'd like the shortest piece of the first one that contains every character of the second, duplicates included. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two strings `s` and `t`. Return the shortest substring of `s` that contains every character of `t`, including duplicates: if `t` has a letter twice, the substring must have it at least twice. Letters are case-sensitive.\n\nIf no such substring exists, return the empty string `\"\"`. If several shortest substrings exist, return the one that starts first.",
+  "examples": [
+    {
+      "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+      "output": "\"BANC\"",
+      "explanation": "\"BANC\" contains A, B and C, and no shorter substring does.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"A\",\"D\",\"O\",\"B\",\"E\",\"C\",\"O\",\"D\",\"E\",\"B\",\"A\",\"N\",\"C\"],\"ranges\":[[9,12,\"\\\"BANC\\\"\"]]}"
+      }
+    },
+    {
+      "input": "s = \"aa\", t = \"aa\"",
+      "output": "\"aa\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"a\",\"a\"],\"ranges\":[[0,1,\"\\\"aa\\\"\"]]}"
+      }
+    },
+    {
+      "input": "s = \"a\", t = \"aa\"",
+      "output": "\"\"",
+      "explanation": "`t` needs two a's but `s` has only one.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"a\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length, t.length <= 10^5",
+    "s and t consist of uppercase and lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minWindow",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "t",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"ADOBECODEBANC\",\"ABC\"]",
+      "expected": "\"BANC\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"aa\",\"aa\"]",
+      "expected": "\"aa\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"aa\"]",
+      "expected": "\"\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"a\"]",
+      "expected": "\"a\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"b\"]",
+      "expected": "\"\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\"b\"]",
+      "expected": "\"b\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"abc\",\"cba\"]",
+      "expected": "\"abc\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"bba\",\"ab\"]",
+      "expected": "\"ba\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"aAbB\",\"AB\"]",
+      "expected": "\"AbB\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcabc\",\"cc\"]",
+      "expected": "\"cabc\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"xyzyxzyx\",\"xyz\"]",
+      "expected": "\"xyz\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"ccdbcaebddeeccdbbeccabecaaedecacbcedcbebedbdaabcdd\",\"eab\"]",
+      "expected": "\"aeb\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"cabwefgewcwaefgcf\",\"cae\"]",
+      "expected": "\"cwae\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public String minWindow(String s, String t) {\n        int[] need = new int[128];\n        for (char c : t.toCharArray()) need[c]++;\n        int missing = t.length(), left = 0, bestStart = 0, bestLength = Integer.MAX_VALUE;\n        for (int right = 0; right < s.length(); right++) {\n            if (need[s.charAt(right)]-- > 0) missing--;\n            while (missing == 0) {\n                if (right - left + 1 < bestLength) {\n                    bestLength = right - left + 1;\n                    bestStart = left;\n                }\n                if (++need[s.charAt(left++)] > 0) missing++;\n            }\n        }\n        return bestLength == Integer.MAX_VALUE ? \"\" : s.substring(bestStart, bestStart + bestLength);\n    }\n}"
+}

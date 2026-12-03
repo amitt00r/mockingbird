@@ -1,0 +1,104 @@
+{
+  "topic": "Count factors of five",
+  "title": "Factorial Trailing Zeroes",
+  "spokenPrompt": "Given n, I'd like the number of trailing zeros in n factorial, in logarithmic time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given an integer `n`, return the number of trailing zeroes in `n!`, where `n! = n * (n - 1) * ... * 2 * 1` and `0! = 1`. Aim for logarithmic time.",
+  "examples": [
+    {
+      "input": "n = 12",
+      "output": "2",
+      "explanation": "12! = 479001600, which ends in two zeros (from the 5 and the 10).",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 4",
+      "output": "0",
+      "explanation": "4! = 24.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= n <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "trailingZeroes",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[12]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[4]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[5]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[24]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[25]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[26]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[124]",
+      "expected": "28",
+      "hidden": true
+    },
+    {
+      "input": "[125]",
+      "expected": "31",
+      "hidden": true
+    },
+    {
+      "input": "[2999]",
+      "expected": "745",
+      "hidden": true
+    },
+    {
+      "input": "[10000]",
+      "expected": "2499",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int trailingZeroes(int n) {\n        int count = 0;\n        while (n > 0) {\n            n /= 5;\n            count += n;\n        }\n        return count;\n    }\n}"
+}

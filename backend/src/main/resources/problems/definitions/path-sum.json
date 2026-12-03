@@ -1,0 +1,119 @@
+{
+  "topic": "Subtract along root-to-leaf paths",
+  "title": "Path Sum",
+  "spokenPrompt": "You're given a binary tree and a target, and I'd like to know whether some path from the root to a leaf adds up to the target. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given the `root` of a binary tree and an integer `targetSum`, return `true` if the tree has a root-to-leaf path whose values add up to `targetSum`. A leaf is a node with no children. An empty tree has no paths.",
+  "examples": [
+    {
+      "input": "root = [3,6,2,null,4,1], targetSum = 13",
+      "output": "true",
+      "explanation": "3 + 6 + 4 = 13.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[3,6,2,null,4,1],\"highlight\":[0,1,4],\"path\":true}"
+      }
+    },
+    {
+      "input": "root = [3,6,2,null,4,1], targetSum = 9",
+      "output": "false",
+      "explanation": "The paths sum to 13 and 6; 3 + 6 = 9 stops at 6, which is not a leaf.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[3,6,2,null,4,1],\"path\":true}"
+      }
+    },
+    {
+      "input": "root = [], targetSum = 0",
+      "output": "false",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "The number of nodes in the tree is in the range [0, 5000]",
+    "-1000 <= Node.val <= 1000",
+    "-1000 <= targetSum <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "hasPathSum",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          },
+          {
+            "name": "targetSum",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,6,2,null,4,1],13]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[3,6,2,null,4,1],9]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[],0]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1],0]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],1]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[-2,null,-3],-5]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[-10,-6,-9,-5,1,-10,-10,-3,-5,3,0,-4,-9,-5,null,null,null,4,null,null,-7,7,-10,0,-5,null,7,null,3,null,null,null,-4,null,null,null,null,3,null,null,null,1,null,-9,4,null,null,null,4,-9,null,null,null,null,null,null,null,null,4],-24]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[3,8,9,-10,null,10,10,-5,8,null,-9,-1,1,null,0,null,-3,null,9,-1,null,null,-6,6,7,5,-5,2,-3,null,null,null,5,-2,null,null,null,null,-1,null,null,4,null,8,1,null,null,null,null,null,null,null,null,null,-1,-9],1000]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[2,3,0,2,3,0,2,-3,0,-3,3,3,-1,-3,3,null,2,null,null,1,2,-1,-3,-2,3,-1,3,1,-1,-2,null,2,null,null,null,2,2,null,null,null,null,1,null,3,1,1,1,-3,1,null,-1,null,null,null,null,null,null,null,-3,null,null,3,1,0,0,1,2,-1,-3,-2,null,1,-3,-1,-2,null,null,null,null,-1,null,null,3,0,0,null,null,null,null,null,-2,0,-2,null,null,3,-3,-1,-2,2,1,-2,1,0,-1,null,null,0,null,null,null,null,null,null,null,null,-3,-3,2,null,-1,3,2,3,-2,1,3,-3,3,2,-1,null,null,null,null,null,2,null,null,null,-1,0,-1,null,-2,-2,-1,null,null,null,null,1,null,-1,3,0,-1,-2,0,0,-3,-1,3,1,3,2,2,2,-2,null,2,null,null,2,-1,null,null,null,null,null,null,null,null,null,null,3,-3,null,2,-2,-2,null,-1,null,null,null,null,null,-3,null,-3,3,-1,3,-2,-2,3,0,3,-3,1,0,-2,-1,null,null,2,null,1,2,2,null,null,-1,-1,2,3,null,2,null,2,3,-1,3,2,-2,-3,null,1,null,-3,1,3,null,null,1,1,-3,null,0,1,null,null,3,3,2,null,-1,null,-1,-1,null,null,null,null,null,-1,null,null,null,null,3,null,-3,null,null,-3,-2,-1,2,-2,null,-3,1,null,3,3,-3,-3,null,null,1,1,1,null,null,null,null,null,null,-3,null,-1,-2,3,0,-3,null,0,1,3,2,null,null,0,null,1,2,-2,null,null,null,-2,3,2,null,2,null,null,null,null,null,0,null,-2,-1,1,null,-1,null,null,2,3,null,0,null,null,-2,-1,1,3,null,0,null,2,null,2,null,null,-3,2,null,null,2,2,null,2,2,null,0,-2,-1,-1,null,null,null,null,-3,0,3,3,null,null,3,null,2,2,-2,2,null,-1,0,2,0,3,3,null,null,null,null,-2,null,null,2,-3,null,null,null,null,null,null,null,null,null,-1,-2,null,1,-3,null,null,null,null,null,null,null,null,null,null,null,0,-3,null,1,2,null,null,null,0,-3,-2,null,null,-1,-2,0,null,0,null,3,null,1,-2,-1,-3,null,null,2,-2,-3,-3,null,null,0,null,null,null,-3,-1,3,null,null,null,null,null,null,null,null,null,null,null,null,null,0,null,null,null,null,null,null,null,null,null,null,null,2,-2,null,0,null,null,null,null,null,2,-1,null,null,null,null,2,null,0,-2,null,null,null,-1,null,null,-2,-2,null,null,null,-1,null,0,null,null,null,null,null,null,2,null,-1,null,null,null,1,null,null,null,null,null,null,null,1,null,null,null,null,null,null,null,null,null,null,2,null,3,null,null,null,null,null,-1,1,-3,null,null,null,null,null,null,null,null,null,-1,-2,-1,null,null,null,null,0,null,2,3,-2,2],5]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,8,11,null,13,4,7,2,null,null,null,1],26]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean hasPathSum(TreeNode root, int targetSum) {\n        if (root == null) return false;\n        int left = targetSum - root.val;\n        if (root.left == null && root.right == null) return left == 0;\n        return hasPathSum(root.left, left) || hasPathSum(root.right, left);\n    }\n}"
+}

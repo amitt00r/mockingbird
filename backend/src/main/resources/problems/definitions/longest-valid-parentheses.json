@@ -1,0 +1,124 @@
+{
+  "topic": "Stack of unmatched indexes",
+  "title": "Longest Valid Parentheses",
+  "spokenPrompt": "You're given a string of opening and closing parentheses, and I'd like the length of the longest piece of it that is correctly balanced. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` of the characters `'('` and `')'`. Return the length of the longest substring that is a well-formed parentheses string: every `'('` is matched by a later `')'` and every `')'` by an earlier `'('`, within the substring. Return `0` if there is none.",
+  "examples": [
+    {
+      "input": "s = \"(()\"",
+      "output": "2",
+      "explanation": "The longest valid substring is \"()\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \")()())\"",
+      "output": "4",
+      "explanation": "\"()()\" in the middle.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"\"",
+      "output": "0",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= s.length <= 3 * 10^4",
+    "s[i] is '(' or ')'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "longestValidParentheses",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"(()\"]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[\")()())\"]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[\"\"]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[\"(\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\")\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"()\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\")(\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"(())\"]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[\"()(()\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"()(())\"]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[\"(()())(((\"]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[\"())((((()(((()())())))(()(()()))(()((()((()))))()(\"]",
+      "expected": "26",
+      "hidden": true
+    },
+    {
+      "input": "[\"((()))())(()\"]",
+      "expected": "8",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int longestValidParentheses(String s) {\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        stack.push(-1);\n        int best = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (s.charAt(i) == '(') {\n                stack.push(i);\n            } else {\n                stack.pop();\n                if (stack.isEmpty()) stack.push(i);\n                else best = Math.max(best, i - stack.peek());\n            }\n        }\n        return best;\n    }\n}"
+}

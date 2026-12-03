@@ -1,0 +1,119 @@
+{
+  "topic": "Greedy: keep only safe triplets",
+  "title": "Merge Triplets to Form Target Triplet",
+  "spokenPrompt": "You're given a list of integer triplets and a target triplet, and merging two triplets takes the larger value in each position. I'd like to know whether some sequence of merges can produce the target. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a 2D integer array `triplets`, where `triplets[i] = [a, b, c]`, and an integer array `target = [x, y, z]`.\n\nYou may repeat this operation any number of times: choose two different indices `i` and `j` and replace `triplets[j]` with `[max(a_i, a_j), max(b_i, b_j), max(c_i, c_j)]`. Return `true` if `target` can be made to appear as an element of `triplets`, otherwise `false`.",
+  "examples": [
+    {
+      "input": "triplets = [[2,5,3],[1,8,4],[1,7,5]], target = [2,7,5]",
+      "output": "true",
+      "explanation": "Merge [2,5,3] with [1,7,5]; [1,8,4] would push the middle past 7.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "triplets = [[3,4,5],[4,5,6]], target = [3,2,5]",
+      "output": "false",
+      "explanation": "Every triplet's middle value is already above 2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "triplets = [[2,5,3],[2,3,4],[1,2,5],[5,2,3]], target = [5,5,5]",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= triplets.length <= 10^5",
+    "triplets[i].length == target.length == 3",
+    "1 <= a, b, c, x, y, z <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "mergeTriplets",
+        "parameters": [
+          {
+            "name": "triplets",
+            "type": "INT_MATRIX"
+          },
+          {
+            "name": "target",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[2,5,3],[1,8,4],[1,7,5]],[2,7,5]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[[3,4,5],[4,5,6]],[3,2,5]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[[2,5,3],[2,3,4],[1,2,5],[5,2,3]],[5,5,5]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,1,1]],[1,1,1]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,1]],[1,1,2]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3],[3,2,1]],[3,2,3]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,3,1]],[1,2,1]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[5,1,1],[1,5,1],[1,1,5],[6,1,1]],[5,5,5]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[5,5,1],[8,5,2],[1,4,8],[3,2,1],[4,9,2],[7,2,2],[2,6,4],[7,6,1]],[7,7,7]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[709,126,586],[46,655,627],[931,717,144],[276,566,41],[5,160,366],[741,645,459],[602,299,776],[409,451,20],[192,907,596],[748,97,758],[730,391,700],[741,829,492],[440,492,172],[33,53,333],[223,612,121],[143,463,951],[483,381,31],[710,164,121],[260,964,966],[691,256,137],[618,457,963],[259,16,835],[440,625,202],[541,932,757],[503,612,903],[598,876,33],[4,125,358],[94,148,544],[8,483,888],[716,590,345],[787,534,852],[955,803,57],[2,588,682],[212,385,934],[498,143,6],[949,264,306],[358,280,792],[626,978,414],[888,890,386],[486,672,54]],[900,950,980]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[1000,1000,999]],[1000,1000,1000]]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean mergeTriplets(int[][] triplets, int[] target) {\n        boolean[] matched = new boolean[3];\n        for (int[] t : triplets) {\n            if (t[0] > target[0] || t[1] > target[1] || t[2] > target[2]) continue;\n            for (int i = 0; i < 3; i++) if (t[i] == target[i]) matched[i] = true;\n        }\n        return matched[0] && matched[1] && matched[2];\n    }\n}"
+}

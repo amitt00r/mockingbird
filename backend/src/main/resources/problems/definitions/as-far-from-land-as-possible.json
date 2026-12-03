@@ -1,0 +1,115 @@
+{
+  "topic": "Multi-source BFS from the land",
+  "title": "As Far from Land as Possible",
+  "spokenPrompt": "You're given a square grid of land and water, and I'd like the water cell farthest from any land, reporting its distance to the nearest land. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `n x n` grid containing only `0` (water) and `1` (land). Find a water cell whose distance to the nearest land cell is as large as possible, and return that distance. Distance is Manhattan distance: `|r1 - r2| + |c1 - c2|`.\n\nIf the grid has no land or no water, return `-1`.",
+  "examples": [
+    {
+      "input": "grid = [[1,0,1],[0,0,0],[1,0,1]]",
+      "output": "2",
+      "explanation": "The centre cell is 2 away from every corner.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"0\",\"1\"],[\"0\",\"0\",\"0\"],[\"1\",\"0\",\"1\"]],\"highlight\":[[1,1]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    },
+    {
+      "input": "grid = [[1,0,0],[0,0,0],[0,0,0]]",
+      "output": "4",
+      "explanation": "The bottom-right corner is 4 away from the only land.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"0\",\"0\"],[\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\"]],\"highlight\":[[2,2]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    },
+    {
+      "input": "grid = [[0,0],[0,0]]",
+      "output": "-1",
+      "explanation": "There is no land at all.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"0\"],[\"0\",\"0\"]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == grid.length == grid[i].length",
+    "1 <= n <= 100",
+    "grid[i][j] is 0 or 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "maxDistance",
+        "parameters": [
+          {
+            "name": "grid",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,0,1],[0,0,0],[1,0,1]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,0,0],[0,0,0],[0,0,0]]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,0],[0,0]]]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1],[1,1]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,0],[0,0]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,0,0],[0,0,0,0,0],[0,0,1,0,0],[0,0,0,0,0],[0,0,0,0,0]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,1,0,0,0,0],[0,0,0,0,1,0,0,0],[0,0,0,1,1,0,0,0],[0,0,0,1,0,0,0,0],[0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,1,0,0,1,0,0,0],[0,0,1,0,0,0,0,0]]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0]]]",
+      "expected": "22",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]]]",
+      "expected": "38",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int maxDistance(int[][] grid) {\n        int n = grid.length;\n        int[][] dist = new int[n][n];\n        ArrayDeque<int[]> queue = new ArrayDeque<>();\n        for (int r = 0; r < n; r++) {\n            for (int c = 0; c < n; c++) {\n                if (grid[r][c] == 1) queue.offer(new int[] {r, c});\n                else dist[r][c] = -1;\n            }\n        }\n        if (queue.isEmpty() || queue.size() == n * n) return -1;\n        int best = -1;\n        int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        while (!queue.isEmpty()) {\n            int[] cell = queue.poll();\n            for (int[] s : steps) {\n                int x = cell[0] + s[0], y = cell[1] + s[1];\n                if (x < 0 || y < 0 || x >= n || y >= n || dist[x][y] != -1) continue;\n                dist[x][y] = dist[cell[0]][cell[1]] + 1;\n                best = Math.max(best, dist[x][y]);\n                queue.offer(new int[] {x, y});\n            }\n        }\n        return best;\n    }\n}"
+}

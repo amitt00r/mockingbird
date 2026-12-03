@@ -1,0 +1,105 @@
+{
+  "topic": "Left edge, leaves, right edge reversed",
+  "title": "Boundary of Binary Tree",
+  "spokenPrompt": "You're given a binary tree, and I'd like its boundary read anticlockwise from the root: down the left edge, along the leaves, and back up the right edge. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree. Its boundary is, in order: the root, the left boundary, the leaves from left to right, and the right boundary in reverse order.\n\nThe left boundary starts at the root's left child (it is empty if the root has none) and keeps going to the left child, or to the right child if there is no left child, stopping before it reaches a leaf; leaves are never part of it. The right boundary is the same with left and right swapped, starting at the root's right child. The leaves are the nodes with no children, not counting the root. A tree of one node has the boundary `[root]`.",
+  "examples": [
+    {
+      "input": "root = [8,null,3,1,6]",
+      "output": "[8,1,6,3]",
+      "explanation": "The root has no left child, so the left boundary is empty; the right boundary is just 3.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[8,null,3,1,6],\"highlight\":[0,2,3,4],\"labels\":[[0,\"1\"],[3,\"2\"],[4,\"3\"],[2,\"4\"]]}"
+      }
+    },
+    {
+      "input": "root = [10,4,7,2,5,9,null,null,null,1,6,11,12]",
+      "output": "[10,4,2,1,6,11,12,9,7]",
+      "explanation": "Left boundary 4, leaves 2, 1, 6, 11, 12, then the right boundary 7 and 9 in reverse.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[10,4,7,2,5,9,null,null,null,1,6,11,12],\"highlight\":[0,1,2,3,5,9,10,11,12],\"labels\":[[0,\"1\"],[1,\"2\"],[3,\"3\"],[9,\"4\"],[10,\"5\"],[11,\"6\"],[12,\"7\"],[5,\"8\"],[2,\"9\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "The number of nodes is in the range [1, 10^4]",
+    "-1000 <= Node.val <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "boundaryOfBinaryTree",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "INT_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[8,null,3,1,6]]",
+      "expected": "[8,1,6,3]",
+      "hidden": false
+    },
+    {
+      "input": "[[10,4,7,2,5,9,null,null,null,1,6,11,12]]",
+      "expected": "[10,4,2,1,6,11,12,9,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,3]]",
+      "expected": "[1,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "[1,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,null,3,null,4]]",
+      "expected": "[1,2,3,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[-235,null,63,-609,-697,-708,-237,913,-103,null,-862,null,-568,null,null,null,null,null,102,null,null,-681,550,null,72,null,null,854]]",
+      "expected": "[-235,854,550,-568,913,-103,-697,63]",
+      "hidden": true
+    },
+    {
+      "input": "[[559,465,328,-706,-833,930,904,-437,32,5,75,-212,-835,null,-964,-668,null,null,null,null,-56,-861,-305,414,153,null,null,null,null,-347,-540,-894,935,null,-13,-334,203,904,481,416,739,null,null,null,null,null,-789,null,159,-374,-287,null,null,-766,null,831,null,258,null,null,null,null,null,null,null,null,102,479,839,null,-371,-711,830,null,-605,713,null,null,null,-515,805,null,null,null,null,null,561,null,null,null,null,null,null,null,null,null,null,null,426]]",
+      "expected": "[559,465,-706,-437,-668,-347,-540,32,-789,102,-515,805,839,-371,-334,426,830,-605,713,416,739,-835,-964,904,328]",
+      "hidden": true
+    },
+    {
+      "input": "[[6,5,8,8,5,3,1,4,3,2,2,4,0,4,4,0,9,0,0,9,5,6,9,6,7,9,6,6,4,9,5,6,4,8,0,null,0,8,7,null,null,null,null,5,1,2,6,9,3,5,null,8,4,5,1,0,4,2,9,3,6,2,8,null,null,null,5,null,5,5,5,0,null,null,null,null,null,null,null,2,null,null,null,null,null,null,null,3,2,null,null,1,4,0,8,null,null,null,3,6,8,5,null,8,null,8,7,8,8,null,null,null,7,null,null,null,2,null,null,null,null,9,null,null,null,null,null,5,8,9,null,8,7,9,3,8,null,null,null,null,null,5,9,null,null,6,0,null,null,2,1,8,2,null,8,6,5,null,null,null,null,6,null,3,null,null,null,null,null,2,3,1,1,9,5,null,6,null,null,null,2,1,6,0,7,8,3,8,7,7,9,5,1,0,9,null,null,7,null,0,9,null,null,null,5,null,null,null,null,4,4,null,1,0,1,0,null,6,1,5,8,9,null,null,null,null,null,7,4,3,7,null,null,null,null,null,3,2,null,2,5,null,4,4,null,8,9,null,3,null,null,null,null,1,null,null,null,null,7,null,null,null,7,null,4,null,3,0,null,3,6,null,null,null,5,6,1,null,null,null,null,null,null,null,null,null,null,null,6,6,6,2,7,null,null,null,null,null,8,9,4,9,null,null,null,null,null,null,3,7,4,null,null,null,2,null,6,4,2,null,null,3,null,null,null,null,null,null,null,null,9,7,7,1,null,null,null,null,null,null,null,null,7,null,null,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,6,null,8,5,null,null,7,null,null,null,null,8,null,null,null,9,1,7,9,null,null,null,null,null,7,6,null,null,null,null,null,9,6,null,null,4]]",
+      "expected": "[6,5,8,4,0,6,2,5,5,6,0,8,7,9,5,5,2,2,6,9,5,8,9,5,2,3,8,4,7,4,4,2,6,4,2,6,1,8,8,5,3,3,6,1,9,6,8,0,7,4,3,7,3,8,8,6,6,9,4,6,7,7,9,7,5,4,8,9,7,9,3,8,7,0,1,6,7,8,5,4,1,8]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,null,4,5,null,6,null,null,7]]",
+      "expected": "[1,2,4,6,7,5,3]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<Integer> boundaryOfBinaryTree(TreeNode root) {\n        List<Integer> result = new ArrayList<>();\n        result.add(root.val);\n        if (isLeaf(root)) return result;\n        for (TreeNode n = root.left; n != null && !isLeaf(n); n = n.left != null ? n.left : n.right) result.add(n.val);\n        leaves(root, result);\n        List<Integer> right = new ArrayList<>();\n        for (TreeNode n = root.right; n != null && !isLeaf(n); n = n.right != null ? n.right : n.left) right.add(n.val);\n        Collections.reverse(right);\n        result.addAll(right);\n        return result;\n    }\n\n    private void leaves(TreeNode node, List<Integer> out) {\n        if (node == null) return;\n        if (isLeaf(node)) {\n            out.add(node.val);\n            return;\n        }\n        leaves(node.left, out);\n        leaves(node.right, out);\n    }\n\n    private boolean isLeaf(TreeNode n) {\n        return n.left == null && n.right == null;\n    }\n}"
+}

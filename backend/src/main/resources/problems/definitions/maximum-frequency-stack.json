@@ -1,0 +1,106 @@
+{
+  "topic": "A stack per frequency",
+  "title": "Maximum Frequency Stack",
+  "spokenPrompt": "I'd like you to design a stack-like structure whose pop removes the most frequent element, breaking ties by taking the one pushed most recently. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `FreqStack`:\n\n`FreqStack()` creates an empty frequency stack. `push(val)` pushes the integer `val`. `pop()` removes and returns the most frequent element in the stack; if several elements are tied for most frequent, it removes and returns the one closest to the top of the stack.\n\n`pop` is only called when the stack is not empty.",
+  "examples": [
+    {
+      "input": "FreqStack(), push(5), push(7), push(5), push(7), push(4), push(5), pop(), pop(), pop(), pop()",
+      "output": "[null,null,null,null,null,null,null,5,7,5,4]",
+      "explanation": "5 is most frequent; then 5 and 7 tie and 7 is nearer the top; then 5, then 4.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "FreqStack(), push(1), push(2), pop(), pop()",
+      "output": "[null,null,null,2,1]",
+      "explanation": "With every count equal, it acts like a stack.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= val <= 10^9",
+    "At most 2 * 10^4 calls are made",
+    "pop is only called on a non-empty stack"
+  ],
+  "signature": {
+    "className": "FreqStack",
+    "methods": [
+      {
+        "name": "FreqStack",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "push",
+        "parameters": [
+          {
+            "name": "val",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "pop",
+        "parameters": [],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"FreqStack\",[]],[\"push\",[5]],[\"push\",[7]],[\"push\",[5]],[\"push\",[7]],[\"push\",[4]],[\"push\",[5]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]]]",
+      "expected": "[null,null,null,null,null,null,null,5,7,5,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"FreqStack\",[]],[\"push\",[1]],[\"push\",[2]],[\"pop\",[]],[\"pop\",[]]]",
+      "expected": "[null,null,null,2,1]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"FreqStack\",[]],[\"push\",[0]],[\"pop\",[]]]",
+      "expected": "[null,null,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FreqStack\",[]],[\"push\",[3]],[\"push\",[3]],[\"push\",[9]],[\"pop\",[]],[\"pop\",[]]]",
+      "expected": "[null,null,null,null,3,9]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FreqStack\",[]],[\"push\",[1]],[\"push\",[1]],[\"push\",[3]],[\"push\",[3]],[\"pop\",[]],[\"pop\",[]],[\"push\",[3]],[\"pop\",[]],[\"push\",[0]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[3]],[\"push\",[0]],[\"pop\",[]],[\"push\",[1]],[\"push\",[0]],[\"pop\",[]],[\"push\",[3]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[3]],[\"push\",[0]],[\"push\",[3]],[\"push\",[0]],[\"pop\",[]],[\"pop\",[]],[\"push\",[0]],[\"push\",[2]]]",
+      "expected": "[null,null,null,null,null,3,1,null,3,null,0,3,1,null,null,0,null,null,0,null,3,1,3,null,null,null,null,0,3,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FreqStack\",[]],[\"push\",[2]],[\"push\",[2]],[\"push\",[5]],[\"push\",[4]],[\"push\",[0]],[\"pop\",[]],[\"pop\",[]],[\"push\",[6]],[\"push\",[2]],[\"push\",[6]],[\"push\",[2]],[\"push\",[6]],[\"pop\",[]],[\"pop\",[]],[\"push\",[5]],[\"pop\",[]],[\"push\",[3]],[\"pop\",[]],[\"push\",[4]],[\"push\",[1]],[\"pop\",[]],[\"pop\",[]],[\"push\",[1]],[\"push\",[2]],[\"pop\",[]],[\"push\",[6]],[\"push\",[1]],[\"push\",[4]],[\"push\",[6]],[\"pop\",[]],[\"push\",[4]],[\"push\",[6]],[\"push\",[0]],[\"push\",[6]],[\"pop\",[]],[\"push\",[3]],[\"push\",[6]],[\"push\",[6]],[\"push\",[2]],[\"push\",[1]],[\"push\",[3]],[\"pop\",[]],[\"pop\",[]],[\"push\",[6]],[\"pop\",[]],[\"push\",[0]],[\"push\",[0]],[\"pop\",[]],[\"push\",[5]],[\"pop\",[]],[\"pop\",[]],[\"push\",[4]],[\"push\",[2]],[\"push\",[1]],[\"push\",[1]],[\"push\",[2]],[\"push\",[1]],[\"push\",[2]],[\"pop\",[]],[\"push\",[0]]]",
+      "expected": "[null,null,null,null,null,null,2,0,null,null,null,null,null,6,2,null,5,null,6,null,null,4,2,null,null,2,null,null,null,null,6,null,null,null,null,6,null,null,null,null,null,null,6,1,null,6,null,null,6,null,0,3,null,null,null,null,null,null,null,1,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FreqStack\",[]],[\"push\",[91350500]],[\"push\",[186143775]],[\"push\",[689790283]],[\"push\",[849509873]],[\"pop\",[]],[\"push\",[915905950]],[\"pop\",[]],[\"pop\",[]],[\"push\",[92046777]],[\"push\",[379944061]],[\"push\",[685152108]],[\"push\",[743478874]],[\"push\",[118171225]],[\"push\",[47239193]],[\"push\",[111782167]],[\"push\",[324469138]],[\"pop\",[]],[\"push\",[903715778]],[\"pop\",[]],[\"push\",[237133936]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[177738247]],[\"push\",[494904837]],[\"push\",[723181506]],[\"push\",[209670318]],[\"pop\",[]],[\"pop\",[]],[\"push\",[747373390]],[\"push\",[684531557]],[\"push\",[96999382]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[739874423]],[\"push\",[752496062]],[\"push\",[334901603]],[\"push\",[634127777]]]",
+      "expected": "[null,null,null,null,null,849509873,null,915905950,689790283,null,null,null,null,null,null,null,null,324469138,null,903715778,null,237133936,111782167,47239193,null,null,null,null,209670318,723181506,null,null,null,96999382,684531557,747373390,494904837,null,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FreqStack\",[]],[\"push\",[1]],[\"push\",[1]],[\"push\",[1]],[\"push\",[1]],[\"push\",[0]],[\"push\",[0]],[\"pop\",[]],[\"push\",[1]],[\"pop\",[]],[\"pop\",[]],[\"push\",[0]],[\"push\",[0]],[\"push\",[0]],[\"push\",[0]],[\"pop\",[]],[\"pop\",[]],[\"push\",[0]],[\"push\",[0]],[\"push\",[1]],[\"push\",[0]],[\"push\",[0]],[\"pop\",[]],[\"pop\",[]],[\"push\",[1]],[\"push\",[1]],[\"push\",[1]],[\"push\",[0]],[\"push\",[0]],[\"pop\",[]],[\"push\",[1]],[\"pop\",[]],[\"pop\",[]],[\"push\",[1]],[\"push\",[0]],[\"pop\",[]],[\"push\",[0]],[\"push\",[0]],[\"pop\",[]],[\"pop\",[]],[\"push\",[1]],[\"pop\",[]],[\"push\",[1]],[\"push\",[0]],[\"push\",[1]],[\"push\",[1]],[\"push\",[0]],[\"push\",[0]],[\"push\",[1]],[\"push\",[1]],[\"push\",[0]]]",
+      "expected": "[null,null,null,null,null,null,null,1,null,1,1,null,null,null,null,0,0,null,null,null,null,null,0,0,null,null,null,null,null,0,null,1,0,null,null,0,null,null,0,0,null,1,null,null,null,null,null,null,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FreqStack\",[]],[\"push\",[4]],[\"pop\",[]],[\"push\",[1]],[\"push\",[3]],[\"push\",[2]],[\"push\",[1]],[\"push\",[3]],[\"push\",[2]],[\"push\",[2]],[\"push\",[0]],[\"push\",[3]],[\"push\",[0]],[\"push\",[2]],[\"push\",[0]],[\"push\",[1]],[\"pop\",[]],[\"push\",[4]],[\"pop\",[]],[\"pop\",[]],[\"push\",[2]],[\"push\",[0]],[\"pop\",[]],[\"pop\",[]],[\"push\",[3]],[\"pop\",[]],[\"pop\",[]],[\"push\",[1]],[\"pop\",[]],[\"push\",[1]],[\"push\",[0]],[\"push\",[1]],[\"push\",[2]],[\"push\",[1]],[\"push\",[2]],[\"push\",[4]],[\"push\",[2]],[\"push\",[0]],[\"push\",[3]],[\"push\",[2]],[\"push\",[4]],[\"push\",[2]],[\"push\",[2]],[\"push\",[1]],[\"push\",[3]],[\"push\",[4]],[\"pop\",[]],[\"pop\",[]],[\"push\",[4]],[\"push\",[1]],[\"push\",[4]],[\"push\",[0]],[\"pop\",[]],[\"push\",[0]],[\"push\",[2]],[\"push\",[1]],[\"pop\",[]],[\"push\",[3]],[\"push\",[0]],[\"pop\",[]],[\"push\",[4]],[\"push\",[1]],[\"push\",[0]],[\"pop\",[]],[\"push\",[3]],[\"push\",[4]],[\"push\",[1]],[\"push\",[2]],[\"push\",[0]],[\"pop\",[]],[\"pop\",[]],[\"push\",[3]],[\"pop\",[]],[\"pop\",[]],[\"push\",[3]],[\"pop\",[]],[\"push\",[4]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[4]]]",
+      "expected": "[null,null,4,null,null,null,null,null,null,null,null,null,null,null,null,null,2,null,1,0,null,null,2,0,null,3,3,null,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,2,null,null,null,null,1,null,null,null,2,null,null,0,null,null,null,1,null,null,null,null,null,0,2,null,1,4,null,3,null,4,3,0,null]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass FreqStack {\n    private final Map<Integer, Integer> counts = new HashMap<>();\n    private final Map<Integer, ArrayDeque<Integer>> byCount = new HashMap<>();\n    private int top;\n\n    public FreqStack() {\n    }\n\n    public void push(int val) {\n        int count = counts.merge(val, 1, Integer::sum);\n        top = Math.max(top, count);\n        byCount.computeIfAbsent(count, c -> new ArrayDeque<>()).push(val);\n    }\n\n    public int pop() {\n        int val = byCount.get(top).pop();\n        counts.merge(val, -1, Integer::sum);\n        if (byCount.get(top).isEmpty()) top--;\n        return val;\n    }\n}"
+}

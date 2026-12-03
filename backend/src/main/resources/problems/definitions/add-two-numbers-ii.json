@@ -1,0 +1,119 @@
+{
+  "topic": "Linked lists: stacks or reversal",
+  "title": "Add Two Numbers II",
+  "spokenPrompt": "You're given two non-negative numbers as linked lists of digits, most significant digit first, and I'd like their sum as a linked list in the same form. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two non-empty linked lists `l1` and `l2`, each representing a non-negative integer. Each node holds a single digit and the most significant digit comes first. The numbers have no leading zeros, except the number `0` itself.\n\nReturn the sum of the two numbers as a linked list in the same form. Try to do it without reversing the input lists.",
+  "examples": [
+    {
+      "input": "l1 = [7,2,4,3], l2 = [5,6,4]",
+      "output": "[7,8,0,7]",
+      "explanation": "7243 + 564 = 7807.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"l1\",\"values\":[7,2,4,3]},{\"caption\":\"l2\",\"values\":[5,6,4]},{\"caption\":\"Sum\",\"values\":[7,8,0,7]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "l1 = [2,4,3], l2 = [5,6,4]",
+      "output": "[8,0,7]",
+      "explanation": "243 + 564 = 807.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"l1\",\"values\":[2,4,3]},{\"caption\":\"l2\",\"values\":[5,6,4]},{\"caption\":\"Sum\",\"values\":[8,0,7]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "l1 = [0], l2 = [0]",
+      "output": "[0]",
+      "explanation": "",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"l1\",\"values\":[0]},{\"caption\":\"l2\",\"values\":[0]},{\"caption\":\"Sum\",\"values\":[0]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "Each list has between 1 and 100 nodes",
+    "0 <= Node.val <= 9",
+    "Neither number has leading zeros, except 0 itself"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "addTwoNumbers",
+        "parameters": [
+          {
+            "name": "l1",
+            "type": "LIST_NODE"
+          },
+          {
+            "name": "l2",
+            "type": "LIST_NODE"
+          }
+        ],
+        "returnType": "LIST_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[7,2,4,3],[5,6,4]]",
+      "expected": "[7,8,0,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[2,4,3],[5,6,4]]",
+      "expected": "[8,0,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[0],[0]]",
+      "expected": "[0]",
+      "hidden": false
+    },
+    {
+      "input": "[[1],[9]]",
+      "expected": "[1,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[9,9,9],[1]]",
+      "expected": "[1,0,0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[5],[5]]",
+      "expected": "[1,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,0,0,0],[1]]",
+      "expected": "[1,0,0,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],[1]]",
+      "expected": "[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,9,6,2,8,8,2,5,6,4,0,0,6,9,5,6,8,9,1,6,0,5,5,0,7,3,9,1,0,9,1,7,8,6,2,7,8,9,8],[1,0,9,6,6,8,1,2,4,0,6,9,5,2,4,1,5,6,0,3,2,6,4,9,9]]",
+      "expected": "[5,4,9,6,2,8,8,2,5,6,4,0,0,6,9,6,7,8,5,8,4,1,7,9,1,4,3,4,3,5,0,7,3,8,9,5,4,3,9,7]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,9,9,9,9,9,9,9,9,9],[7]]",
+      "expected": "[4,0,0,0,0,0,0,0,0,6]",
+      "hidden": true
+    },
+    {
+      "input": "[[0],[7,3]]",
+      "expected": "[7,3]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n        ArrayDeque<Integer> a = new ArrayDeque<>(), b = new ArrayDeque<>();\n        for (ListNode n = l1; n != null; n = n.next) a.push(n.val);\n        for (ListNode n = l2; n != null; n = n.next) b.push(n.val);\n        ListNode head = null;\n        int carry = 0;\n        while (!a.isEmpty() || !b.isEmpty() || carry > 0) {\n            int sum = carry + (a.isEmpty() ? 0 : a.pop()) + (b.isEmpty() ? 0 : b.pop());\n            ListNode node = new ListNode(sum % 10);\n            node.next = head;\n            head = node;\n            carry = sum / 10;\n        }\n        return head;\n    }\n}"
+}

@@ -1,0 +1,113 @@
+{
+  "topic": "DP with two walkers moving together",
+  "title": "Cherry Pickup",
+  "spokenPrompt": "You're on a square grid of cherries, empty cells and thorns. You walk from the top-left to the bottom-right corner moving right or down, then back moving left or up, picking cherries as you go. I'd like the most cherries you can collect. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `n x n` grid where each cell is `0` (empty), `1` (a cherry you can pick up) or `-1` (a thorn that blocks your way).\n\nStart at `(0, 0)`, walk to `(n - 1, n - 1)` moving only right or down through valid cells (not thorns), then walk back to `(0, 0)` moving only left or up through valid cells. Passing through a cell with a cherry picks it up, leaving the cell empty. Return the maximum number of cherries you can collect, or `0` if there is no valid path between the corners.",
+  "examples": [
+    {
+      "input": "grid = [[0,1,-1],[1,0,-1],[1,1,1]]",
+      "output": "5",
+      "explanation": "Down, down, right, right picks 4 cherries; the way back up through (0,1) picks the fifth.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"1\",\"-1\"],[\"1\",\"0\",\"-1\"],[\"1\",\"1\",\"1\"]],\"fills\":{\"-1\":\"DARK\",\"1\":\"RED\"}}"
+      }
+    },
+    {
+      "input": "grid = [[1,1,-1],[1,-1,1],[-1,1,1]]",
+      "output": "0",
+      "explanation": "Thorns block every path from corner to corner.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"1\",\"-1\"],[\"1\",\"-1\",\"1\"],[\"-1\",\"1\",\"1\"]],\"fills\":{\"-1\":\"DARK\",\"1\":\"RED\"}}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == grid.length == grid[i].length",
+    "1 <= n <= 50",
+    "grid[i][j] is -1, 0 or 1",
+    "grid[0][0] != -1",
+    "grid[n - 1][n - 1] != -1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "cherryPickup",
+        "parameters": [
+          {
+            "name": "grid",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[0,1,-1],[1,0,-1],[1,1,1]]]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,1,-1],[1,-1,1],[-1,1,1]]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1],[1,1]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,-1],[-1,1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,1,0],[1,-1,-1,1],[1,-1,-1,1],[0,1,1,0]]]",
+      "expected": "8",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,-1,1,-1],[0,1,1,0],[-1,1,-1,-1],[1,1,0,0]]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,-1,1,1],[1,1,1,0],[-1,1,1,1],[0,1,1,1]]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,1,0,-1,0,1,-1],[1,1,0,-1,-1,1,0,1],[1,0,0,1,-1,0,0,-1],[-1,1,1,1,-1,1,-1,1],[0,0,0,-1,0,1,1,1],[1,0,1,1,0,1,1,1],[-1,1,1,0,1,-1,0,1],[0,1,1,-1,1,1,-1,1]]]",
+      "expected": "13",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,-1,-1,1,1,1,-1,0,1,-1,0,-1,0,-1,0],[0,0,1,0,0,1,0,1,1,1,1,1,1,-1,-1],[0,1,0,-1,0,0,-1,1,1,-1,0,-1,1,-1,-1],[0,1,0,1,-1,0,1,1,1,0,1,1,-1,1,1],[-1,1,0,-1,0,-1,1,1,1,1,-1,1,-1,-1,0],[1,-1,0,-1,-1,1,0,-1,1,0,0,1,0,1,1],[0,0,1,-1,1,1,1,-1,0,0,-1,0,1,1,1],[0,0,1,-1,0,1,-1,0,1,1,-1,1,1,1,0],[-1,0,1,1,-1,-1,-1,1,0,0,-1,-1,1,0,0],[1,1,1,0,-1,0,0,1,1,1,0,1,0,1,0],[-1,-1,-1,1,1,0,1,-1,1,1,-1,0,0,0,0],[1,-1,1,1,-1,1,0,0,1,-1,-1,0,1,1,1],[0,1,1,1,1,-1,-1,1,0,-1,1,1,1,1,-1],[1,1,-1,1,-1,0,1,0,-1,1,-1,0,-1,1,-1],[0,-1,1,-1,-1,0,-1,0,1,-1,1,1,1,1,1]]]",
+      "expected": "32",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1]]]",
+      "expected": "36",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int cherryPickup(int[][] grid) {\n        int n = grid.length;\n        int[][] dp = new int[n][n];\n        for (int[] row : dp) Arrays.fill(row, Integer.MIN_VALUE);\n        dp[0][0] = grid[0][0];\n        for (int step = 1; step <= 2 * (n - 1); step++) {\n            int[][] next = new int[n][n];\n            for (int[] row : next) Arrays.fill(row, Integer.MIN_VALUE);\n            for (int r1 = Math.max(0, step - n + 1); r1 <= Math.min(n - 1, step); r1++) {\n                for (int r2 = Math.max(0, step - n + 1); r2 <= Math.min(n - 1, step); r2++) {\n                    int c1 = step - r1, c2 = step - r2;\n                    if (grid[r1][c1] == -1 || grid[r2][c2] == -1) continue;\n                    int best = Integer.MIN_VALUE;\n                    for (int a = 0; a <= 1; a++) {\n                        for (int b = 0; b <= 1; b++) {\n                            int p1 = r1 - a, p2 = r2 - b;\n                            if (p1 >= 0 && p2 >= 0) best = Math.max(best, dp[p1][p2]);\n                        }\n                    }\n                    if (best == Integer.MIN_VALUE) continue;\n                    next[r1][r2] = best + grid[r1][c1] + (r1 != r2 ? grid[r2][c2] : 0);\n                }\n            }\n            dp = next;\n        }\n        return Math.max(0, dp[n - 1][n - 1]);\n    }\n}"
+}

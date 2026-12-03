@@ -1,0 +1,124 @@
+{
+  "topic": "Monotonic deque over prefix sums",
+  "title": "Shortest Subarray with Sum at Least K",
+  "spokenPrompt": "You're given an array of integers that may be negative and a target k, and I'd like the length of the shortest non-empty contiguous stretch whose sum is at least k, or minus one if there isn't one. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and an integer `k`. Return the length of the shortest non-empty subarray of `nums` whose sum is at least `k`, or `-1` if there is no such subarray. The array may contain negative numbers.",
+  "examples": [
+    {
+      "input": "nums = [1], k = 1",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1],\"ranges\":[[0,0,\"sum 1\"]]}"
+      }
+    },
+    {
+      "input": "nums = [1,2], k = 4",
+      "output": "-1",
+      "explanation": "The whole array sums to only 3.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,2]}"
+      }
+    },
+    {
+      "input": "nums = [2,-1,2], k = 3",
+      "output": "3",
+      "explanation": "Only the whole array reaches 3.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[2,-1,2],\"ranges\":[[0,2,\"sum 3\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-10^5 <= nums[i] <= 10^5",
+    "1 <= k <= 10^9"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "shortestSubarray",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1],1]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2],4]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[[2,-1,2],3]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[5],3]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[-5],1]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[84,-37,32,40,95],167]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[17,85,93,-45,-21],150]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1,1],5]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[-28,81,-20,28,-29],89]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[-90,28,13,99,47,41,-40,0,-23,-63,-15,13,6,-96,-84,-57,-2,60,-49,-85,24,-92,-21,-15,-84,74,53,-76,38,70,51,83,93,-51,81,-83,24,-83,-82,9,21,-30,84,27,64,-24,83,-96,-23,22,-32,19,-74,81,-38,96,-23,24,-15,96],150]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[95717,-97292,-81790,4538,-42680,85174,72315,3197,-71102,27915,-48256,10598,26580,50887,-59886,12859,17100,82687,10697,73386,-36699,10112,51321,41333,-29746,-85095,35563,-98461,-22792,90330,-2036,-87799,20510,76469,-23114,137,-77294,28082,17491,-5726,-40928,67617,26410,-46373,-33902,-74013,-60232,-10603,-83660,50045,-60525,-95072,-25866,26450,-30857,-52462,-11553,-71592,-66924,-52931,92035,23198,91722,-17688,17357,78323,14159,88141,40999,-2043,-49731,-1467,-52522,89088,-60094,-35988,77896,16009,67478,-75587],300000]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000,100000],1000000000]",
+      "expected": "-1",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int shortestSubarray(int[] nums, int k) {\n        int n = nums.length, best = Integer.MAX_VALUE;\n        long[] prefix = new long[n + 1];\n        for (int i = 0; i < n; i++) prefix[i + 1] = prefix[i] + nums[i];\n        ArrayDeque<Integer> starts = new ArrayDeque<>();\n        for (int j = 0; j <= n; j++) {\n            while (!starts.isEmpty() && prefix[j] - prefix[starts.peekFirst()] >= k) best = Math.min(best, j - starts.pollFirst());\n            while (!starts.isEmpty() && prefix[starts.peekLast()] >= prefix[j]) starts.pollLast();\n            starts.offerLast(j);\n        }\n        return best == Integer.MAX_VALUE ? -1 : best;\n    }\n}"
+}

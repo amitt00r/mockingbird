@@ -1,0 +1,124 @@
+{
+  "topic": "Array: reverse in parts",
+  "title": "Rotate Array",
+  "spokenPrompt": "You're given an array and a number k, and I'd like you to rotate the array k steps to the right, in place, ideally with constant extra space. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and a non-negative integer `k`. Rotate the array to the right by `k` steps, in place: each step moves the last element to the front. Do not return anything.\n\n`k` may be larger than the length of the array. Try to use only `O(1)` extra space.",
+  "examples": [
+    {
+      "input": "nums = [1,2,3,4,5,6,7], k = 3",
+      "output": "[5,6,7,1,2,3,4]",
+      "explanation": "The last three elements move to the front.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"nums\",\"values\":[1,2,3,4,5,6,7]},{\"caption\":\"Rotated right by 3\",\"values\":[5,6,7,1,2,3,4]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "nums = [-1,-100,3,99], k = 2",
+      "output": "[3,99,-1,-100]",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"nums\",\"values\":[-1,-100,3,99]},{\"caption\":\"Rotated right by 2\",\"values\":[3,99,-1,-100]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "nums = [1,2], k = 5",
+      "output": "[2,1]",
+      "explanation": "Rotating by 5 is the same as rotating by 1.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"nums\",\"values\":[1,2]},{\"caption\":\"Rotated right by 5\",\"values\":[2,1]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-2^31 <= nums[i] <= 2^31 - 1",
+    "0 <= k <= 10^5"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "rotate",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,4,5,6,7],3]",
+      "expected": "[5,6,7,1,2,3,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[-1,-100,3,99],2]",
+      "expected": "[3,99,-1,-100]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2],5]",
+      "expected": "[2,1]",
+      "hidden": false
+    },
+    {
+      "input": "[[7],0]",
+      "expected": "[7]",
+      "hidden": true
+    },
+    {
+      "input": "[[7],100000]",
+      "expected": "[7]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3],0]",
+      "expected": "[1,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3],3]",
+      "expected": "[1,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3],4]",
+      "expected": "[3,1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[-2147483648,2147483647],1]",
+      "expected": "[2147483647,-2147483648]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49],17]",
+      "expected": "[33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]",
+      "hidden": true
+    },
+    {
+      "input": "[[88,-86,-8,70,11,68,-11,-66,16,21,15,-59,70,-54,67,-23,-96,92,-15,5,-14,-76,90],99]",
+      "expected": "[-96,92,-15,5,-14,-76,90,88,-86,-8,70,11,68,-11,-66,16,21,15,-59,70,-54,67,-23]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6],2]",
+      "expected": "[5,6,1,2,3,4]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public void rotate(int[] nums, int k) {\n        int n = nums.length;\n        k %= n;\n        reverse(nums, 0, n - 1);\n        reverse(nums, 0, k - 1);\n        reverse(nums, k, n - 1);\n    }\n\n    private void reverse(int[] nums, int i, int j) {\n        while (i < j) {\n            int t = nums[i]; nums[i++] = nums[j]; nums[j--] = t;\n        }\n    }\n}"
+}

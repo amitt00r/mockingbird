@@ -1,0 +1,102 @@
+{
+  "topic": "Matrix: encode two states per cell",
+  "title": "Game of Life",
+  "spokenPrompt": "You're given a grid of live and dead cells, and I'd like you to compute the next generation of Conway's Game of Life in place, with every cell updated at the same moment. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` grid `board` where each cell is live (`1`) or dead (`0`). Each cell has up to eight neighbours (horizontal, vertical and diagonal). The next generation follows these rules, applied to every cell at once:\n\nA live cell with fewer than two live neighbours dies. A live cell with two or three live neighbours lives on. A live cell with more than three live neighbours dies. A dead cell with exactly three live neighbours becomes live.\n\nUpdate `board` in place to the next generation and do not return anything. Every cell's fate depends on the current generation only, so a cell you have already updated must not affect its neighbours.",
+  "examples": [
+    {
+      "input": "board = [[0,1,0],[0,0,1],[1,1,1],[0,0,0]]",
+      "output": "[[0,0,0],[1,0,1],[0,1,1],[0,1,0]]",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"panels\":[{\"caption\":\"board\",\"cells\":[[\"0\",\"1\",\"0\"],[\"0\",\"0\",\"1\"],[\"1\",\"1\",\"1\"],[\"0\",\"0\",\"0\"]],\"fills\":{\"1\":\"GREEN\"}},{\"caption\":\"Next generation\",\"cells\":[[\"0\",\"0\",\"0\"],[\"1\",\"0\",\"1\"],[\"0\",\"1\",\"1\"],[\"0\",\"1\",\"0\"]],\"fills\":{\"1\":\"GREEN\"}}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "board = [[1,1],[1,0]]",
+      "output": "[[1,1],[1,1]]",
+      "explanation": "The dead corner has three live neighbours and comes alive.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"panels\":[{\"caption\":\"board\",\"cells\":[[\"1\",\"1\"],[\"1\",\"0\"]],\"fills\":{\"1\":\"GREEN\"}},{\"caption\":\"Next generation\",\"cells\":[[\"1\",\"1\"],[\"1\",\"1\"]],\"fills\":{\"1\":\"GREEN\"}}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == board.length",
+    "n == board[i].length",
+    "1 <= m, n <= 25",
+    "board[i][j] is 0 or 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "gameOfLife",
+        "parameters": [
+          {
+            "name": "board",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[0,1,0],[0,0,1],[1,1,1],[0,0,0]]]",
+      "expected": "[[0,0,0],[1,0,1],[0,1,1],[0,1,0]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,1],[1,0]]]",
+      "expected": "[[1,1],[1,1]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "[[0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "[[0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,1]]]",
+      "expected": "[[0,1,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,0],[0,1,0],[0,1,0]]]",
+      "expected": "[[0,0,0],[1,1,1],[0,0,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1],[1,1]]]",
+      "expected": "[[1,1],[1,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,1],[1,1,1],[1,1,1]]]",
+      "expected": "[[1,0,1],[0,0,0],[1,0,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,0,0,1,0,0],[1,0,1,0,0,1,1],[1,1,1,1,0,1,0],[0,1,1,1,0,0,1],[1,0,1,1,0,0,0],[0,0,0,0,1,0,1]]]",
+      "expected": "[[1,1,0,0,0,1,0],[0,0,0,0,0,1,1],[1,0,0,0,0,1,0],[0,0,0,0,0,0,0],[0,0,0,0,1,1,0],[0,0,0,1,0,0,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,1],[0,0,1,0],[1,1,1,1],[1,0,1,0],[0,0,0,1],[0,1,1,1],[0,0,0,1],[1,1,1,1],[1,1,1,0]]]",
+      "expected": "[[0,0,0,0],[0,0,0,0],[1,0,0,1],[1,0,0,0],[0,0,0,1],[0,0,0,1],[1,0,0,0],[1,0,0,1],[1,0,0,1]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public void gameOfLife(int[][] board) {\n        int m = board.length, n = board[0].length;\n        for (int r = 0; r < m; r++) {\n            for (int c = 0; c < n; c++) {\n                int live = 0;\n                for (int a = r - 1; a <= r + 1; a++) {\n                    for (int d = c - 1; d <= c + 1; d++) {\n                        if ((a != r || d != c) && a >= 0 && d >= 0 && a < m && d < n) live += board[a][d] & 1;\n                    }\n                }\n                if (live == 3 || (live == 2 && (board[r][c] & 1) == 1)) board[r][c] |= 2;\n            }\n        }\n        for (int r = 0; r < m; r++) {\n            for (int c = 0; c < n; c++) board[r][c] >>= 1;\n        }\n    }\n}"
+}

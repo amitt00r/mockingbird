@@ -1,0 +1,144 @@
+{
+  "topic": "Singly linked list with a sentinel",
+  "title": "Design Linked List",
+  "spokenPrompt": "I'd like you to implement your own linked list class supporting get, add at head, add at tail, add at an index and delete at an index. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design your own linked list, without using a built-in list class. Implement `MyLinkedList`:\n\n`MyLinkedList()` creates an empty list. `get(index)` returns the value of the `index`th node (0-indexed), or `-1` if the index is invalid. `addAtHead(val)` inserts a node before the first element. `addAtTail(val)` appends a node after the last element. `addAtIndex(index, val)` inserts a node before the `index`th node; if `index` equals the length, it appends the node, and if `index` is greater than the length, nothing happens. `deleteAtIndex(index)` deletes the `index`th node if the index is valid.",
+  "examples": [
+    {
+      "input": "MyLinkedList(), addAtHead(7), addAtTail(9), addAtIndex(1, 8), get(1), deleteAtIndex(0), get(0)",
+      "output": "[null,null,null,null,8,null,8]",
+      "explanation": "The list goes 7, 7-9, 7-8-9, then 8-9.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "MyLinkedList(), addAtIndex(1, 5), get(0), addAtIndex(0, 5), get(0)",
+      "output": "[null,null,-1,null,5]",
+      "explanation": "Index 1 is past the end of the empty list, so the first insert does nothing.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= index, val <= 1000",
+    "At most 2000 calls are made"
+  ],
+  "signature": {
+    "className": "MyLinkedList",
+    "methods": [
+      {
+        "name": "MyLinkedList",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "get",
+        "parameters": [
+          {
+            "name": "index",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      },
+      {
+        "name": "addAtHead",
+        "parameters": [
+          {
+            "name": "val",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "addAtTail",
+        "parameters": [
+          {
+            "name": "val",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "addAtIndex",
+        "parameters": [
+          {
+            "name": "index",
+            "type": "INT"
+          },
+          {
+            "name": "val",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "deleteAtIndex",
+        "parameters": [
+          {
+            "name": "index",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"MyLinkedList\",[]],[\"addAtHead\",[7]],[\"addAtTail\",[9]],[\"addAtIndex\",[1,8]],[\"get\",[1]],[\"deleteAtIndex\",[0]],[\"get\",[0]]]",
+      "expected": "[null,null,null,null,8,null,8]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyLinkedList\",[]],[\"addAtIndex\",[1,5]],[\"get\",[0]],[\"addAtIndex\",[0,5]],[\"get\",[0]]]",
+      "expected": "[null,null,-1,null,5]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyLinkedList\",[]],[\"get\",[0]]]",
+      "expected": "[null,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyLinkedList\",[]],[\"deleteAtIndex\",[0]],[\"addAtTail\",[9]],[\"get\",[0]]]",
+      "expected": "[null,null,null,9]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyLinkedList\",[]],[\"addAtHead\",[548]],[\"addAtIndex\",[2,176]],[\"get\",[0]],[\"get\",[0]],[\"get\",[1]],[\"get\",[1]],[\"addAtIndex\",[1,930]],[\"deleteAtIndex\",[2]],[\"addAtIndex\",[0,919]],[\"addAtHead\",[71]],[\"addAtHead\",[495]],[\"addAtHead\",[968]],[\"addAtHead\",[301]],[\"addAtHead\",[568]],[\"addAtIndex\",[1,394]],[\"addAtIndex\",[7,541]],[\"deleteAtIndex\",[3]],[\"get\",[0]],[\"addAtHead\",[748]],[\"addAtIndex\",[8,384]],[\"addAtIndex\",[4,720]],[\"addAtHead\",[319]],[\"addAtTail\",[705]],[\"addAtHead\",[874]],[\"deleteAtIndex\",[15]],[\"addAtIndex\",[8,390]],[\"addAtIndex\",[14,511]],[\"get\",[10]],[\"get\",[10]],[\"deleteAtIndex\",[11]]]",
+      "expected": "[null,null,null,548,548,-1,-1,null,null,null,null,null,null,null,null,null,null,null,568,null,null,null,null,null,null,null,null,null,919,919,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyLinkedList\",[]],[\"deleteAtIndex\",[0]],[\"addAtTail\",[507]],[\"addAtIndex\",[1,785]],[\"addAtIndex\",[0,915]],[\"addAtHead\",[539]],[\"addAtTail\",[854]],[\"addAtHead\",[739]],[\"deleteAtIndex\",[0]],[\"addAtHead\",[993]],[\"addAtHead\",[137]],[\"addAtIndex\",[3,682]],[\"addAtHead\",[380]],[\"get\",[2]],[\"addAtTail\",[406]],[\"get\",[0]],[\"addAtIndex\",[7,329]],[\"deleteAtIndex\",[8]],[\"addAtTail\",[989]],[\"get\",[2]],[\"addAtHead\",[726]],[\"get\",[3]],[\"get\",[1]],[\"addAtTail\",[935]],[\"addAtTail\",[639]],[\"deleteAtIndex\",[0]],[\"get\",[4]],[\"addAtIndex\",[8,583]],[\"addAtHead\",[728]],[\"addAtTail\",[227]],[\"get\",[6]],[\"deleteAtIndex\",[2]],[\"deleteAtIndex\",[15]],[\"addAtHead\",[184]],[\"addAtIndex\",[3,117]],[\"addAtHead\",[16]],[\"addAtHead\",[338]],[\"addAtIndex\",[6,742]],[\"addAtHead\",[696]],[\"addAtHead\",[893]],[\"addAtHead\",[375]],[\"deleteAtIndex\",[8]],[\"addAtIndex\",[19,511]],[\"deleteAtIndex\",[6]],[\"addAtHead\",[755]],[\"addAtTail\",[67]],[\"addAtIndex\",[11,675]],[\"addAtHead\",[437]],[\"deleteAtIndex\",[17]],[\"addAtHead\",[74]],[\"addAtHead\",[500]],[\"deleteAtIndex\",[22]],[\"get\",[26]],[\"addAtHead\",[367]],[\"addAtIndex\",[4,599]],[\"addAtTail\",[832]],[\"deleteAtIndex\",[11]],[\"addAtTail\",[72]],[\"get\",[25]],[\"addAtHead\",[57]],[\"get\",[3]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,null,null,null,null,993,null,380,null,null,null,993,null,993,380,null,null,null,682,null,null,null,915,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,-1,null,null,null,null,null,227,null,74]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyLinkedList\",[]],[\"deleteAtIndex\",[0]],[\"addAtHead\",[115]],[\"addAtIndex\",[0,820]],[\"addAtHead\",[353]],[\"addAtTail\",[707]],[\"addAtTail\",[119]],[\"addAtHead\",[434]],[\"addAtHead\",[601]],[\"addAtTail\",[630]],[\"deleteAtIndex\",[0]],[\"deleteAtIndex\",[3]],[\"addAtTail\",[630]],[\"addAtIndex\",[6,661]],[\"deleteAtIndex\",[3]],[\"get\",[8]],[\"addAtIndex\",[0,41]],[\"addAtHead\",[886]],[\"deleteAtIndex\",[5]],[\"addAtTail\",[380]],[\"deleteAtIndex\",[1]],[\"addAtTail\",[33]],[\"addAtIndex\",[6,463]],[\"deleteAtIndex\",[6]],[\"addAtIndex\",[9,63]],[\"addAtTail\",[816]],[\"get\",[6]],[\"get\",[9]],[\"addAtTail\",[114]],[\"addAtIndex\",[8,97]],[\"deleteAtIndex\",[3]],[\"addAtIndex\",[4,513]],[\"addAtHead\",[729]],[\"get\",[13]],[\"addAtHead\",[693]],[\"deleteAtIndex\",[12]],[\"addAtIndex\",[4,419]],[\"deleteAtIndex\",[2]],[\"get\",[2]],[\"get\",[6]],[\"deleteAtIndex\",[8]],[\"get\",[4]],[\"addAtTail\",[149]],[\"deleteAtIndex\",[1]],[\"get\",[6]],[\"get\",[12]],[\"get\",[3]],[\"addAtIndex\",[5,960]],[\"addAtIndex\",[3,180]],[\"addAtHead\",[788]],[\"addAtIndex\",[8,876]],[\"addAtTail\",[726]],[\"get\",[15]],[\"addAtIndex\",[15,438]],[\"get\",[11]],[\"addAtTail\",[220]],[\"addAtIndex\",[15,84]],[\"addAtHead\",[226]],[\"get\",[23]],[\"addAtIndex\",[8,425]],[\"addAtIndex\",[23,434]],[\"deleteAtIndex\",[12]],[\"addAtHead\",[991]],[\"addAtIndex\",[8,272]],[\"addAtIndex\",[14,787]],[\"addAtHead\",[770]],[\"get\",[17]],[\"get\",[24]],[\"addAtTail\",[872]],[\"get\",[10]],[\"addAtIndex\",[16,216]],[\"get\",[6]],[\"get\",[27]],[\"addAtTail\",[394]],[\"addAtTail\",[988]],[\"deleteAtIndex\",[26]],[\"addAtIndex\",[31,190]],[\"addAtHead\",[516]],[\"addAtIndex\",[6,242]],[\"addAtIndex\",[21,37]],[\"deleteAtIndex\",[9]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,-1,null,null,null,null,null,null,null,null,null,null,630,63,null,null,null,null,null,114,null,null,null,null,434,513,null,353,null,null,661,149,353,null,null,null,null,null,114,null,380,null,null,null,-1,null,null,null,null,null,null,null,97,726,null,630,null,419,434,null,null,null,null,null,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyLinkedList\",[]],[\"get\",[0]],[\"addAtTail\",[636]],[\"addAtTail\",[27]],[\"addAtTail\",[893]],[\"addAtHead\",[568]],[\"addAtTail\",[64]],[\"addAtIndex\",[6,940]],[\"addAtIndex\",[2,250]],[\"get\",[6]],[\"addAtTail\",[29]],[\"addAtIndex\",[0,852]],[\"deleteAtIndex\",[3]],[\"deleteAtIndex\",[1]],[\"addAtHead\",[133]],[\"deleteAtIndex\",[2]],[\"addAtTail\",[363]],[\"addAtIndex\",[0,588]],[\"addAtIndex\",[0,395]],[\"deleteAtIndex\",[5]],[\"deleteAtIndex\",[6]],[\"addAtHead\",[233]],[\"deleteAtIndex\",[7]],[\"addAtHead\",[618]],[\"addAtIndex\",[0,94]],[\"addAtIndex\",[2,716]],[\"addAtHead\",[727]],[\"get\",[12]],[\"addAtIndex\",[1,426]],[\"deleteAtIndex\",[6]],[\"get\",[9]],[\"addAtTail\",[412]],[\"addAtTail\",[758]],[\"addAtTail\",[881]],[\"addAtTail\",[325]],[\"deleteAtIndex\",[8]],[\"deleteAtIndex\",[8]],[\"deleteAtIndex\",[3]],[\"addAtHead\",[627]],[\"addAtHead\",[509]],[\"addAtHead\",[641]]]",
+      "expected": "[null,-1,null,null,null,null,null,null,null,-1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,-1,null,null,27,null,null,null,null,null,null,null,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyLinkedList\",[]],[\"addAtTail\",[1]],[\"addAtTail\",[2]],[\"addAtIndex\",[2,3]],[\"get\",[2]],[\"deleteAtIndex\",[2]],[\"get\",[2]]]",
+      "expected": "[null,null,null,null,3,null,-1]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class MyLinkedList {\n    private final Node head = new Node(0);\n    private int size;\n\n    public MyLinkedList() {\n    }\n\n    public int get(int index) {\n        if (index < 0 || index >= size) return -1;\n        return before(index).next.val;\n    }\n\n    public void addAtHead(int val) {\n        addAtIndex(0, val);\n    }\n\n    public void addAtTail(int val) {\n        addAtIndex(size, val);\n    }\n\n    public void addAtIndex(int index, int val) {\n        if (index < 0 || index > size) return;\n        Node prev = before(index), node = new Node(val);\n        node.next = prev.next;\n        prev.next = node;\n        size++;\n    }\n\n    public void deleteAtIndex(int index) {\n        if (index < 0 || index >= size) return;\n        Node prev = before(index);\n        prev.next = prev.next.next;\n        size--;\n    }\n\n    private Node before(int index) {\n        Node node = head;\n        for (int i = 0; i < index; i++) node = node.next;\n        return node;\n    }\n\n    private static class Node {\n        final int val;\n        Node next;\n\n        Node(int val) {\n            this.val = val;\n        }\n    }\n}"
+}

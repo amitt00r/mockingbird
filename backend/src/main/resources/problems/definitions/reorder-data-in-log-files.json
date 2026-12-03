@@ -1,0 +1,102 @@
+{
+  "topic": "Custom comparator with a stable sort",
+  "title": "Reorder Data in Log Files",
+  "spokenPrompt": "You're given log lines, each an identifier followed by either all-letter words or all-digit words, and I'd like the letter logs first, sorted by content, with the digit logs after them in their original order. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of `logs`. Each log is a space-delimited string of words, where the first word is the identifier. There are two types of logs: letter-logs, where every word after the identifier consists of lowercase English letters, and digit-logs, where every word after the identifier consists of digits.\n\nReorder the logs so that all letter-logs come before every digit-log. The letter-logs are sorted by their contents (everything after the identifier); if contents are equal, by identifier. The digit-logs keep their relative order. Return the final order.",
+  "examples": [
+    {
+      "input": "logs = [\"d4 31 7\",\"m2 blue sky\",\"q9 5 5 0\",\"k1 blue sea\"]",
+      "output": "[\"k1 blue sea\",\"m2 blue sky\",\"d4 31 7\",\"q9 5 5 0\"]",
+      "explanation": "\"blue sea\" sorts before \"blue sky\"; the digit logs keep their order.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "logs = [\"b2 hi there\",\"a1 hi there\"]",
+      "output": "[\"a1 hi there\",\"b2 hi there\"]",
+      "explanation": "Same contents, so the identifier decides.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= logs.length <= 100",
+    "3 <= logs[i].length <= 100",
+    "All the tokens of logs[i] are separated by a single space",
+    "logs[i] has an identifier and at least one word after it"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "reorderLogFiles",
+        "parameters": [
+          {
+            "name": "logs",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "STRING_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"d4 31 7\",\"m2 blue sky\",\"q9 5 5 0\",\"k1 blue sea\"]]",
+      "expected": "[\"k1 blue sea\",\"m2 blue sky\",\"d4 31 7\",\"q9 5 5 0\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"b2 hi there\",\"a1 hi there\"]]",
+      "expected": "[\"a1 hi there\",\"b2 hi there\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"x1 1\"]]",
+      "expected": "[\"x1 1\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"x1 abc\"]]",
+      "expected": "[\"x1 abc\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a1 9 2\",\"b1 3\"]]",
+      "expected": "[\"a1 9 2\",\"b1 3\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"z1 a\",\"y1 a\",\"x1 a\"]]",
+      "expected": "[\"x1 a\",\"y1 a\",\"z1 a\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"c5 3 2 70\",\"x14 3 95 85\",\"id70 zero\",\"b0 dig art\",\"x15 63 33\",\"b0 zero can zero\",\"a7 own zero\",\"id78 18 85 90\",\"b1 41 99 28\",\"id71 89\"]]",
+      "expected": "[\"b0 dig art\",\"a7 own zero\",\"id70 zero\",\"b0 zero can zero\",\"c5 3 2 70\",\"x14 3 95 85\",\"x15 63 33\",\"id78 18 85 90\",\"b1 41 99 28\",\"id71 89\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"id75 art\",\"id71 kit dig dig\",\"c4 art kit\",\"a9 0 45 85\",\"a5 18\",\"x15 can kit\",\"a4 zero\",\"b0 kit\",\"id78 27 27\",\"b6 art zero\",\"x14 24 56 92\",\"a7 44\",\"a8 40 10\",\"a8 47\",\"id79 92\",\"a0 dig dig own\",\"a6 69 52 69\",\"b4 92 30\",\"b1 zero can can\",\"c2 65 5\",\"b3 kit own can\",\"x13 art\",\"id76 dig art\",\"a1 art\",\"a6 own zero kit\",\"id75 68 26 42\",\"id75 can can\",\"b3 dig zero kit\",\"a5 art\",\"x17 can art own\",\"x17 own own can\",\"b5 59 93 6\",\"id79 dig can can\",\"a5 3 67\",\"id79 dig zero zero\",\"id72 58 87\",\"c5 20\",\"c6 58\",\"a7 dig\",\"id70 can\"]]",
+      "expected": "[\"a1 art\",\"a5 art\",\"id75 art\",\"x13 art\",\"c4 art kit\",\"b6 art zero\",\"id70 can\",\"x17 can art own\",\"id75 can can\",\"x15 can kit\",\"a7 dig\",\"id76 dig art\",\"id79 dig can can\",\"a0 dig dig own\",\"b3 dig zero kit\",\"id79 dig zero zero\",\"b0 kit\",\"id71 kit dig dig\",\"b3 kit own can\",\"x17 own own can\",\"a6 own zero kit\",\"a4 zero\",\"b1 zero can can\",\"a9 0 45 85\",\"a5 18\",\"id78 27 27\",\"x14 24 56 92\",\"a7 44\",\"a8 40 10\",\"a8 47\",\"id79 92\",\"a6 69 52 69\",\"b4 92 30\",\"c2 65 5\",\"id75 68 26 42\",\"b5 59 93 6\",\"a5 3 67\",\"id72 58 87\",\"c5 20\",\"c6 58\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"b0 kit art can\",\"c3 dig zero\",\"id70 35 38\",\"id73 own kit\",\"b0 own kit\",\"a2 55 54 45\",\"id71 64 6 97\",\"c5 can art\",\"id71 zero dig can\",\"c2 39\",\"id79 53\",\"id74 50\",\"a9 art art dig\",\"id71 84\",\"a4 84 13\",\"c0 43 67 34\",\"id71 own art\",\"b9 zero own own\",\"x18 can\",\"c6 50\",\"id79 kit dig zero\",\"id78 77 55\",\"id75 kit\",\"b6 zero\",\"id78 89\",\"a4 can dig\",\"b3 art art\",\"x11 art art can\",\"id74 84\",\"a1 zero kit\",\"a4 8 49\",\"x10 92\",\"b0 art\",\"c8 72 0\",\"c3 55\",\"b7 own\",\"b2 can can\",\"b7 own dig kit\",\"a6 dig zero\",\"b9 66\",\"id72 24\",\"x17 art\",\"c8 28 83 56\",\"x18 dig\",\"b2 58 97\",\"a9 49 81 89\",\"id75 kit kit\",\"c7 86 74 98\",\"c5 82 77\",\"b0 zero\",\"b5 95\",\"c8 kit\",\"x10 88 63 92\",\"x14 23 63 39\",\"a6 67 85 94\",\"b7 93\",\"b6 kit dig\",\"id79 25 47 54\",\"x11 zero kit zero\",\"b2 56\",\"b7 kit\",\"a8 57 50 61\",\"a3 kit own\",\"b5 67\",\"b4 art\",\"c4 own zero\",\"a4 50 88 78\",\"x11 art\",\"a5 art can\",\"x17 dig\",\"b6 95\",\"c6 dig\",\"c4 zero\",\"b4 can zero\",\"x11 kit own own\",\"b2 art can\",\"x17 84 62 20\",\"id75 kit own\",\"id78 27 92\",\"id71 67 70\",\"a3 can own kit\",\"b4 34\",\"a0 zero kit\",\"b6 kit can dig\",\"b1 64 54 84\",\"b7 78 87 48\",\"a7 98\",\"id72 75 10 80\",\"a5 74\",\"b1 54\",\"a3 58 85 92\",\"id71 zero\",\"a0 74 51 88\",\"x19 11 56 36\",\"x18 own kit can\",\"b7 can dig\",\"a9 8 99 81\",\"a8 can\",\"id73 dig\",\"a3 zero own\"]]",
+      "expected": "[\"b0 art\",\"b4 art\",\"x11 art\",\"x17 art\",\"b3 art art\",\"x11 art art can\",\"a9 art art dig\",\"a5 art can\",\"b2 art can\",\"a8 can\",\"x18 can\",\"c5 can art\",\"b2 can can\",\"a4 can dig\",\"b7 can dig\",\"a3 can own kit\",\"b4 can zero\",\"c6 dig\",\"id73 dig\",\"x17 dig\",\"x18 dig\",\"a6 dig zero\",\"c3 dig zero\",\"b7 kit\",\"c8 kit\",\"id75 kit\",\"b0 kit art can\",\"b6 kit can dig\",\"b6 kit dig\",\"id79 kit dig zero\",\"id75 kit kit\",\"a3 kit own\",\"id75 kit own\",\"x11 kit own own\",\"b7 own\",\"id71 own art\",\"b7 own dig kit\",\"b0 own kit\",\"id73 own kit\",\"x18 own kit can\",\"c4 own zero\",\"b0 zero\",\"b6 zero\",\"c4 zero\",\"id71 zero\",\"id71 zero dig can\",\"a0 zero kit\",\"a1 zero kit\",\"x11 zero kit zero\",\"a3 zero own\",\"b9 zero own own\",\"id70 35 38\",\"a2 55 54 45\",\"id71 64 6 97\",\"c2 39\",\"id79 53\",\"id74 50\",\"id71 84\",\"a4 84 13\",\"c0 43 67 34\",\"c6 50\",\"id78 77 55\",\"id78 89\",\"id74 84\",\"a4 8 49\",\"x10 92\",\"c8 72 0\",\"c3 55\",\"b9 66\",\"id72 24\",\"c8 28 83 56\",\"b2 58 97\",\"a9 49 81 89\",\"c7 86 74 98\",\"c5 82 77\",\"b5 95\",\"x10 88 63 92\",\"x14 23 63 39\",\"a6 67 85 94\",\"b7 93\",\"id79 25 47 54\",\"b2 56\",\"a8 57 50 61\",\"b5 67\",\"a4 50 88 78\",\"b6 95\",\"x17 84 62 20\",\"id78 27 92\",\"id71 67 70\",\"b4 34\",\"b1 64 54 84\",\"b7 78 87 48\",\"a7 98\",\"id72 75 10 80\",\"a5 74\",\"b1 54\",\"a3 58 85 92\",\"a0 74 51 88\",\"x19 11 56 36\",\"a9 8 99 81\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"t1 own kit\",\"t2 own\",\"t3 own kit dig\"]]",
+      "expected": "[\"t2 own\",\"t1 own kit\",\"t3 own kit dig\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String[] reorderLogFiles(String[] logs) {\n        String[] sorted = logs.clone();\n        Arrays.sort(sorted, (a, b) -> {\n            String[] x = a.split(\" \", 2), y = b.split(\" \", 2);\n            boolean xDigit = Character.isDigit(x[1].charAt(0)), yDigit = Character.isDigit(y[1].charAt(0));\n            if (xDigit || yDigit) return xDigit == yDigit ? 0 : xDigit ? 1 : -1;\n            int c = x[1].compareTo(y[1]);\n            return c != 0 ? c : x[0].compareTo(y[0]);\n        });\n        return sorted;\n    }\n}"
+}

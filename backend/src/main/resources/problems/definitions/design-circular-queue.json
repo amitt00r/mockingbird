@@ -1,0 +1,131 @@
+{
+  "topic": "Ring buffer",
+  "title": "Design Circular Queue",
+  "spokenPrompt": "I'd like you to implement a fixed-size first-in, first-out queue on top of an array that wraps around, without using a built-in queue. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `MyCircularQueue`, a first-in first-out queue with a fixed capacity, stored in a ring buffer. Do not use a built-in queue type.\n\n`MyCircularQueue(k)` creates an empty queue of capacity `k`. `enQueue(value)` adds `value` at the rear and returns `true`, or returns `false` if the queue is full. `deQueue()` removes the front element and returns `true`, or returns `false` if the queue is empty. `Front()` returns the front element, or `-1` if the queue is empty. `Rear()` returns the last element, or `-1` if the queue is empty. `isEmpty()` and `isFull()` say whether the queue is empty or full.",
+  "examples": [
+    {
+      "input": "MyCircularQueue(3), enQueue(1), enQueue(2), enQueue(3), enQueue(4), Rear(), isFull(), deQueue(), enQueue(4), Rear()",
+      "output": "[null,true,true,true,false,3,true,true,true,4]",
+      "explanation": "The fourth enQueue fails while the queue is full; after a deQueue there is room for 4.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "MyCircularQueue(1), Front(), deQueue(), isEmpty(), enQueue(7), Front(), Rear()",
+      "output": "[null,-1,false,true,true,7,7]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= k <= 1000",
+    "0 <= value <= 1000",
+    "At most 3000 calls are made"
+  ],
+  "signature": {
+    "className": "MyCircularQueue",
+    "methods": [
+      {
+        "name": "MyCircularQueue",
+        "parameters": [
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "enQueue",
+        "parameters": [
+          {
+            "name": "value",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      },
+      {
+        "name": "deQueue",
+        "parameters": [],
+        "returnType": "BOOLEAN"
+      },
+      {
+        "name": "Front",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "Rear",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "isEmpty",
+        "parameters": [],
+        "returnType": "BOOLEAN"
+      },
+      {
+        "name": "isFull",
+        "parameters": [],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"MyCircularQueue\",[3]],[\"enQueue\",[1]],[\"enQueue\",[2]],[\"enQueue\",[3]],[\"enQueue\",[4]],[\"Rear\",[]],[\"isFull\",[]],[\"deQueue\",[]],[\"enQueue\",[4]],[\"Rear\",[]]]",
+      "expected": "[null,true,true,true,false,3,true,true,true,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyCircularQueue\",[1]],[\"Front\",[]],[\"deQueue\",[]],[\"isEmpty\",[]],[\"enQueue\",[7]],[\"Front\",[]],[\"Rear\",[]]]",
+      "expected": "[null,-1,false,true,true,7,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyCircularQueue\",[1]],[\"enQueue\",[0]],[\"isFull\",[]],[\"enQueue\",[1]],[\"Front\",[]]]",
+      "expected": "[null,true,true,false,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCircularQueue\",[2]],[\"enQueue\",[1]],[\"enQueue\",[2]],[\"deQueue\",[]],[\"enQueue\",[3]],[\"deQueue\",[]],[\"enQueue\",[4]],[\"Front\",[]],[\"Rear\",[]],[\"deQueue\",[]],[\"deQueue\",[]],[\"deQueue\",[]],[\"Rear\",[]]]",
+      "expected": "[null,true,true,true,true,true,true,3,4,true,true,false,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCircularQueue\",[3]],[\"deQueue\",[]],[\"Rear\",[]],[\"isEmpty\",[]],[\"isFull\",[]]]",
+      "expected": "[null,false,-1,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCircularQueue\",[3]],[\"enQueue\",[866]],[\"Front\",[]],[\"Rear\",[]],[\"isFull\",[]],[\"Front\",[]],[\"isFull\",[]],[\"enQueue\",[515]],[\"deQueue\",[]],[\"isEmpty\",[]],[\"enQueue\",[50]],[\"deQueue\",[]],[\"Rear\",[]],[\"Rear\",[]],[\"enQueue\",[451]],[\"Rear\",[]],[\"enQueue\",[257]],[\"isEmpty\",[]],[\"isEmpty\",[]],[\"Front\",[]],[\"isFull\",[]],[\"Front\",[]],[\"isEmpty\",[]],[\"isFull\",[]],[\"isEmpty\",[]],[\"Rear\",[]],[\"isEmpty\",[]],[\"enQueue\",[805]],[\"enQueue\",[493]],[\"Rear\",[]],[\"isEmpty\",[]],[\"Rear\",[]],[\"isEmpty\",[]],[\"Rear\",[]],[\"Front\",[]],[\"Front\",[]],[\"Front\",[]],[\"Rear\",[]],[\"isEmpty\",[]],[\"deQueue\",[]],[\"Rear\",[]]]",
+      "expected": "[null,true,866,866,false,866,false,true,true,false,true,true,50,50,true,451,true,false,false,50,true,50,false,true,false,257,false,false,false,257,false,257,false,257,50,50,50,257,false,true,257]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCircularQueue\",[5]],[\"deQueue\",[]],[\"Rear\",[]],[\"isFull\",[]],[\"Front\",[]],[\"enQueue\",[33]],[\"isEmpty\",[]],[\"enQueue\",[464]],[\"deQueue\",[]],[\"isFull\",[]],[\"isEmpty\",[]],[\"deQueue\",[]],[\"deQueue\",[]],[\"isFull\",[]],[\"enQueue\",[84]],[\"enQueue\",[365]],[\"enQueue\",[692]],[\"isFull\",[]],[\"deQueue\",[]],[\"enQueue\",[500]],[\"enQueue\",[783]],[\"deQueue\",[]],[\"Rear\",[]],[\"Front\",[]],[\"deQueue\",[]],[\"deQueue\",[]],[\"Front\",[]],[\"isEmpty\",[]],[\"Rear\",[]],[\"Front\",[]],[\"isEmpty\",[]],[\"isFull\",[]],[\"Rear\",[]],[\"Front\",[]],[\"Front\",[]],[\"isEmpty\",[]],[\"enQueue\",[535]],[\"Front\",[]],[\"deQueue\",[]],[\"Rear\",[]],[\"enQueue\",[638]],[\"Front\",[]],[\"enQueue\",[232]],[\"enQueue\",[866]],[\"Rear\",[]],[\"enQueue\",[529]],[\"enQueue\",[428]],[\"enQueue\",[641]],[\"isFull\",[]],[\"Rear\",[]],[\"Rear\",[]]]",
+      "expected": "[null,false,-1,false,-1,true,false,true,true,false,false,true,false,false,true,true,true,false,true,true,true,true,783,692,true,true,783,false,783,783,false,false,783,783,783,false,true,783,true,535,true,535,true,true,866,true,false,false,true,529,529]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCircularQueue\",[1]],[\"enQueue\",[789]],[\"enQueue\",[171]],[\"isFull\",[]],[\"isEmpty\",[]],[\"deQueue\",[]],[\"enQueue\",[521]],[\"isFull\",[]],[\"enQueue\",[614]],[\"Rear\",[]],[\"deQueue\",[]],[\"Rear\",[]],[\"enQueue\",[418]],[\"enQueue\",[914]],[\"deQueue\",[]],[\"Rear\",[]],[\"Front\",[]],[\"Front\",[]],[\"enQueue\",[608]],[\"deQueue\",[]],[\"isFull\",[]],[\"isEmpty\",[]],[\"isEmpty\",[]],[\"enQueue\",[582]],[\"deQueue\",[]],[\"isEmpty\",[]]]",
+      "expected": "[null,true,false,true,false,true,true,true,false,521,true,-1,true,false,true,-1,-1,-1,true,true,false,true,true,true,true,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCircularQueue\",[4]],[\"enQueue\",[10]],[\"enQueue\",[20]],[\"enQueue\",[30]],[\"enQueue\",[40]],[\"enQueue\",[50]],[\"deQueue\",[]],[\"deQueue\",[]],[\"enQueue\",[60]],[\"enQueue\",[70]],[\"Front\",[]],[\"Rear\",[]],[\"isFull\",[]]]",
+      "expected": "[null,true,true,true,true,false,true,true,true,true,30,70,true]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class MyCircularQueue {\n    private final int[] items;\n    private int head, size;\n\n    public MyCircularQueue(int k) {\n        items = new int[k];\n    }\n\n    public boolean enQueue(int value) {\n        if (isFull()) return false;\n        items[(head + size++) % items.length] = value;\n        return true;\n    }\n\n    public boolean deQueue() {\n        if (isEmpty()) return false;\n        head = (head + 1) % items.length;\n        size--;\n        return true;\n    }\n\n    public int Front() {\n        return isEmpty() ? -1 : items[head];\n    }\n\n    public int Rear() {\n        return isEmpty() ? -1 : items[(head + size - 1) % items.length];\n    }\n\n    public boolean isEmpty() {\n        return size == 0;\n    }\n\n    public boolean isFull() {\n        return size == items.length;\n    }\n}"
+}

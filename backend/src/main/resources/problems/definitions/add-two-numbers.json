@@ -10,7 +10,7 @@
       "explanation": "49 + 173 = 222.",
       "diagram": {
         "kind": "LINKED_LIST",
-        "data": "{\"values\":[9,4],\"cycleTo\":-1}"
+        "data": "{\"panels\":[{\"caption\":\"l1\",\"values\":[9,4]},{\"caption\":\"l2\",\"values\":[3,7,1]},{\"caption\":\"Sum\",\"values\":[2,2,2]}],\"arrow\":true}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "[0,0,0,1]",
       "explanation": "999 + 1 = 1000; the final carry adds a new node.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"l1\",\"values\":[9,9,9]},{\"caption\":\"l2\",\"values\":[1]},{\"caption\":\"Sum\",\"values\":[0,0,0,1]}],\"arrow\":true}"
       }
     }
   ],

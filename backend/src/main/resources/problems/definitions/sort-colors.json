@@ -1,0 +1,105 @@
+{
+  "topic": "Three-way partition",
+  "title": "Sort Colors",
+  "spokenPrompt": "You're given an array holding only the values zero, one and two, and I'd like you to sort it in place, in a single pass if you can, without a library sort. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` whose values are all `0`, `1` or `2` (think of them as red, white and blue). Sort `nums` in place so that all `0`s come first, then all `1`s, then all `2`s. Do not return anything.\n\nDo not use a library sort. Try to do it in one pass with constant extra space.",
+  "examples": [
+    {
+      "input": "nums = [2,0,2,1,1,0]",
+      "output": "[0,0,1,1,2,2]",
+      "explanation": "After sorting, `nums` is `[0,0,1,1,2,2]`.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"Before\",\"values\":[2,0,2,1,1,0]},{\"caption\":\"After\",\"values\":[0,0,1,1,2,2]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "nums = [1,2,0]",
+      "output": "[0,1,2]",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"Before\",\"values\":[1,2,0]},{\"caption\":\"After\",\"values\":[0,1,2]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 300",
+    "nums[i] is 0, 1 or 2"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "sortColors",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[2,0,2,1,1,0]]",
+      "expected": "[0,0,1,1,2,2]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,0]]",
+      "expected": "[0,1,2]",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "[0]",
+      "hidden": true
+    },
+    {
+      "input": "[[2]]",
+      "expected": "[2]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2,2]]",
+      "expected": "[2,2,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,0]]",
+      "expected": "[0,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1,0]]",
+      "expected": "[0,1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,1,1,2,2]]",
+      "expected": "[0,0,1,1,2,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,0,1,0,1,2,2,1,0,1,0,2,0,1,0,1,2,1,0,1,2,0,0,1,0,1,0,0,1,2,2,1,2,2,1,0,1,2,1]]",
+      "expected": "[0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0]]",
+      "expected": "[0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,0]]",
+      "expected": "[0,1,1,1]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public void sortColors(int[] nums) {\n        int low = 0, mid = 0, high = nums.length - 1;\n        while (mid <= high) {\n            if (nums[mid] == 0) {\n                int t = nums[low]; nums[low++] = nums[mid]; nums[mid++] = t;\n            } else if (nums[mid] == 2) {\n                int t = nums[high]; nums[high--] = nums[mid]; nums[mid] = t;\n            } else {\n                mid++;\n            }\n        }\n    }\n}"
+}

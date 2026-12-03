@@ -1,0 +1,112 @@
+{
+  "topic": "Sliding window over word-sized steps",
+  "title": "Substring with Concatenation of All Words",
+  "spokenPrompt": "You're given a string and a list of words that all have the same length, and I'd like every starting index of a substring made of all the words joined together in some order. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` and an array of strings `words`, all of the same length. A concatenated string is one that contains every string of `words` exactly once (counting repeats), joined in any order.\n\nReturn the starting indexes of all substrings of `s` that are concatenated strings, in any order.",
+  "examples": [
+    {
+      "input": "s = \"tanredhottanred\", words = [\"tan\",\"red\"]",
+      "output": "[0,9]",
+      "explanation": "\"tanred\" starts at 0 and again at 9.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"t\",\"a\",\"n\",\"r\",\"e\",\"d\",\"h\",\"o\",\"t\",\"t\",\"a\",\"n\",\"r\",\"e\",\"d\"],\"ranges\":[[0,5,\"start 0\"],[9,14,\"start 9\"]]}"
+      }
+    },
+    {
+      "input": "s = \"onetwotwoonetwo\", words = [\"one\",\"two\",\"one\"]",
+      "output": "[]",
+      "explanation": "\"one\" is needed twice, and no window has it twice.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"o\",\"n\",\"e\",\"t\",\"w\",\"o\",\"t\",\"w\",\"o\",\"o\",\"n\",\"e\",\"t\",\"w\",\"o\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 10^4",
+    "1 <= words.length <= 5000",
+    "1 <= words[i].length <= 30",
+    "All words have the same length",
+    "s and words[i] consist of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findSubstring",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "words",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "INT_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"tanredhottanred\",[\"tan\",\"red\"]]",
+      "expected": "[0,9]",
+      "hidden": false
+    },
+    {
+      "input": "[\"onetwotwoonetwo\",[\"one\",\"two\",\"one\"]]",
+      "expected": "[]",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",[\"a\"]]",
+      "expected": "[0]",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",[\"b\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaa\",[\"a\",\"a\"]]",
+      "expected": "[0,1]",
+      "hidden": true
+    },
+    {
+      "input": "[\"abab\",[\"ab\",\"ba\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"ababab\",[\"ab\",\"ab\"]]",
+      "expected": "[0,2]",
+      "hidden": true
+    },
+    {
+      "input": "[\"bbaaabaababaabbbaaaaababababbaaaaaabbabababbabbaabbbabbaaabb\",[\"ab\",\"ba\",\"aa\"]]",
+      "expected": "[3,4,26,32,52]",
+      "hidden": true
+    },
+    {
+      "input": "[\"babaaaaabaabaaabbbabbaababbbbabbaababbaaabbbbabaabbabbbaaabaabaabababbababbababa\",[\"a\",\"b\",\"a\"]]",
+      "expected": "[1,2,6,7,8,9,10,11,13,20,21,22,31,32,33,37,39,45,46,47,54,56,57,58,59,60,61,62,63,65,70,75,77]",
+      "hidden": true
+    },
+    {
+      "input": "[\"xyzxyzxyz\",[\"xyz\",\"zxy\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"catdogcatdog\",[\"cat\",\"dog\",\"cat\"]]",
+      "expected": "[0]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<Integer> findSubstring(String s, String[] words) {\n        int width = words[0].length(), count = words.length;\n        Map<String, Integer> want = new HashMap<>();\n        for (String w : words) want.merge(w, 1, Integer::sum);\n        List<Integer> starts = new ArrayList<>();\n        for (int offset = 0; offset < width; offset++) {\n            Map<String, Integer> seen = new HashMap<>();\n            int left = offset, used = 0;\n            for (int right = offset; right + width <= s.length(); right += width) {\n                String word = s.substring(right, right + width);\n                if (!want.containsKey(word)) {\n                    seen.clear();\n                    used = 0;\n                    left = right + width;\n                    continue;\n                }\n                seen.merge(word, 1, Integer::sum);\n                used++;\n                while (seen.get(word) > want.get(word)) {\n                    seen.merge(s.substring(left, left + width), -1, Integer::sum);\n                    used--;\n                    left += width;\n                }\n                if (used == count) {\n                    starts.add(left);\n                    seen.merge(s.substring(left, left + width), -1, Integer::sum);\n                    used--;\n                    left += width;\n                }\n            }\n        }\n        return starts;\n    }\n}"
+}

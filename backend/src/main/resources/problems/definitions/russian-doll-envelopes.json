@@ -1,0 +1,101 @@
+{
+  "topic": "Sort, then LIS with binary search",
+  "title": "Russian Doll Envelopes",
+  "spokenPrompt": "You're given envelopes with widths and heights, and one fits inside another only if it's strictly smaller in both. I'd like the most envelopes you can nest one inside another. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a 2D array `envelopes` where `envelopes[i] = [w, h]` is the width and height of an envelope. One envelope fits into another if both its width and its height are strictly smaller. Envelopes cannot be rotated.\n\nReturn the maximum number of envelopes you can put one inside the other, like Russian dolls.",
+  "examples": [
+    {
+      "input": "envelopes = [[5,4],[6,4],[6,7],[2,3]]",
+      "output": "3",
+      "explanation": "[2,3] fits in [5,4], which fits in [6,7].",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "envelopes = [[1,1],[1,1],[1,1]]",
+      "output": "1",
+      "explanation": "Equal envelopes do not fit inside each other.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= envelopes.length <= 10^5",
+    "envelopes[i].length == 2",
+    "1 <= w, h <= 10^5"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "maxEnvelopes",
+        "parameters": [
+          {
+            "name": "envelopes",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[5,4],[6,4],[6,7],[2,3]]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,1],[1,1],[1,1]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[[3,9]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[2,1]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1],[2,2],[3,3],[4,4]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[4,5],[4,6],[6,7],[2,3],[1,1]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,3],[1,4],[1,5],[2,3]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[10,5],[4,11],[6,15],[5,1],[12,3],[12,3],[11,14],[12,11],[11,1],[2,4],[4,3],[6,10],[8,12],[10,6],[13,8],[2,8],[6,3],[4,14],[4,14],[6,8],[1,9],[7,3],[14,13],[2,5],[11,13],[6,6],[1,14],[4,15],[9,7],[15,3]]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[[56709,3728],[25957,66511],[20434,26159],[27921,73912],[99058,66455],[71979,77167],[33728,59239],[55490,12720],[93658,64163],[68987,99103],[3592,43653],[47351,25341],[47635,66493],[94304,66066],[52637,43246],[77990,84738],[89994,32560],[66319,62344],[40600,20012],[3562,87350],[19578,66246],[90727,69201],[49697,31946],[24870,59866],[66377,96464],[79863,41460],[41512,58643],[92466,29598],[9066,26175],[31819,85123],[46635,16303],[30957,92167],[51053,72122],[28956,10559],[28049,37740],[84348,60985],[77423,87613],[64911,43226],[11348,21894],[43663,18652],[3906,1700],[11667,65348],[57554,96297],[44502,47611],[73990,47378],[10324,71417],[45683,33204],[28775,69909],[74424,90697],[52153,72130]]]",
+      "expected": "11",
+      "hidden": true
+    },
+    {
+      "input": "[[[10,8],[1,12],[6,15],[2,18]]]",
+      "expected": "2",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int maxEnvelopes(int[][] envelopes) {\n        Arrays.sort(envelopes, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(b[1], a[1]));\n        int[] tails = new int[envelopes.length];\n        int length = 0;\n        for (int[] e : envelopes) {\n            int low = 0, high = length;\n            while (low < high) {\n                int mid = (low + high) >>> 1;\n                if (tails[mid] < e[1]) low = mid + 1; else high = mid;\n            }\n            tails[low] = e[1];\n            if (low == length) length++;\n        }\n        return length;\n    }\n}"
+}

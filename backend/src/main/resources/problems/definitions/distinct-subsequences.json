@@ -1,0 +1,110 @@
+{
+  "topic": "2D DP over both strings",
+  "title": "Distinct Subsequences",
+  "spokenPrompt": "You're given two strings, and I'd like the number of different ways to pick characters from the first, in order, that spell out the second. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two strings `s` and `t`. Return the number of distinct subsequences of `s` that equal `t`. Two subsequences are different if they use a different set of positions in `s`, even when they spell the same string.\n\nA subsequence keeps some characters in their original order, not necessarily next to each other. The answer fits in a 32-bit signed integer.",
+  "examples": [
+    {
+      "input": "s = \"rabbbit\", t = \"rabbit\"",
+      "output": "3",
+      "explanation": "Leave out any one of the three b's: 3 ways.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"babgbag\", t = \"bag\"",
+      "output": "5",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length, t.length <= 1000",
+    "s and t consist of English letters",
+    "The answer fits in a 32-bit signed integer"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "numDistinct",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "t",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"rabbbit\",\"rabbit\"]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[\"babgbag\",\"bag\"]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"a\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"b\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\"abc\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaa\",\"a\"]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaa\",\"aa\"]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcabc\",\"abc\"]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[\"AbAb\",\"Ab\"]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"abbbbbabbbabababaabbabbabbbaaaabbaabaabb\",\"abab\"]",
+      "expected": "4751",
+      "hidden": true
+    },
+    {
+      "input": "[\"xyzxyzxyzxyzxyzxyzxyzxyzxyzxyz\",\"xz\"]",
+      "expected": "55",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int numDistinct(String s, String t) {\n        long[] ways = new long[t.length() + 1];\n        ways[0] = 1;\n        for (int i = 0; i < s.length(); i++) {\n            for (int j = t.length(); j >= 1; j--) {\n                if (s.charAt(i) == t.charAt(j - 1)) ways[j] = Math.min(ways[j] + ways[j - 1], Long.MAX_VALUE / 2);\n            }\n        }\n        return (int) ways[t.length()];\n    }\n}"
+}

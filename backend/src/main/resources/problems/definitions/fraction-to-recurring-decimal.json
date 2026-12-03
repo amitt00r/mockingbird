@@ -1,0 +1,134 @@
+{
+  "topic": "Long division, remembering remainders",
+  "title": "Fraction to Recurring Decimal",
+  "spokenPrompt": "Given a numerator and a denominator, I'd like the fraction written as a decimal string, with any repeating part of the decimals in parentheses. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given two integers `numerator` and `denominator`, return the fraction `numerator / denominator` as a string. If the decimal part repeats, enclose the repeating digits in parentheses, starting at the first digit of the cycle (for example, `1/6` is `\"0.1(6)\"`). A whole result has no decimal point, and a negative result starts with `'-'`.",
+  "examples": [
+    {
+      "input": "numerator = 1, denominator = 2",
+      "output": "\"0.5\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "numerator = 2, denominator = 1",
+      "output": "\"2\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "numerator = 4, denominator = 333",
+      "output": "\"0.(012)\"",
+      "explanation": "4/333 = 0.012012012..., so 012 repeats.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "-2^31 <= numerator, denominator <= 2^31 - 1",
+    "denominator != 0",
+    "The answer is shorter than 10^4 characters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "fractionToDecimal",
+        "parameters": [
+          {
+            "name": "numerator",
+            "type": "INT"
+          },
+          {
+            "name": "denominator",
+            "type": "INT"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[1,2]",
+      "expected": "\"0.5\"",
+      "hidden": false
+    },
+    {
+      "input": "[2,1]",
+      "expected": "\"2\"",
+      "hidden": false
+    },
+    {
+      "input": "[4,333]",
+      "expected": "\"0.(012)\"",
+      "hidden": false
+    },
+    {
+      "input": "[0,-5]",
+      "expected": "\"0\"",
+      "hidden": true
+    },
+    {
+      "input": "[1,6]",
+      "expected": "\"0.1(6)\"",
+      "hidden": true
+    },
+    {
+      "input": "[-1,6]",
+      "expected": "\"-0.1(6)\"",
+      "hidden": true
+    },
+    {
+      "input": "[1,-7]",
+      "expected": "\"-0.(142857)\"",
+      "hidden": true
+    },
+    {
+      "input": "[-50,8]",
+      "expected": "\"-6.25\"",
+      "hidden": true
+    },
+    {
+      "input": "[22,7]",
+      "expected": "\"3.(142857)\"",
+      "hidden": true
+    },
+    {
+      "input": "[1,97]",
+      "expected": "\"0.(010309278350515463917525773195876288659793814432989690721649484536082474226804123711340206185567)\"",
+      "hidden": true
+    },
+    {
+      "input": "[-2147483648,1]",
+      "expected": "\"-2147483648\"",
+      "hidden": true
+    },
+    {
+      "input": "[-2147483648,-1]",
+      "expected": "\"2147483648\"",
+      "hidden": true
+    },
+    {
+      "input": "[2147483647,-2147483648]",
+      "expected": "\"-0.9999999995343387126922607421875\"",
+      "hidden": true
+    },
+    {
+      "input": "[7,-12]",
+      "expected": "\"-0.58(3)\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String fractionToDecimal(int numerator, int denominator) {\n        if (numerator == 0) return \"0\";\n        StringBuilder out = new StringBuilder();\n        if ((numerator < 0) != (denominator < 0)) out.append('-');\n        long num = Math.abs((long) numerator), den = Math.abs((long) denominator);\n        out.append(num / den);\n        long rem = num % den;\n        if (rem == 0) return out.toString();\n        out.append('.');\n        Map<Long, Integer> seen = new HashMap<>();\n        while (rem != 0) {\n            if (seen.containsKey(rem)) {\n                out.insert(seen.get(rem), \"(\");\n                out.append(')');\n                break;\n            }\n            seen.put(rem, out.length());\n            rem *= 10;\n            out.append(rem / den);\n            rem %= den;\n        }\n        return out.toString();\n    }\n}"
+}

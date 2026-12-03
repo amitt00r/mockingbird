@@ -1,0 +1,105 @@
+{
+  "topic": "Backtracking with pruning",
+  "title": "Combinations",
+  "spokenPrompt": "Given two numbers n and k, I'd like every way to choose k different numbers from one to n. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two integers `n` and `k`. Return all possible combinations of `k` distinct numbers chosen from the range `[1, n]`.\n\nReturn the combinations in any order, and the numbers within each in any order.",
+  "examples": [
+    {
+      "input": "n = 4, k = 2",
+      "output": "[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]",
+      "explanation": "There are 4 choose 2 = 6 pairs.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 1, k = 1",
+      "output": "[[1]]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 20",
+    "1 <= k <= n",
+    "The answer has at most 20000 combinations"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "combine",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[4,2]",
+      "expected": "[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]",
+      "hidden": false
+    },
+    {
+      "input": "[1,1]",
+      "expected": "[[1]]",
+      "hidden": false
+    },
+    {
+      "input": "[2,1]",
+      "expected": "[[1],[2]]",
+      "hidden": true
+    },
+    {
+      "input": "[2,2]",
+      "expected": "[[1,2]]",
+      "hidden": true
+    },
+    {
+      "input": "[3,3]",
+      "expected": "[[1,2,3]]",
+      "hidden": true
+    },
+    {
+      "input": "[5,3]",
+      "expected": "[[1,2,3],[1,2,4],[1,2,5],[1,3,4],[1,3,5],[1,4,5],[2,3,4],[2,3,5],[2,4,5],[3,4,5]]",
+      "hidden": true
+    },
+    {
+      "input": "[6,1]",
+      "expected": "[[1],[2],[3],[4],[5],[6]]",
+      "hidden": true
+    },
+    {
+      "input": "[7,4]",
+      "expected": "[[1,2,3,4],[1,2,3,5],[1,2,3,6],[1,2,3,7],[1,2,4,5],[1,2,4,6],[1,2,4,7],[1,2,5,6],[1,2,5,7],[1,2,6,7],[1,3,4,5],[1,3,4,6],[1,3,4,7],[1,3,5,6],[1,3,5,7],[1,3,6,7],[1,4,5,6],[1,4,5,7],[1,4,6,7],[1,5,6,7],[2,3,4,5],[2,3,4,6],[2,3,4,7],[2,3,5,6],[2,3,5,7],[2,3,6,7],[2,4,5,6],[2,4,5,7],[2,4,6,7],[2,5,6,7],[3,4,5,6],[3,4,5,7],[3,4,6,7],[3,5,6,7],[4,5,6,7]]",
+      "hidden": true
+    },
+    {
+      "input": "[8,6]",
+      "expected": "[[1,2,3,4,5,6],[1,2,3,4,5,7],[1,2,3,4,5,8],[1,2,3,4,6,7],[1,2,3,4,6,8],[1,2,3,4,7,8],[1,2,3,5,6,7],[1,2,3,5,6,8],[1,2,3,5,7,8],[1,2,3,6,7,8],[1,2,4,5,6,7],[1,2,4,5,6,8],[1,2,4,5,7,8],[1,2,4,6,7,8],[1,2,5,6,7,8],[1,3,4,5,6,7],[1,3,4,5,6,8],[1,3,4,5,7,8],[1,3,4,6,7,8],[1,3,5,6,7,8],[1,4,5,6,7,8],[2,3,4,5,6,7],[2,3,4,5,6,8],[2,3,4,5,7,8],[2,3,4,6,7,8],[2,3,5,6,7,8],[2,4,5,6,7,8],[3,4,5,6,7,8]]",
+      "hidden": true
+    },
+    {
+      "input": "[10,2]",
+      "expected": "[[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[2,3],[2,4],[2,5],[2,6],[2,7],[2,8],[2,9],[2,10],[3,4],[3,5],[3,6],[3,7],[3,8],[3,9],[3,10],[4,5],[4,6],[4,7],[4,8],[4,9],[4,10],[5,6],[5,7],[5,8],[5,9],[5,10],[6,7],[6,8],[6,9],[6,10],[7,8],[7,9],[7,10],[8,9],[8,10],[9,10]]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER_DEEP",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<Integer>> combine(int n, int k) {\n        List<List<Integer>> result = new ArrayList<>();\n        build(n, k, 1, new ArrayList<>(), result);\n        return result;\n    }\n\n    private void build(int n, int k, int start, List<Integer> current, List<List<Integer>> result) {\n        if (current.size() == k) {\n            result.add(new ArrayList<>(current));\n            return;\n        }\n        for (int x = start; x <= n - (k - current.size()) + 1; x++) {\n            current.add(x);\n            build(n, k, x + 1, current, result);\n            current.remove(current.size() - 1);\n        }\n    }\n}"
+}

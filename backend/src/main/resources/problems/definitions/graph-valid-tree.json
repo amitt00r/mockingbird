@@ -10,7 +10,7 @@
       "explanation": "All five nodes are connected and there is no cycle.",
       "diagram": {
         "kind": "GRAPH",
-        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"0\",\"3\"],[\"1\",\"4\"]],\"directed\":false}"
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"0\",\"3\"],[\"1\",\"4\"]]}"
       }
     },
     {
@@ -19,7 +19,7 @@
       "explanation": "Nodes 0, 1 and 2 form a cycle, and node 3 is not connected.",
       "diagram": {
         "kind": "GRAPH",
-        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"1\",\"2\"],[\"2\",\"0\"]],\"directed\":false}"
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"1\",\"2\"],[\"2\",\"0\"]]}"
       }
     }
   ],

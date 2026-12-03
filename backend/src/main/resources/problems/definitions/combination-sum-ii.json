@@ -1,0 +1,110 @@
+{
+  "topic": "Backtracking, skipping duplicates",
+  "title": "Combination Sum II",
+  "spokenPrompt": "You're given a list of numbers, possibly with repeats, and a target, and I'd like every combination of them that adds up to the target, using each number at most once and without listing the same combination twice. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `candidates`, which may contain duplicates, and an integer `target`. Return all unique combinations of candidates whose sum is `target`. Each element of `candidates` may be used at most once in a combination.\n\nTwo combinations are the same if they contain the same values with the same counts. Return the combinations in any order, and the numbers within each in any order; return an empty list if there are none.",
+  "examples": [
+    {
+      "input": "candidates = [10,1,2,7,6,1,5], target = 8",
+      "output": "[[1,1,6],[1,2,5],[1,7],[2,6]]",
+      "explanation": "The two 1s can be used together once, in [1,1,6].",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "candidates = [2,5,2,1,2], target = 5",
+      "output": "[[1,2,2],[5]]",
+      "explanation": "[1,2,2] is listed once even though there are three 2s.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= candidates.length <= 100",
+    "1 <= candidates[i] <= 50",
+    "1 <= target <= 30"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "combinationSum2",
+        "parameters": [
+          {
+            "name": "candidates",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "target",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[10,1,2,7,6,1,5],8]",
+      "expected": "[[1,1,6],[1,2,5],[1,7],[2,6]]",
+      "hidden": false
+    },
+    {
+      "input": "[[2,5,2,1,2],5]",
+      "expected": "[[1,2,2],[5]]",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "[[1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1],2]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,3,3],6]",
+      "expected": "[[3,3]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1],2]",
+      "expected": "[[1,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[50,1],30]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[4,4,2,1,4,2,2,1,3],6]",
+      "expected": "[[1,1,2,2],[1,1,4],[1,2,3],[2,2,2],[2,4]]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,3,9,2,6,9,2,8,6,7,4,9,4,5,10,8],12]",
+      "expected": "[[2,2,2,6],[2,2,3,5],[2,2,4,4],[2,2,8],[2,3,7],[2,4,6],[2,10],[3,4,5],[3,9],[4,8],[5,7],[6,6]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],30]",
+      "expected": "[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[14,6,25,9,30,20,33,34,28,30,16,12,31,9,9,12,34,16,25,32],30]",
+      "expected": "[[6,12,12],[9,9,12],[14,16],[30]]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER_DEEP",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<Integer>> combinationSum2(int[] candidates, int target) {\n        Arrays.sort(candidates);\n        List<List<Integer>> result = new ArrayList<>();\n        collect(candidates, 0, target, new ArrayList<>(), result);\n        return result;\n    }\n\n    private void collect(int[] candidates, int start, int left, List<Integer> current, List<List<Integer>> result) {\n        if (left == 0) {\n            result.add(new ArrayList<>(current));\n            return;\n        }\n        for (int i = start; i < candidates.length && candidates[i] <= left; i++) {\n            if (i > start && candidates[i] == candidates[i - 1]) continue;\n            current.add(candidates[i]);\n            collect(candidates, i + 1, left - candidates[i], current, result);\n            current.remove(current.size() - 1);\n        }\n    }\n}"
+}

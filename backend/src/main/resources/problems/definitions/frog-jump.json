@@ -1,0 +1,107 @@
+{
+  "topic": "DP over stone and last jump",
+  "title": "Frog Jump",
+  "spokenPrompt": "A frog crosses a river on stones at given positions. Its first jump is one unit, and each later jump is one less, the same, or one more than the previous jump. I'd like to know whether it can reach the last stone. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "A frog is crossing a river divided into units, with stones at some units. You are given the positions of the stones `stones`, in strictly increasing order, starting with `0`. The frog starts on the first stone, and its first jump must be exactly `1` unit.\n\nIf the frog's last jump was `k` units, its next jump must be `k - 1`, `k` or `k + 1` units, always forward. The frog can only land on stones. Return `true` if it can reach the last stone.",
+  "examples": [
+    {
+      "input": "stones = [0,1,3,5,6,8,12,17]",
+      "output": "true",
+      "explanation": "Jumps of 1, 2, 2, 3, 4 and 5 units reach the last stone.",
+      "diagram": {
+        "kind": "POINTS",
+        "data": "{\"points\":[[0],[1],[3],[5],[6],[8],[12],[17]],\"highlight\":[0,1,2,3,5,6,7],\"edges\":null,\"labels\":[\"0\",\"1\",\"3\",\"5\",\"6\",\"8\",\"12\",\"17\"]}"
+      }
+    },
+    {
+      "input": "stones = [0,1,2,3,4,8,9,11]",
+      "output": "false",
+      "explanation": "The gap from 4 to 8 is too wide for any jump the frog can make there.",
+      "diagram": {
+        "kind": "POINTS",
+        "data": "{\"points\":[[0],[1],[2],[3],[4],[8],[9],[11]],\"edges\":null,\"labels\":[\"0\",\"1\",\"2\",\"3\",\"4\",\"8\",\"9\",\"11\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "2 <= stones.length <= 2000",
+    "0 <= stones[i] <= 2^31 - 1",
+    "stones[0] == 0",
+    "stones is strictly increasing"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "canCross",
+        "parameters": [
+          {
+            "name": "stones",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[0,1,3,5,6,8,12,17]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[0,1,2,3,4,8,9,11]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[0,1]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[0,2]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,3]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,3,6,10,15,21]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,3,6,10,15,16,21]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[0,2,5,6,8,9,10,12,13,15,18,20,22,24,27,29,30,31,32,33,36,39,41,44,45,47,50,52,54,56]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[0,2,3,5,7,9,10,11,12,13,15,17,19,20,22,23,24,26,28,30,32,34,35,37,38,40,42,43,45,46,47,49,50,52,54,56,57,58,59,60,61,63,65,67,69,70,72,73,74,76]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,6,11,14,17,21,24,27,31,32,33,36,38,43,46,51,54,56,58]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,2147483647]]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public boolean canCross(int[] stones) {\n        Map<Integer, Set<Integer>> jumps = new HashMap<>();\n        for (int s : stones) jumps.put(s, new HashSet<>());\n        jumps.get(0).add(0);\n        for (int s : stones) {\n            for (int k : jumps.get(s)) {\n                for (int step = k - 1; step <= k + 1; step++) {\n                    if (step <= 0) continue;\n                    long next = (long) s + step;\n                    if (next <= Integer.MAX_VALUE && jumps.containsKey((int) next)) jumps.get((int) next).add(step);\n                }\n            }\n        }\n        return !jumps.get(stones[stones.length - 1]).isEmpty();\n    }\n}"
+}

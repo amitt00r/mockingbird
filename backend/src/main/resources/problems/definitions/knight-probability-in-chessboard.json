@@ -1,0 +1,113 @@
+{
+  "topic": "DP over moves and squares",
+  "title": "Knight Probability in Chessboard",
+  "spokenPrompt": "A knight on an n by n board makes k moves, each chosen uniformly at random among its eight moves, even ones that leave the board. I'd like the probability that it's still on the board at the end. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "On an `n x n` chessboard, a knight starts at cell `(row, column)` and attempts to make exactly `k` moves. Each time, it picks one of its 8 possible moves uniformly at random, even if that move takes it off the board, and makes it. Once it leaves the board it stops moving.\n\nReturn the probability that the knight is still on the board after it has stopped moving. Answers within `10^-5` are accepted.",
+  "examples": [
+    {
+      "input": "n = 3, k = 2, row = 0, column = 0",
+      "output": "0.0625",
+      "explanation": "From a corner of a 3x3 board, two of the eight first moves stay on; from each, two more do: 2/8 * 2/8 = 0.0625.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"N\",\"\",\"\"],[\"\",\"\",\"\"],[\"\",\"\",\"\"]],\"highlight\":[[1,2],[2,1]],\"fills\":{\"N\":\"ORANGE\"}}"
+      }
+    },
+    {
+      "input": "n = 1, k = 0, row = 0, column = 0",
+      "output": "1.0",
+      "explanation": "With no moves to make, the knight stays.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"N\"]],\"fills\":{\"N\":\"ORANGE\"}}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 25",
+    "0 <= k <= 100",
+    "0 <= row, column <= n - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "knightProbability",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          },
+          {
+            "name": "row",
+            "type": "INT"
+          },
+          {
+            "name": "column",
+            "type": "INT"
+          }
+        ],
+        "returnType": "DOUBLE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[3,2,0,0]",
+      "expected": "0.0625",
+      "hidden": false
+    },
+    {
+      "input": "[1,0,0,0]",
+      "expected": "1.0",
+      "hidden": false
+    },
+    {
+      "input": "[1,1,0,0]",
+      "expected": "0.0",
+      "hidden": true
+    },
+    {
+      "input": "[8,0,3,3]",
+      "expected": "1.0",
+      "hidden": true
+    },
+    {
+      "input": "[8,1,3,3]",
+      "expected": "1.0",
+      "hidden": true
+    },
+    {
+      "input": "[8,30,0,0]",
+      "expected": "5.711462788905093e-05",
+      "hidden": true
+    },
+    {
+      "input": "[25,100,12,12]",
+      "expected": "0.04742876069380137",
+      "hidden": true
+    },
+    {
+      "input": "[5,10,2,2]",
+      "expected": "0.0026149749755859375",
+      "hidden": true
+    },
+    {
+      "input": "[10,7,9,0]",
+      "expected": "0.05523967742919922",
+      "hidden": true
+    },
+    {
+      "input": "[4,3,1,2]",
+      "expected": "0.0703125",
+      "hidden": true
+    }
+  ],
+  "compare": "FLOAT",
+  "referenceSolution": "class Solution {\n    public double knightProbability(int n, int k, int row, int column) {\n        int[][] moves = {{1, 2}, {2, 1}, {-1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, -2}, {-2, -1}};\n        double[][] here = new double[n][n];\n        here[row][column] = 1;\n        for (int step = 0; step < k; step++) {\n            double[][] next = new double[n][n];\n            for (int r = 0; r < n; r++) {\n                for (int c = 0; c < n; c++) {\n                    if (here[r][c] == 0) continue;\n                    for (int[] m : moves) {\n                        int x = r + m[0], y = c + m[1];\n                        if (x >= 0 && y >= 0 && x < n && y < n) next[x][y] += here[r][c] / 8;\n                    }\n                }\n            }\n            here = next;\n        }\n        double total = 0;\n        for (double[] line : here) for (double p : line) total += p;\n        return total;\n    }\n}"
+}

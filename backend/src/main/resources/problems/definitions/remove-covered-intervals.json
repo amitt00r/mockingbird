@@ -1,0 +1,121 @@
+{
+  "topic": "Sort by start, then longest first",
+  "title": "Remove Covered Intervals",
+  "spokenPrompt": "You're given a list of distinct intervals, and I'd like to know how many remain after removing every interval that lies entirely inside another. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array `intervals` of distinct intervals `[start, end]`. An interval `[a, b]` is covered by another interval `[c, d]` if `c <= a` and `b <= d`. Remove every interval covered by some other interval in the list, and return the number of intervals that remain.",
+  "examples": [
+    {
+      "input": "intervals = [[1,4],[3,6],[2,8]]",
+      "output": "2",
+      "explanation": "[3,6] lies inside [2,8].",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,4],[3,6],[2,8]],\"highlight\":[1],\"labels\":[\"[1,4]\",\"covered\",\"[2,8]\"]}"
+      }
+    },
+    {
+      "input": "intervals = [[1,4],[2,3]]",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,4],[2,3]],\"highlight\":[1],\"labels\":[\"[1,4]\",\"covered\"]}"
+      }
+    },
+    {
+      "input": "intervals = [[1,2],[1,4],[3,4]]",
+      "output": "1",
+      "explanation": "[1,4] covers both others, including [1,2] which shares its start.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,2],[1,4],[3,4]],\"highlight\":[0,2],\"labels\":[\"covered\",\"[1,4]\",\"covered\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= intervals.length <= 1000",
+    "intervals[i].length == 2",
+    "0 <= start < end <= 10^5",
+    "All intervals are distinct"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "removeCoveredIntervals",
+        "parameters": [
+          {
+            "name": "intervals",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,4],[3,6],[2,8]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,4],[2,3]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,2],[1,4],[3,4]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,1]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[3,4]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[2,3]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,10],[5,12]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,10],[4,10],[5,11]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,100000],[1,2],[3,99999]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[53,66],[85,101],[25,32],[15,33],[43,49],[30,58],[82,99],[52,55],[42,66],[48,54],[61,88],[31,59],[83,103],[13,26],[1,27],[95,98],[98,124],[0,7],[35,62],[88,89],[92,114],[85,102],[16,33],[35,40],[67,81],[17,19],[50,80],[70,92],[74,92],[16,23]]]",
+      "expected": "14",
+      "hidden": true
+    },
+    {
+      "input": "[[[25,29],[24,27],[16,17],[15,17],[13,16],[16,22],[20,26],[13,19],[15,16],[4,8],[18,24],[25,26]]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[[66672,75156],[59890,65654],[92950,95965],[9103,31953],[54869,69855],[33272,92693],[52631,65356],[43332,89722],[4218,57729],[20993,92876]]]",
+      "expected": "3",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int removeCoveredIntervals(int[][] intervals) {\n        Arrays.sort(intervals, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(b[1], a[1]));\n        int remaining = 0, furthest = -1;\n        for (int[] interval : intervals) {\n            if (interval[1] > furthest) {\n                remaining++;\n                furthest = interval[1];\n            }\n        }\n        return remaining;\n    }\n}"
+}

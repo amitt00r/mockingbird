@@ -1,0 +1,111 @@
+{
+  "topic": "Queue of recent timestamps",
+  "title": "Design Hit Counter",
+  "spokenPrompt": "I'd like you to design a hit counter that records hits with timestamps in seconds and reports how many hits happened in the past five minutes. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `HitCounter` that counts hits received in the past `300` seconds:\n\n`HitCounter()` creates the counter. `hit(timestamp)` records a hit at `timestamp` (in seconds); several hits may share a timestamp. `getHits(timestamp)` returns the number of hits in the past 300 seconds, that is with a timestamp in `(timestamp - 300, timestamp]`.\n\nCalls are made in chronological order: each call's `timestamp` is at least the previous one's.",
+  "examples": [
+    {
+      "input": "HitCounter(), hit(10), hit(20), hit(30), getHits(40), hit(305), getHits(305), getHits(311)",
+      "output": "[null,null,null,null,3,null,4,3]",
+      "explanation": "At 311 the hit at second 10 is out of the window: (11, 311] holds 20, 30 and 305.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "HitCounter(), getHits(5)",
+      "output": "[null,0]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= timestamp <= 2 * 10^9",
+    "Calls are made with non-decreasing timestamps",
+    "At most 300 calls are made"
+  ],
+  "signature": {
+    "className": "HitCounter",
+    "methods": [
+      {
+        "name": "HitCounter",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "hit",
+        "parameters": [
+          {
+            "name": "timestamp",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "getHits",
+        "parameters": [
+          {
+            "name": "timestamp",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"HitCounter\",[]],[\"hit\",[10]],[\"hit\",[20]],[\"hit\",[30]],[\"getHits\",[40]],[\"hit\",[305]],[\"getHits\",[305]],[\"getHits\",[311]]]",
+      "expected": "[null,null,null,null,3,null,4,3]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"HitCounter\",[]],[\"getHits\",[5]]]",
+      "expected": "[null,0]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"HitCounter\",[]],[\"hit\",[5]],[\"hit\",[5]],[\"getHits\",[5]]]",
+      "expected": "[null,null,null,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"HitCounter\",[]],[\"hit\",[1]],[\"getHits\",[300]],[\"getHits\",[301]]]",
+      "expected": "[null,null,1,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"HitCounter\",[]],[\"getHits\",[17]],[\"hit\",[17]],[\"hit\",[23]],[\"getHits\",[35]],[\"hit\",[45]],[\"hit\",[62]],[\"getHits\",[66]],[\"hit\",[85]],[\"hit\",[98]],[\"hit\",[111]],[\"getHits\",[125]],[\"getHits\",[132]],[\"getHits\",[143]],[\"hit\",[147]],[\"getHits\",[166]],[\"hit\",[169]],[\"hit\",[171]],[\"hit\",[184]],[\"getHits\",[184]],[\"hit\",[187]],[\"hit\",[188]],[\"getHits\",[197]],[\"getHits\",[213]],[\"hit\",[231]],[\"getHits\",[242]],[\"hit\",[250]],[\"hit\",[254]],[\"getHits\",[273]],[\"getHits\",[273]],[\"hit\",[291]]]",
+      "expected": "[null,0,null,null,2,null,null,4,null,null,null,7,7,7,null,8,null,null,null,11,null,null,13,13,null,14,null,null,16,16,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"HitCounter\",[]],[\"hit\",[17]],[\"hit\",[26]],[\"hit\",[77]],[\"hit\",[78]],[\"getHits\",[114]],[\"hit\",[139]],[\"getHits\",[196]],[\"getHits\",[196]],[\"getHits\",[238]],[\"hit\",[271]],[\"hit\",[294]],[\"hit\",[314]],[\"getHits\",[320]],[\"hit\",[359]],[\"hit\",[403]],[\"getHits\",[431]],[\"getHits\",[465]],[\"hit\",[488]],[\"hit\",[519]],[\"hit\",[569]],[\"getHits\",[591]],[\"getHits\",[597]],[\"hit\",[641]],[\"getHits\",[693]],[\"getHits\",[736]],[\"hit\",[748]],[\"hit\",[759]],[\"hit\",[809]],[\"getHits\",[830]],[\"hit\",[851]],[\"hit\",[872]],[\"getHits\",[926]],[\"getHits\",[965]],[\"hit\",[1021]],[\"getHits\",[1062]],[\"getHits\",[1065]],[\"hit\",[1069]],[\"hit\",[1103]],[\"hit\",[1138]],[\"getHits\",[1179]],[\"hit\",[1220]],[\"getHits\",[1263]],[\"hit\",[1274]],[\"hit\",[1280]],[\"hit\",[1320]],[\"hit\",[1331]],[\"hit\",[1374]],[\"getHits\",[1429]],[\"getHits\",[1436]],[\"getHits\",[1457]],[\"hit\",[1497]],[\"hit\",[1525]],[\"getHits\",[1560]],[\"hit\",[1572]],[\"hit\",[1602]],[\"getHits\",[1613]],[\"getHits\",[1635]],[\"hit\",[1642]],[\"getHits\",[1696]],[\"getHits\",[1698]]]",
+      "expected": "[null,null,null,null,null,4,null,5,5,5,null,null,null,7,null,null,6,5,null,null,null,7,6,null,5,4,null,null,null,5,null,null,6,5,null,4,4,null,null,null,4,null,5,null,null,null,null,null,7,7,6,null,null,7,null,null,7,5,null,5,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"HitCounter\",[]],[\"getHits\",[3]],[\"getHits\",[4]],[\"hit\",[5]],[\"hit\",[7]],[\"getHits\",[8]],[\"hit\",[10]],[\"hit\",[10]],[\"hit\",[10]],[\"hit\",[11]],[\"getHits\",[11]],[\"hit\",[13]],[\"getHits\",[15]],[\"getHits\",[17]],[\"hit\",[19]],[\"hit\",[21]],[\"getHits\",[23]],[\"hit\",[24]],[\"getHits\",[24]],[\"hit\",[24]],[\"getHits\",[25]],[\"hit\",[25]],[\"hit\",[26]],[\"hit\",[28]],[\"hit\",[30]],[\"hit\",[31]],[\"getHits\",[33]],[\"hit\",[35]],[\"hit\",[37]],[\"hit\",[38]],[\"hit\",[40]],[\"hit\",[42]],[\"getHits\",[44]],[\"getHits\",[46]],[\"hit\",[48]],[\"hit\",[50]],[\"hit\",[52]],[\"hit\",[54]],[\"getHits\",[56]],[\"hit\",[57]],[\"getHits\",[59]]]",
+      "expected": "[null,0,0,null,null,2,null,null,null,null,6,null,7,7,null,null,9,null,10,null,11,null,null,null,null,null,16,null,null,null,null,null,21,21,null,null,null,null,25,null,26]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"HitCounter\",[]],[\"getHits\",[169]],[\"hit\",[248]],[\"getHits\",[257]],[\"hit\",[403]],[\"hit\",[420]],[\"getHits\",[434]],[\"getHits\",[591]],[\"hit\",[666]],[\"getHits\",[733]],[\"getHits\",[738]],[\"hit\",[928]],[\"hit\",[1026]],[\"hit\",[1094]],[\"hit\",[1174]],[\"hit\",[1221]],[\"hit\",[1284]],[\"getHits\",[1321]],[\"hit\",[1347]],[\"hit\",[1351]],[\"hit\",[1511]],[\"getHits\",[1646]],[\"getHits\",[1844]],[\"getHits\",[1976]],[\"hit\",[2120]],[\"hit\",[2256]],[\"hit\",[2263]],[\"hit\",[2336]],[\"hit\",[2385]],[\"hit\",[2463]],[\"hit\",[2604]],[\"hit\",[2746]],[\"hit\",[2788]],[\"hit\",[2945]],[\"getHits\",[3089]],[\"hit\",[3248]],[\"hit\",[3395]],[\"getHits\",[3452]],[\"hit\",[3612]],[\"hit\",[3750]],[\"hit\",[3912]],[\"getHits\",[4110]],[\"hit\",[4132]],[\"getHits\",[4173]],[\"hit\",[4294]],[\"getHits\",[4310]],[\"getHits\",[4353]],[\"getHits\",[4402]],[\"hit\",[4504]],[\"getHits\",[4564]],[\"hit\",[4625]]]",
+      "expected": "[null,0,null,1,null,null,3,2,null,1,1,null,null,null,null,null,null,5,null,null,null,3,0,0,null,null,null,null,null,null,null,null,null,null,1,null,null,2,null,null,null,1,null,2,null,2,2,2,null,2,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"HitCounter\",[]],[\"hit\",[2000000000]],[\"getHits\",[2000000000]]]",
+      "expected": "[null,null,1]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass HitCounter {\n    private final ArrayDeque<Integer> hits = new ArrayDeque<>();\n\n    public HitCounter() {\n    }\n\n    public void hit(int timestamp) {\n        hits.offer(timestamp);\n    }\n\n    public int getHits(int timestamp) {\n        while (!hits.isEmpty() && hits.peek() <= timestamp - 300) hits.poll();\n        return hits.size();\n    }\n}"
+}

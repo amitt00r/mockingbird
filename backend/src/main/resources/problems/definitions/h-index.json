@@ -1,0 +1,110 @@
+{
+  "topic": "Counting sort on citations",
+  "title": "H-Index",
+  "spokenPrompt": "You're given how many times each of a researcher's papers has been cited, and I'd like their h-index. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `citations` where `citations[i]` is the number of citations of a researcher's `i`-th paper. Return the researcher's h-index: the largest `h` such that the researcher has at least `h` papers each cited at least `h` times.",
+  "examples": [
+    {
+      "input": "citations = [3,0,6,1,5]",
+      "output": "3",
+      "explanation": "Three papers have at least 3 citations each, but there are not four with at least 4.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[3,0,6,1,5],\"highlight\":[0,2,4]}"
+      }
+    },
+    {
+      "input": "citations = [1,3,1]",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[1,3,1],\"highlight\":[0,1,2]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= citations.length <= 5000",
+    "0 <= citations[i] <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "hIndex",
+        "parameters": [
+          {
+            "name": "citations",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,0,6,1,5]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[1,3,1]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[100]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[4,4,4,4]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[10,8,5,4,3]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[4,4,48,46,54,45,29,47,9,2,60,5,11,48,4,31,31,19,43,0,49,47,37,35,8,16,54,19,46,43,43,41,7,41,19,43,43,0,45,34,49,49,36,54,31,51,18,25,57,45]]",
+      "expected": "31",
+      "hidden": true
+    },
+    {
+      "input": "[[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000]]",
+      "expected": "30",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,2,3,4,5,6]]",
+      "expected": "3",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int hIndex(int[] citations) {\n        int n = citations.length;\n        int[] buckets = new int[n + 1];\n        for (int c : citations) buckets[Math.min(c, n)]++;\n        int papers = 0;\n        for (int h = n; h >= 0; h--) {\n            papers += buckets[h];\n            if (papers >= h) return h;\n        }\n        return 0;\n    }\n}"
+}

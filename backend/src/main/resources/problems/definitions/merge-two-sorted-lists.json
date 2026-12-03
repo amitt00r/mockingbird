@@ -1,0 +1,114 @@
+{
+  "topic": "Splice with a dummy head",
+  "title": "Merge Two Sorted Lists",
+  "spokenPrompt": "You're given the heads of two sorted linked lists, and I'd like them merged into one sorted list by splicing their nodes together. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the heads of two sorted linked lists, `list1` and `list2`. Merge the two lists into one sorted list made by splicing together the nodes of the first two lists, and return its head. Either list may be empty.",
+  "examples": [
+    {
+      "input": "list1 = [2,5,9], list2 = [1,5,6]",
+      "output": "[1,2,5,5,6,9]",
+      "explanation": "",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"list1\",\"values\":[2,5,9]},{\"caption\":\"list2\",\"values\":[1,5,6]},{\"caption\":\"Result\",\"values\":[1,2,5,5,6,9]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "list1 = [], list2 = [3]",
+      "output": "[3]",
+      "explanation": "",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"list1\",\"values\":[]},{\"caption\":\"list2\",\"values\":[3]},{\"caption\":\"Result\",\"values\":[3]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "list1 = [], list2 = []",
+      "output": "null",
+      "explanation": "Both lists are empty, so the result is empty.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "The number of nodes in both lists is in the range [0, 50]",
+    "-100 <= Node.val <= 100",
+    "Both lists are sorted in non-decreasing order"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "mergeTwoLists",
+        "parameters": [
+          {
+            "name": "list1",
+            "type": "LIST_NODE"
+          },
+          {
+            "name": "list2",
+            "type": "LIST_NODE"
+          }
+        ],
+        "returnType": "LIST_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[2,5,9],[1,5,6]]",
+      "expected": "[1,2,5,5,6,9]",
+      "hidden": false
+    },
+    {
+      "input": "[[],[3]]",
+      "expected": "[3]",
+      "hidden": false
+    },
+    {
+      "input": "[[],[]]",
+      "expected": "null",
+      "hidden": false
+    },
+    {
+      "input": "[[1],[]]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1],[1,1]]",
+      "expected": "[1,1,1,1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[-100,100],[0]]",
+      "expected": "[-100,0,100]",
+      "hidden": true
+    },
+    {
+      "input": "[[-98,-93,-90,-87,-87,-72,-70,-63,-58,-51,-42,-41,-36,-34,-33,-29,-27,-23,-22,-11,-10,4,7,9,12,28,29,30,40,44,47,48,49,51,59,59,60,62,64,67,70,71,74,75,77,84,90,92,98,100],[-97,-95,-90,-88,-81,-80,-79,-79,-73,-70,-69,-67,-46,-39,-35,-35,-26,-18,-17,-14,-14,-14,-11,-6,3,7,11,14,20,20,24,32,37,41,44,47,51,52,52,56,56,58,59,65,65,77,80,95,99,100]]",
+      "expected": "[-98,-97,-95,-93,-90,-90,-88,-87,-87,-81,-80,-79,-79,-73,-72,-70,-70,-69,-67,-63,-58,-51,-46,-42,-41,-39,-36,-35,-35,-34,-33,-29,-27,-26,-23,-22,-18,-17,-14,-14,-14,-11,-11,-10,-6,3,4,7,7,9,11,12,14,20,20,24,28,29,30,32,37,40,41,44,44,47,47,48,49,51,51,52,52,56,56,58,59,59,59,60,62,64,65,65,67,70,71,74,75,77,77,80,84,90,92,95,98,99,100,100]",
+      "hidden": true
+    },
+    {
+      "input": "[[-3,-3,-2,0,1,2,3,4,4,5],[-5,-5,-5,-4,-4,-3,-2,-1,-1,-1,0,0,1,1,2,2,3,4,5,5]]",
+      "expected": "[-5,-5,-5,-4,-4,-3,-3,-3,-2,-2,-1,-1,-1,0,0,0,1,1,1,2,2,2,3,3,4,4,4,5,5,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3],[4,5,6]]",
+      "expected": "[1,2,3,4,5,6]",
+      "hidden": true
+    },
+    {
+      "input": "[[7,8],[1,2,3]]",
+      "expected": "[1,2,3,7,8]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {\n        ListNode dummy = new ListNode(0), tail = dummy;\n        while (list1 != null && list2 != null) {\n            if (list1.val <= list2.val) {\n                tail.next = list1;\n                list1 = list1.next;\n            } else {\n                tail.next = list2;\n                list2 = list2.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = list1 != null ? list1 : list2;\n        return dummy.next;\n    }\n}"
+}

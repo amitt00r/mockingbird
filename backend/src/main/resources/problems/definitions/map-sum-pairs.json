@@ -1,0 +1,111 @@
+{
+  "topic": "Trie storing prefix totals",
+  "title": "Map Sum Pairs",
+  "spokenPrompt": "I'd like you to design a map from strings to integers that can also report the total of the values whose keys start with a given prefix. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `MapSum`:\n\n`MapSum()` creates an empty map. `insert(key, val)` stores the pair `key -> val`; if `key` is already present, its old value is replaced. `sum(prefix)` returns the sum of the values of all keys that start with `prefix`.",
+  "examples": [
+    {
+      "input": "MapSum(), insert(\"trend\", 4), sum(\"tre\"), insert(\"tree\", 6), sum(\"tre\"), insert(\"trend\", 1), sum(\"tre\")",
+      "output": "[null,null,4,null,10,null,7]",
+      "explanation": "Re-inserting \"trend\" replaces its 4 with 1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "MapSum(), insert(\"a\", 5), sum(\"ab\")",
+      "output": "[null,null,0]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= key.length, prefix.length <= 50",
+    "key and prefix consist of lowercase English letters",
+    "1 <= val <= 1000",
+    "At most 50 calls are made to insert and sum"
+  ],
+  "signature": {
+    "className": "MapSum",
+    "methods": [
+      {
+        "name": "MapSum",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "insert",
+        "parameters": [
+          {
+            "name": "key",
+            "type": "STRING"
+          },
+          {
+            "name": "val",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "sum",
+        "parameters": [
+          {
+            "name": "prefix",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"MapSum\",[]],[\"insert\",[\"trend\",4]],[\"sum\",[\"tre\"]],[\"insert\",[\"tree\",6]],[\"sum\",[\"tre\"]],[\"insert\",[\"trend\",1]],[\"sum\",[\"tre\"]]]",
+      "expected": "[null,null,4,null,10,null,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MapSum\",[]],[\"insert\",[\"a\",5]],[\"sum\",[\"ab\"]]]",
+      "expected": "[null,null,0]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MapSum\",[]],[\"sum\",[\"x\"]]]",
+      "expected": "[null,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MapSum\",[]],[\"insert\",[\"ab\",1]],[\"insert\",[\"abc\",2]],[\"sum\",[\"abc\"]],[\"sum\",[\"a\"]]]",
+      "expected": "[null,null,null,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MapSum\",[]],[\"insert\",[\"aab\",748]],[\"insert\",[\"bb\",99]],[\"insert\",[\"aaa\",319]],[\"insert\",[\"aaa\",220]],[\"insert\",[\"bb\",836]],[\"insert\",[\"a\",758]],[\"insert\",[\"ab\",659]],[\"insert\",[\"a\",893]],[\"sum\",[\"a\"]],[\"insert\",[\"aa\",165]],[\"sum\",[\"b\"]],[\"insert\",[\"aa\",225]],[\"insert\",[\"ab\",761]],[\"sum\",[\"aa\"]],[\"insert\",[\"a\",997]],[\"insert\",[\"aa\",673]],[\"insert\",[\"a\",477]],[\"sum\",[\"a\"]],[\"insert\",[\"ab\",376]],[\"insert\",[\"b\",580]],[\"sum\",[\"aa\"]],[\"insert\",[\"abb\",365]],[\"insert\",[\"b\",734]],[\"insert\",[\"b\",283]],[\"sum\",[\"aba\"]],[\"insert\",[\"aab\",780]],[\"sum\",[\"ba\"]],[\"sum\",[\"bb\"]],[\"insert\",[\"b\",89]],[\"sum\",[\"ba\"]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,2520,null,836,null,null,1193,null,null,null,2879,null,null,1641,null,null,null,0,null,0,836,null,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MapSum\",[]],[\"sum\",[\"cbb\"]],[\"sum\",[\"b\"]],[\"insert\",[\"cc\",849]],[\"insert\",[\"a\",378]],[\"insert\",[\"bcbb\",846]],[\"sum\",[\"cb\"]],[\"insert\",[\"aba\",37]],[\"insert\",[\"bbac\",518]],[\"insert\",[\"a\",199]],[\"insert\",[\"b\",833]],[\"sum\",[\"b\"]],[\"insert\",[\"bbac\",46]],[\"insert\",[\"bbbc\",559]],[\"insert\",[\"b\",568]],[\"sum\",[\"bb\"]],[\"insert\",[\"c\",226]],[\"sum\",[\"aaaa\"]],[\"insert\",[\"b\",465]],[\"sum\",[\"cc\"]],[\"sum\",[\"bc\"]],[\"insert\",[\"a\",436]],[\"sum\",[\"a\"]],[\"insert\",[\"bc\",908]],[\"sum\",[\"aa\"]],[\"sum\",[\"ca\"]],[\"insert\",[\"b\",869]],[\"insert\",[\"ac\",920]],[\"insert\",[\"cbc\",451]],[\"sum\",[\"a\"]],[\"insert\",[\"b\",155]],[\"sum\",[\"ccb\"]],[\"insert\",[\"abca\",434]],[\"insert\",[\"bbcb\",460]],[\"insert\",[\"abb\",592]],[\"insert\",[\"a\",378]],[\"sum\",[\"bb\"]],[\"insert\",[\"bac\",925]],[\"insert\",[\"b\",20]],[\"insert\",[\"c\",591]],[\"insert\",[\"cba\",940]],[\"insert\",[\"aaaa\",817]],[\"insert\",[\"bbba\",680]],[\"insert\",[\"ac\",178]],[\"insert\",[\"bab\",131]],[\"insert\",[\"acc\",929]],[\"insert\",[\"accc\",14]],[\"insert\",[\"cbca\",120]],[\"insert\",[\"aabc\",969]],[\"sum\",[\"b\"]],[\"insert\",[\"acc\",359]]]",
+      "expected": "[null,0,0,null,null,null,0,null,null,null,null,2197,null,null,null,605,null,0,null,849,846,null,473,null,0,0,null,null,null,1393,null,0,null,null,null,null,1065,null,null,null,null,null,null,null,null,null,null,null,null,4575,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MapSum\",[]],[\"sum\",[\"y\"]],[\"insert\",[\"yzyzx\",218]],[\"sum\",[\"xyyxy\"]],[\"sum\",[\"yyy\"]],[\"insert\",[\"yyy\",606]],[\"insert\",[\"y\",359]],[\"sum\",[\"xy\"]],[\"insert\",[\"zyz\",40]],[\"insert\",[\"yxzyz\",953]],[\"insert\",[\"zyxyy\",542]],[\"sum\",[\"yyzyz\"]],[\"insert\",[\"xxx\",701]],[\"sum\",[\"zzx\"]],[\"insert\",[\"zx\",398]],[\"insert\",[\"zx\",597]],[\"insert\",[\"xxy\",478]],[\"insert\",[\"yzxy\",718]],[\"sum\",[\"yxy\"]],[\"insert\",[\"xz\",530]],[\"insert\",[\"xzyxx\",537]],[\"insert\",[\"xzzz\",34]],[\"insert\",[\"zxxy\",563]],[\"insert\",[\"zxyz\",849]],[\"insert\",[\"z\",799]],[\"sum\",[\"xxz\"]],[\"sum\",[\"yxzyz\"]],[\"insert\",[\"zy\",341]],[\"insert\",[\"x\",916]],[\"insert\",[\"xy\",184]],[\"sum\",[\"yyxy\"]],[\"insert\",[\"zyyyy\",78]],[\"insert\",[\"yzx\",593]],[\"insert\",[\"x\",372]],[\"insert\",[\"zxxx\",294]],[\"insert\",[\"yy\",887]],[\"insert\",[\"xyxz\",354]],[\"insert\",[\"zx\",221]],[\"sum\",[\"yzx\"]],[\"insert\",[\"yzzxz\",370]],[\"insert\",[\"xzy\",939]]]",
+      "expected": "[null,0,null,0,0,null,null,0,null,null,null,0,null,0,null,null,null,null,0,null,null,null,null,null,null,0,953,null,null,null,0,null,null,null,null,null,null,null,1311,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MapSum\",[]],[\"insert\",[\"a\",234]],[\"sum\",[\"aaaaa\"]],[\"insert\",[\"aaaaaa\",951]],[\"sum\",[\"aaaa\"]],[\"sum\",[\"aaaaaa\"]],[\"insert\",[\"aaaaaa\",788]],[\"sum\",[\"aaaaa\"]],[\"insert\",[\"aaaaa\",596]],[\"insert\",[\"aa\",359]],[\"insert\",[\"aaaa\",948]],[\"sum\",[\"a\"]],[\"insert\",[\"aaaaaa\",517]],[\"insert\",[\"aaaaaa\",281]],[\"insert\",[\"aa\",76]],[\"insert\",[\"aaaa\",230]],[\"insert\",[\"aa\",199]],[\"sum\",[\"aaaa\"]],[\"sum\",[\"aaa\"]],[\"sum\",[\"a\"]],[\"insert\",[\"aaaa\",818]],[\"insert\",[\"aaaaa\",461]],[\"sum\",[\"aaa\"]],[\"sum\",[\"aaaa\"]],[\"insert\",[\"aaaa\",179]],[\"sum\",[\"a\"]],[\"insert\",[\"aaaaa\",458]],[\"insert\",[\"aa\",385]],[\"insert\",[\"aaaa\",162]],[\"sum\",[\"a\"]],[\"sum\",[\"a\"]],[\"sum\",[\"a\"]],[\"insert\",[\"aaaaa\",96]],[\"sum\",[\"aa\"]],[\"insert\",[\"a\",483]],[\"sum\",[\"aa\"]],[\"sum\",[\"aaaaaa\"]],[\"insert\",[\"aa\",585]],[\"insert\",[\"aaa\",437]],[\"insert\",[\"aa\",416]],[\"sum\",[\"a\"]],[\"insert\",[\"a\",467]],[\"insert\",[\"aaa\",901]],[\"insert\",[\"a\",495]],[\"insert\",[\"aaa\",888]],[\"sum\",[\"aaaaa\"]],[\"insert\",[\"a\",406]],[\"insert\",[\"aaaaa\",228]],[\"sum\",[\"aaaaaa\"]],[\"sum\",[\"aaa\"]],[\"insert\",[\"aaaaa\",597]]]",
+      "expected": "[null,null,0,null,951,951,null,788,null,null,null,2925,null,null,null,null,null,1107,1107,1540,null,null,1560,1560,null,1354,null,null,null,1520,1520,1520,null,924,null,924,281,null,null,null,1875,null,null,null,null,377,null,null,281,1559,null]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass MapSum {\n    private final Map<String, Integer> values = new HashMap<>();\n    private final Node root = new Node();\n\n    public MapSum() {\n    }\n\n    public void insert(String key, int val) {\n        int delta = val - values.getOrDefault(key, 0);\n        values.put(key, val);\n        Node node = root;\n        for (char c : key.toCharArray()) {\n            node = node.next.computeIfAbsent(c, x -> new Node());\n            node.total += delta;\n        }\n    }\n\n    public int sum(String prefix) {\n        Node node = root;\n        for (char c : prefix.toCharArray()) {\n            node = node.next.get(c);\n            if (node == null) return 0;\n        }\n        return node.total;\n    }\n\n    private static class Node {\n        final Map<Character, Node> next = new HashMap<>();\n        int total;\n    }\n}"
+}

@@ -1,0 +1,108 @@
+{
+  "topic": "Sort, then binary search each prefix",
+  "title": "Search Suggestions System",
+  "spokenPrompt": "You're given a list of product names and a search word typed one letter at a time, and after each letter I'd like up to three suggestions: the alphabetically smallest products starting with what's been typed. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of strings `products` and a string `searchWord`. After each character of `searchWord` is typed, suggest at most three product names that start with the typed prefix; if more than three match, suggest the three lexicographically smallest.\n\nReturn a list with the suggestions after each character, in typing order.",
+  "examples": [
+    {
+      "input": "products = [\"teapot\",\"teacup\",\"team\",\"tennis\",\"tent\",\"toast\"], searchWord = \"tea\"",
+      "output": "[[\"teacup\",\"team\",\"teapot\"],[\"teacup\",\"team\",\"teapot\"],[\"teacup\",\"team\",\"teapot\"]]",
+      "explanation": "\"t\" matches all six, so the three smallest are shown; \"tea\" matches teacup, team and teapot.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "products = [\"lamp\"], searchWord = \"lab\"",
+      "output": "[[\"lamp\"],[\"lamp\"],[]]",
+      "explanation": "Nothing starts with \"lab\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= products.length <= 1000",
+    "1 <= products[i].length <= 3000",
+    "1 <= sum(products[i].length) <= 2 * 10^4",
+    "All the strings of products are unique",
+    "products[i] and searchWord consist of lowercase English letters",
+    "1 <= searchWord.length <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "suggestedProducts",
+        "parameters": [
+          {
+            "name": "products",
+            "type": "STRING_ARRAY"
+          },
+          {
+            "name": "searchWord",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"teapot\",\"teacup\",\"team\",\"tennis\",\"tent\",\"toast\"],\"tea\"]",
+      "expected": "[[\"teacup\",\"team\",\"teapot\"],[\"teacup\",\"team\",\"teapot\"],[\"teacup\",\"team\",\"teapot\"]]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"lamp\"],\"lab\"]",
+      "expected": "[[\"lamp\"],[\"lamp\"],[]]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a\"],\"a\"]",
+      "expected": "[[\"a\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\"],\"b\"]",
+      "expected": "[[]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ab\",\"abc\",\"abd\",\"abe\"],\"abcd\"]",
+      "expected": "[[\"ab\",\"abc\",\"abd\"],[\"ab\",\"abc\",\"abd\"],[\"abc\"],[]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"zebra\",\"zoo\",\"zone\",\"zip\"],\"zo\"]",
+      "expected": "[[\"zebra\",\"zip\",\"zone\"],[\"zone\",\"zoo\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aaa\",\"aaaa\",\"aab\",\"aabb\",\"ab\",\"b\",\"ba\",\"babb\",\"bba\"],\"abab\"]",
+      "expected": "[[\"a\",\"aa\",\"aaa\"],[\"ab\"],[],[]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aaa\",\"aabba\",\"ab\",\"abb\",\"abbcc\",\"aca\",\"acb\",\"acc\",\"b\",\"ba\",\"baa\",\"bab\",\"bac\",\"bacba\",\"bacc\",\"bb\",\"bbcac\",\"bc\",\"bca\",\"bcab\",\"c\",\"ca\",\"caa\",\"caaa\",\"cab\",\"cacaa\",\"cacb\",\"cacbc\",\"cb\",\"cbaa\",\"cbbaa\",\"cbbab\",\"cc\",\"ccabb\",\"ccac\",\"ccca\"],\"cab\"]",
+      "expected": "[[\"c\",\"ca\",\"caa\"],[\"ca\",\"caa\",\"caaa\"],[\"cab\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"x\",\"xx\",\"xxx\",\"xxxxx\",\"xxxy\",\"xxxyx\",\"xxxyyy\",\"xxy\",\"xxyyy\",\"xyxxxy\",\"xyyx\",\"y\",\"yx\",\"yxx\",\"yxxxyx\",\"yxxxyy\",\"yxxyxy\",\"yxy\",\"yxyx\",\"yxyyyy\",\"yy\",\"yyxxxx\",\"yyy\",\"yyyxy\"],\"xyxy\"]",
+      "expected": "[[\"x\",\"xx\",\"xxx\"],[\"xyxxxy\",\"xyyx\"],[\"xyxxxy\"],[]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"camera\",\"camel\",\"cable\",\"candle\",\"cap\",\"car\"],\"cam\"]",
+      "expected": "[[\"cable\",\"camel\",\"camera\"],[\"cable\",\"camel\",\"camera\"],[\"camel\",\"camera\"]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<String>> suggestedProducts(String[] products, String searchWord) {\n        String[] sorted = products.clone();\n        Arrays.sort(sorted);\n        List<List<String>> result = new ArrayList<>();\n        for (int i = 1; i <= searchWord.length(); i++) {\n            String prefix = searchWord.substring(0, i);\n            int at = Arrays.binarySearch(sorted, prefix);\n            if (at < 0) at = -at - 1;\n            List<String> row = new ArrayList<>();\n            for (int j = at; j < sorted.length && row.size() < 3 && sorted[j].startsWith(prefix); j++) row.add(sorted[j]);\n            result.add(row);\n        }\n        return result;\n    }\n}"
+}

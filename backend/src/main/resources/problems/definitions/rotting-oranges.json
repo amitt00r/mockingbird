@@ -10,7 +10,7 @@
       "explanation": "The rot spreads from the top-left corner and reaches the bottom-right orange after four minutes.",
       "diagram": {
         "kind": "GRID",
-        "data": "{\"cells\":[[\"2\",\"1\",\"0\"],[\"1\",\"1\",\"0\"],[\"0\",\"1\",\"1\"]],\"highlight\":[[0,0]]}"
+        "data": "{\"panels\":[{\"caption\":\"grid\",\"cells\":[[\"2\",\"1\",\"0\"],[\"1\",\"1\",\"0\"],[\"0\",\"1\",\"1\"]],\"fills\":{\"2\":\"ORANGE\",\"1\":\"GREEN\"}},{\"caption\":\"Minute each orange rots\",\"cells\":[[\"0\",\"1\",\"\"],[\"1\",\"2\",\"\"],[\"\",\"3\",\"4\"]],\"fills\":{\"never\":\"RED\"}}],\"arrow\":true}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "-1",
       "explanation": "The empty cell separates the fresh orange from the rotten one.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "GRID",
+        "data": "{\"panels\":[{\"caption\":\"grid\",\"cells\":[[\"1\",\"0\",\"2\"]],\"fills\":{\"2\":\"ORANGE\",\"1\":\"GREEN\"}},{\"caption\":\"Minute each orange rots\",\"cells\":[[\"never\",\"\",\"0\"]],\"fills\":{\"never\":\"RED\"}}],\"arrow\":true}"
       }
     }
   ],

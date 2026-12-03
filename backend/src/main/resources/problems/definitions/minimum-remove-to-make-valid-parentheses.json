@@ -1,0 +1,119 @@
+{
+  "topic": "Stack of unmatched indexes",
+  "title": "Minimum Remove to Make Valid Parentheses",
+  "spokenPrompt": "You're given a string of letters and parentheses, and I'd like it made valid by removing as few parentheses as possible, removing exactly the ones that can't be matched. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` of lowercase English letters, `'('` and `')'`. Match the parentheses from left to right: each `')'` closes the nearest earlier `'('` that is still open. Remove every `')'` that finds no open `'('`, and every `'('` that is still open at the end. Return the resulting string, which is the shortest valid string obtainable by removing parentheses.\n\nA string is valid if its parentheses are balanced.",
+  "examples": [
+    {
+      "input": "s = \"ab(c)d)\"",
+      "output": "\"ab(c)d\"",
+      "explanation": "The last ')' has no open '(' to close, so it goes.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"))((\"",
+      "output": "\"\"",
+      "explanation": "None of them can be matched.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"a(b(c)d\"",
+      "output": "\"ab(c)d\"",
+      "explanation": "The first '(' is never closed.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 10^5",
+    "s[i] is '(', ')' or a lowercase English letter"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minRemoveToMakeValid",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"ab(c)d)\"]",
+      "expected": "\"ab(c)d\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"))((\"]",
+      "expected": "\"\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"a(b(c)d\"]",
+      "expected": "\"ab(c)d\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "\"a\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"()\"]",
+      "expected": "\"()\"",
+      "hidden": true
+    },
+    {
+      "input": "[\")(\"]",
+      "expected": "\"\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"(a(b)c\"]",
+      "expected": "\"a(b)c\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"(((x)))\"]",
+      "expected": "\"(((x)))\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"x)y(z\"]",
+      "expected": "\"xyz\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"(baaaa(bb))()b(()(ba)a)b))abab)ab)b)(bb)aa(bba(a)b\"]",
+      "expected": "\"(baaaa(bb))()b(()(ba)a)babababb(bb)aabba(a)b\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"()))(())(((()))()(((()))()(()()))))))((()(((((()((((((()(())\"]",
+      "expected": "\"()(())(((()))()(((()))()(()())))()()()(())\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"((a)(b)))(c\"]",
+      "expected": "\"((a)(b))c\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String minRemoveToMakeValid(String s) {\n        char[] chars = s.toCharArray();\n        ArrayDeque<Integer> open = new ArrayDeque<>();\n        for (int i = 0; i < chars.length; i++) {\n            if (chars[i] == '(') open.push(i);\n            else if (chars[i] == ')') {\n                if (open.isEmpty()) chars[i] = '*';\n                else open.pop();\n            }\n        }\n        for (int i : open) chars[i] = '*';\n        StringBuilder out = new StringBuilder();\n        for (char c : chars) if (c != '*') out.append(c);\n        return out.toString();\n    }\n}"
+}

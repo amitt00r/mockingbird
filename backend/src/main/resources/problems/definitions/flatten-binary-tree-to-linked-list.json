@@ -1,0 +1,95 @@
+{
+  "topic": "Trees: rewiring in preorder",
+  "title": "Flatten Binary Tree to Linked List",
+  "spokenPrompt": "You're given a binary tree, and I'd like you to flatten it in place into a chain of right children that visits the nodes in preorder. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree. Flatten it in place into a linked list made of the same nodes: each node's `right` pointer points to the next node in the list and every `left` pointer is `null`. The list must visit the nodes in preorder (node, left subtree, right subtree). Do not return anything.\n\nCan you do it with `O(1)` extra space?",
+  "examples": [
+    {
+      "input": "root = [1,2,5,3,4,null,6]",
+      "output": "[1,null,2,null,3,null,4,null,5,null,6]",
+      "explanation": "Preorder visits 1, 2, 3, 4, 5, 6, so the chain goes down the right children in that order.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"panels\":[{\"caption\":\"root\",\"values\":[1,2,5,3,4,null,6]},{\"caption\":\"After (each node's right child is the next)\",\"values\":[1,null,2,null,3,null,4,null,5,null,6]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "root = [0]",
+      "output": "[0]",
+      "explanation": "",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"panels\":[{\"caption\":\"root\",\"values\":[0]},{\"caption\":\"After (each node's right child is the next)\",\"values\":[0]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 0 and 2000 nodes",
+    "-100 <= Node.val <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "flatten",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,5,3,4,null,6]]",
+      "expected": "[1,null,2,null,3,null,4,null,5,null,6]",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "[0]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "[1,null,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2]]",
+      "expected": "[1,null,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "[1,null,2,null,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,1,null,null,2]]",
+      "expected": "[3,null,1,null,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7]]",
+      "expected": "[1,null,2,null,4,null,5,null,3,null,6,null,7]",
+      "hidden": true
+    },
+    {
+      "input": "[[-100,100,null,-50,null,50]]",
+      "expected": "[-100,null,100,null,-50,null,50]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,8,11,null,13,4,7,2,null,null,null,1]]",
+      "expected": "[5,null,4,null,11,null,7,null,2,null,8,null,13,null,4,null,1]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public void flatten(TreeNode root) {\n        TreeNode node = root;\n        while (node != null) {\n            if (node.left != null) {\n                TreeNode last = node.left;\n                while (last.right != null) last = last.right;\n                last.right = node.right;\n                node.right = node.left;\n                node.left = null;\n            }\n            node = node.right;\n        }\n    }\n}"
+}

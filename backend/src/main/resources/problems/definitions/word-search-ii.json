@@ -1,0 +1,110 @@
+{
+  "topic": "Trie-guided DFS over the board",
+  "title": "Word Search II",
+  "spokenPrompt": "You're given a grid of letters and a list of words, and I'd like every word that can be traced on the grid through adjacent cells without reusing a cell. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` `board` of characters and a list of strings `words`. Return all words from the list that are on the board, in any order.\n\nA word is on the board if it can be formed from letters of sequentially adjacent cells, where adjacent cells are horizontal or vertical neighbours. The same cell may not be used more than once in a word.",
+  "examples": [
+    {
+      "input": "board = [[\"c\",\"o\",\"d\",\"e\"],[\"a\",\"t\",\"s\",\"x\"],[\"r\",\"e\",\"p\",\"y\"],[\"s\",\"l\",\"i\",\"n\"]], words = [\"cat\",\"code\",\"dog\",\"step\"]",
+      "output": "[\"cat\",\"code\",\"step\"]",
+      "explanation": "\"step\" runs s, t, e, p through the middle; \"dog\" cannot be traced.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"c\",\"o\",\"d\",\"e\"],[\"a\",\"t\",\"s\",\"x\"],[\"r\",\"e\",\"p\",\"y\"],[\"s\",\"l\",\"i\",\"n\"]],\"highlight\":[[1,2]],\"path\":[[1,2],[1,1],[2,1],[2,2]]}"
+      }
+    },
+    {
+      "input": "board = [[\"a\",\"b\"],[\"c\",\"d\"]], words = [\"abcb\"]",
+      "output": "[]",
+      "explanation": "Tracing \"abcb\" would need the b cell twice.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"a\",\"b\"],[\"c\",\"d\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == board.length",
+    "n == board[i].length",
+    "1 <= m, n <= 12",
+    "board[i][j] is a lowercase English letter",
+    "1 <= words.length <= 3 * 10^4",
+    "1 <= words[i].length <= 10",
+    "words[i] consists of lowercase English letters",
+    "All the strings of words are unique"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findWords",
+        "parameters": [
+          {
+            "name": "board",
+            "type": "CHAR_MATRIX"
+          },
+          {
+            "name": "words",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[\"c\",\"o\",\"d\",\"e\"],[\"a\",\"t\",\"s\",\"x\"],[\"r\",\"e\",\"p\",\"y\"],[\"s\",\"l\",\"i\",\"n\"]],[\"cat\",\"code\",\"dog\",\"step\"]]",
+      "expected": "[\"cat\",\"code\",\"step\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"a\",\"b\"],[\"c\",\"d\"]],[\"abcb\"]]",
+      "expected": "[]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"a\"]],[\"a\"]]",
+      "expected": "[\"a\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"a\"]],[\"b\",\"aa\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"a\",\"a\"]],[\"aaa\",\"aa\"]]",
+      "expected": "[\"aa\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"a\",\"b\"],[\"c\",\"d\"]],[\"ab\",\"ac\",\"ad\",\"abdc\",\"acdb\"]]",
+      "expected": "[\"ab\",\"ac\",\"abdc\",\"acdb\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"c\",\"b\",\"a\",\"a\"],[\"b\",\"c\",\"b\",\"a\"],[\"c\",\"a\",\"b\",\"c\"],[\"c\",\"a\",\"b\",\"c\"]],[\"a\",\"aaa\",\"aaacca\",\"aaaccb\",\"aabbb\",\"ab\",\"abbb\",\"abca\",\"abcc\",\"acaacb\",\"acbabc\",\"accac\",\"b\",\"bb\",\"bc\",\"bca\",\"bcacc\",\"c\",\"cac\",\"caca\",\"cbabbc\",\"cca\",\"ccaaa\",\"ccaca\",\"ccca\"]]",
+      "expected": "[\"a\",\"aaa\",\"aaaccb\",\"aabbb\",\"ab\",\"abbb\",\"abca\",\"abcc\",\"acbabc\",\"accac\",\"b\",\"bb\",\"bc\",\"bca\",\"bcacc\",\"c\",\"cac\",\"cbabbc\",\"cca\",\"ccaaa\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"e\",\"b\",\"a\",\"a\",\"e\"],[\"d\",\"d\",\"b\",\"e\",\"e\"],[\"d\",\"e\",\"d\",\"a\",\"d\"],[\"d\",\"d\",\"b\",\"a\",\"a\"],[\"c\",\"d\",\"c\",\"e\",\"e\"],[\"e\",\"e\",\"e\",\"c\",\"c\"]],[\"a\",\"aa\",\"aab\",\"aabde\",\"ab\",\"abab\",\"abdcd\",\"ac\",\"ad\",\"adcee\",\"ae\",\"b\",\"ba\",\"baaee\",\"badab\",\"bae\",\"bba\",\"bbd\",\"bbead\",\"bccde\",\"bd\",\"bdaeb\",\"be\",\"bead\",\"bedea\",\"c\",\"cac\",\"cca\",\"ccaee\",\"cccbd\",\"cd\",\"cdeca\",\"ce\",\"cecb\",\"d\",\"ddea\",\"dee\",\"e\",\"ea\",\"eaaa\",\"eaccb\",\"eacdc\",\"eba\",\"ecbd\",\"edda\",\"ee\",\"eed\",\"eede\"]]",
+      "expected": "[\"a\",\"aa\",\"aab\",\"aabde\",\"ab\",\"ad\",\"ae\",\"b\",\"ba\",\"baaee\",\"bae\",\"bd\",\"bdaeb\",\"be\",\"bead\",\"c\",\"cd\",\"ce\",\"cecb\",\"d\",\"dee\",\"e\",\"ea\",\"eaaa\",\"eba\",\"ecbd\",\"ee\",\"eed\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"e\",\"i\",\"e\",\"s\",\"s\",\"a\",\"i\",\"t\"],[\"s\",\"s\",\"o\",\"a\",\"o\",\"i\",\"i\",\"s\"],[\"o\",\"t\",\"o\",\"a\",\"e\",\"e\",\"e\",\"s\"],[\"e\",\"e\",\"i\",\"o\",\"a\",\"t\",\"s\",\"a\"],[\"t\",\"o\",\"t\",\"e\",\"e\",\"s\",\"e\",\"t\"],[\"s\",\"e\",\"a\",\"a\",\"e\",\"t\",\"i\",\"i\"],[\"e\",\"o\",\"o\",\"e\",\"s\",\"a\",\"a\",\"a\"],[\"t\",\"s\",\"s\",\"e\",\"i\",\"a\",\"t\",\"o\"]],[\"aa\",\"aaii\",\"aaoiee\",\"aiastit\",\"ao\",\"aoo\",\"aosii\",\"asoeass\",\"e\",\"eae\",\"eaeti\",\"eaio\",\"eao\",\"eeae\",\"eei\",\"eiaa\",\"eit\",\"eoaa\",\"eooso\",\"esaie\",\"esss\",\"etasot\",\"etssie\",\"i\",\"ia\",\"iaeaaa\",\"iaeee\",\"iiae\",\"iiooa\",\"iisoto\",\"iiteea\",\"io\",\"ioa\",\"is\",\"iteiti\",\"itoto\",\"o\",\"oaiei\",\"oessia\",\"oi\",\"oises\",\"ooaoo\",\"ooeaa\",\"oooet\",\"osato\",\"osisaaa\",\"ostassi\",\"ot\",\"saiaeio\",\"se\",\"sei\",\"seist\",\"seoas\",\"sesie\",\"set\",\"sioe\",\"sisoeta\",\"sisos\",\"ssa\",\"ssate\",\"ssiooo\",\"st\",\"stoaeie\",\"t\",\"taosso\",\"teieas\",\"tisoaia\",\"titto\",\"tos\",\"toti\",\"ts\",\"tsot\",\"tt\"]]",
+      "expected": "[\"aa\",\"aaii\",\"aaoiee\",\"ao\",\"aoo\",\"e\",\"eae\",\"eaeti\",\"eao\",\"eeae\",\"eei\",\"eiaa\",\"eit\",\"eoaa\",\"i\",\"ia\",\"iiteea\",\"io\",\"ioa\",\"is\",\"o\",\"oi\",\"ooeaa\",\"ot\",\"se\",\"sei\",\"seist\",\"set\",\"ssa\",\"ssate\",\"st\",\"t\",\"taosso\",\"tos\",\"toti\",\"ts\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"s\",\"e\",\"e\"],[\"s\",\"e\",\"e\"]],[\"seese\",\"sees\",\"eeeee\",\"ss\"]]",
+      "expected": "[\"sees\",\"ss\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<String> findWords(char[][] board, String[] words) {\n        Node root = new Node();\n        for (String w : words) {\n            Node node = root;\n            for (char c : w.toCharArray()) {\n                if (node.next[c - 'a'] == null) node.next[c - 'a'] = new Node();\n                node = node.next[c - 'a'];\n            }\n            node.word = w;\n        }\n        List<String> found = new ArrayList<>();\n        for (int r = 0; r < board.length; r++) {\n            for (int c = 0; c < board[0].length; c++) search(board, r, c, root, found);\n        }\n        return found;\n    }\n\n    private void search(char[][] board, int r, int c, Node parent, List<String> found) {\n        if (r < 0 || c < 0 || r >= board.length || c >= board[0].length || board[r][c] == '#') return;\n        char ch = board[r][c];\n        Node node = parent.next[ch - 'a'];\n        if (node == null) return;\n        if (node.word != null) {\n            found.add(node.word);\n            node.word = null;\n        }\n        board[r][c] = '#';\n        search(board, r + 1, c, node, found);\n        search(board, r - 1, c, node, found);\n        search(board, r, c + 1, node, found);\n        search(board, r, c - 1, node, found);\n        board[r][c] = ch;\n    }\n\n    private static class Node {\n        final Node[] next = new Node[26];\n        String word;\n    }\n}"
+}

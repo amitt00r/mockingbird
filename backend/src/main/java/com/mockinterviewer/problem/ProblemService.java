@@ -13,6 +13,8 @@ import com.mockinterviewer.common.NotFoundException;
 import com.mockinterviewer.interview.CodeLanguage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -20,6 +22,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -67,6 +70,7 @@ public class ProblemService
     private final ObjectMapper json;
     private final Resource catalogFile;
     private final Resource[] bundledDefinitions;
+    private final boolean resyncDefinitions;
 
     /** The catalog file's slugs, read when seeding. */
     private volatile Set<String> activeSlugs;
@@ -74,7 +78,8 @@ public class ProblemService
     public ProblemService(ProblemRepository problems, ProblemDefinitionRepository definitions,
             ProblemAttemptRepository attempts, InterviewAi ai, CodeRunner codeRunner, ObjectMapper json,
             @Value("${app.problems.catalog:classpath:problems/catalog.json}") Resource catalogFile,
-            @Value("${app.problems.definitions:classpath*:problems/definitions/*.json}") Resource[] bundledDefinitions)
+            @Value("${app.problems.definitions:classpath*:problems/definitions/*.json}") Resource[] bundledDefinitions,
+            @Value("${app.problems.resync-definitions:true}") boolean resyncDefinitions)
     {
         this.problems = problems;
         this.definitions = definitions;
@@ -84,6 +89,7 @@ public class ProblemService
         this.json = json;
         this.catalogFile = catalogFile;
         this.bundledDefinitions = bundledDefinitions;
+        this.resyncDefinitions = resyncDefinitions;
     }
 
     /** One line of the catalog file. */
@@ -152,20 +158,31 @@ public class ProblemService
                             : e.companies().stream().map(ProblemService::tagKey).collect(Collectors.toSet()));
             problems.save(p);
         }
-        int bundled = loadBundledDefinitions(problems.findAll().stream()
-                .collect(Collectors.toMap(Problem::getSlug, p -> p)));
-        log.info("Problem catalog: {} problems ({} new), {} written up ({} from bundled files)", entries.size(), added,
-                definitions.count(), bundled);
+        BundledSync bundled = syncBundledDefinitions();
+        log.info("Problem catalog: {} problems ({} new), {} written up ({} stored and {} re-synced from bundled files)",
+                entries.size(), added, definitions.count(), bundled.stored(), bundled.resynced());
+    }
+
+    /** What a sync of the bundled write-ups changed. */
+    record BundledSync(int stored, int resynced)
+    {
     }
 
     /**
-     * Stores the write-ups shipped with the app ({@code problems/definitions/<slug>.json}) for catalog problems that
-     * have none yet, so their first pick costs no AI call. They are stored unverified and checked on first use, like
-     * any other; a write-up already in the database is kept. An unreadable file is skipped with a warning.
+     * Syncs the write-ups shipped with the app ({@code problems/definitions/<slug>.json}) into the database, so their
+     * first pick costs no AI call. A problem with no write-up gets the file's. With {@code app.problems.resync-definitions}
+     * (on by default) the files are the source of truth for the problems they cover: a stored write-up that didn't come
+     * from the file as it is now (the file changed, the AI wrote it, or it was stored before files were tracked) is
+     * replaced. Each file's SHA-256 is kept on the write-up, so an unchanged file costs one hash per start and a write-up
+     * corrected by verification is never overwritten with the same file. Stored write-ups are unverified and checked on
+     * first use; past interviews keep their own copies. Unknown slugs and unreadable or incomplete files are skipped with
+     * a warning.
      */
-    private int loadBundledDefinitions(Map<String, Problem> bySlug)
+    BundledSync syncBundledDefinitions()
     {
+        Map<String, Problem> bySlug = problems.findAll().stream().collect(Collectors.toMap(Problem::getSlug, p -> p));
         int stored = 0;
+        int resynced = 0;
         for (Resource file : bundledDefinitions)
         {
             String name = file.getFilename();
@@ -175,27 +192,54 @@ public class ProblemService
                 log.warn("Bundled problem write-up {} names no catalog problem; skipped", name);
                 continue;
             }
-            if (definitions.existsById(p.getId()))
+            Optional<ProblemDefinition> existing = definitions.findById(p.getId());
+            if (existing.isPresent() && !resyncDefinitions)
             {
                 continue;
             }
             try (InputStream in = file.getInputStream())
             {
-                CodingProblem definition = json.readValue(in, CodingProblem.class);
+                byte[] bytes = in.readAllBytes();
+                String hash = sha256(bytes);
+                if (existing.isPresent() && hash.equals(existing.get().getBundledHash()))
+                {
+                    continue;
+                }
+                CodingProblem definition = json.readValue(bytes, CodingProblem.class);
                 if (definition == null || !definition.hasTests() || definition.referenceSolution() == null)
                 {
                     log.warn("Bundled problem write-up {} is incomplete; skipped", name);
                     continue;
                 }
-                definitions.save(new ProblemDefinition(p.getId(), definition, false));
-                stored++;
+                if (existing.isPresent())
+                {
+                    existing.get().resync(definition, hash);
+                    resynced++;
+                }
+                else
+                {
+                    definitions.save(ProblemDefinition.bundled(p.getId(), definition, hash));
+                    stored++;
+                }
             }
             catch (IOException e)
             {
                 log.warn("Bundled problem write-up {} can't be read ({}); skipped", name, e.getMessage());
             }
         }
-        return stored;
+        return new BundledSync(stored, resynced);
+    }
+
+    private static String sha256(byte[] bytes)
+    {
+        try
+        {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        }
+        catch (NoSuchAlgorithmException e)
+        {
+            throw new IllegalStateException("SHA-256 is missing from this JVM", e);
+        }
     }
 
     /** What one coding slot asks for: its focus topic (null for none) and the difficulties it may have. */

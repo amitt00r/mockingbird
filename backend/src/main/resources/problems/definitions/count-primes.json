@@ -1,0 +1,104 @@
+{
+  "topic": "Sieve of Eratosthenes",
+  "title": "Count Primes",
+  "spokenPrompt": "Given a number n, I'd like the count of prime numbers strictly less than n. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given an integer `n`, return the number of prime numbers that are strictly less than `n`.",
+  "examples": [
+    {
+      "input": "n = 20",
+      "output": "8",
+      "explanation": "2, 3, 5, 7, 11, 13, 17 and 19.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 2",
+      "output": "0",
+      "explanation": "No prime is less than 2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= n <= 5 * 10^6"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "countPrimes",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[20]",
+      "expected": "8",
+      "hidden": false
+    },
+    {
+      "input": "[2]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[1]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[3]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[4]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[100]",
+      "expected": "25",
+      "hidden": true
+    },
+    {
+      "input": "[997]",
+      "expected": "167",
+      "hidden": true
+    },
+    {
+      "input": "[10007]",
+      "expected": "1229",
+      "hidden": true
+    },
+    {
+      "input": "[1000000]",
+      "expected": "78498",
+      "hidden": true
+    },
+    {
+      "input": "[5000000]",
+      "expected": "348513",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int countPrimes(int n) {\n        if (n < 3) return 0;\n        boolean[] composite = new boolean[n];\n        int count = 0;\n        for (int i = 2; i < n; i++) {\n            if (composite[i]) continue;\n            count++;\n            for (long j = (long) i * i; j < n; j += i) composite[(int) j] = true;\n        }\n        return count;\n    }\n}"
+}

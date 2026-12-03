@@ -10,7 +10,7 @@
       "explanation": "Starting at (1,1) with value 1, the connected cells of value 1 are (0,0),(0,1),(0,2),(1,0),(1,1),(2,0). They all become 2. The bottom-right 1 is not connected by a side.",
       "diagram": {
         "kind": "GRID",
-        "data": "{\"cells\":[[\"1\",\"1\",\"1\"],[\"1\",\"1\",\"0\"],[\"1\",\"0\",\"1\"]],\"highlight\":[[1,1]]}"
+        "data": "{\"panels\":[{\"caption\":\"image\",\"cells\":[[\"1\",\"1\",\"1\"],[\"1\",\"1\",\"0\"],[\"1\",\"0\",\"1\"]],\"highlight\":[[1,1]]},{\"caption\":\"After filling with 2\",\"cells\":[[\"2\",\"2\",\"2\"],[\"2\",\"2\",\"0\"],[\"2\",\"0\",\"1\"]]}],\"arrow\":true}"
       }
     },
     {
@@ -19,7 +19,7 @@
       "explanation": "The starting cell already has the new color, so the image stays unchanged.",
       "diagram": {
         "kind": "GRID",
-        "data": "{\"cells\":[[\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\"]],\"highlight\":[[0,0]]}"
+        "data": "{\"panels\":[{\"caption\":\"image\",\"cells\":[[\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\"]],\"highlight\":[[0,0]]},{\"caption\":\"After filling with 0\",\"cells\":[[\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\"]]}],\"arrow\":true}"
       }
     }
   ],

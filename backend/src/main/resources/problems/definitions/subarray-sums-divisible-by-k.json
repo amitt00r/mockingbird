@@ -1,0 +1,110 @@
+{
+  "topic": "Prefix sums: counting remainders",
+  "title": "Subarray Sums Divisible by K",
+  "spokenPrompt": "You're given an array of integers, which may be negative, and a number k, and I'd like to count the contiguous stretches whose sum is divisible by k. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and an integer `k`. Return the number of non-empty contiguous subarrays whose sum is divisible by `k`.\n\nThe array may contain negative numbers; a sum is divisible by `k` when it leaves no remainder, so negative multiples and `0` count.",
+  "examples": [
+    {
+      "input": "nums = [4,5,0,-2,-3,1], k = 5",
+      "output": "7",
+      "explanation": "Seven subarrays qualify, e.g. `[5]`, `[5,0]` and `[-2,-3]`.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[4,5,0,-2,-3,1]}"
+      }
+    },
+    {
+      "input": "nums = [5], k = 9",
+      "output": "0",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[5]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 3 * 10^4",
+    "-10^4 <= nums[i] <= 10^4",
+    "2 <= k <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "subarraysDivByK",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[4,5,0,-2,-3,1],5]",
+      "expected": "7",
+      "hidden": false
+    },
+    {
+      "input": "[[5],9]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[5],5]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[-5],5]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0],2]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[[-1,2,9],2]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[2,-2,2,-4],6]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[7,-7,7],7]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[[-4722,7072,1011,7620,3539,6883,9164,1874,8372,-2939,2296,2174,718,-3619,-7396,-2423,-5516,2367,5186,-1689,4804,-7816,-4845,-334,5254,-9393,-7146,8247,5867,9241,5182,-5565,6063,4031,-431,5409,-4811,197,-7773,8724,-4998,-2972,-9347,-82,2386,-3125,-9547,157,-4502,-8716],13]",
+      "expected": "100",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],10000]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[3,1,4,1,5,9,2,6],3]",
+      "expected": "9",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int subarraysDivByK(int[] nums, int k) {\n        int[] counts = new int[k];\n        counts[0] = 1;\n        int remainder = 0, total = 0;\n        for (int x : nums) {\n            remainder = ((remainder + x) % k + k) % k;\n            total += counts[remainder]++;\n        }\n        return total;\n    }\n}"
+}

@@ -52,7 +52,8 @@ app:
     companies: classpath:starter/companies.json   # added on a fresh install (no companies yet); blank = none
   problems:
     catalog: classpath:problems/catalog.json   # coding problem catalog, seeded into the DB at startup
-    definitions: classpath*:problems/definitions/*.json   # bundled write-ups (<slug>.json), stored for problems without one
+    definitions: classpath*:problems/definitions/*.json   # bundled write-ups (<slug>.json), synced into the DB at startup
+    resync-definitions: true   # a changed file replaces the stored write-up (false: only fill problems with none)
   code-runner:
     mode: ${CODE_RUNNER_MODE:auto}       # auto (Docker when running, else local processes) | docker | local | off
     java-image: eclipse-temurin:21-jdk

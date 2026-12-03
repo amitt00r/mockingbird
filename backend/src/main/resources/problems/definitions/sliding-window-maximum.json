@@ -1,0 +1,110 @@
+{
+  "topic": "Monotonic deque",
+  "title": "Sliding Window Maximum",
+  "spokenPrompt": "A window of fixed size k slides across an array one step at a time, and I'd like the largest value in the window at each position, in linear time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and an integer `k`. A window of size `k` starts at the left end of the array and moves right one position at a time until it reaches the right end; at each position you can see the `k` numbers in the window.\n\nReturn an array with the maximum of each window, from left to right. Aim for `O(n)` time.",
+  "examples": [
+    {
+      "input": "nums = [1,3,-1,-3,5,3,6,7], k = 3",
+      "output": "[3,3,5,5,6,7]",
+      "explanation": "The first window [1,3,-1] has maximum 3; the last, [3,6,7], has 7.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,3,-1,-3,5,3,6,7],\"ranges\":[[0,2,\"max 3\"],[1,3,\"max 3\"]]}"
+      }
+    },
+    {
+      "input": "nums = [1], k = 1",
+      "output": "[1]",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1],\"ranges\":[[0,0,\"max 1\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-10^4 <= nums[i] <= 10^4",
+    "1 <= k <= nums.length"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "maxSlidingWindow",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,3,-1,-3,5,3,6,7],3]",
+      "expected": "[3,3,5,5,6,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "[1]",
+      "hidden": false
+    },
+    {
+      "input": "[[5,4],1]",
+      "expected": "[5,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4],2]",
+      "expected": "[5]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5],2]",
+      "expected": "[2,3,4,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,3,2,1],3]",
+      "expected": "[5,4,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[7,7,7,7],2]",
+      "expected": "[7,7,7]",
+      "hidden": true
+    },
+    {
+      "input": "[[-10000,10000,-10000],2]",
+      "expected": "[10000,10000]",
+      "hidden": true
+    },
+    {
+      "input": "[[44,-7,-66,-28,46,-25,-59,-20,-64,-17,-7,16,76,82,-9,91,-52,61,17,84,-1,53,20,-59,48,42,37,75,-60,32,51,37,-42,-75,81,-21,-51,6,95,-66,29,-30,-67,-41,-35,-22,99,4,-81,-92],7]",
+      "expected": "[46,46,46,46,46,16,76,82,82,91,91,91,91,91,91,91,84,84,84,84,53,75,75,75,75,75,75,75,81,81,81,81,95,95,95,95,95,95,95,29,99,99,99,99]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1998,-8659,-7928,2392,-9798,6813,846,-4642,-7246,7775,4086,-8968,-4257,6033,4284,-914,7712,-2472,-2775,3535,9928,1342,-7365,1880,-9897,-9790,-1602,-4512,5759,2785,2045,2071,-5381,-5129,1123,8332,7256,3230,4348,1865],40]",
+      "expected": "[9928]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,3,1,2,0,5],3]",
+      "expected": "[3,3,2,5]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int[] maxSlidingWindow(int[] nums, int k) {\n        int[] result = new int[nums.length - k + 1];\n        ArrayDeque<Integer> window = new ArrayDeque<>();\n        for (int i = 0; i < nums.length; i++) {\n            if (!window.isEmpty() && window.peekFirst() <= i - k) window.pollFirst();\n            while (!window.isEmpty() && nums[window.peekLast()] <= nums[i]) window.pollLast();\n            window.offerLast(i);\n            if (i >= k - 1) result[i - k + 1] = nums[window.peekFirst()];\n        }\n        return result;\n    }\n}"
+}

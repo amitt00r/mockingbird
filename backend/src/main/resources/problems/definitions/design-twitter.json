@@ -1,0 +1,139 @@
+{
+  "topic": "Per-user tweet lists merged by time",
+  "title": "Design Twitter",
+  "spokenPrompt": "I'd like you to design a simplified social network where users post messages, follow each other, and see a news feed of the ten most recent posts from themselves and the people they follow. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `Twitter`:\n\n`Twitter()` creates the object. `postTweet(userId, tweetId)` posts a new tweet with id `tweetId` by user `userId`; every call posts a tweet with a unique id. `getNewsFeed(userId)` returns the ids of the 10 most recent tweets posted by the user or by anyone the user follows, most recent first (fewer if there are fewer). `follow(followerId, followeeId)` makes the follower follow the followee. `unfollow(followerId, followeeId)` stops it.\n\nTweets are ordered by when `postTweet` was called. Following yourself, or unfollowing someone you do not follow, has no effect.",
+  "examples": [
+    {
+      "input": "Twitter(), postTweet(7, 30), follow(7, 9), postTweet(9, 41), postTweet(7, 52), getNewsFeed(7), unfollow(7, 9), getNewsFeed(7), getNewsFeed(9)",
+      "output": "[null,null,null,null,null,[52,41,30],null,[52,30],[41]]",
+      "explanation": "User 7 sees 52, 41 and 30 newest first; after unfollowing user 9, only their own two.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "Twitter(), getNewsFeed(3)",
+      "output": "[null,[]]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= userId, followerId, followeeId <= 500",
+    "0 <= tweetId <= 10^4",
+    "All tweet ids are unique",
+    "At most 3 * 10^4 calls are made"
+  ],
+  "signature": {
+    "className": "Twitter",
+    "methods": [
+      {
+        "name": "Twitter",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "postTweet",
+        "parameters": [
+          {
+            "name": "userId",
+            "type": "INT"
+          },
+          {
+            "name": "tweetId",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "getNewsFeed",
+        "parameters": [
+          {
+            "name": "userId",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT_LIST"
+      },
+      {
+        "name": "follow",
+        "parameters": [
+          {
+            "name": "followerId",
+            "type": "INT"
+          },
+          {
+            "name": "followeeId",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "unfollow",
+        "parameters": [
+          {
+            "name": "followerId",
+            "type": "INT"
+          },
+          {
+            "name": "followeeId",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"Twitter\",[]],[\"postTweet\",[7,30]],[\"follow\",[7,9]],[\"postTweet\",[9,41]],[\"postTweet\",[7,52]],[\"getNewsFeed\",[7]],[\"unfollow\",[7,9]],[\"getNewsFeed\",[7]],[\"getNewsFeed\",[9]]]",
+      "expected": "[null,null,null,null,null,[52,41,30],null,[52,30],[41]]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"Twitter\",[]],[\"getNewsFeed\",[3]]]",
+      "expected": "[null,[]]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"Twitter\",[]],[\"postTweet\",[1,1]],[\"follow\",[1,1]],[\"getNewsFeed\",[1]],[\"unfollow\",[1,1]],[\"getNewsFeed\",[1]]]",
+      "expected": "[null,null,null,[1],null,[1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Twitter\",[]],[\"postTweet\",[1,0]],[\"postTweet\",[1,1]],[\"postTweet\",[1,2]],[\"postTweet\",[1,3]],[\"postTweet\",[1,4]],[\"postTweet\",[1,5]],[\"postTweet\",[1,6]],[\"postTweet\",[1,7]],[\"postTweet\",[1,8]],[\"postTweet\",[1,9]],[\"postTweet\",[1,10]],[\"postTweet\",[1,11]],[\"postTweet\",[1,12]],[\"postTweet\",[1,13]],[\"postTweet\",[1,14]],[\"getNewsFeed\",[1]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,[14,13,12,11,10,9,8,7,6,5]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Twitter\",[]],[\"postTweet\",[1,0]],[\"postTweet\",[3,2]],[\"postTweet\",[3,5]],[\"getNewsFeed\",[1]],[\"getNewsFeed\",[1]],[\"postTweet\",[3,8]],[\"getNewsFeed\",[3]],[\"follow\",[1,1]],[\"unfollow\",[1,1]],[\"unfollow\",[2,2]],[\"postTweet\",[3,11]],[\"unfollow\",[1,2]],[\"postTweet\",[2,13]],[\"unfollow\",[2,3]],[\"postTweet\",[1,15]],[\"postTweet\",[1,16]],[\"unfollow\",[1,3]],[\"getNewsFeed\",[1]],[\"follow\",[1,3]],[\"follow\",[3,2]],[\"follow\",[3,1]],[\"getNewsFeed\",[2]],[\"follow\",[1,2]],[\"postTweet\",[1,17]],[\"postTweet\",[3,19]],[\"postTweet\",[3,22]],[\"postTweet\",[2,25]],[\"follow\",[2,1]],[\"postTweet\",[2,27]],[\"postTweet\",[3,28]],[\"unfollow\",[3,3]],[\"follow\",[1,2]],[\"postTweet\",[3,29]],[\"getNewsFeed\",[2]],[\"getNewsFeed\",[3]],[\"postTweet\",[1,30]],[\"getNewsFeed\",[1]],[\"getNewsFeed\",[3]],[\"unfollow\",[1,2]],[\"postTweet\",[3,33]]]",
+      "expected": "[null,null,null,null,[0],[0],null,[8,5,2],null,null,null,null,null,null,null,null,null,null,[16,15,0],null,null,null,[13],null,null,null,null,null,null,null,null,null,null,null,[27,25,17,16,15,13,0],[29,28,27,25,22,19,17,16,15,13],null,[30,29,28,27,25,22,19,17,16,15],[30,29,28,27,25,22,19,17,16,15],null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Twitter\",[]],[\"postTweet\",[5,0]],[\"unfollow\",[4,3]],[\"getNewsFeed\",[5]],[\"follow\",[1,4]],[\"postTweet\",[4,1]],[\"postTweet\",[3,3]],[\"unfollow\",[5,5]],[\"getNewsFeed\",[5]],[\"postTweet\",[2,4]],[\"getNewsFeed\",[4]],[\"postTweet\",[3,6]],[\"unfollow\",[1,3]],[\"postTweet\",[1,8]],[\"getNewsFeed\",[3]],[\"unfollow\",[1,4]],[\"postTweet\",[5,9]],[\"unfollow\",[4,4]],[\"postTweet\",[3,11]],[\"follow\",[5,5]],[\"postTweet\",[3,14]],[\"follow\",[4,1]],[\"getNewsFeed\",[5]],[\"unfollow\",[1,4]],[\"postTweet\",[3,15]],[\"getNewsFeed\",[3]],[\"postTweet\",[5,18]],[\"unfollow\",[4,1]],[\"follow\",[1,4]],[\"follow\",[3,1]],[\"getNewsFeed\",[4]],[\"postTweet\",[2,20]],[\"postTweet\",[1,23]],[\"follow\",[3,3]],[\"postTweet\",[1,26]],[\"follow\",[5,1]],[\"postTweet\",[5,29]],[\"follow\",[1,3]],[\"postTweet\",[1,32]],[\"follow\",[2,5]],[\"follow\",[3,1]],[\"follow\",[5,1]],[\"postTweet\",[5,35]],[\"follow\",[2,3]],[\"follow\",[5,1]],[\"follow\",[5,5]],[\"follow\",[4,5]],[\"follow\",[2,3]],[\"unfollow\",[5,2]],[\"getNewsFeed\",[3]],[\"unfollow\",[1,1]],[\"getNewsFeed\",[3]],[\"follow\",[4,1]],[\"postTweet\",[4,37]],[\"follow\",[4,2]],[\"getNewsFeed\",[5]],[\"postTweet\",[3,40]],[\"unfollow\",[5,4]],[\"unfollow\",[2,3]],[\"postTweet\",[4,41]],[\"getNewsFeed\",[1]],[\"follow\",[2,2]],[\"postTweet\",[1,42]],[\"getNewsFeed\",[5]],[\"unfollow\",[2,3]],[\"follow\",[1,3]],[\"postTweet\",[5,45]],[\"getNewsFeed\",[3]],[\"postTweet\",[3,48]],[\"postTweet\",[4,49]],[\"follow\",[5,3]],[\"follow\",[2,1]],[\"postTweet\",[2,51]],[\"getNewsFeed\",[4]],[\"postTweet\",[1,54]],[\"unfollow\",[2,3]],[\"getNewsFeed\",[1]],[\"postTweet\",[2,55]],[\"postTweet\",[2,56]],[\"follow\",[3,1]],[\"postTweet\",[2,58]]]",
+      "expected": "[null,null,null,[0],null,null,null,null,[0],null,[1],null,null,null,[6,3],null,null,null,null,null,null,null,[9,0],null,null,[15,14,11,6,3],null,null,null,null,[1],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,[32,26,23,15,14,11,8,6,3],null,[32,26,23,15,14,11,8,6,3],null,null,null,[35,32,29,26,23,18,9,8,0],null,null,null,null,[41,40,37,32,26,23,15,14,11,8],null,null,[42,35,32,29,26,23,18,9,8,0],null,null,null,[42,40,32,26,23,15,14,11,8,6],null,null,null,null,null,[51,49,45,42,41,37,35,32,29,26],null,null,[54,49,48,42,41,40,37,32,26,23],null,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Twitter\",[]],[\"unfollow\",[2,1]],[\"getNewsFeed\",[2]],[\"getNewsFeed\",[1]],[\"follow\",[2,1]],[\"follow\",[1,2]],[\"postTweet\",[2,0]],[\"getNewsFeed\",[1]],[\"getNewsFeed\",[2]],[\"follow\",[2,2]],[\"unfollow\",[1,1]],[\"postTweet\",[2,1]],[\"getNewsFeed\",[1]],[\"postTweet\",[2,3]],[\"unfollow\",[2,1]],[\"getNewsFeed\",[1]],[\"postTweet\",[2,5]],[\"follow\",[1,2]],[\"postTweet\",[2,6]],[\"unfollow\",[1,1]],[\"unfollow\",[2,1]],[\"getNewsFeed\",[2]],[\"postTweet\",[1,7]],[\"postTweet\",[1,9]],[\"postTweet\",[2,12]],[\"postTweet\",[1,15]],[\"postTweet\",[1,16]],[\"postTweet\",[1,18]],[\"postTweet\",[2,20]],[\"postTweet\",[2,23]],[\"getNewsFeed\",[2]],[\"unfollow\",[1,2]],[\"unfollow\",[2,2]],[\"follow\",[1,2]],[\"postTweet\",[1,24]],[\"follow\",[2,1]],[\"postTweet\",[1,25]],[\"follow\",[2,2]],[\"postTweet\",[2,26]],[\"postTweet\",[2,27]],[\"follow\",[1,1]],[\"getNewsFeed\",[1]],[\"getNewsFeed\",[2]],[\"postTweet\",[2,29]],[\"follow\",[2,2]],[\"follow\",[2,1]],[\"postTweet\",[2,31]],[\"follow\",[2,1]],[\"postTweet\",[2,34]],[\"postTweet\",[1,35]],[\"unfollow\",[1,1]],[\"unfollow\",[2,1]],[\"follow\",[1,1]],[\"postTweet\",[2,37]],[\"postTweet\",[1,38]],[\"follow\",[2,1]],[\"getNewsFeed\",[2]],[\"follow\",[1,2]],[\"postTweet\",[1,41]],[\"follow\",[1,1]],[\"getNewsFeed\",[2]]]",
+      "expected": "[null,null,[],[],null,null,null,[0],[0],null,null,null,[1,0],null,null,[3,1,0],null,null,null,null,null,[6,5,3,1,0],null,null,null,null,null,null,null,null,[23,20,12,6,5,3,1,0],null,null,null,null,null,null,null,null,null,null,[27,26,25,24,23,20,18,16,15,12],[27,26,25,24,23,20,18,16,15,12],null,null,null,null,null,null,null,null,null,null,null,null,null,[38,37,35,34,31,29,27,26,25,24],null,null,null,[41,38,37,35,34,31,29,27,26,25]]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Twitter\",[]],[\"getNewsFeed\",[6]],[\"postTweet\",[1,0]],[\"getNewsFeed\",[1]],[\"unfollow\",[7,5]],[\"follow\",[2,8]],[\"follow\",[1,4]],[\"postTweet\",[4,3]],[\"postTweet\",[4,4]],[\"postTweet\",[8,6]],[\"postTweet\",[8,7]],[\"unfollow\",[3,5]],[\"follow\",[2,1]],[\"getNewsFeed\",[1]],[\"postTweet\",[1,9]],[\"postTweet\",[3,12]],[\"follow\",[8,8]],[\"postTweet\",[7,14]],[\"follow\",[4,6]],[\"postTweet\",[8,17]],[\"getNewsFeed\",[6]],[\"getNewsFeed\",[1]],[\"unfollow\",[2,8]],[\"postTweet\",[8,18]],[\"follow\",[2,1]],[\"unfollow\",[1,6]],[\"postTweet\",[1,19]],[\"getNewsFeed\",[3]],[\"getNewsFeed\",[6]],[\"postTweet\",[4,22]],[\"postTweet\",[3,24]],[\"postTweet\",[6,26]],[\"getNewsFeed\",[1]],[\"unfollow\",[5,5]],[\"follow\",[7,6]],[\"follow\",[1,6]],[\"follow\",[3,8]],[\"follow\",[2,8]],[\"postTweet\",[2,28]],[\"postTweet\",[5,30]],[\"postTweet\",[1,33]],[\"postTweet\",[1,35]],[\"getNewsFeed\",[5]],[\"postTweet\",[8,37]],[\"postTweet\",[5,40]],[\"postTweet\",[4,43]],[\"follow\",[4,3]],[\"getNewsFeed\",[7]],[\"postTweet\",[7,45]],[\"getNewsFeed\",[1]],[\"postTweet\",[7,47]],[\"postTweet\",[8,49]],[\"getNewsFeed\",[2]],[\"getNewsFeed\",[3]],[\"postTweet\",[1,51]],[\"follow\",[3,7]],[\"getNewsFeed\",[3]],[\"unfollow\",[5,8]],[\"unfollow\",[2,3]],[\"postTweet\",[3,53]],[\"postTweet\",[3,54]],[\"postTweet\",[6,57]],[\"follow\",[3,6]],[\"follow\",[8,7]],[\"postTweet\",[5,58]],[\"getNewsFeed\",[7]],[\"postTweet\",[7,61]],[\"getNewsFeed\",[2]],[\"follow\",[4,4]],[\"postTweet\",[2,62]],[\"postTweet\",[1,65]],[\"unfollow\",[2,8]],[\"follow\",[7,4]],[\"unfollow\",[7,5]],[\"getNewsFeed\",[8]],[\"postTweet\",[4,66]],[\"postTweet\",[4,69]],[\"postTweet\",[6,70]],[\"follow\",[1,8]],[\"postTweet\",[8,71]],[\"getNewsFeed\",[7]],[\"postTweet\",[6,72]],[\"getNewsFeed\",[6]],[\"postTweet\",[3,74]],[\"getNewsFeed\",[8]],[\"postTweet\",[4,76]],[\"postTweet\",[4,79]],[\"follow\",[2,5]],[\"postTweet\",[2,82]],[\"postTweet\",[6,85]],[\"unfollow\",[5,3]],[\"postTweet\",[8,87]],[\"postTweet\",[7,88]],[\"postTweet\",[1,91]],[\"postTweet\",[8,92]],[\"postTweet\",[6,93]],[\"getNewsFeed\",[3]],[\"follow\",[3,3]],[\"getNewsFeed\",[1]],[\"follow\",[7,4]],[\"getNewsFeed\",[4]]]",
+      "expected": "[null,[],null,[0],null,null,null,null,null,null,null,null,null,[4,3,0],null,null,null,null,null,null,[],[9,4,3,0],null,null,null,null,null,[12],[],null,null,null,[22,19,9,4,3,0],null,null,null,null,null,null,null,null,null,[30],null,null,null,null,[26,14],null,[43,35,33,26,22,19,9,4,3,0],null,null,[49,37,35,33,28,19,18,17,9,7],[49,37,24,18,17,12,7,6],null,null,[49,47,45,37,24,18,17,14,12,7],null,null,null,null,null,null,null,null,[57,47,45,26,14],null,[51,49,37,35,33,28,19,18,17,9],null,null,null,null,null,null,[61,49,47,45,37,18,17,14,7,6],null,null,null,null,null,[70,69,66,61,57,47,45,43,26,22],null,[72,70,57,26],null,[71,61,49,47,45,37,18,17,14,7],null,null,null,null,null,null,null,null,null,null,null,[93,92,88,87,85,74,72,71,70,61],null,[93,92,91,87,85,79,76,72,71,70],null,[93,85,79,76,74,72,70,69,66,57]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Twitter {\n    private final Map<Integer, List<int[]>> tweets = new HashMap<>();\n    private final Map<Integer, Set<Integer>> follows = new HashMap<>();\n    private int clock;\n\n    public Twitter() {\n    }\n\n    public void postTweet(int userId, int tweetId) {\n        tweets.computeIfAbsent(userId, u -> new ArrayList<>()).add(new int[] {clock++, tweetId});\n    }\n\n    public List<Integer> getNewsFeed(int userId) {\n        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> Integer.compare(b[0], a[0]));\n        Set<Integer> sources = new HashSet<>(follows.getOrDefault(userId, Set.of()));\n        sources.add(userId);\n        for (int u : sources) {\n            List<int[]> list = tweets.get(u);\n            if (list != null && !list.isEmpty()) {\n                int i = list.size() - 1;\n                heap.offer(new int[] {list.get(i)[0], list.get(i)[1], u, i});\n            }\n        }\n        List<Integer> feed = new ArrayList<>();\n        while (!heap.isEmpty() && feed.size() < 10) {\n            int[] top = heap.poll();\n            feed.add(top[1]);\n            if (top[3] > 0) {\n                int[] prev = tweets.get(top[2]).get(top[3] - 1);\n                heap.offer(new int[] {prev[0], prev[1], top[2], top[3] - 1});\n            }\n        }\n        return feed;\n    }\n\n    public void follow(int followerId, int followeeId) {\n        if (followerId != followeeId) follows.computeIfAbsent(followerId, u -> new HashSet<>()).add(followeeId);\n    }\n\n    public void unfollow(int followerId, int followeeId) {\n        Set<Integer> set = follows.get(followerId);\n        if (set != null) set.remove(followeeId);\n    }\n}"
+}

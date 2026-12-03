@@ -1,0 +1,127 @@
+{
+  "topic": "Stack of signed terms",
+  "title": "Basic Calculator II",
+  "spokenPrompt": "You're given an arithmetic expression as a string with plus, minus, times and divide but no parentheses, and I'd like you to evaluate it with the usual precedence, without using a built-in evaluator. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` holding a valid expression made of non-negative integers, the operators `+`, `-`, `*` and `/`, and spaces. Evaluate it and return its value.\n\n`*` and `/` bind more tightly than `+` and `-`, and operators of the same precedence apply from left to right. Integer division truncates toward zero. There are no parentheses and no unary minus. Do not use a built-in function that evaluates strings as expressions.",
+  "examples": [
+    {
+      "input": "s = \"3+2*2\"",
+      "output": "7",
+      "explanation": "Multiplication first: 3 + 4 = 7.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \" 3/2 \"",
+      "output": "1",
+      "explanation": "3 / 2 truncates to 1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \" 3+5 / 2 \"",
+      "output": "5",
+      "explanation": "5 / 2 is 2, and 3 + 2 = 5.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 3 * 10^5",
+    "s consists of digits, '+', '-', '*', '/' and spaces",
+    "s is a valid expression",
+    "Every number in s and the final result fit in a 32-bit signed integer",
+    "No division by zero"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "calculate",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"3+2*2\"]",
+      "expected": "7",
+      "hidden": false
+    },
+    {
+      "input": "[\" 3/2 \"]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[\" 3+5 / 2 \"]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[\"0\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"42\"]",
+      "expected": "42",
+      "hidden": true
+    },
+    {
+      "input": "[\"1-1-1\"]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[\"2*3*4\"]",
+      "expected": "24",
+      "hidden": true
+    },
+    {
+      "input": "[\"100/10/3\"]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"14-3/2\"]",
+      "expected": "13",
+      "hidden": true
+    },
+    {
+      "input": "[\"1 + 2 * 3 - 4 / 2\"]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[\"2147483647\"]",
+      "expected": "2147483647",
+      "hidden": true
+    },
+    {
+      "input": "[\"0-2147483647\"]",
+      "expected": "-2147483647",
+      "hidden": true
+    },
+    {
+      "input": "[\"12 * 3 + 7 / 2 - 8 * 2 + 100 / 7 / 2\"]",
+      "expected": "30",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int calculate(String s) {\n        long total = 0, last = 0, number = 0;\n        char op = '+';\n        for (int i = 0; i <= s.length(); i++) {\n            char c = i < s.length() ? s.charAt(i) : '+';\n            if (c == ' ') continue;\n            if (Character.isDigit(c)) {\n                number = number * 10 + (c - '0');\n                continue;\n            }\n            switch (op) {\n                case '+' -> { total += last; last = number; }\n                case '-' -> { total += last; last = -number; }\n                case '*' -> last *= number;\n                case '/' -> last /= number;\n            }\n            op = c;\n            number = 0;\n        }\n        return (int) (total + last);\n    }\n}"
+}

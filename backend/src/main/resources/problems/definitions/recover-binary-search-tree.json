@@ -1,0 +1,102 @@
+{
+  "topic": "In-order traversal finding the two misplaced nodes",
+  "title": "Recover Binary Search Tree",
+  "spokenPrompt": "You're given a binary search tree in which exactly two nodes' values were swapped by mistake, and I'd like the tree fixed in place without changing its shape. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary search tree whose values are distinct, where the values of exactly two nodes were swapped by mistake. Recover the tree without changing its structure, by swapping those two values back. Do not return anything.\n\nA solution using `O(n)` space is straightforward; try to use `O(1)` extra space.",
+  "examples": [
+    {
+      "input": "root = [6,8,null,null,7]",
+      "output": "[8,6,null,null,7]",
+      "explanation": "6 and 8 were swapped: 8 cannot be the left child of 6.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"panels\":[{\"caption\":\"root (two values swapped)\",\"values\":[6,8,null,null,7],\"highlight\":[0,1]},{\"caption\":\"Recovered\",\"values\":[8,6,null,null,7],\"highlight\":[0,1]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "root = [12,5,15,null,null,10]",
+      "output": "[10,5,15,null,null,12]",
+      "explanation": "10 and 12 were swapped.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"panels\":[{\"caption\":\"root (two values swapped)\",\"values\":[12,5,15,null,null,10],\"highlight\":[0,5]},{\"caption\":\"Recovered\",\"values\":[10,5,15,null,null,12],\"highlight\":[0,5]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "The number of nodes is in the range [2, 1000]",
+    "-2^31 <= Node.val <= 2^31 - 1",
+    "All values are distinct",
+    "Exactly two values are swapped"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "recoverTree",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[6,8,null,null,7]]",
+      "expected": "[8,6,null,null,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[12,5,15,null,null,10]]",
+      "expected": "[10,5,15,null,null,12]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "[2,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,null,1]]",
+      "expected": "[1,null,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,null,2,null,1]]",
+      "expected": "[1,null,2,null,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,7,9,1,4,3,11]]",
+      "expected": "[5,3,9,1,4,7,11]",
+      "hidden": true
+    },
+    {
+      "input": "[[71,28,73,31,68,null,86,19,50,null,null,74,null,null,53]]",
+      "expected": "[71,53,73,31,68,null,86,19,50,null,null,74,null,null,28]",
+      "hidden": true
+    },
+    {
+      "input": "[[485,252,831,-710,441,-439,864,-731,-390,311,467,639,751,null,916,-922,-730,-509,-118,null,435,null,null,559,null,null,null,null,961,-966,-887,null,null,-548,734,-363,64,371,null,520,null,null,null,null,null,null,null,-673,null,null,-410,-385,-180,-4,100,352,null,null,null,null,-609,null,null,null,null,-319,null,null,2,null,null,null,null,null,null,null,null,null,59]]",
+      "expected": "[485,252,831,-710,441,734,864,-731,-390,311,467,639,751,null,916,-922,-730,-509,-118,null,435,null,null,559,null,null,null,null,961,-966,-887,null,null,-548,-439,-363,64,371,null,520,null,null,null,null,null,null,null,-673,null,null,-410,-385,-180,-4,100,352,null,null,null,null,-609,null,null,null,null,-319,null,null,2,null,null,null,null,null,null,null,null,null,59]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,null,1,null,8,null,3,null,4,null,5,null,6,null,7,null,2,null,9,null,10,null,11,null,12,null,13,null,14,null,15,null,16,null,17,null,18,null,19]]",
+      "expected": "[0,null,1,null,2,null,3,null,4,null,5,null,6,null,7,null,8,null,9,null,10,null,11,null,12,null,13,null,14,null,15,null,16,null,17,null,18,null,19]",
+      "hidden": true
+    },
+    {
+      "input": "[[2147483647,null,-2147483648]]",
+      "expected": "[-2147483648,null,2147483647]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    private TreeNode first, second, previous;\n\n    public void recoverTree(TreeNode root) {\n        walk(root);\n        int t = first.val;\n        first.val = second.val;\n        second.val = t;\n    }\n\n    private void walk(TreeNode node) {\n        if (node == null) return;\n        walk(node.left);\n        if (previous != null && previous.val > node.val) {\n            if (first == null) first = previous;\n            second = node;\n        }\n        previous = node;\n        walk(node.right);\n    }\n}"
+}

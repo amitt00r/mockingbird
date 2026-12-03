@@ -1,0 +1,122 @@
+{
+  "topic": "Two heaps: by capital, then by profit",
+  "title": "IPO",
+  "spokenPrompt": "A company can finish at most k projects before going public. Each project needs some starting capital and adds its profit to the capital once done. I'd like the most capital the company can end up with. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given `n` projects, where project `i` has a pure profit `profits[i]` and needs a minimum capital of `capital[i]` to start. You start with capital `w`. When you finish a project, its profit is added to your capital.\n\nYou may finish at most `k` distinct projects, one after another. Return the largest final capital you can reach.",
+  "examples": [
+    {
+      "input": "k = 2, w = 0, profits = [1,2,3], capital = [0,1,1]",
+      "output": "4",
+      "explanation": "Start project 0 for a profit of 1, then project 2 for 3 more: 4.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "k = 3, w = 0, profits = [1,2,3], capital = [0,1,2]",
+      "output": "6",
+      "explanation": "Projects 0, 1 and 2 in that order: 0 + 1 + 2 + 3 = 6.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= k <= 10^5",
+    "0 <= w <= 10^9",
+    "n == profits.length == capital.length",
+    "1 <= n <= 10^5",
+    "0 <= profits[i] <= 10^4",
+    "0 <= capital[i] <= 10^9",
+    "The answer fits in a 32-bit signed integer"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findMaximizedCapital",
+        "parameters": [
+          {
+            "name": "k",
+            "type": "INT"
+          },
+          {
+            "name": "w",
+            "type": "INT"
+          },
+          {
+            "name": "profits",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "capital",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[2,0,[1,2,3],[0,1,1]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[3,0,[1,2,3],[0,1,2]]",
+      "expected": "6",
+      "hidden": false
+    },
+    {
+      "input": "[1,0,[1],[1]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[1,5,[7],[5]]",
+      "expected": "12",
+      "hidden": true
+    },
+    {
+      "input": "[5,1,[1,2],[0,0]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[2,0,[5,1],[1,0]]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[3,2,[4,18,19,4,17,3],[12,15,16,19,21,18]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[7,4,[3,11,18,4,19,20,17],[22,19,24,29,18,18,15]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[10,0,[19,10,10,2,3,10,3,15,18,20,19,8,6,7,18,0,8,18,0,16,3,3,18,3,11,7,10,17,20,1,2,2,10,11,4,6,14,17,10,15],[29,27,12,12,16,17,11,19,7,4,29,2,26,12,22,8,23,29,3,15,30,7,24,2,21,30,1,15,28,27,7,26,9,29,2,27,19,19,5,9]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[10,1000000000,[10000,10000,10000,10000,10000],[0,0,0,0,0]]",
+      "expected": "1000050000",
+      "hidden": true
+    },
+    {
+      "input": "[1,2,[1,2,3],[1,1,2]]",
+      "expected": "5",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int findMaximizedCapital(int k, int w, int[] profits, int[] capital) {\n        int n = profits.length;\n        Integer[] order = new Integer[n];\n        for (int i = 0; i < n; i++) order[i] = i;\n        Arrays.sort(order, (a, b) -> Integer.compare(capital[a], capital[b]));\n        PriorityQueue<Integer> affordable = new PriorityQueue<>(Comparator.reverseOrder());\n        int next = 0;\n        for (int round = 0; round < k; round++) {\n            while (next < n && capital[order[next]] <= w) affordable.offer(profits[order[next++]]);\n            if (affordable.isEmpty()) break;\n            w += affordable.poll();\n        }\n        return w;\n    }\n}"
+}

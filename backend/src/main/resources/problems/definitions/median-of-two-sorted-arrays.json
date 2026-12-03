@@ -1,0 +1,125 @@
+{
+  "topic": "Binary search on the partition",
+  "title": "Median of Two Sorted Arrays",
+  "spokenPrompt": "You're given two sorted arrays, and I'd like the median of all their elements together, in logarithmic time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two sorted arrays `nums1` and `nums2` of sizes `m` and `n`. Return the median of the two arrays combined.\n\nThe median is the middle value in sorted order, or the mean of the two middle values when the total count is even. The overall run time should be `O(log(m + n))`. Answers within `10^-5` of the true median are accepted.",
+  "examples": [
+    {
+      "input": "nums1 = [1,3], nums2 = [2]",
+      "output": "2.0",
+      "explanation": "Together the values are 1, 2, 3, so the median is 2.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"nums1\",\"values\":[1,3]},{\"caption\":\"nums2\",\"values\":[2]},{\"caption\":\"Merged (not built by a good solution)\",\"values\":[1,2,3],\"highlight\":[1]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "nums1 = [1,2], nums2 = [3,4]",
+      "output": "2.5",
+      "explanation": "The two middle values are 2 and 3: (2 + 3) / 2 = 2.5.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"nums1\",\"values\":[1,2]},{\"caption\":\"nums2\",\"values\":[3,4]},{\"caption\":\"Merged (not built by a good solution)\",\"values\":[1,2,3,4],\"highlight\":[1,2]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "nums1 = [], nums2 = [7]",
+      "output": "7.0",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"nums1\",\"values\":[]},{\"caption\":\"nums2\",\"values\":[7]},{\"caption\":\"Merged (not built by a good solution)\",\"values\":[7],\"highlight\":[0]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= m, n <= 1000",
+    "1 <= m + n <= 2000",
+    "-10^6 <= nums1[i], nums2[i] <= 10^6",
+    "Both arrays are sorted"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findMedianSortedArrays",
+        "parameters": [
+          {
+            "name": "nums1",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "nums2",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "DOUBLE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,3],[2]]",
+      "expected": "2.0",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2],[3,4]]",
+      "expected": "2.5",
+      "hidden": false
+    },
+    {
+      "input": "[[],[7]]",
+      "expected": "7.0",
+      "hidden": false
+    },
+    {
+      "input": "[[5],[]]",
+      "expected": "5.0",
+      "hidden": true
+    },
+    {
+      "input": "[[1],[1]]",
+      "expected": "1.0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3],[4,5,6,7]]",
+      "expected": "4.0",
+      "hidden": true
+    },
+    {
+      "input": "[[-1000000],[1000000]]",
+      "expected": "0.0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1],[1,1]]",
+      "expected": "1.0",
+      "hidden": true
+    },
+    {
+      "input": "[[2],[1,3,4,5]]",
+      "expected": "3.0",
+      "hidden": true
+    },
+    {
+      "input": "[[-85,-70,-68,-63,-62,-57,-55,-52,-47,-43,-32,-31,-19,0,0,17,21,55,67,77,82,86,96],[-97,-92,-85,-83,-83,-82,-72,-71,-58,-57,-43,-39,-21,-19,-3,-2,0,7,9,11,14,20,22,42,46,64,64,69,80,80]]",
+      "expected": "-19.0",
+      "hidden": true
+    },
+    {
+      "input": "[[-995205,-774220,-746909,-745156,-704343,-618879,-575408,-468058,-375762,-362273,-350952,-350381,-282846,-221616,-162929,-128839,-56062,-2874,4728,17834,31411,35432,67889,124262,172830,209675,337333,356520,365464,483888,518912,692376,694050,698159,735707,740867,814261,851282,863869,885141],[]]",
+      "expected": "24622.5",
+      "hidden": true
+    },
+    {
+      "input": "[[1,4,9,12],[2,3,10,11,15]]",
+      "expected": "9.0",
+      "hidden": true
+    }
+  ],
+  "compare": "FLOAT",
+  "referenceSolution": "class Solution {\n    public double findMedianSortedArrays(int[] nums1, int[] nums2) {\n        if (nums1.length > nums2.length) return findMedianSortedArrays(nums2, nums1);\n        int m = nums1.length, n = nums2.length, half = (m + n + 1) / 2;\n        int low = 0, high = m;\n        while (low <= high) {\n            int i = (low + high) >>> 1, j = half - i;\n            int leftA = i == 0 ? Integer.MIN_VALUE : nums1[i - 1];\n            int rightA = i == m ? Integer.MAX_VALUE : nums1[i];\n            int leftB = j == 0 ? Integer.MIN_VALUE : nums2[j - 1];\n            int rightB = j == n ? Integer.MAX_VALUE : nums2[j];\n            if (leftA <= rightB && leftB <= rightA) {\n                int leftMax = Math.max(leftA, leftB);\n                if ((m + n) % 2 == 1) return leftMax;\n                return (leftMax + (double) Math.min(rightA, rightB)) / 2;\n            }\n            if (leftA > rightB) high = i - 1; else low = i + 1;\n        }\n        return 0;\n    }\n}"
+}

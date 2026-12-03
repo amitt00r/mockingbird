@@ -9,8 +9,8 @@
       "output": "[[-2,0,2],[-2,1,1],[-1,0,1]]",
       "explanation": "These are the only value combinations that sum to zero; the two 1s can be used together because they sit at different positions.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"values\":[-2,0,1,1,2,-1]}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "[]",
       "explanation": "All values are positive, so no triplet sums to zero.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,2,3]}"
       }
     }
   ],

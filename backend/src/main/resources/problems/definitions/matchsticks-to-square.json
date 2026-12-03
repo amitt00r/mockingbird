@@ -1,0 +1,105 @@
+{
+  "topic": "Backtracking into four sides",
+  "title": "Matchsticks to Square",
+  "spokenPrompt": "You're given matchstick lengths, and I'd like to know whether you can make a square using every matchstick exactly once, without breaking any. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `matchsticks` where `matchsticks[i]` is the length of the `i`th matchstick. Use all the matchsticks to make one square: you may not break a stick, but you may join sticks end to end, and each stick must be used exactly once.\n\nReturn `true` if you can make the square, otherwise `false`.",
+  "examples": [
+    {
+      "input": "matchsticks = [3,1,2,3,3]",
+      "output": "true",
+      "explanation": "Sides 3, 3, 3 and 1 + 2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "matchsticks = [4,4,4,4,2,2]",
+      "output": "false",
+      "explanation": "The total 20 needs sides of 5, and no stick is a 1 to complete a 4.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= matchsticks.length <= 15",
+    "1 <= matchsticks[i] <= 10^8"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "makesquare",
+        "parameters": [
+          {
+            "name": "matchsticks",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,1,2,3,3]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[4,4,4,4,2,2]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[5]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2,2,2,2,2]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[100000000,100000000,100000000,100000000]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[6,1,5,4,2,1,5,3,2,5,2,6]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[5,5,5,5,4,4,4,4,3,3,3,3]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[72,7,66,54,99,51,68,49,89,75,8,65,71,77,22]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7,8,9,10,5,4,3,2,1]]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public boolean makesquare(int[] matchsticks) {\n        long total = 0;\n        for (int m : matchsticks) total += m;\n        if (matchsticks.length < 4 || total % 4 != 0) return false;\n        int[] sticks = matchsticks.clone();\n        Arrays.sort(sticks);\n        return place(sticks, sticks.length - 1, new long[4], total / 4);\n    }\n\n    private boolean place(int[] sticks, int i, long[] sides, long side) {\n        if (i < 0) return true;\n        for (int s = 0; s < 4; s++) {\n            if (sides[s] + sticks[i] > side) continue;\n            boolean repeat = false;\n            for (int t = 0; t < s; t++) if (sides[t] == sides[s]) repeat = true;\n            if (repeat) continue;\n            sides[s] += sticks[i];\n            if (place(sticks, i - 1, sides, side)) return true;\n            sides[s] -= sticks[i];\n        }\n        return false;\n    }\n}"
+}

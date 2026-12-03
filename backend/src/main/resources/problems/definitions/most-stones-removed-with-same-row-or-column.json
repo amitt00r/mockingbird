@@ -1,0 +1,115 @@
+{
+  "topic": "Union-find over rows and columns",
+  "title": "Most Stones Removed with Same Row or Column",
+  "spokenPrompt": "Stones sit on integer grid points, and you may remove a stone if another stone still shares its row or column. I'd like the most stones you can remove. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array `stones` where `stones[i] = [x, y]` is the location of a stone on a 2D plane; at most one stone sits at each point. A stone can be removed if another stone that has not been removed shares its row (`x`) or its column (`y`).\n\nReturn the largest number of stones that can be removed.",
+  "examples": [
+    {
+      "input": "stones = [[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]",
+      "output": "5",
+      "explanation": "All six stones are linked by shared rows and columns, so five can go.",
+      "diagram": {
+        "kind": "POINTS",
+        "data": "{\"points\":[[0,0],[1,0],[0,1],[2,1],[1,2],[2,2]],\"edges\":[[0,1],[0,2],[1,4],[2,3],[3,5],[4,5]],\"labels\":[\"[0,0]\",\"[0,1]\",\"[1,0]\",\"[1,2]\",\"[2,1]\",\"[2,2]\"]}"
+      }
+    },
+    {
+      "input": "stones = [[0,0],[0,2],[1,1],[2,0],[2,2]]",
+      "output": "3",
+      "explanation": "The corner stones form one group (four stones, three removed); the centre stone shares nothing.",
+      "diagram": {
+        "kind": "POINTS",
+        "data": "{\"points\":[[0,0],[2,0],[1,1],[0,2],[2,2]],\"edges\":[[0,1],[0,3],[1,4],[3,4]],\"labels\":[\"[0,0]\",\"[0,2]\",\"[1,1]\",\"[2,0]\",\"[2,2]\"]}"
+      }
+    },
+    {
+      "input": "stones = [[0,0]]",
+      "output": "0",
+      "explanation": "",
+      "diagram": {
+        "kind": "POINTS",
+        "data": "{\"points\":[[0,0]],\"edges\":[],\"labels\":[\"[0,0]\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= stones.length <= 1000",
+    "0 <= x, y <= 10^4",
+    "No two stones are at the same point"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "removeStones",
+        "parameters": [
+          {
+            "name": "stones",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,0],[0,2],[1,1],[2,0],[2,2]]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,0]]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,0],[1,1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[0,1]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,3],[3,9],[9,9],[9,3]]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1],[1,0],[1,1]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[9,6],[6,7],[7,4],[5,0],[8,7],[8,0],[9,9],[3,0],[1,0],[4,0],[7,1],[4,5],[8,5],[6,6],[7,8],[8,4],[2,3],[0,4],[7,5],[8,1]]]",
+      "expected": "18",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,10],[23,9],[5,27],[10,4],[2,18],[20,13],[13,20],[17,8],[10,17],[8,10],[6,7],[28,25],[28,14],[8,21],[8,18],[8,27],[20,24],[0,8],[10,1],[10,21],[3,25],[21,12],[4,17],[21,5],[9,24],[23,15],[0,17],[2,5],[14,25],[0,5],[10,9],[18,15],[18,11],[6,9],[27,11],[27,28],[14,29],[7,13],[28,23],[25,25]]]",
+      "expected": "36",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,9],[10,10],[11,11],[12,12],[13,13],[14,14]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[10000,0],[0,10000],[10000,10000]]]",
+      "expected": "2",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    private final Map<Integer, Integer> parent = new HashMap<>();\n    private int groups;\n\n    public int removeStones(int[][] stones) {\n        for (int[] s : stones) union(s[0], s[1] + 20001);\n        return stones.length - groups;\n    }\n\n    private int find(int x) {\n        if (parent.putIfAbsent(x, x) == null) groups++;\n        int root = x;\n        while (parent.get(root) != root) root = parent.get(root);\n        while (parent.get(x) != root) {\n            int next = parent.get(x);\n            parent.put(x, root);\n            x = next;\n        }\n        return root;\n    }\n\n    private void union(int a, int b) {\n        int ra = find(a), rb = find(b);\n        if (ra != rb) {\n            parent.put(ra, rb);\n            groups--;\n        }\n    }\n}"
+}

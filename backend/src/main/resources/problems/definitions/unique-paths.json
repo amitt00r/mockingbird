@@ -9,8 +9,8 @@
       "output": "6",
       "explanation": "Each path makes two moves right and two moves down, in any of 6 orders.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"start\",\"\",\"\"],[\"\",\"\",\"\"],[\"\",\"\",\"finish\"]],\"path\":[[0,0],[0,1],[0,2],[1,2],[2,2]]}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "3",
       "explanation": "Right-right-down, right-down-right or down-right-right.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"start\",\"\",\"\"],[\"\",\"\",\"finish\"]],\"path\":[[0,0],[0,1],[0,2],[1,2]]}"
       }
     }
   ],

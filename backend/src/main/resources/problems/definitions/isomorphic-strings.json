@@ -1,0 +1,119 @@
+{
+  "topic": "Two-way character mapping",
+  "title": "Isomorphic Strings",
+  "spokenPrompt": "You're given two strings of the same length, and I'd like to know whether one can be turned into the other by consistently replacing characters, with no two characters mapping to the same one. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Two strings `s` and `t` are isomorphic if the characters in `s` can be replaced to get `t`: every occurrence of a character is replaced with the same character, keeping the order, and no two different characters map to the same character. A character may map to itself.\n\nGiven `s` and `t` of equal length, return `true` if they are isomorphic.",
+  "examples": [
+    {
+      "input": "s = \"eggs\", t = \"addz\"",
+      "output": "true",
+      "explanation": "e maps to a, g to d and s to z.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"bar\", t = \"foo\"",
+      "output": "false",
+      "explanation": "a and r would both have to map to o.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"abc\", t = \"xxy\"",
+      "output": "false",
+      "explanation": "a and b would both map to x.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 5 * 10^4",
+    "t.length == s.length",
+    "s and t consist of any printable ASCII characters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isIsomorphic",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "t",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"eggs\",\"addz\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"bar\",\"foo\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"abc\",\"xxy\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"b\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\"aa\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa\",\"ab\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"paper\",\"title\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"12 3!\",\"ab c?\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"bbaaaaababbaaaaaabbabbbabbbbabbbaaabbbbb\",\"xyxxyxxxxyxyyyyxxxxxxxyyyyxxxyyyyxxxxyxy\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aabcdcabcccdaaccadbaaaddadcbaacadaddadbaabadcabbcdcdacccdbaacdbdddbcbbacdadbcadcaabbaddbdbcdbaaabacbcccbdddbcdddcbbdababbddcccbdbdbbdadaacccbacdcbccccddadccdbaacdacacdaacdaadbdaaaddaccadddbddbcddacacbbcddbdadcdbcadacacaccaaabcadadadddacbdaababdcdcdccaabcabccbdcadcabbdddcaadadcbacdabdcbaabcbacdadadabbcacabddbbbcddbbcabbaacbacccdabcbabddbaabcddabcdbbacaadaabbacacaadacabbdbadbcabcaddbcdacdbccbdcccdcbdadbabaddaaaaddacddaccabdcabaaaabaddbccadcccacbcdabacaacabdaabcddccddcadabcbdaadbadabcacdaabbbbddcdb\",\"ddcbabdcbbbaddbbdacdddaadabcddbdadaadacddcdabdccbabadbbbacddbacaaacbccdbadacbdabddccdaacacbacdddcdbcbbbcaaacbaaabccadcdccaabbbcacaccadaddbbbcdbabcbbbbaadabbacddbadbdbaddbaddacadddaadbbdaaacaacbaadbdbccbaacadabacbdadbdbdbbdddcbdadadaaadbcaddcdcabababbddcbdcbbcabdabdccaaabddadabcdbadcabcddcbcdbadadadccbdbdcaacccbaaccbdccddbcdbbbadcbcdcaacddcbaadcbaccdbddaddccdbdbddadbdccacdacbdcbdaacbadbacbbcabbbabcadacdcdaaddddaadbaadbbdcabdcddddcdaacbbdabbbdbcbadcdbddbdcaddcbaabbaabdadcbcaddacdadcbdbaddccccaabac\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"badc\",\"baba\"]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean isIsomorphic(String s, String t) {\n        int[] fromS = new int[256], fromT = new int[256];\n        for (int i = 0; i < s.length(); i++) {\n            char a = s.charAt(i), b = t.charAt(i);\n            if (fromS[a] != fromT[b]) return false;\n            fromS[a] = fromT[b] = i + 1;\n        }\n        return true;\n    }\n}"
+}

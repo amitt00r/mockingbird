@@ -1,0 +1,125 @@
+{
+  "topic": "Union-find, then sort each group",
+  "title": "Smallest String With Swaps",
+  "spokenPrompt": "You're given a string and pairs of indexes you may swap as often as you like, and I'd like the lexicographically smallest string you can reach. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` and an array of index pairs `pairs`, where `pairs[i] = [a, b]` lets you swap the characters at indexes `a` and `b`. You may swap the characters of any pair any number of times.\n\nReturn the lexicographically smallest string that `s` can be changed into.",
+  "examples": [
+    {
+      "input": "s = \"tops\", pairs = [[0,3],[1,2]]",
+      "output": "\"sopt\"",
+      "explanation": "Swapping indexes 0 and 3 puts s first; o and p at indexes 1 and 2 are already in order.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0:t\",\"1:o\",\"2:p\",\"3:s\"],\"edges\":[[\"0:t\",\"3:s\"],[\"1:o\",\"2:p\"]]}"
+      }
+    },
+    {
+      "input": "s = \"tops\", pairs = [[0,3],[1,2],[0,2]]",
+      "output": "\"opst\"",
+      "explanation": "All four indexes are linked, so the letters can be sorted.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0:t\",\"1:o\",\"2:p\",\"3:s\"],\"edges\":[[\"0:t\",\"3:s\"],[\"1:o\",\"2:p\"],[\"0:t\",\"2:p\"]]}"
+      }
+    },
+    {
+      "input": "s = \"cba\", pairs = [[0,1],[1,2]]",
+      "output": "\"abc\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0:c\",\"1:b\",\"2:a\"],\"edges\":[[\"0:c\",\"1:b\"],[\"1:b\",\"2:a\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 10^5",
+    "0 <= pairs.length <= 10^5",
+    "0 <= pairs[i][0], pairs[i][1] < s.length",
+    "s consists of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "smallestStringWithSwaps",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "pairs",
+            "type": "INT_LIST_LIST"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"tops\",[[0,3],[1,2]]]",
+      "expected": "\"sopt\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"tops\",[[0,3],[1,2],[0,2]]]",
+      "expected": "\"opst\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"cba\",[[0,1],[1,2]]]",
+      "expected": "\"abc\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",[]]",
+      "expected": "\"a\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"ba\",[]]",
+      "expected": "\"ba\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"ba\",[[0,1]]]",
+      "expected": "\"ab\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"ba\",[[1,1]]]",
+      "expected": "\"ba\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"dbceca\",[[3,4],[3,3]]]",
+      "expected": "\"dbccea\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"cdeadd\",[[1,3],[4,4],[1,0]]]",
+      "expected": "\"aceddd\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"edbaedaccbbdaebaccdcceeeadaeaa\",[[17,25],[21,14],[5,15],[9,5],[18,14],[7,25],[3,15],[19,7],[7,5],[22,12]]]",
+      "expected": "\"edbaeaabccbdaebcccddceeeadaeaa\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"edadddcaabedbeaecdedcccbceddceabdbdedcedbaeacdacbbeeacbbccbd\",[[4,53],[52,0],[15,32],[6,44],[32,17],[36,26],[47,32],[38,14],[16,18],[49,4],[49,43],[34,13],[10,45],[0,19],[52,0],[53,25],[38,45],[24,43],[45,27],[27,4],[27,59],[49,50],[58,53],[29,42],[56,54],[29,50],[48,49],[15,38],[48,6],[18,5],[48,17],[44,3],[40,24],[1,33],[34,55],[8,5],[17,2],[26,48],[36,12],[29,19]]]",
+      "expected": "\"abaaaabacbbdbbbbdceccccbcccdcdabdddedcdddaddddaeeeeeeebeccee\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"zyxwvu\",[[0,5],[1,4]]]",
+      "expected": "\"uvxwyz\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    private int[] parent;\n\n    public String smallestStringWithSwaps(String s, List<List<Integer>> pairs) {\n        int n = s.length();\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n        for (List<Integer> p : pairs) parent[find(p.get(0))] = find(p.get(1));\n        Map<Integer, PriorityQueue<Character>> groups = new HashMap<>();\n        for (int i = 0; i < n; i++) groups.computeIfAbsent(find(i), k -> new PriorityQueue<>()).offer(s.charAt(i));\n        StringBuilder out = new StringBuilder();\n        for (int i = 0; i < n; i++) out.append(groups.get(find(i)).poll());\n        return out.toString();\n    }\n\n    private int find(int x) {\n        while (parent[x] != x) x = parent[x] = parent[parent[x]];\n        return x;\n    }\n}"
+}

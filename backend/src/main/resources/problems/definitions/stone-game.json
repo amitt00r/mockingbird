@@ -1,0 +1,102 @@
+{
+  "topic": "Interval DP on the score difference",
+  "title": "Stone Game",
+  "spokenPrompt": "Two players take turns removing a pile of stones from either end of a row, and whoever ends with more stones wins. I'd like to know whether the first player wins with best play. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Alice and Bob play a game with an even number of piles of stones in a row; `piles[i]` is the number of stones in pile `i`, and the total number of stones is odd, so there are no ties. Alice moves first, and they alternate; each turn a player takes the entire pile from either the beginning or the end of the row. When no piles remain, the player with more stones wins.\n\nAssuming both play optimally, return `true` if Alice wins and `false` if Bob wins.",
+  "examples": [
+    {
+      "input": "piles = [2,8,3,6]",
+      "output": "true",
+      "explanation": "Alice takes 6; Bob takes 2 or 3, and Alice then takes 8, finishing with 14 of the 19 stones.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[2,8,3,6]}"
+      }
+    },
+    {
+      "input": "piles = [1,9,4,7,2,8]",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,9,4,7,2,8]}"
+      }
+    }
+  ],
+  "constraints": [
+    "2 <= piles.length <= 500",
+    "piles.length is even",
+    "1 <= piles[i] <= 500",
+    "sum(piles) is odd"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "stoneGame",
+        "parameters": [
+          {
+            "name": "piles",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[2,8,3,6]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[1,9,4,7,2,8]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,100,2,2]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1,3,1,10,2]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[13,430,351,142,441,166,426,103,184,59,405,325,214,160,260,151,388,306,366,113]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,3,1,1,2,3,3,2,2,3,2,2,3,1,3,2,2,2,1,1,1,2,1,2,1,2,1,3,1,1,1,1,3,2,3,2,2,3,3,1,2,2,2,2,1,2,2,2,1,3]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[186,451,460,14,408,335,311,89,275,478,366,348,283,278,35,420,274,129,463,473,174,31,393,50,343,273,58,464,132,498,51,86,179,272,494,447,428,470,212,61,401,111,397,49,465,426,353,178,177,210,498,85,205,359,249,485,430,160,315,193,99,151,160,405,187,415,451,332,439,331,152,362,317,217,186,449,411,171,319,22,292,316,395,11,39,483,188,146,101,20,175,16,433,70,19,417,270,240,324,488]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[7,8,8,10]]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean stoneGame(int[] piles) {\n        int n = piles.length;\n        int[] lead = new int[n + 1];\n        for (int i = n - 1; i >= 0; i--) {\n            int[] next = new int[n + 1];\n            for (int j = i; j < n; j++) {\n                next[j] = j == i ? piles[i] : Math.max(piles[i] - lead[j], piles[j] - next[j - 1]);\n            }\n            lead = next;\n        }\n        return lead[n - 1] > 0;\n    }\n}"
+}

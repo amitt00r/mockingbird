@@ -1,0 +1,99 @@
+{
+  "topic": "Three pointers merging multiples",
+  "title": "Ugly Number II",
+  "spokenPrompt": "An ugly number is a positive integer whose only prime factors are two, three and five. I'd like the nth ugly number. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "An ugly number is a positive integer whose prime factors are limited to `2`, `3` and `5`; `1` counts as the first ugly number. Given an integer `n`, return the `n`th ugly number.",
+  "examples": [
+    {
+      "input": "n = 10",
+      "output": "12",
+      "explanation": "The first ten are 1, 2, 3, 4, 5, 6, 8, 9, 10 and 12.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 1",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 1690"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "nthUglyNumber",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[10]",
+      "expected": "12",
+      "hidden": false
+    },
+    {
+      "input": "[1]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[2]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[7]",
+      "expected": "8",
+      "hidden": true
+    },
+    {
+      "input": "[11]",
+      "expected": "15",
+      "hidden": true
+    },
+    {
+      "input": "[100]",
+      "expected": "1536",
+      "hidden": true
+    },
+    {
+      "input": "[500]",
+      "expected": "937500",
+      "hidden": true
+    },
+    {
+      "input": "[1000]",
+      "expected": "51200000",
+      "hidden": true
+    },
+    {
+      "input": "[1689]",
+      "expected": "2109375000",
+      "hidden": true
+    },
+    {
+      "input": "[1690]",
+      "expected": "2123366400",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int nthUglyNumber(int n) {\n        long[] ugly = new long[n];\n        ugly[0] = 1;\n        int i2 = 0, i3 = 0, i5 = 0;\n        for (int k = 1; k < n; k++) {\n            long next = Math.min(ugly[i2] * 2, Math.min(ugly[i3] * 3, ugly[i5] * 5));\n            ugly[k] = next;\n            if (next == ugly[i2] * 2) i2++;\n            if (next == ugly[i3] * 3) i3++;\n            if (next == ugly[i5] * 5) i5++;\n        }\n        return (int) ugly[n - 1];\n    }\n}"
+}

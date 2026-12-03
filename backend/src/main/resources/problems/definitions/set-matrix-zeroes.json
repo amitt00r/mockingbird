@@ -1,0 +1,107 @@
+{
+  "topic": "Matrix: markers in place",
+  "title": "Set Matrix Zeroes",
+  "spokenPrompt": "You're given a grid of integers, and wherever there's a zero I'd like its whole row and column set to zero, in place. Bonus points if you use only constant extra space. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` integer `matrix`. For every cell that holds `0`, set every cell in its row and its column to `0`. Modify `matrix` in place and do not return anything.\n\nOnly zeros present in the original matrix spread; zeros you write do not. A solution with `O(m + n)` extra space is fine; constant extra space is better.",
+  "examples": [
+    {
+      "input": "matrix = [[1,1,1],[1,0,1],[1,1,1]]",
+      "output": "[[1,0,1],[0,0,0],[1,0,1]]",
+      "explanation": "The zero in the middle clears row 1 and column 1.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"panels\":[{\"caption\":\"matrix\",\"cells\":[[\"1\",\"1\",\"1\"],[\"1\",\"0\",\"1\"],[\"1\",\"1\",\"1\"]],\"fills\":{\"0\":\"RED\"}},{\"caption\":\"After\",\"cells\":[[\"1\",\"0\",\"1\"],[\"0\",\"0\",\"0\"],[\"1\",\"0\",\"1\"]],\"fills\":{\"0\":\"RED\"}}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "matrix = [[0,1,2,0],[3,4,5,2],[1,3,1,5]]",
+      "output": "[[0,0,0,0],[0,4,5,0],[0,3,1,0]]",
+      "explanation": "Zeros in columns 0 and 3 of the first row clear those columns and row 0.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"panels\":[{\"caption\":\"matrix\",\"cells\":[[\"0\",\"1\",\"2\",\"0\"],[\"3\",\"4\",\"5\",\"2\"],[\"1\",\"3\",\"1\",\"5\"]],\"fills\":{\"0\":\"RED\"}},{\"caption\":\"After\",\"cells\":[[\"0\",\"0\",\"0\",\"0\"],[\"0\",\"4\",\"5\",\"0\"],[\"0\",\"3\",\"1\",\"0\"]],\"fills\":{\"0\":\"RED\"}}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == matrix.length",
+    "n == matrix[0].length",
+    "1 <= m, n <= 200",
+    "-2^31 <= matrix[i][j] <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "setZeroes",
+        "parameters": [
+          {
+            "name": "matrix",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,1,1],[1,0,1],[1,1,1]]]",
+      "expected": "[[1,0,1],[0,0,0],[1,0,1]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,1,2,0],[3,4,5,2],[1,3,1,5]]]",
+      "expected": "[[0,0,0,0],[0,4,5,0],[0,3,1,0]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "[[0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[5]]]",
+      "expected": "[[5]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,0]]]",
+      "expected": "[[0,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[0],[2]]]",
+      "expected": "[[0],[0],[0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3],[4,5,6]]]",
+      "expected": "[[1,2,3],[4,5,6]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[0,0]]]",
+      "expected": "[[0,0],[0,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3,4],[5,0,7,8],[9,10,11,0],[13,14,15,16]]]",
+      "expected": "[[1,0,3,0],[0,0,0,0],[0,0,0,0],[13,0,15,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[-2147483648,2,0],[2147483647,0,1],[3,4,5]]]",
+      "expected": "[[0,0,0],[0,0,0],[3,0,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[6,7,1,6,4,2,4],[1,2,4,2,1,1,1],[6,3,6,1,6,8,5],[2,2,8,4,8,6,6],[5,3,8,2,7,3,8],[4,5,0,0,4,4,3]]]",
+      "expected": "[[6,7,0,0,4,2,4],[1,2,0,0,1,1,1],[6,3,0,0,6,8,5],[2,2,0,0,8,6,6],[5,3,0,0,7,3,8],[0,0,0,0,0,0,0]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public void setZeroes(int[][] matrix) {\n        int m = matrix.length, n = matrix[0].length;\n        boolean firstRow = false, firstCol = false;\n        for (int c = 0; c < n; c++) if (matrix[0][c] == 0) firstRow = true;\n        for (int r = 0; r < m; r++) if (matrix[r][0] == 0) firstCol = true;\n        for (int r = 1; r < m; r++) {\n            for (int c = 1; c < n; c++) {\n                if (matrix[r][c] == 0) { matrix[r][0] = 0; matrix[0][c] = 0; }\n            }\n        }\n        for (int r = 1; r < m; r++) {\n            for (int c = 1; c < n; c++) {\n                if (matrix[r][0] == 0 || matrix[0][c] == 0) matrix[r][c] = 0;\n            }\n        }\n        if (firstRow) for (int c = 0; c < n; c++) matrix[0][c] = 0;\n        if (firstCol) for (int r = 0; r < m; r++) matrix[r][0] = 0;\n    }\n}"
+}

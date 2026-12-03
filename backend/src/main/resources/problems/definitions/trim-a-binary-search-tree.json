@@ -1,0 +1,125 @@
+{
+  "topic": "BST: recursion that skips subtrees",
+  "title": "Trim a Binary Search Tree",
+  "spokenPrompt": "You're given a binary search tree and a range, and I'd like every node outside the range removed, keeping the remaining nodes in their relative structure. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary search tree and the bounds `low` and `high`. Trim the tree so that all its values lie in `[low, high]`, and return the root of the trimmed tree, which may be a different node (or `null` if nothing remains).\n\nTrimming must not change the relative structure of the nodes that remain: any node's descendant must remain its descendant. In a binary search tree every value in a node's left subtree is smaller than the node's and every value in its right subtree is larger.",
+  "examples": [
+    {
+      "input": "root = [1,0,2], low = 1, high = 2",
+      "output": "[1,null,2]",
+      "explanation": "0 is below the range and is removed.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"panels\":[{\"caption\":\"root\",\"values\":[1,0,2],\"highlight\":[0,2]},{\"caption\":\"Trimmed to [1, 2]\",\"values\":[1,null,2]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "root = [3,0,4,null,2,null,null,1], low = 1, high = 3",
+      "output": "[3,2,null,1]",
+      "explanation": "0 goes, and its subtree rooted at 2 takes its place under 3.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"panels\":[{\"caption\":\"root\",\"values\":[3,0,4,null,2,null,null,1],\"highlight\":[0,4,7]},{\"caption\":\"Trimmed to [1, 3]\",\"values\":[3,2,null,1]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "root = [5], low = 6, high = 9",
+      "output": "null",
+      "explanation": "Nothing remains, so the result is `null`.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"panels\":[{\"caption\":\"root\",\"values\":[5]},{\"caption\":\"Trimmed to [6, 9]\",\"values\":[]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 1 and 10^4 nodes",
+    "0 <= Node.val <= 10^4",
+    "All values are unique",
+    "The tree is a valid binary search tree",
+    "0 <= low <= high <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "trimBST",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          },
+          {
+            "name": "low",
+            "type": "INT"
+          },
+          {
+            "name": "high",
+            "type": "INT"
+          }
+        ],
+        "returnType": "TREE_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,0,2],1,2]",
+      "expected": "[1,null,2]",
+      "hidden": false
+    },
+    {
+      "input": "[[3,0,4,null,2,null,null,1],1,3]",
+      "expected": "[3,2,null,1]",
+      "hidden": false
+    },
+    {
+      "input": "[[5],6,9]",
+      "expected": "null",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1,1]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2],2,4]",
+      "expected": "[2]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1],0,1]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,0,4,null,2,null,null,1],0,10000]",
+      "expected": "[3,0,4,null,2,null,null,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,0,4,null,2,null,null,1],2,2]",
+      "expected": "[2]",
+      "hidden": true
+    },
+    {
+      "input": "[[50,30,70,20,40,60,80,null,null,35,45,null,65],33,62]",
+      "expected": "[50,40,60,35,45]",
+      "hidden": true
+    },
+    {
+      "input": "[[8011,1368,8868,535,5454,8264,9186,282,1325,4769,7652,8117,8404,9118,9197,null,346,805,null,3705,5433,6207,7748,null,null,null,null,null,null,null,null,null,null,723,1239,2067,4325,5223,null,5742,6961,null,null,693,null,null,null,null,3133,3891,4449,null,5237,null,5953,6423,7627,null,null,2483,null,null,null,null,null,null,5259,null,6091,null,null,7456],2000,7000]",
+      "expected": "[5454,4769,6207,3705,5433,5742,6961,2067,4325,5223,null,null,5953,6423,null,null,3133,3891,4449,null,5237,null,6091,null,null,2483,null,null,null,null,null,null,5259]",
+      "hidden": true
+    },
+    {
+      "input": "[[10,5,15,3,7,12,18],6,13]",
+      "expected": "[10,7,12]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public TreeNode trimBST(TreeNode root, int low, int high) {\n        if (root == null) return null;\n        if (root.val < low) return trimBST(root.right, low, high);\n        if (root.val > high) return trimBST(root.left, low, high);\n        root.left = trimBST(root.left, low, high);\n        root.right = trimBST(root.right, low, high);\n        return root;\n    }\n}"
+}

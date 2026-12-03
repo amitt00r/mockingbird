@@ -1,0 +1,100 @@
+{
+  "topic": "Max-heap",
+  "title": "Last Stone Weight",
+  "spokenPrompt": "You're given stone weights, and each turn the two heaviest smash together, leaving their difference if they aren't equal. I'd like the weight of the stone left at the end, or zero. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of integers `stones` where `stones[i]` is the weight of the `i`th stone. Each turn, choose the two heaviest stones, with weights `x <= y`, and smash them together: if `x == y`, both are destroyed; otherwise the stone of weight `x` is destroyed and the other's weight becomes `y - x`.\n\nAt the end there is at most one stone left. Return its weight, or `0` if no stones are left.",
+  "examples": [
+    {
+      "input": "stones = [3,9,4,5]",
+      "output": "3",
+      "explanation": "9 and 5 leave 4; the two 4s destroy each other; 3 is left.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "stones = [6,6]",
+      "output": "0",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= stones.length <= 30",
+    "1 <= stones[i] <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "lastStoneWeight",
+        "parameters": [
+          {
+            "name": "stones",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,9,4,5]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[6,6]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1000]]",
+      "expected": "1000",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[10,4,2,10]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[427,631,570,955,740,401,464,897,30,327,257,912,161,273,915,830,100,454,842,951,245,724,196,70,114,210,88,251,759,13]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[3,5,4,5,2,2,5,2,3,1,4,1,1,3,4,1,4,2,5,5,2,2,5,5,2,4,4,1,4,4]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[14,15,13,19,11,2,20]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1000]]",
+      "expected": "971",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int lastStoneWeight(int[] stones) {\n        PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());\n        for (int s : stones) heap.offer(s);\n        while (heap.size() > 1) {\n            int y = heap.poll(), x = heap.poll();\n            if (y != x) heap.offer(y - x);\n        }\n        return heap.isEmpty() ? 0 : heap.peek();\n    }\n}"
+}

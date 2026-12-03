@@ -1,0 +1,102 @@
+{
+  "topic": "Binary search on pair parity",
+  "title": "Single Element in a Sorted Array",
+  "spokenPrompt": "You're given a sorted array where every value appears exactly twice except one value that appears once. I'd like that single value, in logarithmic time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a sorted integer array `nums` in which every value appears exactly twice, except for one value that appears exactly once. Return the value that appears once.\n\nYour solution must run in `O(log n)` time and `O(1)` space.",
+  "examples": [
+    {
+      "input": "nums = [1,1,2,3,3,4,4,8,8]",
+      "output": "2",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,1,2,3,3,4,4,8,8],\"highlight\":[2]}"
+      }
+    },
+    {
+      "input": "nums = [3,3,7,7,10,11,11]",
+      "output": "10",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[3,3,7,7,10,11,11],\"highlight\":[4]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "0 <= nums[i] <= 10^5",
+    "nums is sorted",
+    "Every value appears twice except one, which appears once"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "singleNonDuplicate",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,1,2,3,3,4,4,8,8]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[3,3,7,7,10,11,11]]",
+      "expected": "10",
+      "hidden": false
+    },
+    {
+      "input": "[[5]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,2]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,2]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,1,1,2]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,15,15,16,16,17,17,18,18,19,19]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[10,10,11,11,12,12,13,13,14,14,15,15,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,100000]]",
+      "expected": "100000",
+      "hidden": true
+    },
+    {
+      "input": "[[4,4,11,11,15,15,22,22,25,25,26,26,27,27,34,34,37,39,39,41,41,43,43,44,44,46,46,47,47,49,49,50,50,66,66,70,70,71,71,77,77,85,85,86,86,89,89,94,94]]",
+      "expected": "37",
+      "hidden": true
+    },
+    {
+      "input": "[[10,10,20,20,30,30,40,40,50,60,60]]",
+      "expected": "50",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int singleNonDuplicate(int[] nums) {\n        int low = 0, high = nums.length - 1;\n        while (low < high) {\n            int mid = (low + high) >>> 1;\n            if (mid % 2 == 1) mid--;\n            if (nums[mid] == nums[mid + 1]) low = mid + 2; else high = mid;\n        }\n        return nums[low];\n    }\n}"
+}

@@ -1,0 +1,120 @@
+{
+  "topic": "Lazy increments stored per level",
+  "title": "Design a Stack With Increment Operation",
+  "spokenPrompt": "I'd like you to design a bounded stack that also supports adding a value to its bottom k elements, ideally in constant time per operation. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `CustomStack`:\n\n`CustomStack(maxSize)` creates a stack that holds at most `maxSize` elements. `push(x)` adds `x` to the top if the stack holds fewer than `maxSize` elements, and otherwise does nothing. `pop()` removes and returns the top element, or returns `-1` if the stack is empty. `increment(k, val)` adds `val` to each of the bottom `k` elements, or to all of them if there are fewer than `k`.",
+  "examples": [
+    {
+      "input": "CustomStack(2), push(5), push(6), push(7), increment(1, 10), increment(5, 1), pop(), pop(), pop()",
+      "output": "[null,null,null,null,null,null,7,16,-1]",
+      "explanation": "push(7) is ignored because the stack is full; the bottom element gets both increments, the top only the 1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "CustomStack(1), pop()",
+      "output": "[null,-1]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= maxSize, x, k <= 1000",
+    "0 <= val <= 100",
+    "At most 1000 calls are made to each method"
+  ],
+  "signature": {
+    "className": "CustomStack",
+    "methods": [
+      {
+        "name": "CustomStack",
+        "parameters": [
+          {
+            "name": "maxSize",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "push",
+        "parameters": [
+          {
+            "name": "x",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "pop",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "increment",
+        "parameters": [
+          {
+            "name": "k",
+            "type": "INT"
+          },
+          {
+            "name": "val",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"CustomStack\",[2]],[\"push\",[5]],[\"push\",[6]],[\"push\",[7]],[\"increment\",[1,10]],[\"increment\",[5,1]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]]]",
+      "expected": "[null,null,null,null,null,null,7,16,-1]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"CustomStack\",[1]],[\"pop\",[]]]",
+      "expected": "[null,-1]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"CustomStack\",[1]],[\"push\",[5]],[\"push\",[6]],[\"increment\",[1,1]],[\"pop\",[]],[\"pop\",[]]]",
+      "expected": "[null,null,null,null,6,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"CustomStack\",[3]],[\"pop\",[]],[\"increment\",[4,42]],[\"increment\",[5,69]],[\"increment\",[1,99]],[\"push\",[826]],[\"pop\",[]],[\"pop\",[]],[\"increment\",[3,43]],[\"push\",[311]],[\"increment\",[2,54]],[\"pop\",[]],[\"push\",[132]],[\"push\",[383]],[\"increment\",[5,7]],[\"push\",[358]],[\"push\",[499]],[\"push\",[356]],[\"push\",[206]],[\"push\",[29]],[\"increment\",[3,65]],[\"increment\",[4,46]],[\"push\",[54]],[\"push\",[684]],[\"push\",[469]],[\"push\",[960]],[\"pop\",[]],[\"push\",[501]],[\"pop\",[]],[\"push\",[706]],[\"push\",[371]]]",
+      "expected": "[null,-1,null,null,null,null,826,-1,null,null,null,365,null,null,null,null,null,null,null,null,null,null,null,null,null,null,469,null,501,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"CustomStack\",[5]],[\"push\",[319]],[\"increment\",[3,20]],[\"push\",[705]],[\"pop\",[]],[\"increment\",[4,74]],[\"increment\",[4,21]],[\"push\",[64]],[\"pop\",[]],[\"increment\",[2,26]],[\"increment\",[1,79]],[\"increment\",[2,22]],[\"push\",[959]],[\"push\",[216]],[\"increment\",[7,55]],[\"push\",[314]],[\"push\",[65]],[\"increment\",[3,66]],[\"push\",[112]],[\"increment\",[5,59]],[\"push\",[405]],[\"pop\",[]],[\"pop\",[]],[\"push\",[951]],[\"increment\",[4,64]],[\"push\",[576]],[\"increment\",[2,46]],[\"push\",[98]],[\"push\",[622]],[\"push\",[567]],[\"increment\",[4,95]],[\"pop\",[]],[\"pop\",[]],[\"increment\",[2,48]],[\"pop\",[]],[\"push\",[912]],[\"push\",[725]],[\"increment\",[2,74]],[\"push\",[369]],[\"push\",[13]],[\"push\",[878]],[\"push\",[673]],[\"push\",[936]],[\"pop\",[]],[\"increment\",[5,27]],[\"pop\",[]],[\"pop\",[]],[\"push\",[28]],[\"push\",[607]],[\"push\",[869]],[\"push\",[436]],[\"push\",[672]],[\"increment\",[7,30]],[\"pop\",[]],[\"pop\",[]],[\"push\",[303]],[\"push\",[839]],[\"pop\",[]],[\"push\",[389]],[\"push\",[663]],[\"push\",[839]]]",
+      "expected": "[null,null,null,null,705,null,null,null,64,null,null,null,null,null,null,null,null,null,null,null,null,124,373,null,null,null,null,null,null,null,null,576,1110,null,555,null,null,null,null,null,null,null,null,369,null,752,939,null,null,null,null,null,null,899,637,null,null,839,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"CustomStack\",[1]],[\"push\",[413]],[\"push\",[832]],[\"push\",[381]],[\"pop\",[]],[\"pop\",[]],[\"push\",[715]],[\"increment\",[2,20]],[\"pop\",[]],[\"push\",[25]],[\"push\",[713]],[\"push\",[735]],[\"push\",[167]],[\"push\",[459]],[\"pop\",[]],[\"increment\",[1,40]],[\"push\",[230]],[\"push\",[84]],[\"pop\",[]],[\"pop\",[]],[\"push\",[461]]]",
+      "expected": "[null,null,null,null,413,-1,null,null,735,null,null,null,null,null,25,null,null,null,230,-1,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"CustomStack\",[10]],[\"push\",[671]],[\"increment\",[3,24]],[\"push\",[1000]],[\"push\",[490]],[\"push\",[813]],[\"pop\",[]],[\"increment\",[9,48]],[\"push\",[316]],[\"push\",[783]],[\"pop\",[]],[\"push\",[623]],[\"push\",[899]],[\"push\",[89]],[\"push\",[407]],[\"pop\",[]],[\"push\",[150]],[\"pop\",[]],[\"push\",[945]],[\"increment\",[12,30]],[\"push\",[801]],[\"push\",[925]],[\"pop\",[]],[\"increment\",[10,26]],[\"push\",[216]],[\"push\",[810]],[\"pop\",[]],[\"push\",[177]],[\"increment\",[3,33]],[\"increment\",[12,99]],[\"push\",[782]],[\"increment\",[12,100]],[\"push\",[154]],[\"push\",[805]],[\"push\",[557]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"increment\",[8,32]],[\"push\",[158]],[\"push\",[935]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"increment\",[10,0]],[\"push\",[587]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"increment\",[1,75]],[\"push\",[33]],[\"push\",[33]],[\"push\",[504]],[\"push\",[540]],[\"pop\",[]],[\"push\",[760]],[\"pop\",[]],[\"push\",[923]],[\"push\",[109]],[\"pop\",[]],[\"push\",[477]],[\"increment\",[12,83]],[\"push\",[656]],[\"push\",[549]],[\"increment\",[9,30]],[\"pop\",[]],[\"push\",[415]],[\"pop\",[]],[\"push\",[90]],[\"push\",[127]],[\"pop\",[]],[\"push\",[586]],[\"pop\",[]],[\"push\",[545]],[\"increment\",[1,73]],[\"push\",[521]],[\"increment\",[9,67]],[\"pop\",[]],[\"increment\",[4,65]]]",
+      "expected": "[null,null,null,null,null,null,813,null,null,null,783,null,null,null,null,407,null,150,null,null,null,null,925,null,null,null,216,null,null,null,null,null,null,null,null,376,1026,1200,null,null,null,935,158,376,null,null,587,1186,910,603,858,null,null,null,null,null,540,null,760,null,null,109,null,null,null,null,null,579,null,415,null,null,127,null,586,null,null,null,null,545,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"CustomStack\",[2]],[\"increment\",[2,67]],[\"increment\",[1,32]],[\"increment\",[2,26]],[\"pop\",[]],[\"push\",[209]],[\"push\",[741]],[\"increment\",[1,21]],[\"push\",[110]],[\"push\",[892]],[\"pop\",[]],[\"increment\",[1,31]],[\"push\",[339]],[\"increment\",[2,71]],[\"push\",[384]],[\"push\",[903]],[\"push\",[443]],[\"push\",[143]],[\"pop\",[]],[\"push\",[200]],[\"increment\",[3,46]],[\"push\",[673]],[\"push\",[108]],[\"push\",[4]],[\"pop\",[]],[\"pop\",[]],[\"push\",[119]],[\"push\",[728]],[\"push\",[807]],[\"push\",[749]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"increment\",[1,53]],[\"push\",[481]],[\"push\",[438]],[\"push\",[38]],[\"pop\",[]],[\"push\",[332]],[\"increment\",[4,64]],[\"increment\",[3,40]]]",
+      "expected": "[null,null,null,null,-1,null,null,null,null,null,741,null,null,null,null,null,null,null,410,null,null,null,null,null,246,378,null,null,null,null,728,119,-1,null,null,null,null,438,null,null,null]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class CustomStack {\n    private final int[] items, pending;\n    private int size;\n\n    public CustomStack(int maxSize) {\n        items = new int[maxSize];\n        pending = new int[maxSize];\n    }\n\n    public void push(int x) {\n        if (size < items.length) items[size++] = x;\n    }\n\n    public int pop() {\n        if (size == 0) return -1;\n        int top = --size;\n        int value = items[top] + pending[top];\n        if (top > 0) pending[top - 1] += pending[top];\n        pending[top] = 0;\n        return value;\n    }\n\n    public void increment(int k, int val) {\n        int i = Math.min(k, size) - 1;\n        if (i >= 0) pending[i] += val;\n    }\n}"
+}

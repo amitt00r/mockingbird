@@ -1,0 +1,106 @@
+{
+  "topic": "Two queues of turn positions",
+  "title": "Dota2 Senate",
+  "spokenPrompt": "Senators from two parties take turns in a fixed order, and on each turn a senator bans the next opposing senator due to act. I'd like to know which party ends up with all the remaining senators. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "The senate has senators from two parties, Radiant and Dire, given as a string `senate` where `'R'` and `'D'` mark each senator's party, in turn order. Voting goes in rounds; in each round every senator who has not been banned acts once, in turn order. A senator acting bans the next senator of the other party who would act after them, wrapping around to the start of the order if needed; a banned senator never acts again.\n\nAs soon as a senator acts and every remaining senator belongs to their party, that party wins. Return `\"Radiant\"` or `\"Dire\"`.",
+  "examples": [
+    {
+      "input": "senate = \"RD\"",
+      "output": "\"Radiant\"",
+      "explanation": "The Radiant senator acts first and bans the Dire senator.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "senate = \"RDD\"",
+      "output": "\"Dire\"",
+      "explanation": "R bans the first D; the second D then bans R.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "n == senate.length",
+    "1 <= n <= 10^4",
+    "senate[i] is 'R' or 'D'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "predictPartyVictory",
+        "parameters": [
+          {
+            "name": "senate",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"RD\"]",
+      "expected": "\"Radiant\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"RDD\"]",
+      "expected": "\"Dire\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"R\"]",
+      "expected": "\"Radiant\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"D\"]",
+      "expected": "\"Dire\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"DR\"]",
+      "expected": "\"Dire\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"RRDDD\"]",
+      "expected": "\"Radiant\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"DDRRR\"]",
+      "expected": "\"Dire\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"RDRDRDRD\"]",
+      "expected": "\"Radiant\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"DRRRDRDDRDDRDDRDRDRDDRRDRDDRDR\"]",
+      "expected": "\"Dire\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"DDDDRRRDRRDDDDRRRDDRDDRDRRRRDRDDDDRRRDRDDDDDRDDRRDDDRDDRDDRDDDDDRRRRDDDRDDRDRDRRDDDRDDDDDDDDRRDDDRRDRRDRDDDDRDDRDDRDDRDRRRRRDDRRDRRRDRRDDDDDDRRDDRDRDDDDRDDRRRRRDRRRRRDDRDRDDDRRRRRDRDDRRRRRDDRRDRDDDRDR\"]",
+      "expected": "\"Dire\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"DRRDRDRDRDDRDRDR\"]",
+      "expected": "\"Radiant\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String predictPartyVictory(String senate) {\n        int n = senate.length();\n        ArrayDeque<Integer> radiant = new ArrayDeque<>(), dire = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) {\n            if (senate.charAt(i) == 'R') radiant.offer(i); else dire.offer(i);\n        }\n        while (!radiant.isEmpty() && !dire.isEmpty()) {\n            int r = radiant.poll(), d = dire.poll();\n            if (r < d) radiant.offer(r + n); else dire.offer(d + n);\n        }\n        return radiant.isEmpty() ? \"Dire\" : \"Radiant\";\n    }\n}"
+}

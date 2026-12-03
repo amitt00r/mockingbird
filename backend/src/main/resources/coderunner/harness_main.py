@@ -248,13 +248,63 @@ def method_of(cls, name):
     return method
 
 
-def run_function(ns, cls, spec, values):
+class HarnessFailure(Exception):
+    """A rule of the test the code broke, reported as the test's error without a traceback."""
+
+
+def collect_nodes(value, kind, into):
+    """Every node object reachable from a node-typed value, by id, mapped to the object (kept alive)."""
+    if value is None:
+        return
+    if kind == "TREE_NODE_LIST":
+        for v in value:
+            collect_nodes(v, "TREE_NODE", into)
+        return
+    if kind == "LIST_NODE_ARRAY":
+        for v in value:
+            collect_nodes(v, "LIST_NODE", into)
+        return
+    if kind not in ("TREE_NODE", "LIST_NODE", "GRAPH_NODE"):
+        return
+    todo = [value]
+    while todo and len(into) < MAX_NODES:
+        n = todo.pop()
+        if n is None or id(n) in into:
+            continue
+        into[id(n)] = n
+        if kind == "TREE_NODE":
+            todo += [getattr(n, "left", None), getattr(n, "right", None)]
+        elif kind == "LIST_NODE":
+            todo.append(getattr(n, "next", None))
+        else:
+            todo += list(getattr(n, "neighbors", None) or [])
+
+
+def run_function(ns, cls, spec, values, new_nodes=False):
     instance = cls()
     args = args_for(ns, spec, values)
+    inputs = {}
+    if new_nodes:
+        for arg, kind in zip(args, spec["params"]):
+            collect_nodes(arg, kind, inputs)
     returned = getattr(instance, spec["name"])(*args)
+    if new_nodes:
+        result = {}
+        collect_nodes(returned, spec["returnType"], result)
+        if any(key in inputs for key in result):
+            raise HarnessFailure("The result reuses nodes of the input. Build new nodes (a deep copy).")
     if spec["returnType"] == "VOID":
         return convert_out(args[0], spec["params"][0]) if args else None
     return convert_out(returned, spec["returnType"])
+
+
+def run_round_trip(ns, cls, steps, values):
+    """The first method gets the test's arguments, the second (on a new instance) what the first returned."""
+    if len(steps) != 2:
+        raise ValueError("A round trip needs exactly two methods.")
+    encoded = getattr(cls(), steps[0]["name"])(*args_for(ns, steps[0], values))
+    decoded = getattr(cls(), steps[1]["name"])(encoded)
+    return convert_out(decoded, steps[1]["returnType"])
 
 
 def run_design(ns, cls, class_name, methods, calls):
@@ -310,7 +360,10 @@ def main():
         return
     methods = spec["methods"]
     design = spec.get("design", False)
-    function_spec = next((m for m in methods if m["name"] != class_name), None)
+    steps = [m for m in methods if m["name"] != class_name]
+    function_spec = steps[0] if steps else None
+    round_trip = spec.get("roundTrip", False)
+    new_nodes = spec.get("newNodes", False)
     for i, values in enumerate(tests):
         capture.seek(0)
         capture.truncate()
@@ -318,9 +371,15 @@ def main():
         sys.stdout = sys.stderr = capture
         start = time.perf_counter()
         try:
-            value = run_design(ns, cls, class_name, methods, values) if design \
-                else run_function(ns, cls, function_spec, values)
+            if design:
+                value = run_design(ns, cls, class_name, methods, values)
+            elif round_trip:
+                value = run_round_trip(ns, cls, steps, values)
+            else:
+                value = run_function(ns, cls, function_spec, values, new_nodes)
             result.update(ok=True, value=value, ms=(time.perf_counter() - start) * 1000)
+        except HarnessFailure as e:
+            result.update(ok=False, error=str(e))
         except BaseException as e:  # noqa: BLE001
             result.update(ok=False, error=describe(e))
         finally:

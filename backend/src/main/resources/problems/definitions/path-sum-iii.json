@@ -1,0 +1,110 @@
+{
+  "topic": "Prefix sums along tree paths",
+  "title": "Path Sum III",
+  "spokenPrompt": "You're given a binary tree and a target, and I'd like to count the downward paths, starting and ending at any nodes, whose values add up to the target. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree and an integer `targetSum`. Return the number of paths whose node values sum to `targetSum`.\n\nA path does not need to start at the root or end at a leaf, but it must go downwards, from parent to child, and contain at least one node.",
+  "examples": [
+    {
+      "input": "root = [10,5,-3,3,2,null,11,3,-2,null,1], targetSum = 8",
+      "output": "3",
+      "explanation": "The paths are 5 -> 3, 5 -> 2 -> 1 and -3 -> 11.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[10,5,-3,3,2,null,11,3,-2,null,1],\"highlight\":[3,1],\"path\":true}"
+      }
+    },
+    {
+      "input": "root = [5,4,8,11,null,13,4,7,2,null,null,5,1], targetSum = 22",
+      "output": "3",
+      "explanation": "",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[5,4,8,11,null,13,4,7,2,null,null,5,1],\"highlight\":[8,3,1,0],\"path\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 0 and 1000 nodes",
+    "-10^9 <= Node.val <= 10^9",
+    "-1000 <= targetSum <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "pathSum",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          },
+          {
+            "name": "targetSum",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[10,5,-3,3,2,null,11,3,-2,null,1],8]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[5,4,8,11,null,13,4,7,2,null,null,5,1],22]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[],1]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1],0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,-1],0]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0],0]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[1000000000,1000000000,null,294967296,null,1000000000,null,1000000000,null,1000000000],0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[-2,4,5,1,2,-1,3,null,null,0,0,null,null,5,5,-1,null,null,null,-2,0,0,3,null,null,null,null,null,null,null,0,4,-2,-4,-1,-5,0,null,null,null,1,-2,-5,-1,-3,-3,4,3,1,5,null,0,-4,null,null,-4,null,null,null,null,null,null,null,null,-1,null,2,null,null,-5,null,null,null,null,null,-5],2]",
+      "expected": "17",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2,null,3,null,4,null,5],3]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[-2,null,-3],-3]",
+      "expected": "1",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int pathSum(TreeNode root, int targetSum) {\n        Map<Long, Integer> prefixes = new HashMap<>();\n        prefixes.put(0L, 1);\n        return count(root, 0L, targetSum, prefixes);\n    }\n\n    private int count(TreeNode node, long sum, int target, Map<Long, Integer> prefixes) {\n        if (node == null) return 0;\n        sum += node.val;\n        int paths = prefixes.getOrDefault(sum - target, 0);\n        prefixes.merge(sum, 1, Integer::sum);\n        paths += count(node.left, sum, target, prefixes) + count(node.right, sum, target, prefixes);\n        prefixes.merge(sum, -1, Integer::sum);\n        return paths;\n    }\n}"
+}

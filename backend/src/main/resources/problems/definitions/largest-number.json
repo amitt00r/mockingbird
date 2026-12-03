@@ -1,0 +1,124 @@
+{
+  "topic": "Sorting with a custom comparator",
+  "title": "Largest Number",
+  "spokenPrompt": "You're given a list of non-negative integers, and I'd like the largest number you can form by arranging them side by side, as a string. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a list of non-negative integers `nums`. Arrange them in some order and concatenate their decimal forms so that the resulting number is as large as possible. Return it as a string, since it may be very large. The result has no leading zeros: if it is zero, return `\"0\"`.",
+  "examples": [
+    {
+      "input": "nums = [10,2]",
+      "output": "\"210\"",
+      "explanation": "\"210\" beats \"102\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = [3,30,34,5,9]",
+      "output": "\"9534330\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = [0,0]",
+      "output": "\"0\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 100",
+    "0 <= nums[i] <= 10^9"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "largestNumber",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[10,2]]",
+      "expected": "\"210\"",
+      "hidden": false
+    },
+    {
+      "input": "[[3,30,34,5,9]]",
+      "expected": "\"9534330\"",
+      "hidden": false
+    },
+    {
+      "input": "[[0,0]]",
+      "expected": "\"0\"",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "\"0\"",
+      "hidden": true
+    },
+    {
+      "input": "[[7]]",
+      "expected": "\"7\"",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1]]",
+      "expected": "\"111\"",
+      "hidden": true
+    },
+    {
+      "input": "[[12,121]]",
+      "expected": "\"12121\"",
+      "hidden": true
+    },
+    {
+      "input": "[[824,8247]]",
+      "expected": "\"8248247\"",
+      "hidden": true
+    },
+    {
+      "input": "[[1000000000,9]]",
+      "expected": "\"91000000000\"",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,1]]",
+      "expected": "\"100\"",
+      "hidden": true
+    },
+    {
+      "input": "[[34323,3432]]",
+      "expected": "\"343234323\"",
+      "hidden": true
+    },
+    {
+      "input": "[[815,948,400,564,932,728,214,977,452,875,12,904,867,370,621,679,785,66,544,434,63,814,780,311,549,111,523,953,275,336,74,739,175,895,506,311,678,215,845,870]]",
+      "expected": "\"97795394893290489587587086784581581478578074739728679678666362156454954452350645243440037033631131127521521417512111\"",
+      "hidden": true
+    },
+    {
+      "input": "[[121,12,1,9,98]]",
+      "expected": "\"998121211\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String largestNumber(int[] nums) {\n        String[] parts = new String[nums.length];\n        for (int i = 0; i < nums.length; i++) parts[i] = String.valueOf(nums[i]);\n        Arrays.sort(parts, (a, b) -> (b + a).compareTo(a + b));\n        if (parts[0].equals(\"0\")) return \"0\";\n        return String.join(\"\", parts);\n    }\n}"
+}

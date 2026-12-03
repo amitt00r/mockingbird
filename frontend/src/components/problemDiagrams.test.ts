@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { binaryTree, diagramSkeletons } from './problemDiagrams';
+import type { Diagram } from '../types';
+import { binaryTree, diagramSkeletons, PALETTE } from './problemDiagrams';
 
-type Shape = { type: string; label?: { text: string }; x?: number; y?: number; backgroundColor?: string };
+type Shape = { type: string; label?: { text: string; fontSize?: number }; x?: number; y?: number; width?: number; backgroundColor?: string };
 const labels = (els: unknown[] | null, type: string) =>
   (els as Shape[] ?? []).filter((e) => e.type === type).map((e) => e.label?.text);
 
@@ -51,6 +52,92 @@ describe('diagramSkeletons', () => {
     expect(rect.filter((e) => e.strokeStyle === 'dashed')).toHaveLength(1);
 
     expect(diagramSkeletons({ kind: 'BARS', data: '{"values":["a"]}' })).toBeNull();
+  });
+
+  it('marks arrays, trees, grids and graphs', () => {
+    type El = Shape & { strokeColor?: string; text?: string; points?: number[][]; strokeWidth?: number };
+    const arr = diagramSkeletons({ kind: 'ARRAY', data: '{"values":[1,2,3,4],"pointers":[[0,"i"],[0,"j"],[3,"k"]],"ranges":[[1,2,"window"]]}' }) as El[];
+    const texts = arr.filter((e) => e.type === 'text').map((e) => e.text);
+    expect(texts).toEqual(expect.arrayContaining(['i, j', 'k', 'window'])); // names on one index share an arrow
+    expect(arr.filter((e) => e.type === 'arrow')).toHaveLength(2);
+    expect(arr.filter((e) => e.type === 'line')).toHaveLength(1); // the bracket
+    const parts = diagramSkeletons({ kind: 'ARRAY', data: '{"values":[1,2,3,4],"ranges":[[0,1,"a"],[2,3,"b"],[1,2]]}' }) as El[];
+    const brackets = parts.filter((e) => e.type === 'line').map((e) => (e as { y: number }).y);
+    expect(brackets[0]).toBe(brackets[1]); // ranges that don't overlap share a line
+    expect(brackets[2]).toBeGreaterThan(brackets[0]);
+
+    const tree = diagramSkeletons({ kind: 'BINARY_TREE', data: '{"values":[1,2,3,null,4],"highlight":[0,1,4],"labels":[[4,"p"]],"path":true}' }) as El[];
+    expect(tree.filter((e) => e.type === 'ellipse' && e.backgroundColor === '#ffec99').map((e) => e.label?.text)).toEqual(['2', '4', '1']);
+    expect(tree.filter((e) => e.type === 'arrow' && e.strokeColor === '#e03131')).toHaveLength(2); // 1-2 and 2-4, not 1-3
+    expect(tree.find((e) => e.type === 'text')?.text).toBe('p');
+    const noPath = diagramSkeletons({ kind: 'BINARY_TREE', data: '{"values":[1,2,3,null,4],"highlight":[0,1,4]}' }) as El[];
+    expect(noPath.filter((e) => e.strokeColor === '#e03131')).toHaveLength(0); // highlights alone draw no path
+    const wide = diagramSkeletons({ kind: 'BINARY_TREE', data: '[-10,9,20]' }) as El[];
+    expect(wide.filter((e) => e.type === 'ellipse').every((e) => (e.width ?? 0) * 0.7 - 10 >= (e.label?.text.length ?? 0) * 0.6 * (e.label?.fontSize ?? 18))).toBe(true);
+
+    const grid = diagramSkeletons({ kind: 'GRID', data: '{"cells":[["1","0"],["0","1"]],"fills":{"1":"GREEN"},"path":[[0,0],[0,1],[1,1]],"boxes":1}' }) as El[];
+    expect(grid.filter((e) => e.type === 'rectangle').map((e) => e.backgroundColor)).toEqual([PALETTE.GREEN, 'transparent', 'transparent', PALETTE.GREEN]);
+    expect(grid.find((e) => e.type === 'arrow')?.points).toEqual([[0, 0], [44, 0], [44, 44]]);
+
+    const graph = diagramSkeletons({ kind: 'GRAPH', data: '{"nodes":["a","b","c"],"edges":[["a","b"],["b","c"]],"directed":true,'
+      + '"colors":{"a":"GREEN"},"highlight":["c"],"highlightEdges":[["b","c"]],"layout":"LAYERS"}' }) as El[];
+    const nodes = graph.filter((e) => e.type === 'ellipse');
+    expect(nodes.map((e) => e.backgroundColor)).toEqual([PALETTE.GREEN, '#d0ebff', '#ffec99']);
+    expect(nodes.map((e) => e.x)).toEqual([0, 114, 228]); // one layer per step along the chain
+    expect(graph.filter((e) => e.strokeColor === '#e03131')).toHaveLength(1);
+    const loop = diagramSkeletons({ kind: 'GRAPH', data: '{"nodes":["0","1"],"edges":[["1","1"],["0","1"]],"directed":true}' }) as El[];
+    expect(loop.filter((e) => e.type === 'arrow')).toHaveLength(2); // a self-loop is drawn too
+  });
+
+  it('draws intervals, points, triangles and n-ary trees', () => {
+    type El = Shape & { text?: string; width?: number; y?: number };
+    const iv = diagramSkeletons({ kind: 'INTERVALS', data: '{"intervals":[[1,3],[2,6],[4,8]],"highlight":[1]}' }) as El[];
+    expect(labels(iv, 'rectangle')).toEqual(['[1,3]', '[2,6]', '[4,8]']);
+    expect(iv.filter((e) => e.type === 'rectangle').map((e) => e.backgroundColor)).toEqual([PALETTE.BLUE, '#ffec99', PALETTE.BLUE]);
+    expect(iv.filter((e) => e.type === 'rectangle').map((e) => e.y)).toEqual([0, 34, 0]); // overlaps get their own lane
+    const huge = diagramSkeletons({ kind: 'INTERVALS', data: '{"intervals":[[0,1000000000],[5,10]]}' }) as El[];
+    expect(Math.max(...huge.filter((e) => e.type === 'rectangle').map((e) => e.width ?? 0))).toBeLessThan(500);
+    const rows = diagramSkeletons({ kind: 'INTERVALS', data: '{"rows":[{"label":"A","intervals":[[0,2],[5,10]]},{"label":"B","intervals":[[1,5]]}]}' }) as El[];
+    expect(rows.filter((e) => e.type === 'rectangle')).toHaveLength(3);
+    expect(rows.filter((e) => e.type === 'text').map((e) => e.text)).toEqual(expect.arrayContaining(['A', 'B']));
+
+    const plane = diagramSkeletons({ kind: 'POINTS', data: '{"points":[[1,3],[-2,2]],"highlight":[1],"edges":[[0,1]]}' }) as El[];
+    expect(plane.filter((e) => e.type === 'ellipse')).toHaveLength(2);
+    expect(plane.filter((e) => e.type === 'text').map((e) => e.text)).toEqual(expect.arrayContaining(['(1,3)', '(-2,2)']));
+    const lineOf = diagramSkeletons({ kind: 'POINTS', data: '{"points":[[0],[5],[9]],"labels":["a","","c"]}' }) as El[];
+    expect(lineOf.filter((e) => e.type === 'ellipse')).toHaveLength(3);
+
+    expect(labels(diagramSkeletons({ kind: 'TRIANGLE', data: '{"rows":[[1],[1,1],[1,2,1]]}' }), 'rectangle')).toHaveLength(6);
+    const trie = diagramSkeletons({ kind: 'NARY_TREE', data: '{"root":{"label":"","children":[{"label":"a","mark":true,"children":[{"label":"t"}]},{"label":"b"}]}}' }) as El[];
+    expect(labels(trie, 'ellipse')).toEqual(['', 'a', 't', 'b']);
+    expect(trie.filter((e) => e.type === 'arrow')).toHaveLength(3);
+  });
+
+  it('lays out panels with captions, an arrow between them and their own kinds', () => {
+    type El = Shape & { id?: string; text?: string };
+    const els = diagramSkeletons({ kind: 'LINKED_LIST', data: '{"panels":[{"caption":"Before","values":[1,2]},{"caption":"After","values":[2,1]}],"arrow":true}' }) as El[];
+    expect(els.filter((e) => e.type === 'text').map((e) => e.text)).toEqual(expect.arrayContaining(['Before', 'After']));
+    expect(labels(els, 'rectangle')).toEqual(['1', '2', '2', '1']);
+    const trees = diagramSkeletons({ kind: 'BINARY_TREE', data: '{"panels":[{"values":[1,2]},{"kind":"ARRAY","values":[1,2]}]}' }) as El[];
+    const ids = trees.filter((e) => e.id).map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length); // node ids stay unique across panels
+    expect(trees.filter((e) => e.type === 'rectangle')).toHaveLength(2);
+    expect(diagramSkeletons({ kind: 'ARRAY', data: '{"panels":[{"kind":"NONE"}]}' })).toBeNull();
+  });
+
+  it('draws every diagram in the bundled problem definitions', () => {
+    const files = import.meta.glob('../../../backend/src/main/resources/problems/definitions/*.json', { eager: true, import: 'default' });
+    const failures: string[] = [];
+    let drawn = 0;
+    for (const [path, def] of Object.entries(files)) {
+      (def as { examples: { diagram: Diagram | null }[] }).examples.forEach((e, i) => {
+        if (!e.diagram || e.diagram.kind === 'NONE') return;
+        drawn++;
+        if (!diagramSkeletons(e.diagram)) failures.push(`${path.split('/').pop()} example ${i + 1}`);
+      });
+    }
+    expect(failures).toEqual([]);
+    expect(drawn).toBeGreaterThan(500);
   });
 
   it('returns null for NONE and data it cannot read', () => {

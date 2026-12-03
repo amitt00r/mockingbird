@@ -10,7 +10,7 @@
       "explanation": "Day 0 (70) waits two days for 72; day 4 has no warmer day after it.",
       "diagram": {
         "kind": "BARS",
-        "data": "{\"values\":[70,68,72,71,75],\"highlight\":[0,2],\"fill\":\"NONE\"}"
+        "data": "{\"values\":[70,68,72,71,75],\"labels\":[[0,\"+2\"],[1,\"+1\"],[2,\"+2\"],[3,\"+1\"]]}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "[0,0,0]",
       "explanation": "An equal temperature is not warmer.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "BARS",
+        "data": "{\"values\":[50,50,50]}"
       }
     }
   ],

@@ -1,0 +1,103 @@
+{
+  "topic": "Word-break DP per word",
+  "title": "Concatenated Words",
+  "spokenPrompt": "You're given a list of distinct words, and I'd like every word in it that can be made by joining at least two shorter words from the same list. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of unique strings `words`. Return all the concatenated words in the list, in any order. A concatenated word is a string made entirely of at least two shorter words (not necessarily distinct) from the given array.",
+  "examples": [
+    {
+      "input": "words = [\"sun\",\"flower\",\"sunflower\",\"flowers\",\"s\",\"rise\",\"sunrise\",\"moon\"]",
+      "output": "[\"sunflower\",\"flowers\",\"sunrise\"]",
+      "explanation": "\"sunflower\" is sun + flower, \"flowers\" is flower + s and \"sunrise\" is sun + rise.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "words = [\"cat\",\"dog\",\"catdog\"]",
+      "output": "[\"catdog\"]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= words.length <= 10^4",
+    "1 <= words[i].length <= 30",
+    "words[i] consists of lowercase English letters",
+    "All the strings of words are unique",
+    "1 <= sum(words[i].length) <= 10^5"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findAllConcatenatedWordsInADict",
+        "parameters": [
+          {
+            "name": "words",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"sun\",\"flower\",\"sunflower\",\"flowers\",\"s\",\"rise\",\"sunrise\",\"moon\"]]",
+      "expected": "[\"sunflower\",\"flowers\",\"sunrise\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"cat\",\"dog\",\"catdog\"]]",
+      "expected": "[\"catdog\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\"]]",
+      "expected": "[\"aa\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aaa\",\"aaaa\"]]",
+      "expected": "[\"aa\",\"aaa\",\"aaaa\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ab\",\"cd\",\"abc\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"x\",\"xy\",\"y\",\"yx\",\"xyx\"]]",
+      "expected": "[\"xy\",\"yx\",\"xyx\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aaa\",\"aaaa\",\"aaaab\",\"aaab\",\"aaabb\",\"aab\",\"aabbb\",\"ab\",\"aba\",\"ababa\",\"abb\",\"abba\",\"abbaa\",\"abbab\",\"abbba\",\"b\",\"ba\",\"babaa\",\"bb\",\"bba\",\"bbaab\",\"bbbba\",\"bbbbb\"]]",
+      "expected": "[\"aaa\",\"aaaa\",\"aaaab\",\"aaab\",\"aaabb\",\"aab\",\"aabbb\",\"ab\",\"aba\",\"ababa\",\"abb\",\"abba\",\"abbaa\",\"abbab\",\"abbba\",\"ba\",\"babaa\",\"bb\",\"bba\",\"bbaab\",\"bbbba\",\"bbbbb\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aaa\",\"aac\",\"aacb\",\"aaccab\",\"ab\",\"aba\",\"abbbb\",\"abcbaa\",\"ac\",\"aca\",\"acaaab\",\"acabbc\",\"acbb\",\"accca\",\"b\",\"ba\",\"baaac\",\"babb\",\"babba\",\"babcba\",\"babcbb\",\"babcc\",\"bb\",\"bbaa\",\"bbb\",\"bbc\",\"bbcb\",\"bbccc\",\"bc\",\"bca\",\"bcaccc\",\"c\",\"ca\",\"caacc\",\"cacca\",\"cb\",\"cba\",\"cbb\",\"cbbbc\",\"ccab\",\"ccb\",\"ccbb\"]]",
+      "expected": "[\"aa\",\"aaa\",\"aac\",\"aacb\",\"aaccab\",\"ab\",\"aba\",\"abbbb\",\"abcbaa\",\"ac\",\"aca\",\"acaaab\",\"acabbc\",\"acbb\",\"accca\",\"ba\",\"baaac\",\"babb\",\"babba\",\"babcba\",\"babcbb\",\"babcc\",\"bb\",\"bbaa\",\"bbb\",\"bbc\",\"bbcb\",\"bbccc\",\"bc\",\"bca\",\"bcaccc\",\"ca\",\"caacc\",\"cacca\",\"cb\",\"cba\",\"cbb\",\"cbbbc\",\"ccab\",\"ccb\",\"ccbb\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"interview\",\"inter\",\"view\",\"viewinter\"]]",
+      "expected": "[\"interview\",\"viewinter\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<String> findAllConcatenatedWordsInADict(String[] words) {\n        String[] sorted = words.clone();\n        Arrays.sort(sorted, Comparator.comparingInt(String::length));\n        Set<String> shorter = new HashSet<>();\n        List<String> result = new ArrayList<>();\n        for (String w : sorted) {\n            if (!shorter.isEmpty() && breaks(w, shorter)) result.add(w);\n            shorter.add(w);\n        }\n        return result;\n    }\n\n    private boolean breaks(String w, Set<String> dict) {\n        boolean[] ok = new boolean[w.length() + 1];\n        ok[0] = true;\n        for (int end = 1; end <= w.length(); end++) {\n            for (int start = 0; start < end && !ok[end]; start++) {\n                ok[end] = ok[start] && dict.contains(w.substring(start, end));\n            }\n        }\n        return ok[w.length()];\n    }\n}"
+}

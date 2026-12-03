@@ -1,0 +1,115 @@
+{
+  "topic": "Two-dimensional 0/1 knapsack",
+  "title": "Ones and Zeroes",
+  "spokenPrompt": "You're given a list of binary strings and two budgets, m zeros and n ones. I'd like the largest number of strings you can choose without using more than m zeros and n ones in total. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of binary strings `strs` and two integers `m` and `n`. Return the size of the largest subset of `strs` that has at most `m` `'0'` characters and at most `n` `'1'` characters in total.",
+  "examples": [
+    {
+      "input": "strs = [\"10\",\"0001\",\"111001\",\"1\",\"0\"], m = 5, n = 3",
+      "output": "4",
+      "explanation": "\"10\", \"0001\", \"1\" and \"0\" use five 0s and three 1s.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "strs = [\"10\",\"0\",\"1\"], m = 1, n = 1",
+      "output": "2",
+      "explanation": "\"0\" and \"1\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= strs.length <= 600",
+    "1 <= strs[i].length <= 100",
+    "strs[i] consists only of '0' and '1'",
+    "1 <= m, n <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findMaxForm",
+        "parameters": [
+          {
+            "name": "strs",
+            "type": "STRING_ARRAY"
+          },
+          {
+            "name": "m",
+            "type": "INT"
+          },
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"10\",\"0001\",\"111001\",\"1\",\"0\"],5,3]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[\"10\",\"0\",\"1\"],1,1]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[\"0\"],1,1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"1\"],1,1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"00\"],1,5]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[\"01\",\"10\"],1,1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"0\",\"0\",\"1\",\"1\"],2,2]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[\"1101\",\"11001\",\"1\",\"1110\",\"111100\",\"1111\",\"111\",\"011\",\"0011\",\"1111\",\"0\",\"01010\"],5,4]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[\"11\",\"11\",\"10110\",\"1100\",\"10111\",\"01001\",\"01110\",\"000010\",\"1010\",\"10\",\"11110\",\"1\",\"010111\",\"1\",\"110\"],10,3]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[\"11\",\"111\",\"0\",\"110\",\"000\",\"11001\",\"11001\",\"0\",\"10\",\"000\",\"110\",\"011\",\"110010\",\"0\",\"01111\",\"1\",\"1\",\"1\",\"010001\",\"10101\",\"10100\",\"111\",\"110011\",\"01\",\"100\",\"000100\",\"111\",\"1\",\"01110\",\"00\",\"10000\",\"1001\",\"0100\",\"111011\",\"0\",\"1001\",\"1\",\"011\",\"1\",\"0001\"],20,20]",
+      "expected": "21",
+      "hidden": true
+    },
+    {
+      "input": "[[\"111\",\"1000\",\"1000\",\"1000\"],9,3]",
+      "expected": "3",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int findMaxForm(String[] strs, int m, int n) {\n        int[][] best = new int[m + 1][n + 1];\n        for (String s : strs) {\n            int zeros = 0, ones = 0;\n            for (char c : s.toCharArray()) {\n                if (c == '0') zeros++; else ones++;\n            }\n            for (int i = m; i >= zeros; i--) {\n                for (int j = n; j >= ones; j--) best[i][j] = Math.max(best[i][j], best[i - zeros][j - ones] + 1);\n            }\n        }\n        return best[m][n];\n    }\n}"
+}

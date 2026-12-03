@@ -1,0 +1,111 @@
+{
+  "topic": "Two stacks, moved lazily",
+  "title": "Implement Queue using Stacks",
+  "spokenPrompt": "I'd like you to build a first-in first-out queue using only two stacks and their standard operations. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Implement a first in first out (FIFO) queue using only two stacks. The class `MyQueue` supports:\n\n`push(x)` pushes `x` to the back of the queue. `pop()` removes the element at the front of the queue and returns it. `peek()` returns the element at the front without removing it. `empty()` returns `true` if the queue is empty.\n\nUse only standard stack operations: push to top, peek or pop from top, size and is empty. `pop` and `peek` are only called on a non-empty queue. Try to make each operation amortised `O(1)`.",
+  "examples": [
+    {
+      "input": "MyQueue(), push(4), push(7), peek(), pop(), push(2), pop(), empty()",
+      "output": "[null,null,null,4,4,null,7,false]",
+      "explanation": "4 went in first, so it comes out first; then 7.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "MyQueue(), empty()",
+      "output": "[null,true]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= x <= 9",
+    "At most 100 calls are made",
+    "pop and peek are only called on a non-empty queue"
+  ],
+  "signature": {
+    "className": "MyQueue",
+    "methods": [
+      {
+        "name": "MyQueue",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "push",
+        "parameters": [
+          {
+            "name": "x",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "pop",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "peek",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "empty",
+        "parameters": [],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"MyQueue\",[]],[\"push\",[4]],[\"push\",[7]],[\"peek\",[]],[\"pop\",[]],[\"push\",[2]],[\"pop\",[]],[\"empty\",[]]]",
+      "expected": "[null,null,null,4,4,null,7,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyQueue\",[]],[\"empty\",[]]]",
+      "expected": "[null,true]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyQueue\",[]],[\"push\",[1]],[\"pop\",[]],[\"empty\",[]]]",
+      "expected": "[null,null,1,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyQueue\",[]],[\"push\",[5]],[\"peek\",[]],[\"peek\",[]],[\"peek\",[]],[\"push\",[9]],[\"pop\",[]],[\"empty\",[]],[\"push\",[3]],[\"push\",[6]],[\"pop\",[]]]",
+      "expected": "[null,null,5,5,5,null,5,false,null,null,9]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyQueue\",[]],[\"empty\",[]],[\"empty\",[]],[\"empty\",[]],[\"empty\",[]],[\"empty\",[]],[\"empty\",[]],[\"push\",[2]],[\"push\",[1]],[\"pop\",[]],[\"peek\",[]],[\"push\",[3]],[\"push\",[6]],[\"push\",[8]],[\"push\",[7]],[\"push\",[6]],[\"empty\",[]],[\"pop\",[]],[\"empty\",[]],[\"pop\",[]],[\"peek\",[]],[\"push\",[1]],[\"peek\",[]],[\"pop\",[]],[\"push\",[3]],[\"peek\",[]],[\"push\",[4]],[\"empty\",[]],[\"pop\",[]],[\"push\",[9]],[\"pop\",[]]]",
+      "expected": "[null,true,true,true,true,true,true,null,null,2,1,null,null,null,null,null,false,1,false,3,6,null,6,6,null,8,null,false,8,null,7]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyQueue\",[]],[\"empty\",[]],[\"empty\",[]],[\"push\",[5]],[\"pop\",[]],[\"empty\",[]],[\"push\",[4]],[\"push\",[2]],[\"push\",[6]],[\"push\",[6]],[\"push\",[7]],[\"push\",[6]],[\"pop\",[]],[\"peek\",[]],[\"push\",[9]],[\"empty\",[]],[\"pop\",[]],[\"empty\",[]],[\"empty\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[4]],[\"pop\",[]],[\"push\",[8]],[\"push\",[9]],[\"pop\",[]],[\"pop\",[]],[\"push\",[2]],[\"push\",[7]],[\"push\",[7]],[\"peek\",[]],[\"peek\",[]],[\"peek\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[8]],[\"peek\",[]],[\"peek\",[]],[\"push\",[9]],[\"pop\",[]],[\"empty\",[]],[\"peek\",[]],[\"peek\",[]],[\"pop\",[]],[\"empty\",[]],[\"push\",[6]],[\"peek\",[]],[\"empty\",[]],[\"peek\",[]],[\"push\",[2]],[\"empty\",[]],[\"push\",[8]],[\"empty\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[3]],[\"push\",[1]],[\"push\",[1]],[\"push\",[5]],[\"empty\",[]]]",
+      "expected": "[null,true,true,null,5,true,null,null,null,null,null,null,4,2,null,false,2,false,false,6,6,7,null,6,null,null,9,4,null,null,null,8,8,8,8,9,null,2,2,null,2,false,7,7,7,false,null,7,false,7,null,false,null,false,7,8,null,null,null,null,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyQueue\",[]],[\"empty\",[]],[\"empty\",[]],[\"push\",[9]],[\"pop\",[]],[\"push\",[8]],[\"push\",[4]],[\"peek\",[]],[\"pop\",[]],[\"peek\",[]],[\"push\",[9]],[\"pop\",[]],[\"push\",[3]],[\"peek\",[]],[\"push\",[6]],[\"pop\",[]],[\"push\",[1]],[\"pop\",[]],[\"peek\",[]],[\"empty\",[]],[\"pop\",[]],[\"push\",[5]],[\"pop\",[]],[\"empty\",[]],[\"empty\",[]],[\"push\",[7]],[\"push\",[3]],[\"push\",[6]],[\"empty\",[]],[\"pop\",[]],[\"push\",[5]],[\"push\",[7]],[\"peek\",[]],[\"push\",[6]],[\"pop\",[]],[\"peek\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[6]],[\"pop\",[]],[\"push\",[9]],[\"empty\",[]],[\"push\",[7]],[\"peek\",[]],[\"empty\",[]],[\"empty\",[]],[\"peek\",[]],[\"push\",[9]],[\"push\",[8]],[\"empty\",[]],[\"push\",[3]],[\"push\",[6]],[\"push\",[5]],[\"empty\",[]],[\"peek\",[]],[\"push\",[2]],[\"pop\",[]],[\"push\",[2]],[\"empty\",[]],[\"pop\",[]],[\"push\",[6]],[\"push\",[6]],[\"empty\",[]],[\"peek\",[]],[\"empty\",[]],[\"push\",[3]],[\"push\",[8]],[\"peek\",[]],[\"push\",[4]],[\"empty\",[]],[\"peek\",[]],[\"push\",[7]],[\"pop\",[]],[\"peek\",[]],[\"push\",[9]],[\"push\",[7]],[\"push\",[8]],[\"empty\",[]],[\"empty\",[]],[\"push\",[6]],[\"peek\",[]],[\"empty\",[]],[\"pop\",[]],[\"push\",[3]],[\"pop\",[]],[\"pop\",[]],[\"peek\",[]],[\"empty\",[]],[\"push\",[9]],[\"peek\",[]],[\"push\",[3]],[\"pop\",[]],[\"push\",[3]],[\"empty\",[]],[\"peek\",[]],[\"push\",[7]],[\"push\",[9]],[\"peek\",[]],[\"push\",[4]]]",
+      "expected": "[null,true,true,null,9,null,null,8,8,4,null,4,null,9,null,9,null,3,6,false,6,null,1,false,false,null,null,null,false,5,null,null,7,null,7,3,3,6,5,7,null,6,null,false,null,6,false,false,6,null,null,false,null,null,null,false,6,null,6,null,false,9,null,null,false,7,false,null,null,7,null,false,7,null,7,9,null,null,null,false,false,null,9,false,9,null,8,3,6,false,null,6,null,6,null,false,5,null,null,5,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyQueue\",[]],[\"push\",[1]],[\"push\",[2]],[\"push\",[3]],[\"push\",[4]],[\"push\",[5]],[\"push\",[6]],[\"push\",[7]],[\"push\",[8]],[\"push\",[9]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"pop\",[]],[\"empty\",[]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,null,1,2,3,4,5,6,7,8,9,true]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass MyQueue {\n    private final ArrayDeque<Integer> in = new ArrayDeque<>(), out = new ArrayDeque<>();\n\n    public MyQueue() {\n    }\n\n    public void push(int x) {\n        in.push(x);\n    }\n\n    public int pop() {\n        peek();\n        return out.pop();\n    }\n\n    public int peek() {\n        if (out.isEmpty()) while (!in.isEmpty()) out.push(in.pop());\n        return out.peek();\n    }\n\n    public boolean empty() {\n        return in.isEmpty() && out.isEmpty();\n    }\n}"
+}

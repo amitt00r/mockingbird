@@ -1,0 +1,99 @@
+{
+  "topic": "Clear the lowest set bit",
+  "title": "Number of 1 Bits",
+  "spokenPrompt": "Given a positive integer, I'd like the number of one bits in its binary form. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given a positive integer `n`, return the number of set bits (ones) in its binary representation, also known as its Hamming weight.",
+  "examples": [
+    {
+      "input": "n = 13",
+      "output": "3",
+      "explanation": "13 is 1101 in binary.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 2147483647",
+      "output": "31",
+      "explanation": "All 31 low bits are set.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "hammingWeight",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[13]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[2147483647]",
+      "expected": "31",
+      "hidden": false
+    },
+    {
+      "input": "[1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[2]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[3]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[1073741824]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[1073741823]",
+      "expected": "30",
+      "hidden": true
+    },
+    {
+      "input": "[689645548]",
+      "expected": "16",
+      "hidden": true
+    },
+    {
+      "input": "[1299001248]",
+      "expected": "16",
+      "hidden": true
+    },
+    {
+      "input": "[341]",
+      "expected": "5",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int hammingWeight(int n) {\n        int count = 0;\n        for (; n != 0; n &= n - 1) count++;\n        return count;\n    }\n}"
+}

@@ -1,0 +1,104 @@
+{
+  "topic": "Sorted map of bookings",
+  "title": "My Calendar I",
+  "spokenPrompt": "I'd like you to design a calendar that accepts a new event only if it doesn't overlap any event already booked. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `MyCalendar`:\n\n`MyCalendar()` creates an empty calendar. `book(start, end)` tries to add an event covering the half-open interval `[start, end)`, the times `x` with `start <= x < end`. If it does not overlap any event already in the calendar, the event is added and the call returns `true`; otherwise nothing changes and it returns `false`.\n\nTwo events overlap when some time lies in both, so an event ending at `t` does not overlap one starting at `t`.",
+  "examples": [
+    {
+      "input": "MyCalendar(), book(10, 20), book(15, 25), book(20, 30)",
+      "output": "[null,true,false,true]",
+      "explanation": "[15, 25) overlaps [10, 20); [20, 30) starts just as [10, 20) ends.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[10,20],[15,25],[20,30]],\"highlight\":[1],\"labels\":[\"booked [10,20)\",\"refused [15,25)\",\"booked [20,30)\"]}"
+      }
+    },
+    {
+      "input": "MyCalendar(), book(5, 10), book(1, 6), book(1, 5), book(0, 1000000000)",
+      "output": "[null,true,false,true,false]",
+      "explanation": "",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[5,10],[1,6],[1,5],[0,1000000000]],\"highlight\":[1,3],\"labels\":[\"booked [5,10)\",\"refused [1,6)\",\"booked [1,5)\",\"refused [0,1000000000)\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= start < end <= 10^9",
+    "At most 1000 calls are made to book"
+  ],
+  "signature": {
+    "className": "MyCalendar",
+    "methods": [
+      {
+        "name": "MyCalendar",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "book",
+        "parameters": [
+          {
+            "name": "start",
+            "type": "INT"
+          },
+          {
+            "name": "end",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"MyCalendar\",[]],[\"book\",[10,20]],[\"book\",[15,25]],[\"book\",[20,30]]]",
+      "expected": "[null,true,false,true]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyCalendar\",[]],[\"book\",[5,10]],[\"book\",[1,6]],[\"book\",[1,5]],[\"book\",[0,1000000000]]]",
+      "expected": "[null,true,false,true,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyCalendar\",[]],[\"book\",[0,1]]]",
+      "expected": "[null,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendar\",[]],[\"book\",[0,1]],[\"book\",[0,1]]]",
+      "expected": "[null,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendar\",[]],[\"book\",[10,20]],[\"book\",[5,10]],[\"book\",[20,21]],[\"book\",[9,11]],[\"book\",[19,20]]]",
+      "expected": "[null,true,true,true,false,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendar\",[]],[\"book\",[47,50]],[\"book\",[33,41]],[\"book\",[39,45]],[\"book\",[33,42]],[\"book\",[25,32]],[\"book\",[26,35]],[\"book\",[19,25]],[\"book\",[3,8]],[\"book\",[8,13]],[\"book\",[18,27]]]",
+      "expected": "[null,true,true,false,false,true,false,true,true,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendar\",[]],[\"book\",[158,172]],[\"book\",[53,73]],[\"book\",[94,103]],[\"book\",[75,92]],[\"book\",[143,155]],[\"book\",[86,92]],[\"book\",[41,57]],[\"book\",[49,52]],[\"book\",[173,182]],[\"book\",[66,78]],[\"book\",[99,114]],[\"book\",[116,126]],[\"book\",[129,134]],[\"book\",[197,214]],[\"book\",[30,47]],[\"book\",[6,13]],[\"book\",[83,93]],[\"book\",[122,131]],[\"book\",[31,33]],[\"book\",[155,163]],[\"book\",[88,92]],[\"book\",[121,141]],[\"book\",[113,128]],[\"book\",[41,61]],[\"book\",[172,180]],[\"book\",[188,206]],[\"book\",[19,39]],[\"book\",[110,121]],[\"book\",[167,178]],[\"book\",[17,18]],[\"book\",[114,127]],[\"book\",[116,131]],[\"book\",[63,83]],[\"book\",[143,161]],[\"book\",[135,144]],[\"book\",[4,14]],[\"book\",[97,115]],[\"book\",[98,113]],[\"book\",[11,19]],[\"book\",[56,75]]]",
+      "expected": "[null,true,true,true,true,true,false,false,true,true,false,false,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendar\",[]],[\"book\",[80,96]],[\"book\",[76,91]],[\"book\",[155,163]],[\"book\",[131,136]],[\"book\",[104,106]],[\"book\",[82,94]],[\"book\",[28,38]],[\"book\",[98,111]],[\"book\",[14,34]],[\"book\",[171,178]],[\"book\",[151,169]],[\"book\",[37,46]],[\"book\",[181,186]],[\"book\",[85,103]],[\"book\",[79,82]],[\"book\",[109,122]],[\"book\",[11,25]],[\"book\",[14,20]],[\"book\",[39,40]],[\"book\",[18,36]],[\"book\",[10,19]],[\"book\",[157,168]],[\"book\",[94,111]],[\"book\",[76,82]],[\"book\",[174,179]]]",
+      "expected": "[null,true,false,true,true,true,false,true,false,false,true,false,false,true,false,false,true,true,false,true,false,false,false,false,false,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendar\",[]],[\"book\",[0,1000000000]],[\"book\",[999999999,1000000000]]]",
+      "expected": "[null,true,false]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass MyCalendar {\n    private final TreeMap<Integer, Integer> events = new TreeMap<>();\n\n    public MyCalendar() {\n    }\n\n    public boolean book(int start, int end) {\n        Map.Entry<Integer, Integer> before = events.floorEntry(start);\n        if (before != null && before.getValue() > start) return false;\n        Integer after = events.ceilingKey(start);\n        if (after != null && after < end) return false;\n        events.put(start, end);\n        return true;\n    }\n}"
+}

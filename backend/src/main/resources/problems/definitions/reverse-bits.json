@@ -1,0 +1,99 @@
+{
+  "topic": "Shift bits out and in",
+  "title": "Reverse Bits",
+  "spokenPrompt": "Given a 32-bit integer, I'd like its bits reversed, so the lowest bit becomes the highest. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Reverse the bits of a 32-bit integer `n`: bit `0` of the result is bit `31` of `n`, bit `1` is bit `30`, and so on. Treat `n` and the result as 32-bit two's complement integers, as Java's `int` does, so a result whose top bit is set is negative. In Python, return the same signed value.",
+  "examples": [
+    {
+      "input": "n = 6",
+      "output": "1610612736",
+      "explanation": "6 is ...0110; reversed, bits 30 and 29 are set: 2^30 + 2^29 = 1610612736.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 1",
+      "output": "-2147483648",
+      "explanation": "Bit 0 moves to bit 31, the sign bit.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "-2^31 <= n <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "reverseBits",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[6]",
+      "expected": "1610612736",
+      "hidden": false
+    },
+    {
+      "input": "[1]",
+      "expected": "-2147483648",
+      "hidden": false
+    },
+    {
+      "input": "[0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[-1]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[-2147483648]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[2147483647]",
+      "expected": "-2",
+      "hidden": true
+    },
+    {
+      "input": "[43261596]",
+      "expected": "964176192",
+      "hidden": true
+    },
+    {
+      "input": "[1300888492]",
+      "expected": "903844274",
+      "hidden": true
+    },
+    {
+      "input": "[-2056712377]",
+      "expected": "-487549279",
+      "hidden": true
+    },
+    {
+      "input": "[-3]",
+      "expected": "-1073741825",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int reverseBits(int n) {\n        int result = 0;\n        for (int i = 0; i < 32; i++) {\n            result = (result << 1) | (n & 1);\n            n >>>= 1;\n        }\n        return result;\n    }\n}"
+}

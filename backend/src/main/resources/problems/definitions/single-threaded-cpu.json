@@ -1,0 +1,101 @@
+{
+  "topic": "Sort by arrival, heap by length",
+  "title": "Single-Threaded CPU",
+  "spokenPrompt": "A single-threaded CPU gets tasks with arrival and processing times, and whenever it's free it starts the shortest available task. I'd like the order it processes them in. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given `n` tasks labelled `0` to `n - 1` as a 2D array `tasks`, where `tasks[i] = [enqueueTime, processingTime]`: task `i` becomes available at `enqueueTime` and takes `processingTime` to finish. A single-threaded CPU processes at most one task at a time:\n\nIf it is idle and no tasks are available, it stays idle.\nIf it is idle and tasks are available, it starts the one with the shortest processing time, breaking ties by the smallest index.\nOnce it starts a task it finishes it without stopping, and it can start the next task right away.\n\nReturn the order in which the CPU processes the tasks.",
+  "examples": [
+    {
+      "input": "tasks = [[1,2],[2,4],[3,2],[4,1]]",
+      "output": "[0,2,3,1]",
+      "explanation": "At time 3 tasks 1 and 2 are waiting and 2 is shorter; at time 5 task 3 is shorter than task 1.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"rows\":[{\"label\":\"task 0 (queued 1)\",\"intervals\":[[1,3]],\"labels\":[\"runs\"]},{\"label\":\"task 1 (queued 2)\",\"intervals\":[[6,10]],\"labels\":[\"runs\"]},{\"label\":\"task 2 (queued 3)\",\"intervals\":[[3,5]],\"labels\":[\"runs\"]},{\"label\":\"task 3 (queued 4)\",\"intervals\":[[5,6]],\"labels\":[\"runs\"]}]}"
+      }
+    },
+    {
+      "input": "tasks = [[7,10],[7,12],[7,5],[7,4],[7,2]]",
+      "output": "[4,3,2,0,1]",
+      "explanation": "All arrive together, so they run shortest first.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"rows\":[{\"label\":\"task 0 (queued 7)\",\"intervals\":[[18,28]],\"labels\":[\"runs\"]},{\"label\":\"task 1 (queued 7)\",\"intervals\":[[28,40]],\"labels\":[\"runs\"]},{\"label\":\"task 2 (queued 7)\",\"intervals\":[[13,18]],\"labels\":[\"runs\"]},{\"label\":\"task 3 (queued 7)\",\"intervals\":[[9,13]],\"labels\":[\"runs\"]},{\"label\":\"task 4 (queued 7)\",\"intervals\":[[7,9]],\"labels\":[\"runs\"]}]}"
+      }
+    }
+  ],
+  "constraints": [
+    "tasks.length == n",
+    "1 <= n <= 10^5",
+    "1 <= enqueueTime, processingTime <= 10^9"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "getOrder",
+        "parameters": [
+          {
+            "name": "tasks",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,2],[2,4],[3,2],[4,1]]]",
+      "expected": "[0,2,3,1]",
+      "hidden": false
+    },
+    {
+      "input": "[[[7,10],[7,12],[7,5],[7,4],[7,2]]]",
+      "expected": "[4,3,2,0,1]",
+      "hidden": false
+    },
+    {
+      "input": "[[[5,5]]]",
+      "expected": "[0]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1],[1,1]]]",
+      "expected": "[0,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[[10,1],[1,1]]]",
+      "expected": "[1,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,10],[2,1],[3,1],[20,1]]]",
+      "expected": "[0,1,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[[6,1],[17,1],[2,5],[5,4],[15,2],[14,3],[18,2],[16,4],[11,4],[13,5],[4,2],[5,1],[16,2],[9,1],[19,4],[19,1],[12,5],[7,4],[11,1],[5,3]]]",
+      "expected": "[2,0,11,13,10,18,19,4,1,15,6,12,5,3,7,8,14,17,9,16]",
+      "hidden": true
+    },
+    {
+      "input": "[[[94385248,74718664],[656624705,961748881],[750044203,68008315],[266484843,293428787],[428700080,938888609],[242376760,285142626],[189000996,637802224],[347292918,110659537],[380082640,810455299],[345155465,82511107],[193580382,26121115],[871162372,200459440],[517015429,167728977],[104617953,73191531],[798053160,914797047],[220157771,263948355],[273433954,898539405],[849400252,912442263],[41864071,491178136],[294232661,224416380],[419723304,613244190],[674990964,756187697],[753715196,342101748],[716387899,176158096],[137243960,192442119],[383091920,300229673],[293114293,966557677],[472937118,122857803],[466749135,900387323],[970627617,432598263]]]",
+      "expected": "[18,10,13,0,9,2,7,27,12,23,24,11,19,15,5,3,25,22,29,20,6,21,8,16,28,17,14,4,1,26]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1000000000],[2,1000000000],[3,1000000000]]]",
+      "expected": "[0,1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[[41,3],[46,1],[47,1],[6,1],[20,1],[45,3],[39,2],[47,3],[34,2],[42,3],[30,2],[25,2],[44,1],[24,3],[26,3],[42,3],[12,2],[14,3],[18,2],[12,3],[8,2],[11,1],[7,2],[25,1],[13,3],[12,2],[19,3],[30,2],[25,1],[19,3],[15,2],[5,2],[11,2],[44,3],[50,2],[11,2],[5,2],[42,2],[47,3],[36,3]]]",
+      "expected": "[31,3,20,22,21,16,25,30,18,4,32,35,23,28,11,10,27,8,36,13,6,37,12,1,2,0,34,5,7,9,14,15,17,19,24,26,29,33,38,39]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int[] getOrder(int[][] tasks) {\n        int n = tasks.length;\n        Integer[] byArrival = new Integer[n];\n        for (int i = 0; i < n; i++) byArrival[i] = i;\n        Arrays.sort(byArrival, (a, b) -> Integer.compare(tasks[a][0], tasks[b][0]));\n        PriorityQueue<Integer> ready = new PriorityQueue<>((a, b) -> tasks[a][1] != tasks[b][1]\n                ? Integer.compare(tasks[a][1], tasks[b][1]) : Integer.compare(a, b));\n        int[] order = new int[n];\n        long time = 0;\n        int next = 0, done = 0;\n        while (done < n) {\n            if (ready.isEmpty() && time < tasks[byArrival[next]][0]) time = tasks[byArrival[next]][0];\n            while (next < n && tasks[byArrival[next]][0] <= time) ready.offer(byArrival[next++]);\n            int task = ready.poll();\n            order[done++] = task;\n            time += tasks[task][1];\n        }\n        return order;\n    }\n}"
+}

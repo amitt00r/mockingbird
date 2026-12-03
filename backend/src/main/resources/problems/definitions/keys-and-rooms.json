@@ -1,0 +1,109 @@
+{
+  "topic": "Graph DFS from room zero",
+  "title": "Keys and Rooms",
+  "spokenPrompt": "You start in the first of several locked rooms, and each room holds keys to other rooms. I'd like to know whether you can get into every room. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "There are `n` rooms labelled `0` to `n - 1`. All rooms are locked except room `0`. You are given an array `rooms` where `rooms[i]` lists the keys found in room `i`; each key opens the room with that label.\n\nStarting in room `0`, you may enter any room you hold a key for and take the keys inside. Return `true` if you can visit every room, otherwise `false`.",
+  "examples": [
+    {
+      "input": "rooms = [[1],[2],[3],[]]",
+      "output": "true",
+      "explanation": "Room 0 holds the key to 1, room 1 the key to 2, and room 2 the key to 3.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"1\",\"2\"],[\"2\",\"3\"]],\"directed\":true,\"highlight\":[\"0\"]}"
+      }
+    },
+    {
+      "input": "rooms = [[1,3],[0],[2],[]]",
+      "output": "false",
+      "explanation": "The only key to room 2 is inside room 2.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"3\"],[\"1\",\"0\"]],\"directed\":true,\"highlight\":[\"0\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == rooms.length",
+    "2 <= n <= 1000",
+    "0 <= rooms[i].length <= 1000",
+    "The total number of keys is at most 3000",
+    "0 <= rooms[i][j] < n",
+    "All keys are distinct"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "canVisitAllRooms",
+        "parameters": [
+          {
+            "name": "rooms",
+            "type": "INT_LIST_LIST"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1],[2],[3],[]]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,3],[0],[2],[]]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[[1],[]]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[],[0]]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[0],[1]]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[],[]]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[2],[],[1]]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[],[4],[],[],[8,2,5],[],[3,7],[],[9,6,0],[],[10]]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[],[11,25,23],[12],[],[1],[8],[],[17],[5,14],[],[10,0,29],[3],[6,7],[],[],[],[16,4],[24],[2],[18],[9,13],[15,22],[],[19],[],[],[],[],[],[]]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[2],[3],[4],[0]]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[3],[],[1],[2]]]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public boolean canVisitAllRooms(List<List<Integer>> rooms) {\n        boolean[] seen = new boolean[rooms.size()];\n        seen[0] = true;\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        stack.push(0);\n        int visited = 1;\n        while (!stack.isEmpty()) {\n            for (int key : rooms.get(stack.pop())) {\n                if (!seen[key]) {\n                    seen[key] = true;\n                    visited++;\n                    stack.push(key);\n                }\n            }\n        }\n        return visited == rooms.size();\n    }\n}"
+}

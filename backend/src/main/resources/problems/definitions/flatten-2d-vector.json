@@ -1,0 +1,108 @@
+{
+  "topic": "Two indexes skipping empty rows",
+  "title": "Flatten 2D Vector",
+  "spokenPrompt": "I'd like you to design an iterator over a two-dimensional array, which may contain empty rows, with next and hasNext. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design an iterator `Vector2D` over a 2D array:\n\n`Vector2D(vec)` creates the iterator over `vec`, reading the rows in order and each row from left to right; rows may be empty. `next()` returns the next element and moves past it. `hasNext()` returns `true` if there are elements left.\n\n`next` is only called when an element is left.",
+  "examples": [
+    {
+      "input": "Vector2D([[9,8],[],[7],[6]]), next(), next(), hasNext(), next(), next(), hasNext()",
+      "output": "[null,9,8,true,7,6,false]",
+      "explanation": "The empty row between 8 and 7 is skipped.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "Vector2D([[],[5],[]]), hasNext(), next(), hasNext()",
+      "output": "[null,true,5,false]",
+      "explanation": "Empty rows are skipped.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= vec.length <= 200",
+    "0 <= vec[i].length <= 500",
+    "-500 <= vec[i][j] <= 500",
+    "next is only called when an element is left",
+    "At most 10^5 calls are made"
+  ],
+  "signature": {
+    "className": "Vector2D",
+    "methods": [
+      {
+        "name": "Vector2D",
+        "parameters": [
+          {
+            "name": "vec",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "next",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "hasNext",
+        "parameters": [],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"Vector2D\",[[[9,8],[],[7],[6]]]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,9,8,true,7,6,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"Vector2D\",[[[],[5],[]]]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,true,5,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"Vector2D\",[[]]],[\"hasNext\",[]]]",
+      "expected": "[null,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Vector2D\",[[[]]]],[\"hasNext\",[]]]",
+      "expected": "[null,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Vector2D\",[[[7]]]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,true,7,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Vector2D\",[[[-469,449],[],[],[279],[186,-420]]]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,-469,true,449,279,186,-420,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Vector2D\",[[[438,-116,-498,-151,376,-22],[],[-396,-203,192,-26,-71,477],[27,177,164,406,-236],[-201,-71,-377],[-458],[-45,51],[-434,-34],[],[283,276,71]]]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,true,438,true,-116,-498,-151,376,-22,-396,-203,192,true,-26,-71,477,27,177,164,406,true,-236,true,-201,-71,-377,true,-458,true,-45,51,true,-434,true,-34,283,276,true,71,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Vector2D\",[[[382],[328,204],[11,364],[],[],[-51,205],[317],[462,-63],[224],[],[-403,41],[255,-272],[],[64,440],[329],[185,-39],[],[-86],[435],[469]]]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,382,true,328,true,204,11,true,364,true,-51,205,true,317,462,-63,224,true,-403,true,41,true,255,-272,64,true,440,329,185,true,-39,-86,true,435,469,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Vector2D\",[[[],[],[1,2,3],[],[4]]]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,1,true,2,3,4,false]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Vector2D {\n    private final int[][] vec;\n    private int row, col;\n\n    public Vector2D(int[][] vec) {\n        this.vec = vec;\n    }\n\n    public int next() {\n        skipEmpty();\n        return vec[row][col++];\n    }\n\n    public boolean hasNext() {\n        skipEmpty();\n        return row < vec.length;\n    }\n\n    private void skipEmpty() {\n        while (row < vec.length && col == vec[row].length) {\n            row++;\n            col = 0;\n        }\n    }\n}"
+}

@@ -1,0 +1,104 @@
+{
+  "topic": "Letter counts",
+  "title": "Valid Anagram",
+  "spokenPrompt": "You're given two strings, and I'd like to know whether one is an anagram of the other, using exactly the same letters the same number of times. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given two strings `s` and `t`, return `true` if `t` is an anagram of `s`, and `false` otherwise. An anagram uses exactly the same letters as the original, each the same number of times, possibly in a different order.",
+  "examples": [
+    {
+      "input": "s = \"listen\", t = \"silent\"",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"melon\", t = \"lemons\"",
+      "output": "false",
+      "explanation": "The lengths differ.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length, t.length <= 5 * 10^4",
+    "s and t consist of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isAnagram",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "t",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"listen\",\"silent\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"melon\",\"lemons\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"b\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\"ba\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aab\",\"abb\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"abc\",\"abcc\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"bbcccbbbbcbbbbbcabbbaaaacbcbcbcabbbbbccbbabbbccbacabbbabaccaaccabbcacbcababcbbbabbabaaabcaaacacacacc\",\"cccbbbbaabcbbbabcabacabaccccbcaaabbaccccacbbcbcaccabbacbbbabacbabbbbcbabbbcbcaaccaacabbaaacabbbacbac\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj\",\"aaejbagfcgdiihgicbibbgcigbfddjeihifhaabacdjaeihbafgdfbdhfaifbhbhjhidebifhfbgdccdccaahadgffbhjfjbcgdabfehbbijbgggfciechhcgahbcajhdgaijfdggefihgaibffdccacefjcfhibcggcgdgiifgjdiicfhdghjeaeibbicidhgdfaebjgicbjjcdjfiejhggjhbagfbdhdghachahbccfabgegfcecjfbiffhdcahfddahbebeaajfgcfabhfhaacbgejbdadchhchieeeejeccgjiiaehcicjfcjgjjejjgedgbicacaiibaeijgeehggfihgdddcjccfcjjffgafabhgghdegjfeegbcaiicfeeffjjijffajdifbfhfhcaghjcgdcdebfjejcddchhdfjaiegbcjfjchbgcgaddfbigafjhaahdbidhbfiigbahjhafgehbggjihjiehjjdeebcgjcafejcegghfhjgbhegfhibdbcaacceeefifdiehhddedeaebciihfjfjdifbgdjiaeffdhdaaibeeiififfgjigjaabeddehccfjfachbiaaafjhhdjhggihfiebbgjjjcehcfbeiaijbjicaecdcegfcchbegbggfgbjdebbhieijjghccgjdageaidieiahcfbbafbicdiefgffbjagajdgifdbhfcbidijfeafbhebgifcjbadedcagjhhdhieajfegiiafeiafihddbhfjhgbahebfcgjajjfebhfgeaejhfedeajjdiggeajbdajaaffgjbgjejiddacbiifdejcihbbhibgfcccbhcbbeaeicbecgajfgbfejebffjijfajcccaggahiagaifbdhbiiajfijechgcagihiaeicdjbfjcehajhfgcaccghggbjjbicfccfheiijehdejehehchaicfjajfbcbcedcceheggcjcidgfeihiejhbgdeadfbdefehdechebdijcdechiajejhgbhbeahfcfddaighfcbbdahcgbfdcieddgjffdiahcagfjdhacafbifbgefacdgffjgeicgbddcieagcjbhbfghidchhhhhjajaffceagfhiibedbggagehgfajeiijacfjdddbbccciejabhbcjbbgjgfaieagbeebagibhacjageeacciieifgaijbbigjeebideajibiiigecbbfgiebehebdighcidghfbeagfddibiecfhbhghaighciibhgbgcjhjdhfccghggidhhheifbegciaffbjaeijfgjgchdiicidejidfbgfghaegbfeagbdiiejbehdbhfghecgbedfgdjhhgbhhcgbeifdhbbdggcachdbjaecgdaihiaccidafjgjdhhedjhfbafaeeacbedbdfeihhjjhbfhihdabfdgfjghcggdefeiadhcgabgeafbcfhejfdjhjbgdahgjiaidcfieagieadebicggeecgcihhfedaiiabhgghgehbeggbhjjcaifcdfedcighfbdggajdhgejafjbcjefidcjcjcgdggbafhejcgjgcejieciicbdaccbagjefgcejhbgfiiedaajaehcdgjhgdcbdbjifdhjfhggabefgfcaceedadafiagfadgaehegcbijcbbeeceaadaidehdiebcjhgdcjcfbgjgiccebjjdjdahddfigfidjiifdeafbjbjeehjidcjaigegfcciiceddecgbjejiiehecbacffaegdfgeahabbdaedcbahacdbhfaahgjaihhhjjaceaiabddejafifjhbjgbgehjaiedafddgecaffhhjjfejcijbcfjdgafhcebchgjgfaacdbdcijdagaebcchhfedggdfgicgjgfieaaijejegedjdbfgcjfediifaaichhfheidadbfhafjbffaafbedgbiaifeeibceaacgjcbgccdbejjbjieejhbebagiahcgcgajidfcjbadbgicehieegbefabjfhcciefghaaadeccfacghcdjffeahbegbdccchgeebedhjbfehdjdecfaheeichigjgjgcfjgafichifabaadceeijafifadgdejdgeacfbieegjeageidjejgfjfgbecfadffidggjjggdcbejjdcdjadgigbhfahhbcdffbiicahjejaiceegiifaigbdhgfffaedfjcbcafcbfbhibcaacfgjbfhehcdaeffhedafdegaagahfdjjchiaffdfaiabfhfeghijdjcgbbhfdjjiibccbifhecebhgchgggjhacfdcbjjadagihjeefigdaifaibiahfhcjidcddbgcdbgcfbbdfgidaegaeddajjbfdhhihjahhfjjfibcajeigeabfcdecbeiiijddihhdghifjgfdfcfdhdhiehhbhdgibdjjjfbhheghebjgbicgcidjhefhheihacbieahieabjiadchgcfdahbccgjhhdghcbcfcgddeeidicfdjdjfecicfdjddjddafeddgiedhgeghfjcdgbhbhhecdejjjddjhgjajahffibdbeigdgcbfjbjegdfifiiahiaeaieehhaiaffhghhbdaaediahgdfejcgagbfegahdabgjaihhjbafdejcjchbgjgdcejfcjabjejjgicgeeahhaihhjfdgghfifficagdbghebgeegejeijaijahcaejeefefdcdfhgiadhjgfhbgjefidgefdfbjbahchjdfffdihghbahhffibagbfhecajgjjdbfddbhbihihaibbbdhdbdfdigbcfhfehijfbfdjjhbhceihehgbfegeecighdfhfebggfdaagcgcjgajejhbegjbadcjgciebdacifgibhdgeacediggbbddfbdjgbjihcgdiffiicjhgghdeifidjdhdjbejjgcjeeghjbacidfeidcebgiggaegdaagiaggicjjghjhbjhbgejhifidjgaehchjbhcbjbbiijddeaigbfhafahigchcfajaedbechfecfcbbhgdjiagacjeghiccceegcdihfdjegfifcggjhjgjgdfebejihfchaicghdcbigdejhecdigfacahieaibhaajeeegfhcgfgbjeccccdceiddchciiehbhjehgjhegcibadeagaacdbgccbeijgiiihbbcedifdjdfhgjidigecdjfcfiigejbbhcdhgegjhiecdgjhjdbajcfcbggjdcggdgfeahhcaidbjgjgfhhbeijacgjfgadadacbbehabaffdecbfbcjfafhbcdbaadbffjdgbechahheejecfghgedbjhbaeiijdcahcgejfdebhbidjbigbcdfbbefbjjjjdbgbefbjaafdgegffbdfbfdjfbhjbaciidigifaijbfcbibaagdchbfjefdbeechfhabehdegcdbceeejbdejahcbififhhbfibbhacffbdaidhfhicecbjieciaaacjbiffaijfghefijhghjbehaihhdeihbabbdfjbjafidghgfgajgciabcjafidbgehhjhjahcfbcaghiggjbfgdeicbecjhaaaghhddfcfehefbhhfeaidfdafbccbdadehacaifjdfcffdcfcaieiaehgchejhijebeifjdihjieghcggjbajhihgaabgccgbbbgeccgghjdfehfhhbgcgdhgghhaffjegjjdjiecddidijeidcfigcfhhchhhaehhhebibijgjjidccdebhdejdeeggegdadhhfchbbfcibidehaajddifcidehicgbbddgjjfjahfjeieggjcfjhejfdhaaebihjfhaabecbbgfjdcgddaadjjhaidadfiicebjegbghedgjhbiggiaigifbidfceceecheiiihajcijdhedicbefdjfabaaceahfbcgidjdgfiacdceajdjfahgebajcfaceachdbeihehebfacbabiecjgeccedgfgdficeaaaifiibcghdfbhgjfbhahjccbgegcfedeejegcgbjddgahbbciciiifdecdaejdhehgibghgegcjaieajjehidedbefjdaidgegjccggihgeieiedgjeabjccdcijfejafdiijgfcccidifihbifiichgaefdjaiibcdiighehgacedhadifgfcdcggjaecacihaeejfifhhaehjfgjjhigjejjedgcaijggagbcebfgcigaegjjgiibjhchgccbiegaaeffigidiehcdjaciddjeficefacdafbibfjjhffcihicfgaggacbfebbaeaigdgcfgbeefgcjaigfbfgheabejajiafeggbigfjgechehajhfcdccgchdaiijgaecebaaagfdhfdedgjfgddgddaagjfefedgahijeeadigidedhfhadaigeehgbjfidaidfciacgchgbejifecdbcbiafibdbchcbcahddhcedbbggbciighjbfacchjhaadbhejjeceeahebccjgiggecdjgicadaaihbjfjbchfgccibbhbfejbchabdgfabaghbidggfgeieaheadfcaffidaaficadbdjaiidichdjhibhdhiahbaceaejcbbiijgfhibdfiddgbgaijgfffidfhjbgjbgecdfajbhiijacffaiddficehhffbigcjffejdjcafghdiifbdbbceighfeiejddgdffiifcjgcfhaafhjijifadigjfifddidcjegdhgijgdifgaccggdjdhjiicbiaehghceafiddaiecehcdffeggjgffhcbjcjcbbaeeebdbihhdeabchhebfjacibhadfhb\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"rat\",\"car\"]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean isAnagram(String s, String t) {\n        if (s.length() != t.length()) return false;\n        int[] counts = new int[26];\n        for (int i = 0; i < s.length(); i++) {\n            counts[s.charAt(i) - 'a']++;\n            counts[t.charAt(i) - 'a']--;\n        }\n        for (int c : counts) if (c != 0) return false;\n        return true;\n    }\n}"
+}

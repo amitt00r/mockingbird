@@ -1,0 +1,119 @@
+{
+  "topic": "Subtract doubled divisors",
+  "title": "Divide Two Integers",
+  "spokenPrompt": "I'd like you to divide two integers without using multiplication, division or the modulo operator, truncating toward zero and clamping the one result that overflows. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given two integers `dividend` and `divisor`, divide them without using multiplication, division or the mod operator. The quotient is truncated toward zero, so `8.345` becomes `8` and `-2.7335` becomes `-2`.\n\nAssume you can only store integers in the 32-bit signed range `[-2^31, 2^31 - 1]`: if the quotient is greater than `2^31 - 1`, return `2^31 - 1`, and if it is less than `-2^31`, return `-2^31`.",
+  "examples": [
+    {
+      "input": "dividend = 17, divisor = 5",
+      "output": "3",
+      "explanation": "17 / 5 = 3.4, truncated to 3.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "dividend = 20, divisor = -6",
+      "output": "-3",
+      "explanation": "20 / -6 = -3.33..., truncated toward zero to -3.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "-2^31 <= dividend, divisor <= 2^31 - 1",
+    "divisor != 0"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "divide",
+        "parameters": [
+          {
+            "name": "dividend",
+            "type": "INT"
+          },
+          {
+            "name": "divisor",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[17,5]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[20,-6]",
+      "expected": "-3",
+      "hidden": false
+    },
+    {
+      "input": "[0,1]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[1,1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[-1,1]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[-2147483648,-1]",
+      "expected": "2147483647",
+      "hidden": true
+    },
+    {
+      "input": "[-2147483648,1]",
+      "expected": "-2147483648",
+      "hidden": true
+    },
+    {
+      "input": "[2147483647,1]",
+      "expected": "2147483647",
+      "hidden": true
+    },
+    {
+      "input": "[-2147483648,-2147483648]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[2147483647,-2147483648]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[-17,5]",
+      "expected": "-3",
+      "hidden": true
+    },
+    {
+      "input": "[-1870960524,594]",
+      "expected": "-3149765",
+      "hidden": true
+    },
+    {
+      "input": "[123456789,-7]",
+      "expected": "-17636684",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int divide(int dividend, int divisor) {\n        if (dividend == Integer.MIN_VALUE && divisor == -1) return Integer.MAX_VALUE;\n        boolean negative = (dividend < 0) != (divisor < 0);\n        long a = Math.abs((long) dividend), b = Math.abs((long) divisor), quotient = 0;\n        while (a >= b) {\n            long chunk = b, times = 1;\n            while (a >= chunk << 1) {\n                chunk <<= 1;\n                times <<= 1;\n            }\n            a -= chunk;\n            quotient += times;\n        }\n        return (int) (negative ? -quotient : quotient);\n    }\n}"
+}

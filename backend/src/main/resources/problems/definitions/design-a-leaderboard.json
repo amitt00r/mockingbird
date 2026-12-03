@@ -1,0 +1,122 @@
+{
+  "topic": "Score map plus a sorted count of scores",
+  "title": "Design a Leaderboard",
+  "spokenPrompt": "I'd like you to design a leaderboard that adds points to players, resets players, and reports the total of the top k scores. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `Leaderboard`:\n\n`Leaderboard()` creates an empty leaderboard. `addScore(playerId, score)` adds `score` to the player's score, adding the player with that score if they are not on the leaderboard. `top(K)` returns the sum of the `K` highest scores. `reset(playerId)` removes the player from the leaderboard (as if their score were cleared); it is only called for a player on the leaderboard.\n\n`top` is only called with `K` at most the number of players on the leaderboard.",
+  "examples": [
+    {
+      "input": "Leaderboard(), addScore(1, 40), addScore(2, 25), addScore(3, 60), addScore(2, 30), top(1), top(2), reset(3), top(2)",
+      "output": "[null,null,null,null,null,60,115,null,95]",
+      "explanation": "Player 2 reaches 55; after player 3 is reset the top two are 55 and 40.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "Leaderboard(), addScore(7, 5), top(1)",
+      "output": "[null,null,5]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= playerId, K <= 10^4",
+    "1 <= score <= 100",
+    "At most 1000 calls are made",
+    "reset is only called for a player on the leaderboard",
+    "top(K) is called with K <= the number of players"
+  ],
+  "signature": {
+    "className": "Leaderboard",
+    "methods": [
+      {
+        "name": "Leaderboard",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "addScore",
+        "parameters": [
+          {
+            "name": "playerId",
+            "type": "INT"
+          },
+          {
+            "name": "score",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "top",
+        "parameters": [
+          {
+            "name": "K",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      },
+      {
+        "name": "reset",
+        "parameters": [
+          {
+            "name": "playerId",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"Leaderboard\",[]],[\"addScore\",[1,40]],[\"addScore\",[2,25]],[\"addScore\",[3,60]],[\"addScore\",[2,30]],[\"top\",[1]],[\"top\",[2]],[\"reset\",[3]],[\"top\",[2]]]",
+      "expected": "[null,null,null,null,null,60,115,null,95]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"Leaderboard\",[]],[\"addScore\",[7,5]],[\"top\",[1]]]",
+      "expected": "[null,null,5]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"Leaderboard\",[]],[\"addScore\",[1,1]],[\"reset\",[1]],[\"addScore\",[1,2]],[\"top\",[1]]]",
+      "expected": "[null,null,null,null,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Leaderboard\",[]],[\"addScore\",[1,16]],[\"reset\",[1]],[\"addScore\",[1,31]],[\"reset\",[1]],[\"addScore\",[3,59]],[\"addScore\",[3,82]],[\"addScore\",[3,34]],[\"addScore\",[1,39]],[\"top\",[1]],[\"addScore\",[5,51]],[\"addScore\",[2,85]],[\"addScore\",[4,67]],[\"reset\",[2]],[\"top\",[1]],[\"reset\",[5]],[\"addScore\",[2,70]],[\"addScore\",[4,82]],[\"addScore\",[1,50]],[\"addScore\",[2,3]],[\"top\",[3]],[\"addScore\",[1,44]],[\"addScore\",[3,8]],[\"reset\",[4]],[\"addScore\",[1,20]],[\"addScore\",[4,59]],[\"top\",[2]],[\"reset\",[1]],[\"top\",[2]],[\"addScore\",[2,23]],[\"top\",[3]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,175,null,null,null,null,175,null,null,null,null,null,413,null,null,null,null,null,336,null,256,null,338]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Leaderboard\",[]],[\"addScore\",[4,45]],[\"top\",[1]],[\"reset\",[4]],[\"addScore\",[4,12]],[\"reset\",[4]],[\"addScore\",[1,98]],[\"top\",[1]],[\"addScore\",[6,54]],[\"reset\",[1]],[\"addScore\",[5,32]],[\"addScore\",[7,41]],[\"addScore\",[9,47]],[\"reset\",[5]],[\"top\",[3]],[\"top\",[1]],[\"reset\",[9]],[\"addScore\",[8,5]],[\"reset\",[7]],[\"addScore\",[8,27]],[\"reset\",[6]],[\"top\",[1]],[\"addScore\",[7,65]],[\"addScore\",[4,100]],[\"addScore\",[5,73]],[\"addScore\",[6,74]],[\"top\",[4]],[\"reset\",[6]],[\"addScore\",[5,73]],[\"addScore\",[8,99]],[\"addScore\",[4,88]],[\"reset\",[7]],[\"top\",[1]],[\"reset\",[8]],[\"addScore\",[3,76]],[\"reset\",[3]],[\"addScore\",[1,33]],[\"addScore\",[6,59]],[\"addScore\",[7,89]],[\"addScore\",[7,73]],[\"reset\",[1]],[\"top\",[4]],[\"top\",[3]],[\"addScore\",[8,12]],[\"addScore\",[5,76]],[\"top\",[5]],[\"addScore\",[8,64]],[\"top\",[1]],[\"addScore\",[9,78]],[\"addScore\",[9,36]],[\"top\",[5]],[\"addScore\",[9,12]],[\"addScore\",[9,70]],[\"addScore\",[5,73]],[\"addScore\",[9,100]],[\"addScore\",[2,49]],[\"top\",[2]],[\"addScore\",[5,91]],[\"top\",[1]],[\"top\",[2]],[\"addScore\",[1,55]]]",
+      "expected": "[null,null,45,null,null,null,null,98,null,null,null,null,null,null,142,54,null,null,null,null,null,32,null,null,null,null,312,null,null,null,null,null,188,null,null,null,null,null,null,null,null,555,496,null,null,643,null,222,null,null,762,null,null,null,null,null,591,null,386,682,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Leaderboard\",[]],[\"addScore\",[1,34]],[\"addScore\",[3,67]],[\"reset\",[1]],[\"reset\",[3]],[\"addScore\",[3,99]],[\"addScore\",[3,89]],[\"reset\",[3]],[\"addScore\",[3,64]],[\"addScore\",[1,57]],[\"addScore\",[1,8]],[\"top\",[2]],[\"reset\",[1]],[\"addScore\",[2,51]],[\"addScore\",[1,76]],[\"reset\",[3]],[\"addScore\",[1,62]],[\"top\",[2]],[\"top\",[1]],[\"top\",[2]],[\"addScore\",[1,15]],[\"top\",[2]],[\"top\",[2]],[\"reset\",[2]],[\"addScore\",[3,41]],[\"addScore\",[2,82]],[\"reset\",[3]],[\"top\",[2]],[\"top\",[1]],[\"reset\",[1]],[\"addScore\",[1,80]],[\"top\",[1]],[\"top\",[1]],[\"addScore\",[2,33]],[\"reset\",[1]],[\"reset\",[2]],[\"addScore\",[3,87]],[\"addScore\",[2,39]],[\"addScore\",[2,98]],[\"addScore\",[2,98]],[\"top\",[1]],[\"addScore\",[3,52]],[\"addScore\",[3,16]],[\"top\",[1]],[\"addScore\",[3,63]],[\"addScore\",[1,9]],[\"reset\",[2]],[\"addScore\",[1,9]],[\"reset\",[3]],[\"top\",[1]],[\"reset\",[1]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,null,null,129,null,null,null,null,null,189,138,189,null,204,204,null,null,null,null,235,153,null,null,82,82,null,null,null,null,null,null,null,235,null,null,235,null,null,null,null,null,18,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Leaderboard\",[]],[\"addScore\",[9,4]],[\"reset\",[9]],[\"addScore\",[5,75]],[\"addScore\",[1,83]],[\"top\",[2]],[\"top\",[2]],[\"top\",[2]],[\"reset\",[5]],[\"reset\",[1]],[\"addScore\",[13,91]],[\"addScore\",[20,24]],[\"addScore\",[6,72]],[\"reset\",[13]],[\"reset\",[6]],[\"top\",[1]],[\"top\",[1]],[\"reset\",[20]],[\"addScore\",[16,91]],[\"top\",[1]],[\"top\",[1]],[\"reset\",[16]],[\"addScore\",[14,63]],[\"addScore\",[4,92]],[\"addScore\",[17,71]],[\"addScore\",[5,72]],[\"addScore\",[18,64]],[\"addScore\",[2,89]],[\"addScore\",[9,98]],[\"top\",[1]],[\"addScore\",[2,6]],[\"reset\",[5]],[\"top\",[1]],[\"top\",[4]],[\"addScore\",[6,55]],[\"reset\",[17]],[\"top\",[3]],[\"reset\",[2]],[\"addScore\",[19,10]],[\"addScore\",[2,64]],[\"top\",[5]],[\"addScore\",[2,100]],[\"addScore\",[17,37]],[\"reset\",[6]],[\"addScore\",[16,20]],[\"addScore\",[15,22]],[\"reset\",[14]],[\"addScore\",[12,99]],[\"addScore\",[9,50]],[\"top\",[7]],[\"addScore\",[10,86]],[\"reset\",[9]],[\"addScore\",[12,47]],[\"addScore\",[5,14]],[\"top\",[6]],[\"addScore\",[3,86]],[\"top\",[4]],[\"addScore\",[1,96]],[\"addScore\",[1,20]],[\"addScore\",[10,21]],[\"top\",[8]],[\"addScore\",[15,5]],[\"reset\",[19]],[\"addScore\",[2,74]],[\"reset\",[5]],[\"addScore\",[17,14]],[\"reset\",[18]],[\"addScore\",[10,22]],[\"addScore\",[6,28]],[\"addScore\",[9,70]],[\"addScore\",[20,62]],[\"addScore\",[1,76]],[\"reset\",[2]],[\"reset\",[16]],[\"addScore\",[17,12]],[\"top\",[8]],[\"top\",[7]],[\"top\",[9]],[\"reset\",[12]],[\"reset\",[3]],[\"top\",[3]]]",
+      "expected": "[null,null,null,null,null,158,158,158,null,null,null,null,null,null,null,24,24,null,null,91,91,null,null,null,null,null,null,null,null,98,null,null,98,356,null,null,285,null,null,null,381,null,null,null,null,null,null,null,null,626,null,null,null,null,589,null,488,null,null,null,812,null,null,null,null,null,null,null,null,null,null,null,null,null,null,840,778,868,null,null,413]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Leaderboard\",[]],[\"addScore\",[1,50]],[\"addScore\",[2,50]],[\"addScore\",[3,50]],[\"top\",[2]],[\"top\",[3]]]",
+      "expected": "[null,null,null,null,100,150]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Leaderboard {\n    private final Map<Integer, Integer> scores = new HashMap<>();\n    private final TreeMap<Integer, Integer> counts = new TreeMap<>(Comparator.reverseOrder());\n\n    public Leaderboard() {\n    }\n\n    public void addScore(int playerId, int score) {\n        Integer old = scores.get(playerId);\n        if (old != null) remove(old);\n        int now = (old == null ? 0 : old) + score;\n        scores.put(playerId, now);\n        counts.merge(now, 1, Integer::sum);\n    }\n\n    public int top(int K) {\n        int total = 0;\n        for (Map.Entry<Integer, Integer> e : counts.entrySet()) {\n            int take = Math.min(K, e.getValue());\n            total += take * e.getKey();\n            K -= take;\n            if (K == 0) break;\n        }\n        return total;\n    }\n\n    public void reset(int playerId) {\n        remove(scores.remove(playerId));\n    }\n\n    private void remove(int score) {\n        if (counts.merge(score, -1, Integer::sum) == 0) counts.remove(score);\n    }\n}"
+}

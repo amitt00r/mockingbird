@@ -1,0 +1,120 @@
+{
+  "topic": "Binary search on timestamps",
+  "title": "Time Based Key-Value Store",
+  "spokenPrompt": "I'd like you to design a key-value store that keeps every version of a value with the time it was written, and can answer what a key's value was at any given moment. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `TimeMap`:\n\n`TimeMap()` creates an empty store. `set(key, value, timestamp)` stores `value` for `key` at time `timestamp`. `get(key, timestamp)` returns the value that was set for `key` at the latest time `t <= timestamp`, or the empty string `\"\"` if `key` has no value set at or before `timestamp`.\n\nThe timestamps passed to `set` are strictly increasing across all calls.",
+  "examples": [
+    {
+      "input": "TimeMap(), set(\"foo\", \"bar\", 1), get(\"foo\", 1), get(\"foo\", 3), set(\"foo\", \"bar2\", 4), get(\"foo\", 4), get(\"foo\", 5)",
+      "output": "[null,null,\"bar\",\"bar\",null,\"bar2\",\"bar2\"]",
+      "explanation": "At time 3 the latest value is the one set at time 1; from time 4 on it is \"bar2\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "TimeMap(), set(\"love\", \"high\", 10), get(\"love\", 5), get(\"hate\", 10)",
+      "output": "[null,null,\"\",\"\"]",
+      "explanation": "Nothing was set for \"love\" at or before time 5, and \"hate\" was never set.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= key.length, value.length <= 100",
+    "key and value consist of lowercase English letters and digits",
+    "1 <= timestamp <= 10^7",
+    "Timestamps passed to set are strictly increasing",
+    "At most 2 * 10^5 calls are made"
+  ],
+  "signature": {
+    "className": "TimeMap",
+    "methods": [
+      {
+        "name": "TimeMap",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "set",
+        "parameters": [
+          {
+            "name": "key",
+            "type": "STRING"
+          },
+          {
+            "name": "value",
+            "type": "STRING"
+          },
+          {
+            "name": "timestamp",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "get",
+        "parameters": [
+          {
+            "name": "key",
+            "type": "STRING"
+          },
+          {
+            "name": "timestamp",
+            "type": "INT"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"TimeMap\",[]],[\"set\",[\"foo\",\"bar\",1]],[\"get\",[\"foo\",1]],[\"get\",[\"foo\",3]],[\"set\",[\"foo\",\"bar2\",4]],[\"get\",[\"foo\",4]],[\"get\",[\"foo\",5]]]",
+      "expected": "[null,null,\"bar\",\"bar\",null,\"bar2\",\"bar2\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"TimeMap\",[]],[\"set\",[\"love\",\"high\",10]],[\"get\",[\"love\",5]],[\"get\",[\"hate\",10]]]",
+      "expected": "[null,null,\"\",\"\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"TimeMap\",[]],[\"get\",[\"a\",1]]]",
+      "expected": "[null,\"\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"TimeMap\",[]],[\"set\",[\"a\",\"x\",1]],[\"get\",[\"a\",1]],[\"get\",[\"a\",10000000]]]",
+      "expected": "[null,null,\"x\",\"x\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"TimeMap\",[]],[\"set\",[\"a\",\"x\",5]],[\"set\",[\"b\",\"y\",6]],[\"get\",[\"a\",6]],[\"get\",[\"b\",5]],[\"get\",[\"b\",6]]]",
+      "expected": "[null,null,null,\"x\",\"\",\"y\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"TimeMap\",[]],[\"set\",[\"k\",\"v2\",2]],[\"set\",[\"k\",\"v5\",5]],[\"set\",[\"k\",\"v8\",8]],[\"set\",[\"k\",\"v11\",11]],[\"set\",[\"k\",\"v14\",14]],[\"set\",[\"k\",\"v17\",17]],[\"set\",[\"k\",\"v20\",20]],[\"set\",[\"k\",\"v23\",23]],[\"set\",[\"k\",\"v26\",26]],[\"set\",[\"k\",\"v29\",29]],[\"set\",[\"k\",\"v32\",32]],[\"set\",[\"k\",\"v35\",35]],[\"set\",[\"k\",\"v38\",38]],[\"get\",[\"k\",1]],[\"get\",[\"k\",2]],[\"get\",[\"k\",3]],[\"get\",[\"k\",4]],[\"get\",[\"k\",20]],[\"get\",[\"k\",37]],[\"get\",[\"k\",38]],[\"get\",[\"k\",100]]]",
+      "expected": "[null,null,null,null,null,null,null,null,null,null,null,null,null,null,\"\",\"v2\",\"v2\",\"v2\",\"v20\",\"v35\",\"v38\",\"v38\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"TimeMap\",[]],[\"set\",[\"ctondw\",\"ztpearaw\",1]],[\"set\",[\"vrobykydll\",\"hwliiq\",2]],[\"set\",[\"gszaw\",\"ztpearaw\",3]],[\"set\",[\"ctondw\",\"gszaw\",4]],[\"get\",[\"gszaw\",5]],[\"get\",[\"ctondw\",6]],[\"get\",[\"ctondw\",3]],[\"get\",[\"vrobykydll\",1]]]",
+      "expected": "[null,null,null,null,null,\"ztpearaw\",\"gszaw\",\"ztpearaw\",\"\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"TimeMap\",[]],[\"set\",[\"a\",\"1\",10]],[\"set\",[\"a\",\"2\",20]],[\"set\",[\"a\",\"3\",30]],[\"get\",[\"a\",9]],[\"get\",[\"a\",19]],[\"get\",[\"a\",20]],[\"get\",[\"a\",29]],[\"get\",[\"a\",31]]]",
+      "expected": "[null,null,null,null,\"\",\"1\",\"2\",\"2\",\"3\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass TimeMap {\n    private final Map<String, TreeMap<Integer, String>> store = new HashMap<>();\n\n    public TimeMap() {\n    }\n\n    public void set(String key, String value, int timestamp) {\n        store.computeIfAbsent(key, k -> new TreeMap<>()).put(timestamp, value);\n    }\n\n    public String get(String key, int timestamp) {\n        TreeMap<Integer, String> versions = store.get(key);\n        if (versions == null) return \"\";\n        Map.Entry<Integer, String> entry = versions.floorEntry(timestamp);\n        return entry == null ? \"\" : entry.getValue();\n    }\n}"
+}

@@ -1,0 +1,129 @@
+{
+  "topic": "Monotonic stack, greedy",
+  "title": "Remove K Digits",
+  "spokenPrompt": "You're given a number as a string of digits and a count k, and I'd like the smallest number you can get by deleting exactly k of its digits. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `num` holding a non-negative integer and an integer `k`. Remove exactly `k` digits from `num`, keeping the others in their order, so that the resulting number is as small as possible, and return it as a string.\n\nThe result must not have leading zeros; if no digits remain, or only zeros, return `\"0\"`.",
+  "examples": [
+    {
+      "input": "num = \"1432219\", k = 3",
+      "output": "\"1219\"",
+      "explanation": "Remove 4, 3 and 2 to get 1219.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "num = \"10200\", k = 1",
+      "output": "\"200\"",
+      "explanation": "Removing the 1 leaves \"0200\", which is 200 without the leading zero.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "num = \"10\", k = 2",
+      "output": "\"0\"",
+      "explanation": "Nothing is left, which counts as 0.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= k <= num.length <= 10^5",
+    "num consists of digits only",
+    "num has no leading zeros except for the number 0 itself"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "removeKdigits",
+        "parameters": [
+          {
+            "name": "num",
+            "type": "STRING"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"1432219\",3]",
+      "expected": "\"1219\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"10200\",1]",
+      "expected": "\"200\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"10\",2]",
+      "expected": "\"0\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"9\",1]",
+      "expected": "\"0\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"12345\",2]",
+      "expected": "\"123\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"54321\",2]",
+      "expected": "\"321\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"112\",1]",
+      "expected": "\"11\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"100200\",1]",
+      "expected": "\"200\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"1000000\",1]",
+      "expected": "\"0\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"43214321\",4]",
+      "expected": "\"1321\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"608540418094\",5]",
+      "expected": "\"18094\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"6426759551745946677311357141599178548697\",13]",
+      "expected": "\"144667311357141599178548697\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"5337\",2]",
+      "expected": "\"33\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public String removeKdigits(String num, int k) {\n        StringBuilder stack = new StringBuilder();\n        for (char c : num.toCharArray()) {\n            while (k > 0 && stack.length() > 0 && stack.charAt(stack.length() - 1) > c) {\n                stack.deleteCharAt(stack.length() - 1);\n                k--;\n            }\n            stack.append(c);\n        }\n        stack.setLength(stack.length() - k);\n        int start = 0;\n        while (start < stack.length() - 1 && stack.charAt(start) == '0') start++;\n        String result = stack.substring(start);\n        return result.isEmpty() ? \"0\" : result;\n    }\n}"
+}

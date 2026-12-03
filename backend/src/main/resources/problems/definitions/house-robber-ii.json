@@ -1,0 +1,119 @@
+{
+  "topic": "DP twice: without the first, without the last",
+  "title": "House Robber II",
+  "spokenPrompt": "Houses stand in a circle, each with some money, and you can't take from two neighbouring houses. Because it's a circle, the first and last houses are neighbours too. I'd like the most you can collect. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` where `nums[i]` is the money in house `i`. The houses stand in a circle, so house `0` and the last house are next to each other. You may take the money from any set of houses as long as no two of them are next to each other.\n\nReturn the largest total amount you can take.",
+  "examples": [
+    {
+      "input": "nums = [2,3,2]",
+      "output": "3",
+      "explanation": "Houses 0 and 2 are neighbours in the circle, so take house 1 alone.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[2,3,2],\"highlight\":[1]}"
+      }
+    },
+    {
+      "input": "nums = [1,2,3,1]",
+      "output": "4",
+      "explanation": "Take houses 0 and 2: 1 + 3 = 4.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,2,3,1],\"highlight\":[0,2]}"
+      }
+    },
+    {
+      "input": "nums = [1,2,3]",
+      "output": "3",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,2,3],\"highlight\":[2]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 100",
+    "0 <= nums[i] <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "rob",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[2,3,2]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3,1]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[5]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[1,9]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[9,9,9]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[2,7,9,3,1]]",
+      "expected": "11",
+      "hidden": true
+    },
+    {
+      "input": "[[200,3,140,20,10]]",
+      "expected": "340",
+      "hidden": true
+    },
+    {
+      "input": "[[365,899,412,667,29,768,855,518,433,737,911,387,298,378,258,632]]",
+      "expected": "4986",
+      "hidden": true
+    },
+    {
+      "input": "[[30,41,6,31,28,14,46,20,9,31,38,8,46,2,31,39,7,37]]",
+      "expected": "287",
+      "hidden": true
+    },
+    {
+      "input": "[[1,3,1,3,100]]",
+      "expected": "103",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int rob(int[] nums) {\n        if (nums.length == 1) return nums[0];\n        return Math.max(line(nums, 0, nums.length - 2), line(nums, 1, nums.length - 1));\n    }\n\n    private int line(int[] nums, int from, int to) {\n        int skip = 0, take = 0;\n        for (int i = from; i <= to; i++) {\n            int next = Math.max(take, skip + nums[i]);\n            skip = take;\n            take = next;\n        }\n        return take;\n    }\n}"
+}

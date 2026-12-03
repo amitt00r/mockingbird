@@ -1,0 +1,124 @@
+{
+  "topic": "Binary search on the largest part",
+  "title": "Split Array Largest Sum",
+  "spokenPrompt": "You're given an array of non-negative integers and a number k, and I'd like to cut the array into k contiguous parts so that the largest part sum is as small as possible. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and an integer `k`. Split `nums` into `k` non-empty contiguous subarrays so that the largest of their sums is as small as possible, and return that smallest possible largest sum.",
+  "examples": [
+    {
+      "input": "nums = [7,2,5,10,8], k = 2",
+      "output": "18",
+      "explanation": "Split into [7,2,5] and [10,8]: the larger sum is 18.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[7,2,5,10,8],\"ranges\":[[0,2,\"sum 14\"],[3,4,\"sum 18\"]]}"
+      }
+    },
+    {
+      "input": "nums = [1,2,3,4,5], k = 2",
+      "output": "9",
+      "explanation": "[1,2,3] sums to 6 and [4,5] to 9; no split does better.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,2,3,4,5],\"ranges\":[[0,2,\"sum 6\"],[3,4,\"sum 9\"]]}"
+      }
+    },
+    {
+      "input": "nums = [1,4,4], k = 3",
+      "output": "4",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,4,4],\"ranges\":[[0,0,\"sum 1\"],[1,1,\"sum 4\"],[2,2,\"sum 4\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 1000",
+    "0 <= nums[i] <= 10^6",
+    "1 <= k <= min(50, nums.length)"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "splitArray",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[7,2,5,10,8],2]",
+      "expected": "18",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3,4,5],2]",
+      "expected": "9",
+      "hidden": false
+    },
+    {
+      "input": "[[1,4,4],3]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[5],1]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0],2]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1],1]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[10,1,1,1],2]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[[1000000,1000000,1000000],2]",
+      "expected": "2000000",
+      "hidden": true
+    },
+    {
+      "input": "[[90,43,8,6,73,43,54,42,85,87,80,55,53,68,72,51,4,63,80,27,28,33,12,35,34,5,69,84,0,25],5]",
+      "expected": "317",
+      "hidden": true
+    },
+    {
+      "input": "[[41108,415237,76621,529683,575567,988765,871646,11750,141696,290570,706353,170544,497966,597889,522662,737102,165510,875022,657078,39880,379996,35514,602838,129996,281371,238535,669952,400947,44852,534190,663581,222813,426139,298838,327854,245694,520498,615660,969137,142589],9]",
+      "expected": "2023163",
+      "hidden": true
+    },
+    {
+      "input": "[[2,3,1,2,4,3],5]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,7,0],3]",
+      "expected": "7",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int splitArray(int[] nums, int k) {\n        long low = 0, high = 0;\n        for (int x : nums) {\n            low = Math.max(low, x);\n            high += x;\n        }\n        while (low < high) {\n            long mid = (low + high) / 2;\n            if (parts(nums, mid) <= k) high = mid; else low = mid + 1;\n        }\n        return (int) low;\n    }\n\n    private int parts(int[] nums, long limit) {\n        int parts = 1;\n        long sum = 0;\n        for (int x : nums) {\n            if (sum + x > limit) {\n                parts++;\n                sum = 0;\n            }\n            sum += x;\n        }\n        return parts;\n    }\n}"
+}

@@ -1,0 +1,105 @@
+{
+  "topic": "Greedy post-order with three states",
+  "title": "Binary Tree Cameras",
+  "spokenPrompt": "You're given a binary tree, and a camera on a node watches the node, its parent and its children. I'd like the fewest cameras that watch every node. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree. You can install cameras on its nodes; a camera watches its own node, its parent and its immediate children. Return the minimum number of cameras needed so that every node of the tree is watched. Every node holds the value `0`.",
+  "examples": [
+    {
+      "input": "root = [0,0,null,0,0]",
+      "output": "1",
+      "explanation": "One camera on the root's left child watches all four nodes.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[0,0,null,0,0],\"highlight\":[1],\"labels\":[[1,\"camera\"]]}"
+      }
+    },
+    {
+      "input": "root = [0,0,null,0,null,0,null,null,0]",
+      "output": "2",
+      "explanation": "A chain of five nodes needs two cameras.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[0,0,null,0,null,0,null,null,0],\"highlight\":[0,5],\"labels\":[[5,\"camera\"],[0,\"camera\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "The number of nodes is in the range [1, 1000]",
+    "Node.val == 0"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minCameraCover",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[0,0,null,0,0]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[0,0,null,0,null,0,null,null,0]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0,0,0,0]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0,0,null,0,null,0,null,0,null,0]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0,null,0,0,0,null,null,0,0,0,null,null,null,null,null,null,null,0,0]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0,0,0,0,null,0,0,0,0,0,0,0,null,null,0,0,null,0,0,0,null,null,null,0,null,0,null,null,0,0,null,null,null,0,0,0,null,0,null,null,0,null,null,0,null,0,0,0,0,0,null,null,null,0,null,null,null,null,0,0,null,null,null,null,null,null,null,0,null,null,0,0]]",
+      "expected": "15",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,null,0,0,0,0,0,0,0,0,0,null,0,0,0,null,null,0,0,0,0,null,null,null,0,0,0,null,null,0,0,0,0,0,0,0,0,0,null,null,null,0,0,0,0,0,0,0,0,0,0,null,null,null,null,0,0,0,0,null,null,0,0,0,null,0,null,null,null,0,0,0,0,0,0,0,0,null,0,0,null,null,null,0,null,0,null,0,0,0,null,0,null,null,null,0,null,null,0,null,null,0,0,0,0,0,0,null,0,0,0,0,null,null,null,0,null,0,null,0,null,null,0,0,0,null,0,null,null,null,null,null,0,0,0,0,0,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,0,0,null,null,null,0,null,0,0,0,null,0,null,null,null,0,0,0,null,0,null,null,0,0,0,null,0,0,0,0,null,0,0,0,0,null,0,0,0,null,null,null,0,null,null,null,null,null,null,0,null,null,0,0,0,0,null,0,0,0,0,0,null,null,0,null,0,0,0,0,0,null,0,null,0,0,null,0,null,null,null,0,null,null,0,null,null,null,null,null,null,0,0,null,0,null,null,0,null,null,null,null,null,0,null,null,0,0,null,0,0,0,null,null,null,null,null,null,null,0,null,null,null,null,0,0,null,0,0,null,null,null,null,0,0,0,null,0,null,null,0,0,null,null,0,0,0,null,0,0,0,null,0,null,0,null,null,null,0,null,null,null,null,null,null,0,0,null,0,null,null,null,0,null,null,null,0,0,null,null,0,0,0,null,null,null,0,null,null,0,null,null,null,null,null,null,null,0,null,null,0,null,0,null,0,0,null,null,0,0,null,null,0,null,null,null,0,null,0,null,null,null,null,0,null,null,0]]",
+      "expected": "74",
+      "hidden": true
+    },
+    {
+      "input": "[[0,null,0,null,0,null,0,null,0,null,0]]",
+      "expected": "2",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    private int cameras;\n\n    public int minCameraCover(TreeNode root) {\n        cameras = 0;\n        return state(root) == 0 ? cameras + 1 : cameras;\n    }\n\n    /** 0 = not watched, 1 = watched without a camera, 2 = has a camera. */\n    private int state(TreeNode node) {\n        if (node == null) return 1;\n        int left = state(node.left), right = state(node.right);\n        if (left == 0 || right == 0) {\n            cameras++;\n            return 2;\n        }\n        return left == 2 || right == 2 ? 1 : 0;\n    }\n}"
+}

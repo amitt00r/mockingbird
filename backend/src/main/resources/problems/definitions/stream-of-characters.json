@@ -1,0 +1,112 @@
+{
+  "topic": "Trie of reversed words",
+  "title": "Stream of Characters",
+  "spokenPrompt": "Letters arrive one at a time, and after each one I'd like to know whether the stream so far ends with any word from a given list. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `StreamChecker`:\n\n`StreamChecker(words)` creates the object with a list of words. `query(letter)` adds `letter` to the end of the stream and returns `true` if some suffix of the stream (the last few letters, possibly all of them) equals one of the words, and `false` otherwise.",
+  "examples": [
+    {
+      "input": "StreamChecker([\"cd\",\"f\",\"kl\"]), query(\"a\"), query(\"b\"), query(\"c\"), query(\"d\"), query(\"e\"), query(\"f\"), query(\"g\")",
+      "output": "[null,false,false,false,true,false,true,false]",
+      "explanation": "The stream ends with \"cd\" after d and with \"f\" after f.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "StreamChecker([\"ab\",\"b\"]), query(\"a\"), query(\"b\"), query(\"b\")",
+      "output": "[null,false,true,true]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= words.length <= 2000",
+    "1 <= words[i].length <= 200",
+    "words[i] and letter are lowercase English letters",
+    "At most 4 * 10^4 calls are made to query"
+  ],
+  "signature": {
+    "className": "StreamChecker",
+    "methods": [
+      {
+        "name": "StreamChecker",
+        "parameters": [
+          {
+            "name": "words",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "query",
+        "parameters": [
+          {
+            "name": "letter",
+            "type": "CHAR"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"StreamChecker\",[[\"cd\",\"f\",\"kl\"]]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"c\"]],[\"query\",[\"d\"]],[\"query\",[\"e\"]],[\"query\",[\"f\"]],[\"query\",[\"g\"]]]",
+      "expected": "[null,false,false,false,true,false,true,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"StreamChecker\",[[\"ab\",\"b\"]]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]]]",
+      "expected": "[null,false,true,true]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"StreamChecker\",[[\"a\"]]],[\"query\",[\"a\"]]]",
+      "expected": "[null,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StreamChecker\",[[\"a\"]]],[\"query\",[\"b\"]]]",
+      "expected": "[null,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StreamChecker\",[[\"abc\"]]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"c\"]]]",
+      "expected": "[null,false,false,false,false,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StreamChecker\",[[\"aa\",\"aaa\"]]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]]]",
+      "expected": "[null,false,true,true,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StreamChecker\",[[\"ab\",\"ba\",\"aaab\"]]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]]]",
+      "expected": "[null,false,false,true,false,false,true,false,false,true,false,true,true,false,false,true,true,false,true,true,false,false,false,true,false,true,false,true,false,true,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StreamChecker\",[[\"xyz\",\"zz\",\"yx\"]]],[\"query\",[\"y\"]],[\"query\",[\"y\"]],[\"query\",[\"x\"]],[\"query\",[\"y\"]],[\"query\",[\"x\"]],[\"query\",[\"z\"]],[\"query\",[\"y\"]],[\"query\",[\"z\"]],[\"query\",[\"y\"]],[\"query\",[\"z\"]],[\"query\",[\"z\"]],[\"query\",[\"z\"]],[\"query\",[\"x\"]],[\"query\",[\"z\"]],[\"query\",[\"x\"]],[\"query\",[\"y\"]],[\"query\",[\"x\"]],[\"query\",[\"y\"]],[\"query\",[\"x\"]],[\"query\",[\"y\"]],[\"query\",[\"z\"]],[\"query\",[\"x\"]],[\"query\",[\"z\"]],[\"query\",[\"y\"]],[\"query\",[\"z\"]],[\"query\",[\"y\"]],[\"query\",[\"y\"]],[\"query\",[\"x\"]],[\"query\",[\"z\"]],[\"query\",[\"y\"]],[\"query\",[\"z\"]],[\"query\",[\"z\"]],[\"query\",[\"x\"]],[\"query\",[\"z\"]],[\"query\",[\"x\"]],[\"query\",[\"y\"]],[\"query\",[\"z\"]],[\"query\",[\"y\"]],[\"query\",[\"z\"]],[\"query\",[\"x\"]]]",
+      "expected": "[null,false,false,true,false,true,false,false,false,false,false,true,true,false,false,false,false,true,false,true,false,true,false,false,false,false,false,false,true,false,false,false,true,false,false,false,false,true,false,false,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StreamChecker\",[[\"a\",\"aba\",\"cbca\",\"ab\",\"ab\",\"bcc\",\"cc\",\"abca\",\"aa\",\"ab\"]]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"c\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"c\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"c\"]],[\"query\",[\"b\"]],[\"query\",[\"c\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"c\"]],[\"query\",[\"c\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"c\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"b\"]],[\"query\",[\"a\"]],[\"query\",[\"c\"]],[\"query\",[\"b\"]],[\"query\",[\"c\"]],[\"query\",[\"c\"]],[\"query\",[\"c\"]],[\"query\",[\"a\"]],[\"query\",[\"b\"]],[\"query\",[\"c\"]],[\"query\",[\"c\"]],[\"query\",[\"b\"]]]",
+      "expected": "[null,false,true,false,true,true,false,true,true,false,false,false,false,false,false,false,true,true,true,false,true,true,true,false,false,true,true,true,true,false,true,false,false,false,true,true,true,true,false,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StreamChecker\",[[\"interview\",\"view\"]]],[\"query\",[\"i\"]],[\"query\",[\"n\"]],[\"query\",[\"t\"]],[\"query\",[\"e\"]],[\"query\",[\"r\"]],[\"query\",[\"v\"]],[\"query\",[\"i\"]],[\"query\",[\"e\"]],[\"query\",[\"w\"]],[\"query\",[\"v\"]],[\"query\",[\"i\"]],[\"query\",[\"e\"]],[\"query\",[\"w\"]]]",
+      "expected": "[null,false,false,false,false,false,false,false,false,true,false,false,false,true]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class StreamChecker {\n    private final Node root = new Node();\n    private final StringBuilder stream = new StringBuilder();\n    private int longest;\n\n    public StreamChecker(String[] words) {\n        for (String w : words) {\n            Node node = root;\n            for (int i = w.length() - 1; i >= 0; i--) {\n                int c = w.charAt(i) - 'a';\n                if (node.next[c] == null) node.next[c] = new Node();\n                node = node.next[c];\n            }\n            node.word = true;\n            longest = Math.max(longest, w.length());\n        }\n    }\n\n    public boolean query(char letter) {\n        stream.append(letter);\n        Node node = root;\n        for (int i = stream.length() - 1; i >= 0 && i >= stream.length() - longest; i--) {\n            node = node.next[stream.charAt(i) - 'a'];\n            if (node == null) return false;\n            if (node.word) return true;\n        }\n        return false;\n    }\n\n    private static class Node {\n        final Node[] next = new Node[26];\n        boolean word;\n    }\n}"
+}

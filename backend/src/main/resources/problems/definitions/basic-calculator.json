@@ -1,0 +1,128 @@
+{
+  "topic": "Stack of signs for parentheses",
+  "title": "Basic Calculator",
+  "spokenPrompt": "You're given a string holding an arithmetic expression with plus, minus, parentheses and spaces, and I'd like you to evaluate it without using any built-in expression evaluator. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` representing a valid expression. Evaluate it and return the result.\n\nThe expression contains non-negative integers, `'+'`, `'-'`, `'('`, `')'` and spaces. `'-'` may be used as a unary minus (as in `\"-1\"` or `\"-(2 + 3)\"`), but `'+'` is never unary. Every intermediate result fits in a 32-bit signed integer. Do not use a built-in function that evaluates strings as expressions.",
+  "examples": [
+    {
+      "input": "s = \"1 + 1\"",
+      "output": "2",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \" 2-1 + 2 \"",
+      "output": "3",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"(1+(4+5+2)-3)+(6+8)\"",
+      "output": "23",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 3 * 10^5",
+    "s consists of digits, '+', '-', '(', ')' and ' '",
+    "s is a valid expression",
+    "'+' is never used as a unary operator",
+    "'-' may be used as a unary operator",
+    "Every number and intermediate result fits in a 32-bit signed integer"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "calculate",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"1 + 1\"]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[\" 2-1 + 2 \"]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[\"(1+(4+5+2)-3)+(6+8)\"]",
+      "expected": "23",
+      "hidden": false
+    },
+    {
+      "input": "[\"7\"]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[\"-7\"]",
+      "expected": "-7",
+      "hidden": true
+    },
+    {
+      "input": "[\"- (3 + 4)\"]",
+      "expected": "-7",
+      "hidden": true
+    },
+    {
+      "input": "[\"1-(     -2)\"]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"2147483647\"]",
+      "expected": "2147483647",
+      "hidden": true
+    },
+    {
+      "input": "[\"(0)\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"10 - (2 - (3 - (4 - 5)))\"]",
+      "expected": "12",
+      "hidden": true
+    },
+    {
+      "input": "[\"300\"]",
+      "expected": "300",
+      "hidden": true
+    },
+    {
+      "input": "[\"((-705+((-198 - (520 + 982 + 687-33)) + 422))+((986+((925 - 592) + 960-(622 + 275)+(-107+418 + 357 - 846))+(552 - 447 + (956 - 207 - 797))) + (-((88 - 17)-(149 - 427) - 496 - (759 + 225)) - 827+(767 - (728-821)))-(-(-(611+656 - 751 + 101) + (-756 + 456 - 620)+(575 - 650) - 855)-386-(-(713-338 - 969)-(-162+850)+(993+5+494)))+((-683 + 210-(944+313+98 + 748)-(672 - 781-793+899))+((149 + 329) + 124))))\"]",
+      "expected": "-2866",
+      "hidden": true
+    },
+    {
+      "input": "[\"-(-(-(1)))\"]",
+      "expected": "-1",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int calculate(String s) {\n        ArrayDeque<int[]> stack = new ArrayDeque<>();\n        int result = 0, sign = 1;\n        for (int i = 0; i < s.length(); i++) {\n            char c = s.charAt(i);\n            if (Character.isDigit(c)) {\n                int number = 0;\n                while (i < s.length() && Character.isDigit(s.charAt(i))) number = number * 10 + (s.charAt(i++) - '0');\n                i--;\n                result += sign * number;\n            } else if (c == '+') {\n                sign = 1;\n            } else if (c == '-') {\n                sign = -1;\n            } else if (c == '(') {\n                stack.push(new int[] {result, sign});\n                result = 0;\n                sign = 1;\n            } else if (c == ')') {\n                int[] outer = stack.pop();\n                result = outer[0] + outer[1] * result;\n            }\n        }\n        return result;\n    }\n}"
+}

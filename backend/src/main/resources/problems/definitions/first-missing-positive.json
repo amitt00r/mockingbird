@@ -1,0 +1,124 @@
+{
+  "topic": "Cyclic placement in place",
+  "title": "First Missing Positive",
+  "spokenPrompt": "You're given an unsorted array of integers, and I'd like the smallest positive integer that isn't in it, in linear time and constant extra space. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an unsorted integer array `nums`. Return the smallest positive integer that does not appear in `nums`.\n\nYour algorithm must run in `O(n)` time and use `O(1)` auxiliary space (you may modify `nums`).",
+  "examples": [
+    {
+      "input": "nums = [1,2,0]",
+      "output": "3",
+      "explanation": "1 and 2 are present, so 3 is the first missing.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,2,0]}"
+      }
+    },
+    {
+      "input": "nums = [3,4,-1,1]",
+      "output": "2",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[3,4,-1,1]}"
+      }
+    },
+    {
+      "input": "nums = [7,8,9,11,12]",
+      "output": "1",
+      "explanation": "1 is missing.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[7,8,9,11,12]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-2^31 <= nums[i] <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "firstMissingPositive",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,0]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[3,4,-1,1]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[7,8,9,11,12]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[2]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[-1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[-2147483648,2147483647]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50]]",
+      "expected": "51",
+      "hidden": true
+    },
+    {
+      "input": "[[29,37,23,21,5,-5,39,34,-3,3,32,-1,13,-8,12,9,11,19,22,6,0,27,-4,8,36,7,38,20,2,26,-2,35,-9,15,10,28,30,25,-7,16,-6,18,17,14,-10]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[0,2,2,1,1]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,3,2,1,7]]",
+      "expected": "6",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int firstMissingPositive(int[] nums) {\n        int n = nums.length;\n        for (int i = 0; i < n; i++) {\n            while (nums[i] > 0 && nums[i] <= n && nums[nums[i] - 1] != nums[i]) {\n                int target = nums[i] - 1;\n                int t = nums[target]; nums[target] = nums[i]; nums[i] = t;\n            }\n        }\n        for (int i = 0; i < n; i++) if (nums[i] != i + 1) return i + 1;\n        return n + 1;\n    }\n}"
+}

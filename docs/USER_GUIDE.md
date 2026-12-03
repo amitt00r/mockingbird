@@ -83,7 +83,7 @@ and system design rounds), the round name and description (standard rounds only)
   diagram). **Coding (DSA)** is a data structures and algorithms round: every question is a problem that you solve in the code editor in Java or Python.
   Problems come from a built-in catalog of about 400 classic interview problems (see [The coding problem catalog](#the-coding-problem-catalog) below). Under **Problems**, **Pick for me** (optionally on focus topics) prefers ones the chosen company is known to ask; **Choose from the catalog** lets you choose them yourself. You won't get a problem you scored 6/10 or more on, or passed every test of, in the last 3 months, nor one you were asked in the last week (matched by your name). The first problem is medium, later ones medium or hard.
   The interviewer only gives you the gist out loud; the full problem (statement, worked examples with diagrams of
-  trees, lists, graphs, grids or arrays, and constraints) is on screen beside the editor, as on a coding platform. There's no fixed number of
+  trees, lists, graphs, grids, arrays, intervals, points or tries, marking what each example is about, and constraints) is on screen beside the editor, as on a coding platform. There's no fixed number of
   follow-ups: the interviewer keeps going as long as your answer calls for (hints when you're stuck, edge cases,
   complexity, a faster version) and moves on once the problem is solved or you're clearly stuck.
   In a coding round the focus topic suggestions only offer Data Structures & Algorithms topics (you can still type

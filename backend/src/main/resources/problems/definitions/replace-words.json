@@ -1,0 +1,107 @@
+{
+  "topic": "Trie of roots",
+  "title": "Replace Words",
+  "spokenPrompt": "You're given a list of word roots and a sentence, and I'd like every word that starts with a root replaced by the shortest such root. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a `dictionary` of roots and a `sentence` of words separated by single spaces. Replace every word in the sentence that starts with one or more roots by the shortest of those roots; words with no root stay as they are. Return the resulting sentence.",
+  "examples": [
+    {
+      "input": "dictionary = [\"run\",\"jump\",\"ju\"], sentence = \"the runner jumped over the running dog\"",
+      "output": "\"the run ju over the run dog\"",
+      "explanation": "\"jumped\" starts with both \"ju\" and \"jump\"; the shorter one wins.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "dictionary = [\"x\",\"y\",\"z\"], sentence = \"xylophone yes zebra apple\"",
+      "output": "\"x y z apple\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= dictionary.length <= 1000",
+    "1 <= dictionary[i].length <= 100",
+    "dictionary[i] consists of lowercase letters",
+    "1 <= sentence.length <= 10^6",
+    "sentence consists of lowercase letters and single spaces, with no leading or trailing space"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "replaceWords",
+        "parameters": [
+          {
+            "name": "dictionary",
+            "type": "STRING_LIST"
+          },
+          {
+            "name": "sentence",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"run\",\"jump\",\"ju\"],\"the runner jumped over the running dog\"]",
+      "expected": "\"the run ju over the run dog\"",
+      "hidden": false
+    },
+    {
+      "input": "[[\"x\",\"y\",\"z\"],\"xylophone yes zebra apple\"]",
+      "expected": "\"x y z apple\"",
+      "hidden": false
+    },
+    {
+      "input": "[[\"x\"],\"x\"]",
+      "expected": "\"x\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"x\"],\"y\"]",
+      "expected": "\"y\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"abc\"],\"ab abc abcd\"]",
+      "expected": "\"ab abc abc\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aaa\"],\"aaaa aaa aa a\"]",
+      "expected": "\"a a a a\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"pen\",\"pa\",\"pan\"],\"the pancake pen pal painted panels\"]",
+      "expected": "\"the pa pen pa pa pa\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"bb\",\"bb\",\"b\",\"a\",\"a\"],\"aba a b bba bb aaa bba bb abaaa bbbbaa bbbaa b aa b aab aba abab a aaaba b\"]",
+      "expected": "\"a a b b b a b b a b b b a b a a a a a b\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"inter\",\"view\",\"in\"],\"interview interval inside view viewer\"]",
+      "expected": "\"in in in view view\"",
+      "hidden": true
+    },
+    {
+      "input": "[[\"q\",\"zz\",\"mno\"],\"quiet zzz mnop mo q\"]",
+      "expected": "\"q zz mno mo q\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String replaceWords(List<String> dictionary, String sentence) {\n        Node root = new Node();\n        for (String r : dictionary) {\n            Node node = root;\n            for (char c : r.toCharArray()) {\n                if (node.next[c - 'a'] == null) node.next[c - 'a'] = new Node();\n                node = node.next[c - 'a'];\n            }\n            node.end = true;\n        }\n        StringBuilder out = new StringBuilder();\n        for (String word : sentence.split(\" \")) {\n            if (out.length() > 0) out.append(' ');\n            Node node = root;\n            int cut = -1;\n            for (int i = 0; i < word.length() && node != null; i++) {\n                node = node.next[word.charAt(i) - 'a'];\n                if (node != null && node.end) {\n                    cut = i + 1;\n                    break;\n                }\n            }\n            out.append(cut > 0 ? word.substring(0, cut) : word);\n        }\n        return out.toString();\n    }\n\n    private static class Node {\n        final Node[] next = new Node[26];\n        boolean end;\n    }\n}"
+}

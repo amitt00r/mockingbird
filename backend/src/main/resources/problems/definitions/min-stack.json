@@ -1,0 +1,116 @@
+{
+  "topic": "Stack with running minimum",
+  "title": "Min Stack",
+  "spokenPrompt": "I'd like you to design a stack that, on top of the usual push, pop and top, can also report its smallest element, with every operation in constant time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `MinStack` that supports these operations, each in `O(1)` time:\n\n`MinStack()` creates an empty stack. `push(val)` pushes `val` onto the stack. `pop()` removes the element on top. `top()` returns the element on top. `getMin()` returns the smallest element currently in the stack.\n\n`pop`, `top` and `getMin` are only called on a non-empty stack.",
+  "examples": [
+    {
+      "input": "MinStack(), push(-2), push(0), push(-3), getMin(), pop(), top(), getMin()",
+      "output": "[null,null,null,null,-3,null,0,-2]",
+      "explanation": "After popping -3, the top is 0 and the minimum goes back to -2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "MinStack(), push(5), push(5), pop(), getMin()",
+      "output": "[null,null,null,null,5]",
+      "explanation": "Pushing an equal value twice and popping one leaves 5 as the minimum.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "-2^31 <= val <= 2^31 - 1",
+    "pop, top and getMin are only called on a non-empty stack",
+    "At most 3 * 10^4 calls are made"
+  ],
+  "signature": {
+    "className": "MinStack",
+    "methods": [
+      {
+        "name": "MinStack",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "push",
+        "parameters": [
+          {
+            "name": "val",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "pop",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "top",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "getMin",
+        "parameters": [],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"MinStack\",[]],[\"push\",[-2]],[\"push\",[0]],[\"push\",[-3]],[\"getMin\",[]],[\"pop\",[]],[\"top\",[]],[\"getMin\",[]]]",
+      "expected": "[null,null,null,null,-3,null,0,-2]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MinStack\",[]],[\"push\",[5]],[\"push\",[5]],[\"pop\",[]],[\"getMin\",[]]]",
+      "expected": "[null,null,null,null,5]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MinStack\",[]],[\"push\",[1]],[\"top\",[]],[\"getMin\",[]]]",
+      "expected": "[null,null,1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MinStack\",[]],[\"push\",[3]],[\"push\",[2]],[\"push\",[1]],[\"getMin\",[]],[\"pop\",[]],[\"getMin\",[]],[\"pop\",[]],[\"getMin\",[]]]",
+      "expected": "[null,null,null,null,1,null,2,null,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MinStack\",[]],[\"push\",[1]],[\"push\",[2]],[\"push\",[3]],[\"getMin\",[]],[\"top\",[]]]",
+      "expected": "[null,null,null,null,1,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MinStack\",[]],[\"push\",[2147483647]],[\"push\",[-2147483648]],[\"getMin\",[]],[\"pop\",[]],[\"getMin\",[]]]",
+      "expected": "[null,null,null,-2147483648,null,2147483647]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MinStack\",[]],[\"push\",[0]],[\"push\",[1]],[\"push\",[0]],[\"getMin\",[]],[\"pop\",[]],[\"getMin\",[]]]",
+      "expected": "[null,null,null,null,0,null,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MinStack\",[]],[\"push\",[4]],[\"pop\",[]],[\"push\",[7]],[\"top\",[]],[\"getMin\",[]]]",
+      "expected": "[null,null,null,null,7,7]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MinStack\",[]],[\"push\",[9]],[\"push\",[4]],[\"push\",[6]],[\"push\",[2]],[\"push\",[8]],[\"push\",[2]],[\"push\",[5]],[\"getMin\",[]],[\"top\",[]],[\"pop\",[]],[\"getMin\",[]],[\"top\",[]],[\"pop\",[]],[\"getMin\",[]],[\"top\",[]],[\"pop\",[]],[\"getMin\",[]],[\"top\",[]],[\"pop\",[]],[\"getMin\",[]],[\"top\",[]],[\"pop\",[]],[\"getMin\",[]],[\"top\",[]],[\"pop\",[]],[\"getMin\",[]]]",
+      "expected": "[null,null,null,null,null,null,null,null,2,5,null,2,2,null,2,8,null,2,2,null,4,6,null,4,4,null,9]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass MinStack {\n    private final ArrayDeque<int[]> stack = new ArrayDeque<>();\n\n    public MinStack() {\n    }\n\n    public void push(int val) {\n        int min = stack.isEmpty() ? val : Math.min(val, stack.peek()[1]);\n        stack.push(new int[] {val, min});\n    }\n\n    public void pop() {\n        stack.pop();\n    }\n\n    public int top() {\n        return stack.peek()[0];\n    }\n\n    public int getMin() {\n        return stack.peek()[1];\n    }\n}"
+}

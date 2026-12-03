@@ -1,0 +1,95 @@
+{
+  "topic": "Count letter pairs",
+  "title": "Longest Palindrome",
+  "spokenPrompt": "You're given a set of letters as a string, and I'd like the length of the longest palindrome you can build from them. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given a string `s` of lowercase and uppercase letters, return the length of the longest palindrome that can be built with those letters, using each at most as often as it appears. Letters are case sensitive, so `\"Aa\"` is not a palindrome.",
+  "examples": [
+    {
+      "input": "s = \"bananas\"",
+      "output": "5",
+      "explanation": "Use the pairs of a and n plus one more letter in the middle, as in \"anana\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"Zz\"",
+      "output": "1",
+      "explanation": "Z and z differ, so only one of them can be used.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 2000",
+    "s consists of lowercase and/or uppercase English letters only"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "longestPalindrome",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"bananas\"]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[\"Zz\"]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"abc\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaabbb\"]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[\"BbAAbABbbaAbBaaaAbAABbbbAbbABB\"]",
+      "expected": "29",
+      "hidden": true
+    },
+    {
+      "input": "[\"zaNDSTmdvekNbGiWVuZhOOJiILZNzjEoKppKLknjwFxgOkmDuPYNKBLVUsjQYQJDJrGFgAoHpOkRjWVfnALPPrsKgvzxeiAswvxdgHIbbmktkJQBdefnorXXhmUnxkjQSXGKAedjcReXzpzhjlnYQtBZNtJdlmZDHdxMKLJEepvKxjTPlGnFtnpTvuPTpuurSXLKSltOFUTqSaXvnfEbXDfMPxzLboefeiWqLTShODjIylDdWagtNCyirSTfEANeLxTHgXNrFAARVkRnGcJhSpbOqOoRInObQJrgFCfupDHQNBCAChtGZakpEqpwBASDeuslHZdGgXLtxjUJopDRmHvIkKKwMqpudQxLHFkASrreBKLYNGKCbKtnTdJySuItUhshkLNytorgGGKNNEQlrQaAAPLkSTvukkHKqUXKJIrXqVbfwvdAmRqYBWxozojadQpLjiNuDIRcVdeZBEjeApnBbWRyLsQDGEZcQlEpepqiRarvaHzzEsQYZbXHiFgejLIWmdoLhdtbSyqGCKEaectwRJhPXLYwRqqUabaTEMbhMqLiZSjRPYKhamZVZNzOHFqnHBHiysjAbTBVJLDSggTbuzSkDVDYHWtvZlqwoDRWyUYIFPPKDsoXnjrOJHmuPjkqzynbLjIGzWerfDeqPjboEZnQgFIKwXEiLNaWuYtIwBwmVelAUOBzifkqJhtjFkdDdpPQXMGxamJJuWSZjRZTRobuBlhzalFPBeeiJRwOUAMAitVdeLUyQsxOyGwgiExiSsaNsNrtBwEnjLWZdDFXeZOERUmoOJrOlVtSOryAyshLKETzMTJTjdvOWvlpgoBapLKPtdOSjAiPjTqJZwfvJqUUEAymRIFRnKplWOKdwaDsPBzWuepMtAMVhSLzKyLuMCEIalcHnfWRznzZCglEGHFGrHpfpIXvoICXnABQhbsdiyajdjDUGxCYFSgJVsILZtMUXEBcfWFFhoIDKQTEjJEnsidNRNLmDWOPsVfNBoXeDPVULRzbjTDbuOBpdFivnfZYKSuYyftpUZTEXrGgciSoETpAMWfvAsIRVMyQKYaYBdPWgdQoTZOIOlyqYsZwEbrFbjUCSDcNLxJUiKwjPshykudiHgBhjREuFryBeTOxdVFPzQCGiMlJiyFothywJAdWbklqyeKFOWypgYsDtStMMuPpUNLwoEpCJfmNfQdLJgrSUWJShzLbgnzvgVTuvEbSWNlGdxzplQHPkXHqcRPbJusmhmLEBUfEuWmFVeBoRkOpIahYBBbibYpsCNSKEOsTIbQtwEkfZCesnXhOhfEUAZVJyMdtmsvNNFbWAgEbVejpiGBOAslOFkRXmbLKOdohmOZhfKCUxyFoxdTkHnXHhjBzOHaOUJJAJidvmTXgTLZLWtcZLAkNULMJWFDnrhMCDXUUmtwVXDqkTrHTyCMGmjzaWrsXBYEejvDxohBUeagbaurBtjofnvButRnVnoPDbvdYXzahFsnsxmtaYFppJEFFPrpoaqQzJzfjoEOgEolDtjqANXIORdwQDFtkBBCCDrNnoZkFUXixywrCDreUWaqukYtFaCRfggLNmKYJrXugAmVRfZSpeEcjIsoLnimbFekJAxchoBtIQDURajBPITVsVRRNZrJLMkbjdaYnVwqVChJgUlQaxpATpszdOGRJyNFzNoxJXNLYBcNUeVJSJUoQtqdRCHVGMQGPQOWjedPIRyNwVoinygnQJBEVFWqwTOAEYxueRGMOjYezUreOyuCBWnIsHiKEvfsbQieZAVWlxfuZFWDRwmZoLaEAjPNpFKBFVLncwhnXtevJNvpVQUjAGRFEwpwdeCPBlvwQTfRIDsBmsMykzaCVvnwPGxRrxWXERrpHFqBkpffytZEyGLNDhilALhOoOoFcpNpwYqeVqCfHXDQAbtNjwKnXDLdDkdlMEpnQdJPZlmNUDTswrFxprICJnHtlAmNQwuAGBNKpmBbUiVFrWfMbOEJocOBQttzNhwBD\"]",
+      "expected": "1975",
+      "hidden": true
+    },
+    {
+      "input": "[\"ccc\"]",
+      "expected": "3",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int longestPalindrome(String s) {\n        int[] counts = new int[128];\n        for (char c : s.toCharArray()) counts[c]++;\n        int length = 0;\n        boolean odd = false;\n        for (int c : counts) {\n            length += c / 2 * 2;\n            odd |= c % 2 == 1;\n        }\n        return length + (odd ? 1 : 0);\n    }\n}"
+}

@@ -1,0 +1,110 @@
+{
+  "topic": "Sliding window over products",
+  "title": "Subarray Product Less Than K",
+  "spokenPrompt": "You're given an array of positive integers and a number k, and I'd like to count the contiguous stretches whose product is strictly less than k. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of positive integers `nums` and an integer `k`. Return the number of contiguous subarrays whose elements multiply to a product strictly less than `k`.",
+  "examples": [
+    {
+      "input": "nums = [10,5,2,6], k = 100",
+      "output": "8",
+      "explanation": "The 8 subarrays are [10], [5], [2], [6], [10,5], [5,2], [2,6] and [5,2,6].",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[10,5,2,6]}"
+      }
+    },
+    {
+      "input": "nums = [1,2,3], k = 0",
+      "output": "0",
+      "explanation": "No product of positive integers is below 0.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,2,3]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 3 * 10^4",
+    "1 <= nums[i] <= 1000",
+    "0 <= k <= 10^6"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "numSubarrayProductLessThanK",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[10,5,2,6],100]",
+      "expected": "8",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3],0]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1],2]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1],2]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[[1000,1000],1000000]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[2,3,4],25]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[[3,3,3,3],10]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[9,7,8,2,10,1,1,8,5,1,9,4,1,6,10,2,5,6,4,4,6,3,10,6,6,6,10,10,8,4,4,1,5,6,9,6,10,2,6,2,1,1,10,2,2,1,8,2,3,3],500]",
+      "expected": "206",
+      "hidden": true
+    },
+    {
+      "input": "[[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],1000000]",
+      "expected": "59",
+      "hidden": true
+    },
+    {
+      "input": "[[10,9,10,4,3,8,3,3,6,2,10,10,9,3],19]",
+      "expected": "18",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int numSubarrayProductLessThanK(int[] nums, int k) {\n        if (k <= 1) return 0;\n        long product = 1;\n        int left = 0, count = 0;\n        for (int right = 0; right < nums.length; right++) {\n            product *= nums[right];\n            while (product >= k) product /= nums[left++];\n            count += right - left + 1;\n        }\n        return count;\n    }\n}"
+}

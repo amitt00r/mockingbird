@@ -1,0 +1,124 @@
+{
+  "topic": "DP: fewest coins per amount",
+  "title": "Coin Change",
+  "spokenPrompt": "You're given some coin denominations and an amount, and I'd like the fewest coins that add up to exactly that amount, or to know that it can't be done. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `coins` of coin denominations and an integer `amount`. Return the fewest number of coins needed to make up exactly `amount`, or `-1` if no combination of the coins makes it.\n\nYou have an unlimited number of coins of each denomination. An amount of `0` needs no coins.",
+  "examples": [
+    {
+      "input": "coins = [1,2,5], amount = 11",
+      "output": "3",
+      "explanation": "5 + 5 + 1 = 11.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "coins = [2], amount = 3",
+      "output": "-1",
+      "explanation": "Only even amounts can be made from 2s.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "coins = [1], amount = 0",
+      "output": "0",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= coins.length <= 12",
+    "1 <= coins[i] <= 2^31 - 1",
+    "0 <= amount <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "coinChange",
+        "parameters": [
+          {
+            "name": "coins",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "amount",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,5],11]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[2],3]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[[1],0]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[3],2]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[2,5],3]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,3,4],6]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[186,419,83,408],6249]",
+      "expected": "20",
+      "hidden": true
+    },
+    {
+      "input": "[[2147483647],2]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[5,7],1]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[3,7,405,436],8839]",
+      "expected": "25",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,5,10,20,50,100],9999]",
+      "expected": "105",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int coinChange(int[] coins, int amount) {\n        int[] fewest = new int[amount + 1];\n        Arrays.fill(fewest, Integer.MAX_VALUE);\n        fewest[0] = 0;\n        for (int value = 1; value <= amount; value++) {\n            for (int coin : coins) {\n                if (coin <= value && fewest[value - coin] != Integer.MAX_VALUE) {\n                    fewest[value] = Math.min(fewest[value], fewest[value - coin] + 1);\n                }\n            }\n        }\n        return fewest[amount] == Integer.MAX_VALUE ? -1 : fewest[amount];\n    }\n}"
+}

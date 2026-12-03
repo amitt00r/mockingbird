@@ -1,0 +1,126 @@
+{
+  "topic": "Hash map plus doubly linked list",
+  "title": "LRU Cache",
+  "spokenPrompt": "I'd like you to design a fixed-capacity cache that evicts the least recently used entry when it's full, with both lookups and inserts in constant time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `LRUCache`, a key-value cache with a fixed capacity:\n\n`LRUCache(capacity)` creates an empty cache that holds at most `capacity` entries. `get(key)` returns the value stored for `key`, or `-1` if the key is not in the cache. `put(key, value)` stores `value` for `key`, replacing any earlier value. If this adds a key and the cache now holds more than `capacity` entries, the least recently used key is removed.\n\nA key counts as used whenever it is read by `get` (if present) or written by `put`. Both operations must run in `O(1)` average time.",
+  "examples": [
+    {
+      "input": "LRUCache(2), put(1, 1), put(2, 2), get(1), put(3, 3), get(2), put(4, 4), get(1), get(3), get(4)",
+      "output": "[null,null,null,1,null,-1,null,-1,3,4]",
+      "explanation": "Reading key 1 makes key 2 the least recently used, so adding key 3 evicts key 2; adding key 4 then evicts 1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "LRUCache(1), put(5, 10), put(5, 20), get(5), put(6, 30), get(5)",
+      "output": "[null,null,null,20,null,-1]",
+      "explanation": "Updating key 5 keeps one entry; adding key 6 evicts it.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= capacity <= 3000",
+    "0 <= key <= 10^4",
+    "0 <= value <= 10^5",
+    "At most 2 * 10^5 calls are made"
+  ],
+  "signature": {
+    "className": "LRUCache",
+    "methods": [
+      {
+        "name": "LRUCache",
+        "parameters": [
+          {
+            "name": "capacity",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "get",
+        "parameters": [
+          {
+            "name": "key",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      },
+      {
+        "name": "put",
+        "parameters": [
+          {
+            "name": "key",
+            "type": "INT"
+          },
+          {
+            "name": "value",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"LRUCache\",[2]],[\"put\",[1,1]],[\"put\",[2,2]],[\"get\",[1]],[\"put\",[3,3]],[\"get\",[2]],[\"put\",[4,4]],[\"get\",[1]],[\"get\",[3]],[\"get\",[4]]]",
+      "expected": "[null,null,null,1,null,-1,null,-1,3,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"LRUCache\",[1]],[\"put\",[5,10]],[\"put\",[5,20]],[\"get\",[5]],[\"put\",[6,30]],[\"get\",[5]]]",
+      "expected": "[null,null,null,20,null,-1]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"LRUCache\",[1]],[\"get\",[0]]]",
+      "expected": "[null,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LRUCache\",[2]],[\"put\",[2,1]],[\"put\",[1,1]],[\"put\",[2,3]],[\"put\",[4,1]],[\"get\",[1]],[\"get\",[2]]]",
+      "expected": "[null,null,null,null,null,-1,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LRUCache\",[2]],[\"put\",[1,0]],[\"put\",[2,2]],[\"get\",[1]],[\"put\",[3,3]],[\"get\",[2]],[\"put\",[4,4]],[\"get\",[1]],[\"get\",[3]],[\"get\",[4]]]",
+      "expected": "[null,null,null,0,null,-1,null,-1,3,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LRUCache\",[3]],[\"put\",[1,1]],[\"put\",[2,2]],[\"put\",[3,3]],[\"put\",[4,4]],[\"get\",[4]],[\"get\",[3]],[\"get\",[2]],[\"get\",[1]],[\"put\",[5,5]],[\"get\",[1]],[\"get\",[2]],[\"get\",[3]],[\"get\",[4]],[\"get\",[5]]]",
+      "expected": "[null,null,null,null,null,4,3,2,-1,null,-1,2,3,-1,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LRUCache\",[2]],[\"get\",[2]],[\"put\",[2,6]],[\"get\",[1]],[\"put\",[1,5]],[\"put\",[1,2]],[\"get\",[1]],[\"get\",[2]]]",
+      "expected": "[null,-1,null,-1,null,null,2,6]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LRUCache\",[3]],[\"get\",[0]],[\"get\",[5]],[\"put\",[4,33]],[\"put\",[4,50]],[\"get\",[1]],[\"put\",[6,11]],[\"put\",[2,98]],[\"get\",[5]],[\"get\",[6]],[\"get\",[3]],[\"put\",[2,79]],[\"get\",[5]],[\"put\",[5,29]],[\"get\",[1]],[\"get\",[1]],[\"put\",[2,89]],[\"put\",[1,89]],[\"put\",[4,32]],[\"put\",[4,93]],[\"put\",[0,96]],[\"put\",[2,88]],[\"get\",[5]],[\"put\",[6,9]],[\"put\",[5,63]],[\"get\",[1]],[\"get\",[4]],[\"put\",[0,93]],[\"put\",[5,62]],[\"get\",[0]],[\"get\",[3]],[\"put\",[4,30]],[\"put\",[1,80]],[\"put\",[0,0]],[\"get\",[0]],[\"get\",[1]],[\"put\",[5,79]],[\"put\",[6,0]],[\"put\",[2,3]],[\"put\",[0,24]],[\"put\",[4,23]]]",
+      "expected": "[null,-1,-1,null,null,-1,null,null,-1,11,-1,null,-1,null,-1,-1,null,null,null,null,null,null,-1,null,null,-1,-1,null,null,93,-1,null,null,null,0,80,null,null,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LRUCache\",[5]],[\"get\",[10]],[\"put\",[7,19]],[\"get\",[9]],[\"get\",[9]],[\"get\",[7]],[\"put\",[3,85]],[\"put\",[5,43]],[\"get\",[0]],[\"get\",[10]],[\"put\",[0,37]],[\"get\",[6]],[\"get\",[3]],[\"put\",[8,40]],[\"put\",[8,62]],[\"put\",[8,32]],[\"put\",[10,19]],[\"put\",[12,43]],[\"put\",[4,83]],[\"put\",[11,30]],[\"get\",[5]],[\"get\",[12]],[\"put\",[9,32]],[\"get\",[3]],[\"get\",[10]],[\"put\",[2,41]],[\"get\",[4]],[\"get\",[0]],[\"put\",[10,10]],[\"put\",[4,76]],[\"get\",[0]],[\"put\",[12,5]],[\"put\",[4,34]],[\"get\",[8]],[\"get\",[5]],[\"put\",[10,91]],[\"get\",[10]],[\"put\",[5,91]],[\"put\",[6,43]],[\"get\",[8]],[\"put\",[9,9]],[\"get\",[0]],[\"get\",[3]],[\"get\",[12]],[\"put\",[6,93]],[\"get\",[8]],[\"put\",[12,59]],[\"put\",[4,17]],[\"put\",[6,59]],[\"put\",[7,17]],[\"get\",[10]]]",
+      "expected": "[null,-1,null,-1,-1,19,null,null,-1,-1,null,-1,85,null,null,null,null,null,null,null,-1,43,null,-1,19,null,-1,-1,null,null,-1,null,null,-1,-1,null,91,null,null,-1,null,-1,-1,-1,null,-1,null,null,null,null,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LRUCache\",[1]],[\"get\",[1]],[\"get\",[0]],[\"put\",[0,58]],[\"put\",[2,53]],[\"get\",[2]],[\"get\",[0]],[\"get\",[3]],[\"put\",[3,80]],[\"get\",[2]],[\"get\",[2]],[\"get\",[3]],[\"put\",[0,2]],[\"put\",[0,15]],[\"get\",[2]],[\"put\",[1,80]],[\"get\",[1]],[\"put\",[0,34]],[\"put\",[2,76]],[\"put\",[3,23]],[\"put\",[1,61]]]",
+      "expected": "[null,-1,-1,null,null,53,-1,-1,null,-1,-1,80,null,null,-1,null,80,null,null,null,null]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass LRUCache {\n    private final int capacity;\n    private final LinkedHashMap<Integer, Integer> entries = new LinkedHashMap<>(16, 0.75f, true);\n\n    public LRUCache(int capacity) {\n        this.capacity = capacity;\n    }\n\n    public int get(int key) {\n        Integer value = entries.get(key);\n        return value == null ? -1 : value;\n    }\n\n    public void put(int key, int value) {\n        entries.put(key, value);\n        if (entries.size() > capacity) {\n            Integer eldest = entries.keySet().iterator().next();\n            entries.remove(eldest);\n        }\n    }\n}"
+}

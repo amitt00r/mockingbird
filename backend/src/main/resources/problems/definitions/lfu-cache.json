@@ -1,0 +1,126 @@
+{
+  "topic": "Frequency buckets of LRU lists",
+  "title": "LFU Cache",
+  "spokenPrompt": "I'd like you to design a fixed-capacity cache that, when full, evicts the least frequently used key, breaking ties by evicting the least recently used one, with constant-time operations. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `LFUCache`, a key-value cache with a fixed capacity:\n\n`LFUCache(capacity)` creates an empty cache. `get(key)` returns the value stored for `key`, or `-1` if it is not present. `put(key, value)` stores `value` for `key`, replacing any earlier value. If this adds a new key while the cache already holds `capacity` keys, first remove the key with the smallest use count; if several keys share the smallest count, remove the one used least recently.\n\nEach key's use count starts at `1` when it is inserted and goes up by one on every `get` or `put` of that key. Both operations must run in `O(1)` average time.",
+  "examples": [
+    {
+      "input": "LFUCache(2), put(1, 1), put(2, 2), get(1), put(3, 3), get(2), get(3), put(4, 4), get(1), get(3), get(4)",
+      "output": "[null,null,null,1,null,-1,3,null,-1,3,4]",
+      "explanation": "Key 2 is used least when 3 arrives; later 1 and 3 are tied on two uses and 1 was used longer ago, so 4 evicts 1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "LFUCache(1), put(7, 70), get(7), put(8, 80), get(7), get(8)",
+      "output": "[null,null,70,null,-1,80]",
+      "explanation": "With room for one key, adding 8 evicts 7 however often 7 was used.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= capacity <= 10^4",
+    "0 <= key <= 10^5",
+    "0 <= value <= 10^9",
+    "At most 2 * 10^5 calls are made"
+  ],
+  "signature": {
+    "className": "LFUCache",
+    "methods": [
+      {
+        "name": "LFUCache",
+        "parameters": [
+          {
+            "name": "capacity",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "get",
+        "parameters": [
+          {
+            "name": "key",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      },
+      {
+        "name": "put",
+        "parameters": [
+          {
+            "name": "key",
+            "type": "INT"
+          },
+          {
+            "name": "value",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"LFUCache\",[2]],[\"put\",[1,1]],[\"put\",[2,2]],[\"get\",[1]],[\"put\",[3,3]],[\"get\",[2]],[\"get\",[3]],[\"put\",[4,4]],[\"get\",[1]],[\"get\",[3]],[\"get\",[4]]]",
+      "expected": "[null,null,null,1,null,-1,3,null,-1,3,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"LFUCache\",[1]],[\"put\",[7,70]],[\"get\",[7]],[\"put\",[8,80]],[\"get\",[7]],[\"get\",[8]]]",
+      "expected": "[null,null,70,null,-1,80]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"LFUCache\",[1]],[\"get\",[0]]]",
+      "expected": "[null,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LFUCache\",[2]],[\"put\",[1,1]],[\"put\",[1,2]],[\"put\",[2,3]],[\"put\",[3,4]],[\"get\",[1]],[\"get\",[2]],[\"get\",[3]]]",
+      "expected": "[null,null,null,null,null,2,-1,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LFUCache\",[3]],[\"put\",[1,1]],[\"put\",[2,2]],[\"put\",[3,3]],[\"get\",[1]],[\"get\",[2]],[\"put\",[4,4]],[\"get\",[3]],[\"get\",[4]],[\"put\",[5,5]],[\"get\",[4]],[\"get\",[1]],[\"get\",[2]],[\"get\",[5]]]",
+      "expected": "[null,null,null,null,1,2,null,-1,4,null,4,-1,2,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LFUCache\",[2]],[\"put\",[2,1]],[\"put\",[3,2]],[\"get\",[3]],[\"get\",[2]],[\"put\",[4,3]],[\"get\",[2]],[\"get\",[3]],[\"get\",[4]]]",
+      "expected": "[null,null,null,2,1,null,1,-1,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LFUCache\",[3]],[\"get\",[2]],[\"get\",[5]],[\"get\",[1]],[\"put\",[1,80]],[\"get\",[5]],[\"get\",[2]],[\"put\",[1,16]],[\"put\",[6,53]],[\"put\",[3,94]],[\"put\",[3,97]],[\"put\",[5,23]],[\"get\",[0]],[\"put\",[1,18]],[\"get\",[1]],[\"get\",[0]],[\"put\",[5,11]],[\"get\",[0]],[\"get\",[0]],[\"get\",[2]],[\"get\",[0]],[\"get\",[4]],[\"get\",[6]],[\"get\",[6]],[\"put\",[5,84]],[\"get\",[5]],[\"get\",[3]],[\"put\",[4,60]],[\"put\",[5,89]],[\"put\",[1,38]],[\"put\",[5,52]],[\"put\",[0,6]],[\"put\",[2,55]],[\"get\",[2]],[\"get\",[5]],[\"put\",[0,18]],[\"put\",[0,74]],[\"get\",[0]],[\"put\",[1,89]],[\"put\",[5,18]],[\"get\",[5]],[\"put\",[3,76]],[\"get\",[4]],[\"put\",[4,70]],[\"get\",[5]],[\"get\",[1]],[\"put\",[1,27]],[\"put\",[0,41]],[\"put\",[3,12]],[\"put\",[4,23]],[\"get\",[4]]]",
+      "expected": "[null,-1,-1,-1,null,-1,-1,null,null,null,null,null,-1,null,18,-1,null,-1,-1,-1,-1,-1,-1,-1,null,84,97,null,null,null,null,null,null,55,52,null,null,74,null,null,18,null,-1,null,18,89,null,null,null,null,23]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LFUCache\",[5]],[\"put\",[6,23]],[\"get\",[4]],[\"put\",[10,40]],[\"put\",[5,99]],[\"put\",[0,61]],[\"get\",[9]],[\"get\",[6]],[\"put\",[4,67]],[\"get\",[1]],[\"put\",[8,31]],[\"put\",[2,32]],[\"get\",[1]],[\"put\",[0,6]],[\"get\",[3]],[\"get\",[8]],[\"put\",[7,50]],[\"put\",[8,41]],[\"put\",[7,43]],[\"put\",[6,19]],[\"put\",[0,9]],[\"put\",[2,74]],[\"put\",[9,18]],[\"put\",[10,45]],[\"get\",[7]],[\"put\",[4,75]],[\"put\",[10,70]],[\"put\",[3,12]],[\"put\",[8,76]],[\"put\",[8,28]],[\"get\",[7]],[\"get\",[2]],[\"get\",[1]],[\"get\",[6]],[\"get\",[6]],[\"put\",[6,97]],[\"get\",[8]],[\"put\",[0,32]],[\"put\",[4,47]],[\"get\",[9]],[\"get\",[5]],[\"get\",[1]],[\"put\",[9,90]],[\"put\",[9,33]],[\"put\",[8,31]],[\"get\",[10]],[\"get\",[9]],[\"put\",[0,100]],[\"get\",[6]],[\"get\",[6]],[\"put\",[5,28]],[\"put\",[4,47]],[\"put\",[9,80]],[\"put\",[10,60]],[\"put\",[5,15]],[\"put\",[7,92]],[\"put\",[3,54]],[\"get\",[9]],[\"put\",[5,90]],[\"get\",[8]],[\"put\",[1,33]]]",
+      "expected": "[null,null,-1,null,null,null,-1,23,null,-1,null,null,-1,null,-1,31,null,null,null,null,null,null,null,null,-1,null,null,null,null,null,-1,74,-1,19,19,null,28,null,null,-1,-1,-1,null,null,null,-1,33,null,97,97,null,null,null,null,null,null,null,80,null,31,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LFUCache\",[1]],[\"get\",[2]],[\"get\",[0]],[\"put\",[2,36]],[\"put\",[2,33]],[\"get\",[3]],[\"get\",[0]],[\"put\",[3,0]],[\"put\",[2,8]],[\"put\",[3,45]],[\"put\",[0,69]],[\"get\",[1]],[\"get\",[3]],[\"put\",[1,97]],[\"get\",[0]],[\"put\",[3,76]],[\"put\",[1,86]],[\"get\",[1]],[\"put\",[1,93]],[\"put\",[2,18]],[\"get\",[2]],[\"get\",[1]],[\"get\",[2]],[\"put\",[0,31]],[\"get\",[2]],[\"get\",[1]]]",
+      "expected": "[null,-1,-1,null,null,-1,-1,null,null,null,null,-1,-1,null,-1,null,null,86,null,null,18,-1,18,null,-1,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"LFUCache\",[4]],[\"get\",[4]],[\"get\",[1]],[\"get\",[0]],[\"get\",[2]],[\"put\",[2,15]],[\"get\",[2]],[\"get\",[5]],[\"get\",[5]],[\"get\",[4]],[\"get\",[0]],[\"put\",[3,72]],[\"get\",[2]],[\"put\",[5,84]],[\"get\",[1]],[\"get\",[2]],[\"get\",[2]],[\"get\",[2]],[\"put\",[1,69]],[\"put\",[1,92]],[\"put\",[2,89]],[\"get\",[3]],[\"get\",[0]],[\"put\",[5,15]],[\"get\",[4]],[\"put\",[2,73]],[\"get\",[0]],[\"get\",[2]],[\"put\",[3,89]],[\"get\",[5]],[\"put\",[5,50]],[\"get\",[4]],[\"put\",[1,48]],[\"put\",[4,54]],[\"get\",[5]],[\"get\",[3]],[\"get\",[2]],[\"get\",[3]],[\"put\",[4,90]],[\"put\",[5,6]],[\"put\",[4,14]]]",
+      "expected": "[null,-1,-1,-1,-1,null,15,-1,-1,-1,-1,null,15,null,-1,15,15,15,null,null,null,72,-1,null,-1,null,-1,73,null,15,null,-1,null,null,50,-1,73,-1,null,null,null]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass LFUCache {\n    private final int capacity;\n    private final Map<Integer, Integer> values = new HashMap<>();\n    private final Map<Integer, Integer> counts = new HashMap<>();\n    private final Map<Integer, LinkedHashSet<Integer>> byCount = new HashMap<>();\n    private int lowest;\n\n    public LFUCache(int capacity) {\n        this.capacity = capacity;\n    }\n\n    public int get(int key) {\n        if (!values.containsKey(key)) return -1;\n        touch(key);\n        return values.get(key);\n    }\n\n    public void put(int key, int value) {\n        if (values.containsKey(key)) {\n            values.put(key, value);\n            touch(key);\n            return;\n        }\n        if (values.size() == capacity) {\n            LinkedHashSet<Integer> keys = byCount.get(lowest);\n            int victim = keys.iterator().next();\n            keys.remove(victim);\n            values.remove(victim);\n            counts.remove(victim);\n        }\n        values.put(key, value);\n        counts.put(key, 1);\n        byCount.computeIfAbsent(1, c -> new LinkedHashSet<>()).add(key);\n        lowest = 1;\n    }\n\n    private void touch(int key) {\n        int count = counts.get(key);\n        LinkedHashSet<Integer> keys = byCount.get(count);\n        keys.remove(key);\n        if (keys.isEmpty() && lowest == count) lowest++;\n        counts.put(key, count + 1);\n        byCount.computeIfAbsent(count + 1, c -> new LinkedHashSet<>()).add(key);\n    }\n}"
+}

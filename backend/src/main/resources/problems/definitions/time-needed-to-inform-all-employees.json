@@ -1,0 +1,128 @@
+{
+  "topic": "Tree DFS for the longest chain",
+  "title": "Time Needed to Inform All Employees",
+  "spokenPrompt": "News starts with the head of a company and is passed down the management tree, each manager taking some minutes to tell their direct reports. I'd like the time until everyone knows. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "A company has `n` employees with ids `0` to `n - 1`, and `headID` is the head of the company. You are given `manager`, where `manager[i]` is the direct manager of employee `i` (`manager[headID] = -1`); the management structure forms a tree. Employee `i` needs `informTime[i]` minutes to inform all of their direct reports at once, after which those reports can start informing theirs.\n\nThe head starts with an urgent piece of news. Return the number of minutes until every employee has been informed.",
+  "examples": [
+    {
+      "input": "n = 1, headID = 0, manager = [-1], informTime = [0]",
+      "output": "0",
+      "explanation": "The head is the only employee.",
+      "diagram": {
+        "kind": "NARY_TREE",
+        "data": "{\"root\":{\"label\":\"0\",\"mark\":true,\"children\":[]}}"
+      }
+    },
+    {
+      "input": "n = 6, headID = 2, manager = [2,2,-1,2,2,2], informTime = [0,0,1,0,0,0]",
+      "output": "1",
+      "explanation": "The head tells all five reports at once, in one minute.",
+      "diagram": {
+        "kind": "NARY_TREE",
+        "data": "{\"root\":{\"label\":\"2\",\"note\":\"1 min\",\"mark\":true,\"children\":[{\"label\":\"0\",\"mark\":false,\"children\":[]},{\"label\":\"1\",\"mark\":false,\"children\":[]},{\"label\":\"3\",\"mark\":false,\"children\":[]},{\"label\":\"4\",\"mark\":false,\"children\":[]},{\"label\":\"5\",\"mark\":false,\"children\":[]}]}}"
+      }
+    },
+    {
+      "input": "n = 7, headID = 6, manager = [1,2,3,4,5,6,-1], informTime = [0,6,5,4,3,2,1]",
+      "output": "21",
+      "explanation": "The news passes down a chain: 1 + 2 + 3 + 4 + 5 + 6 = 21.",
+      "diagram": {
+        "kind": "NARY_TREE",
+        "data": "{\"root\":{\"label\":\"6\",\"note\":\"1 min\",\"mark\":true,\"children\":[{\"label\":\"5\",\"note\":\"2 min\",\"mark\":false,\"children\":[{\"label\":\"4\",\"note\":\"3 min\",\"mark\":false,\"children\":[{\"label\":\"3\",\"note\":\"4 min\",\"mark\":false,\"children\":[{\"label\":\"2\",\"note\":\"5 min\",\"mark\":false,\"children\":[{\"label\":\"1\",\"note\":\"6 min\",\"mark\":false,\"children\":[{\"label\":\"0\",\"mark\":false,\"children\":[]}]}]}]}]}]}]}}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 10^5",
+    "0 <= headID < n",
+    "manager.length == n",
+    "0 <= manager[i] < n for every employee but the head",
+    "manager[headID] == -1",
+    "informTime.length == n",
+    "0 <= informTime[i] <= 1000",
+    "informTime[i] == 0 if employee i has no reports",
+    "Every employee can be reached from the head"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "numOfMinutes",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "headID",
+            "type": "INT"
+          },
+          {
+            "name": "manager",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "informTime",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[1,0,[-1],[0]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[6,2,[2,2,-1,2,2,2],[0,0,1,0,0,0]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[7,6,[1,2,3,4,5,6,-1],[0,6,5,4,3,2,1]]",
+      "expected": "21",
+      "hidden": false
+    },
+    {
+      "input": "[2,1,[1,-1],[0,5]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[3,0,[-1,0,0],[7,0,0]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[4,0,[-1,0,1,1],[2,3,0,0]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[10,7,[2,5,7,7,7,9,9,-1,2,2],[0,0,2,0,0,5,0,6,0,6]]",
+      "expected": "19",
+      "hidden": true
+    },
+    {
+      "input": "[30,2,[19,2,-1,1,17,12,1,2,2,15,17,27,2,2,7,5,4,2,1,14,22,18,2,1,22,12,6,10,16,20],[0,20,12,0,9,5,2,18,0,0,19,0,5,0,11,11,20,18,20,12,20,0,14,0,0,0,0,20,0,0]]",
+      "expected": "69",
+      "hidden": true
+    },
+    {
+      "input": "[50,44,[38,41,15,19,21,0,48,49,6,15,31,0,6,41,18,33,12,23,45,48,0,0,5,26,11,44,46,35,23,35,41,26,25,26,7,44,9,22,25,49,46,46,18,44,-1,24,25,14,44,11],[17,0,0,0,0,17,7,3,0,2,0,17,14,0,19,1,0,0,19,11,0,5,15,1,7,12,12,0,0,0,0,3,0,13,0,3,0,0,15,0,0,8,0,0,18,15,9,0,12,18]]",
+      "expected": "139",
+      "hidden": true
+    },
+    {
+      "input": "[8,0,[-1,0,0,1,1,2,2,3],[1,5,9,2,0,0,0,0]]",
+      "expected": "10",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int numOfMinutes(int n, int headID, int[] manager, int[] informTime) {\n        List<List<Integer>> reports = new ArrayList<>();\n        for (int i = 0; i < n; i++) reports.add(new ArrayList<>());\n        for (int i = 0; i < n; i++) if (manager[i] >= 0) reports.get(manager[i]).add(i);\n        int longest = 0;\n        ArrayDeque<int[]> stack = new ArrayDeque<>();\n        stack.push(new int[] {headID, 0});\n        while (!stack.isEmpty()) {\n            int[] top = stack.pop();\n            longest = Math.max(longest, top[1]);\n            for (int r : reports.get(top[0])) stack.push(new int[] {r, top[1] + informTime[top[0]]});\n        }\n        return longest;\n    }\n}"
+}

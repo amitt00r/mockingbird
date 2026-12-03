@@ -1,0 +1,109 @@
+{
+  "topic": "Fixed-size sliding window",
+  "title": "Find All Anagrams in a String",
+  "spokenPrompt": "You're given a text and a short pattern, and I'd like every position in the text where a rearrangement of the pattern starts. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two strings `s` and `p`. Return the start indices of every substring of `s` that is an anagram of `p`: the same letters with the same counts, in any order.\n\nReturn the indices in increasing order; return an empty list if there are none.",
+  "examples": [
+    {
+      "input": "s = \"cbaebabacd\", p = \"abc\"",
+      "output": "[0,6]",
+      "explanation": "\"cba\" starts at 0 and \"bac\" at 6.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"c\",\"b\",\"a\",\"e\",\"b\",\"a\",\"b\",\"a\",\"c\",\"d\"],\"ranges\":[[0,2,\"start 0\"],[6,8,\"start 6\"]]}"
+      }
+    },
+    {
+      "input": "s = \"abab\", p = \"ab\"",
+      "output": "[0,1,2]",
+      "explanation": "\"ab\", \"ba\" and \"ab\" start at 0, 1 and 2.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"a\",\"b\",\"a\",\"b\"],\"ranges\":[[0,1,\"start 0\"],[1,2,\"start 1\"],[2,3,\"start 2\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length, p.length <= 3 * 10^4",
+    "s and p consist of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findAnagrams",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "p",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"cbaebabacd\",\"abc\"]",
+      "expected": "[0,6]",
+      "hidden": false
+    },
+    {
+      "input": "[\"abab\",\"ab\"]",
+      "expected": "[0,1,2]",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"a\"]",
+      "expected": "[0]",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"ab\"]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaa\",\"aa\"]",
+      "expected": "[0,1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcd\",\"e\"]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"baa\",\"aa\"]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[\"acdcaeccde\",\"c\"]",
+      "expected": "[1,3,6,7]",
+      "hidden": true
+    },
+    {
+      "input": "[\"aabaaaaaabbabaaabbabbbaabaaabbaaaaababbbbbbaaaabbb\",\"aab\"]",
+      "expected": "[0,1,2,7,11,12,14,21,22,23,24,26,29,33,34,42,45]",
+      "hidden": true
+    },
+    {
+      "input": "[\"zyxwvu\",\"uvwxyz\"]",
+      "expected": "[0]",
+      "hidden": true
+    },
+    {
+      "input": "[\"abacbabc\",\"abc\"]",
+      "expected": "[1,2,3,5]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<Integer> findAnagrams(String s, String p) {\n        List<Integer> starts = new ArrayList<>();\n        int n = p.length();\n        if (n > s.length()) return starts;\n        int[] need = new int[26], window = new int[26];\n        for (char c : p.toCharArray()) need[c - 'a']++;\n        for (int i = 0; i < s.length(); i++) {\n            window[s.charAt(i) - 'a']++;\n            if (i >= n) window[s.charAt(i - n) - 'a']--;\n            if (i >= n - 1 && Arrays.equals(need, window)) starts.add(i - n + 1);\n        }\n        return starts;\n    }\n}"
+}

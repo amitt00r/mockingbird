@@ -1,0 +1,101 @@
+{
+  "topic": "Counting bits mod three",
+  "title": "Single Number II",
+  "spokenPrompt": "You're given an array where every value appears exactly three times except one, which appears once. I'd like that value, in linear time and constant extra space. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` where every element appears exactly three times except for one element, which appears exactly once. Return that element.\n\nYour solution must run in linear time and use only constant extra space.",
+  "examples": [
+    {
+      "input": "nums = [2,2,3,2]",
+      "output": "3",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = [0,1,0,1,0,1,99]",
+      "output": "99",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 3 * 10^4",
+    "-2^31 <= nums[i] <= 2^31 - 1",
+    "Every element appears exactly three times except one, which appears once"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "singleNumber",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[2,2,3,2]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[0,1,0,1,0,1,99]]",
+      "expected": "99",
+      "hidden": false
+    },
+    {
+      "input": "[[7]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[-1,-1,-1,-2]]",
+      "expected": "-2",
+      "hidden": true
+    },
+    {
+      "input": "[[-2147483648,5,5,5]]",
+      "expected": "-2147483648",
+      "hidden": true
+    },
+    {
+      "input": "[[2147483647,-2147483648,2147483647,2147483647]]",
+      "expected": "-2147483648",
+      "hidden": true
+    },
+    {
+      "input": "[[8,11,1,8,9,3,9,1,3,11,6,6,10,5,4,3,9,10,10,5,4,11,2,7,7,7,5,6,8,4,-17,2,1,2]]",
+      "expected": "-17",
+      "hidden": true
+    },
+    {
+      "input": "[[403,-657,117,-159,32,-784,-851,-784,35,365,478,-657,0,-60,-932,28,-225,429,-776,171,-441,597,35,-1,403,83,-911,117,446,-135,-490,-851,446,171,-60,817,365,-932,478,446,-932,-490,-1,-142,83,-441,-490,817,817,35,-776,83,-159,-60,-657,-142,-776,-45,403,-784,597,384,365,-474,-1,-142,-135,-159,-225,-851,32,117,-474,-45,32,384,-911,429,28,478,-225,384,597,28,-45,429,-474,-911,-441,171,-135]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2,8,4,1,1,4,1,8,1073741824,8,4,2]]",
+      "expected": "1073741824",
+      "hidden": true
+    },
+    {
+      "input": "[[4,4,6,4,6,6,9]]",
+      "expected": "9",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int singleNumber(int[] nums) {\n        int ones = 0, twos = 0;\n        for (int x : nums) {\n            ones = (ones ^ x) & ~twos;\n            twos = (twos ^ x) & ~ones;\n        }\n        return ones;\n    }\n}"
+}

@@ -1,0 +1,115 @@
+{
+  "topic": "String: split, reverse, join",
+  "title": "Reverse Words in a String",
+  "spokenPrompt": "You're given a sentence that may have extra spaces, and I'd like its words in reverse order, separated by single spaces. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s`. A word is a maximal run of non-space characters. Return the words of `s` in reverse order, joined by single spaces.\n\n`s` may have leading or trailing spaces and several spaces between words; the result must have none of these. `s` contains at least one word.",
+  "examples": [
+    {
+      "input": "s = \"the sky is blue\"",
+      "output": "\"blue is sky the\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"  hello world  \"",
+      "output": "\"world hello\"",
+      "explanation": "Leading and trailing spaces are dropped.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"a good   example\"",
+      "output": "\"example good a\"",
+      "explanation": "Several spaces between words become one.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 10^4",
+    "s consists of English letters, digits and spaces",
+    "s contains at least one word"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "reverseWords",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"the sky is blue\"]",
+      "expected": "\"blue is sky the\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"  hello world  \"]",
+      "expected": "\"world hello\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"a good   example\"]",
+      "expected": "\"example good a\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "\"a\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"   a   \"]",
+      "expected": "\"a\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab cd\"]",
+      "expected": "\"cd ab\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"1 2 3 4 5\"]",
+      "expected": "\"5 4 3 2 1\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"  Bob    Loves  Alice   \"]",
+      "expected": "\"Alice Loves Bob\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx   yyyyyyyyyyyyyyyyyyyy\"]",
+      "expected": "\"yyyyyyyyyyyyyyyyyyyy xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"caZ0   aX   c   0XZ109  YZ0bbX  Z9c9    Xc  ZZXZY0   YZY   cc9YY    0X111Y  cc0009   09c9c0 ZaaX aXaZ   \"]",
+      "expected": "\"aXaZ ZaaX 09c9c0 cc0009 0X111Y cc9YY YZY ZZXZY0 Xc Z9c9 YZ0bbX 0XZ109 c aX caZ0\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"Hello\"]",
+      "expected": "\"Hello\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public String reverseWords(String s) {\n        String[] words = s.trim().split(\"\\\\s+\");\n        StringBuilder out = new StringBuilder();\n        for (int i = words.length - 1; i >= 0; i--) {\n            out.append(words[i]);\n            if (i > 0) out.append(' ');\n        }\n        return out.toString();\n    }\n}"
+}

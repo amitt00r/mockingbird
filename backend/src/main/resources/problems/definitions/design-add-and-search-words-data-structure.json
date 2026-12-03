@@ -1,0 +1,108 @@
+{
+  "topic": "Trie with wildcard search",
+  "title": "Design Add and Search Words Data Structure",
+  "spokenPrompt": "I'd like you to design a word store that can add words and search for them, where a dot in the search pattern matches any single letter. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `WordDictionary`:\n\n`WordDictionary()` creates an empty store. `addWord(word)` adds `word`. `search(word)` returns `true` if some added word matches `word`, otherwise `false`. In `search`, the pattern may contain dots `'.'`, each matching exactly one letter; other characters must match exactly, and the lengths must be equal.",
+  "examples": [
+    {
+      "input": "WordDictionary(), addWord(\"bad\"), addWord(\"dad\"), addWord(\"mad\"), search(\"pad\"), search(\"bad\"), search(\".ad\"), search(\"b..\")",
+      "output": "[null,null,null,null,false,true,true,true]",
+      "explanation": "\".ad\" matches bad, dad and mad; \"pad\" was never added.",
+      "diagram": {
+        "kind": "NARY_TREE",
+        "data": "{\"root\":{\"label\":\"\",\"mark\":false,\"children\":[{\"label\":\"b\",\"mark\":false,\"children\":[{\"label\":\"a\",\"mark\":false,\"children\":[{\"label\":\"d\",\"mark\":true,\"children\":[]}]}]},{\"label\":\"d\",\"mark\":false,\"children\":[{\"label\":\"a\",\"mark\":false,\"children\":[{\"label\":\"d\",\"mark\":true,\"children\":[]}]}]},{\"label\":\"m\",\"mark\":false,\"children\":[{\"label\":\"a\",\"mark\":false,\"children\":[{\"label\":\"d\",\"mark\":true,\"children\":[]}]}]}]}}"
+      }
+    },
+    {
+      "input": "WordDictionary(), addWord(\"a\"), search(\".\"), search(\"..\"), search(\"a.\")",
+      "output": "[null,null,true,false,false]",
+      "explanation": "A dot matches exactly one letter, so lengths must agree.",
+      "diagram": {
+        "kind": "NARY_TREE",
+        "data": "{\"root\":{\"label\":\"\",\"mark\":false,\"children\":[{\"label\":\"a\",\"mark\":true,\"children\":[]}]}}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= word.length <= 25",
+    "word in addWord consists of lowercase English letters",
+    "word in search consists of '.' or lowercase English letters",
+    "search patterns have at most 2 dots",
+    "At most 10^4 calls are made"
+  ],
+  "signature": {
+    "className": "WordDictionary",
+    "methods": [
+      {
+        "name": "WordDictionary",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "addWord",
+        "parameters": [
+          {
+            "name": "word",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "search",
+        "parameters": [
+          {
+            "name": "word",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"WordDictionary\",[]],[\"addWord\",[\"bad\"]],[\"addWord\",[\"dad\"]],[\"addWord\",[\"mad\"]],[\"search\",[\"pad\"]],[\"search\",[\"bad\"]],[\"search\",[\".ad\"]],[\"search\",[\"b..\"]]]",
+      "expected": "[null,null,null,null,false,true,true,true]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"WordDictionary\",[]],[\"addWord\",[\"a\"]],[\"search\",[\".\"]],[\"search\",[\"..\"]],[\"search\",[\"a.\"]]]",
+      "expected": "[null,null,true,false,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"WordDictionary\",[]],[\"search\",[\"a\"]]]",
+      "expected": "[null,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"WordDictionary\",[]],[\"addWord\",[\"abc\"]],[\"search\",[\"abc\"]],[\"search\",[\"ab\"]],[\"search\",[\"abcd\"]],[\"search\",[\"a.c\"]],[\"search\",[\"..c\"]],[\"search\",[\".b.\"]]]",
+      "expected": "[null,null,true,false,false,true,true,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"WordDictionary\",[]],[\"addWord\",[\"at\"]],[\"addWord\",[\"and\"]],[\"addWord\",[\"an\"]],[\"addWord\",[\"add\"]],[\"search\",[\"a\"]],[\"search\",[\".at\"]],[\"addWord\",[\"bat\"]],[\"search\",[\".at\"]],[\"search\",[\"an.\"]],[\"search\",[\"a.d.\"]],[\"search\",[\"b.\"]],[\"search\",[\"a.d\"]],[\"search\",[\".\"]]]",
+      "expected": "[null,null,null,null,null,false,false,null,true,true,false,false,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"WordDictionary\",[]],[\"addWord\",[\"zzzzzzzzzzzzzzzzzzzzzzzzz\"]],[\"search\",[\"zzzzzzzzzzzzzzzzzzzzzzzz.\"]],[\"search\",[\".zzzzzzzzzzzzzzzzzzzzzzz.\"]],[\"search\",[\"zzzzzzzzzzzzzzzzzzzzzzzz\"]]]",
+      "expected": "[null,null,true,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"WordDictionary\",[]],[\"addWord\",[\"cat\"]],[\"addWord\",[\"car\"]],[\"addWord\",[\"cart\"]],[\"search\",[\"ca.\"]],[\"search\",[\"ca..\"]],[\"search\",[\"c..s\"]],[\"search\",[\"cart\"]],[\"search\",[\"cars\"]]]",
+      "expected": "[null,null,null,null,true,true,false,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"WordDictionary\",[]],[\"addWord\",[\"a\"]],[\"addWord\",[\"a\"]],[\"search\",[\"a\"]],[\"search\",[\"b\"]]]",
+      "expected": "[null,null,null,true,false]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class WordDictionary {\n    private final WordDictionary[] children = new WordDictionary[26];\n    private boolean end;\n\n    public WordDictionary() {\n    }\n\n    public void addWord(String word) {\n        WordDictionary node = this;\n        for (char c : word.toCharArray()) {\n            if (node.children[c - 'a'] == null) node.children[c - 'a'] = new WordDictionary();\n            node = node.children[c - 'a'];\n        }\n        node.end = true;\n    }\n\n    public boolean search(String word) {\n        return search(word, 0);\n    }\n\n    private boolean search(String word, int i) {\n        if (i == word.length()) return end;\n        char c = word.charAt(i);\n        if (c != '.') {\n            WordDictionary child = children[c - 'a'];\n            return child != null && child.search(word, i + 1);\n        }\n        for (WordDictionary child : children) {\n            if (child != null && child.search(word, i + 1)) return true;\n        }\n        return false;\n    }\n}"
+}

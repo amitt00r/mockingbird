@@ -61,6 +61,8 @@ public class HarnessMain {
             return;
         }
         boolean design = Boolean.TRUE.equals(spec.get("design"));
+        boolean roundTrip = Boolean.TRUE.equals(spec.get("roundTrip"));
+        boolean newNodes = Boolean.TRUE.equals(spec.get("newNodes"));
         List<Map<String, Object>> methods = (List<Map<String, Object>>) spec.get("methods");
         ByteArrayOutputStream captured = new ByteArrayOutputStream();
         PrintStream capture = new PrintStream(new Limited(captured), true, StandardCharsets.UTF_8);
@@ -72,14 +74,19 @@ public class HarnessMain {
             result.put("i", i);
             long start = System.nanoTime();
             try {
-                Object value = design ? runDesign(cls, className, methods, (List<Object>) tests.get(i))
-                        : runFunction(cls, className, methods, (List<Object>) tests.get(i));
+                List<Object> input = (List<Object>) tests.get(i);
+                Object value = design ? runDesign(cls, className, methods, input)
+                        : roundTrip ? runRoundTrip(cls, className, methods, input)
+                        : runFunction(cls, className, methods, input, newNodes);
                 result.put("ms", (System.nanoTime() - start) / 1e6);
                 result.put("ok", true);
                 result.put("value", value);
             } catch (InvocationTargetException e) {
                 result.put("ok", false);
                 result.put("error", describe(e.getCause()));
+            } catch (HarnessFailure e) {
+                result.put("ok", false);
+                result.put("error", e.getMessage());
             } catch (Throwable e) {
                 result.put("ok", false);
                 result.put("error", describe(e));
@@ -90,20 +97,95 @@ public class HarnessMain {
         }
     }
 
-    static Object runFunction(Class<?> cls, String className, List<Map<String, Object>> methods, List<Object> input)
-            throws Exception {
+    static Object runFunction(Class<?> cls, String className, List<Map<String, Object>> methods, List<Object> input,
+            boolean newNodes) throws Exception {
         Map<String, Object> spec = methods.stream().filter(m -> !className.equals(m.get("name"))).findFirst()
                 .orElseThrow(() -> new IllegalStateException("No method to call."));
         Method method = method(cls, spec);
         Object target = Modifier.isStatic(method.getModifiers()) ? null : instance(cls);
         Object[] args = args(spec, input);
-        Object returned = method.invoke(target, args);
         List<String> params = params(spec);
+        IdentityHashMap<Object, Boolean> inputNodes = new IdentityHashMap<>();
+        if (newNodes) {
+            for (int i = 0; i < args.length; i++) {
+                collectNodes(args[i], params.get(i), inputNodes);
+            }
+        }
+        Object returned = method.invoke(target, args);
         String returnType = (String) spec.get("returnType");
+        if (newNodes) {
+            IdentityHashMap<Object, Boolean> result = new IdentityHashMap<>();
+            collectNodes(returned, returnType, result);
+            if (result.keySet().stream().anyMatch(inputNodes::containsKey)) {
+                throw new HarnessFailure("The result reuses nodes of the input. Build new nodes (a deep copy).");
+            }
+        }
         if ("VOID".equals(returnType)) {
             return params.isEmpty() ? null : out(args[0], params.get(0));
         }
         return out(returned, returnType);
+    }
+
+    /**
+     * ROUND_TRIP: the first method gets the test's arguments, the second (on a new instance) gets what the first
+     * returned, and the second's result is compared, so any encoding passes as long as it decodes back.
+     */
+    static Object runRoundTrip(Class<?> cls, String className, List<Map<String, Object>> methods, List<Object> input)
+            throws Exception {
+        List<Map<String, Object>> steps = methods.stream().filter(m -> !className.equals(m.get("name"))).toList();
+        if (steps.size() != 2) {
+            throw new IllegalStateException("A round trip needs exactly two methods.");
+        }
+        Method first = method(cls, steps.get(0));
+        Object encoded = first.invoke(Modifier.isStatic(first.getModifiers()) ? null : instance(cls), args(steps.get(0), input));
+        Method second = method(cls, steps.get(1));
+        Object decoded = second.invoke(Modifier.isStatic(second.getModifiers()) ? null : instance(cls), encoded);
+        return out(decoded, (String) steps.get(1).get("returnType"));
+    }
+
+    /** Every node object reachable from a node-typed value, by identity. */
+    @SuppressWarnings("unchecked")
+    static void collectNodes(Object v, String type, IdentityHashMap<Object, Boolean> into) throws Exception {
+        if (v == null) {
+            return;
+        }
+        switch (type) {
+            case "TREE_NODE", "LIST_NODE", "GRAPH_NODE" -> {
+                Deque<Object> todo = new ArrayDeque<>();
+                todo.push(v);
+                while (!todo.isEmpty() && into.size() < MAX_NODES) {
+                    Object n = todo.pop();
+                    if (n == null || into.put(n, true) != null) {
+                        continue;
+                    }
+                    switch (type) {
+                        case "TREE_NODE" -> {
+                            todo.push(get(n, "left"));
+                            todo.push(get(n, "right"));
+                        }
+                        case "LIST_NODE" -> todo.push(get(n, "next"));
+                        default -> {
+                            Collection<Object> neighbours = (Collection<Object>) get(n, "neighbors");
+                            if (neighbours != null) {
+                                neighbours.forEach(todo::push);
+                            }
+                        }
+                    }
+                }
+            }
+            case "TREE_NODE_LIST" -> {
+                for (Object x : (Collection<?>) v) {
+                    collectNodes(x, "TREE_NODE", into);
+                }
+            }
+            case "LIST_NODE_ARRAY" -> {
+                for (int i = 0; i < Array.getLength(v); i++) {
+                    collectNodes(Array.get(v, i), "LIST_NODE", into);
+                }
+            }
+            default -> {
+            }
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -564,6 +646,13 @@ public class HarnessMain {
 
     static String read(String name) throws Exception {
         return Files.readString(Path.of(name), StandardCharsets.UTF_8);
+    }
+
+    /** A rule of the test the code broke, reported as the test's error without a stack trace. */
+    static final class HarnessFailure extends RuntimeException {
+        HarnessFailure(String message) {
+            super(message);
+        }
     }
 
     /** Keeps at most MAX_CAPTURE bytes of what a test prints. */

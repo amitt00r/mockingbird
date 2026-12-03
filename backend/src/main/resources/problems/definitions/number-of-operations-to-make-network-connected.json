@@ -1,0 +1,122 @@
+{
+  "topic": "Union-find: spare cables vs components",
+  "title": "Number of Operations to Make Network Connected",
+  "spokenPrompt": "Computers are joined by cables, and you may unplug any cable and use it to join two other computers. I'd like the fewest moves that connect the whole network, or minus one if there aren't enough cables. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "There are `n` computers labelled `0` to `n - 1`, and `connections[i] = [a, b]` is a cable between computers `a` and `b`. Any computer can reach any other through a chain of cables if they are connected directly or indirectly.\n\nIn one operation you may remove a cable between two directly connected computers and use it to connect any pair of computers that are not directly connected. Return the minimum number of operations needed to make every computer reachable from every other, or `-1` if it is impossible.",
+  "examples": [
+    {
+      "input": "n = 4, connections = [[0,1],[0,2],[1,2]]",
+      "output": "1",
+      "explanation": "Move the cable between 1 and 2 to reach computer 3.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"1\",\"2\"]]}"
+      }
+    },
+    {
+      "input": "n = 6, connections = [[0,1],[0,2],[0,3],[1,2]]",
+      "output": "-1",
+      "explanation": "Six computers need at least five cables, and there are four.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"0\",\"3\"],[\"1\",\"2\"]]}"
+      }
+    },
+    {
+      "input": "n = 6, connections = [[0,1],[0,2],[0,3],[1,2],[1,3]]",
+      "output": "2",
+      "explanation": "Two spare cables join computers 4 and 5.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"0\",\"3\"],[\"1\",\"2\"],[\"1\",\"3\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 10^5",
+    "1 <= connections.length <= min(n * (n - 1) / 2, 10^5)",
+    "connections[i].length == 2",
+    "0 <= a, b < n",
+    "a != b",
+    "There are no repeated connections"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "makeConnected",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "connections",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[4,[[0,1],[0,2],[1,2]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[6,[[0,1],[0,2],[0,3],[1,2]]]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[6,[[0,1],[0,2],[0,3],[1,2],[1,3]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[2,[[0,1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[3,[[0,1]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[3,[[0,1],[1,2]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[5,[[0,1],[1,2],[2,0],[3,4]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[12,[[1,11],[3,5],[3,11],[2,10],[5,10],[6,11],[9,10],[5,6],[3,10],[1,2],[3,8],[1,8],[4,10],[8,10]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[30,[[23,28],[3,8],[2,20],[8,29],[6,10],[1,27],[10,29],[5,16],[9,14],[21,29],[11,26],[17,18],[0,11],[2,5],[22,23],[19,24],[10,15],[9,24],[1,8],[1,22],[13,21],[12,14],[6,22],[2,9],[16,17],[2,11],[5,23],[11,19],[1,16]]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[30,[[1,8],[14,19],[5,25],[10,13],[1,23],[16,28],[1,13],[13,15],[0,7],[13,29],[6,8],[18,21],[4,25],[10,24],[5,22],[11,28],[2,7],[9,14],[11,14],[10,23]]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[100000,[[0,1]]]",
+      "expected": "-1",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    private int[] parent;\n\n    public int makeConnected(int n, int[][] connections) {\n        if (connections.length < n - 1) return -1;\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n        int components = n;\n        for (int[] c : connections) {\n            int a = find(c[0]), b = find(c[1]);\n            if (a != b) {\n                parent[a] = b;\n                components--;\n            }\n        }\n        return components - 1;\n    }\n\n    private int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n}"
+}

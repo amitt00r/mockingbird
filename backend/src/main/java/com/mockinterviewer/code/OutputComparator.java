@@ -35,7 +35,7 @@ final class OutputComparator
         CompareMode m = mode == null ? CompareMode.EXACT : mode;
         return switch (m)
         {
-            case EXACT -> equal(expected, actual, false);
+            case EXACT, ROUND_TRIP, NEW_NODES -> equal(expected, actual, false);
             case FLOAT -> equal(expected, actual, true);
             case ANY_ORDER -> equal(sorted(expected, false), sorted(actual, false), false);
             case ANY_ORDER_DEEP -> equal(sorted(expected, true), sorted(actual, true), false);

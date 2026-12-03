@@ -99,7 +99,7 @@ public final class AiOutputs
             ProblemLanguage language,
             @JsonPropertyDescription("The test cases the candidate's code is run against: first one per example, in the same order, with hidden false; then six to ten hidden ones (hidden true) covering edge cases (smallest inputs, duplicates, negatives, empty results, skewed trees...) and a few larger inputs of up to about 50 elements.")
             List<ProblemTest> tests,
-            @JsonPropertyDescription("How a returned value is compared with the expected one: EXACT; ANY_ORDER when the statement says the returned list may be in any order; ANY_ORDER_DEEP when the order inside its inner lists does not matter either (e.g. groups or triplets); FLOAT for decimals compared to within 1e-5.")
+            @JsonPropertyDescription("How a returned value is compared with the expected one: EXACT; ANY_ORDER when the statement says the returned list may be in any order; ANY_ORDER_DEEP when the order inside its inner lists does not matter either (e.g. groups or triplets); FLOAT for decimals compared to within 1e-5; ROUND_TRIP for a class of two methods that convert a value and back (encode/decode, serialize/deserialize), where each test gives the first method's arguments, the second method gets the first one's result and the expected value is what it must return (usually the input), so any encoding passes; NEW_NODES compares exactly and also fails a result that reuses any node of the input (copying a graph, list or tree).")
             CompareMode compare,
             @JsonPropertyDescription("A correct, efficient solution in the problem's language: the complete class from the signature (no main method, no node class definitions: the platform defines TreeNode, ListNode and Node). It is run against the tests to check their expected outputs and is never shown to the candidate.")
             String referenceSolution)
@@ -150,7 +150,11 @@ public final class AiOutputs
         EXACT,
         ANY_ORDER,
         ANY_ORDER_DEEP,
-        FLOAT
+        FLOAT,
+        /** Calls the first method with the test's arguments and the second with its result, compared exactly. */
+        ROUND_TRIP,
+        /** Compared exactly; a result that reuses any node of the input fails (copy problems). */
+        NEW_NODES
     }
 
     /** Tests for problems written before problems had them, one entry per problem listed, in order. */
@@ -163,7 +167,7 @@ public final class AiOutputs
     public record ProblemTests(
             @JsonPropertyDescription("As for a coding problem's tests: first one per example, in order, hidden false; then six to ten hidden ones.")
             List<ProblemTest> tests,
-            @JsonPropertyDescription("EXACT, ANY_ORDER, ANY_ORDER_DEEP or FLOAT, as for a coding problem.")
+            @JsonPropertyDescription("EXACT, ANY_ORDER, ANY_ORDER_DEEP, FLOAT, ROUND_TRIP or NEW_NODES, as for a coding problem.")
             CompareMode compare,
             @JsonPropertyDescription("A correct, efficient solution in the problem's language: the complete class from the signature, no main method and no node class definitions.")
             String referenceSolution)
@@ -187,17 +191,35 @@ public final class AiOutputs
             @JsonPropertyDescription("What to draw, or NONE.")
             DiagramKind kind,
             @JsonPropertyDescription("""
-                    The diagram as JSON, by kind (an empty string for NONE): \
-                    BINARY_TREE: level-order array with null for missing children, e.g. [3,9,20,null,null,15,7]. \
-                    LINKED_LIST: {"values":[3,2,0,-4],"cycleTo":1}, cycleTo the index the tail links back to or -1. \
-                    ARRAY: {"values":[2,7,11,15],"highlight":[0,1]}, highlight the indexes to emphasise (may be empty). \
-                    GRID: {"cells":[["1","1","0"],["0","1","0"]],"highlight":[[0,0],[0,1]]}, highlight [row,col] pairs (may be empty). \
+                    The diagram as JSON, by kind (an empty string for NONE); every mark is optional: \
+                    BINARY_TREE: level-order array with null for missing children, e.g. [3,9,20,null,null,15,7], or \
+                    {"values":[3,9,20,null,null,15,7],"highlight":[0,2],"labels":[[2,"p"]],"path":true} with highlight and labels \
+                    by position in that array; path true draws the edges between highlighted nodes in red (a root-to-leaf path). \
+                    LINKED_LIST: {"values":[3,2,0,-4],"cycleTo":1,"highlight":[1]}, cycleTo the index the tail links back to or -1. \
+                    ARRAY: {"values":[2,7,11,15],"highlight":[0,1],"pointers":[[0,"i"],[3,"j"]],"ranges":[[1,2,"window"]]}, \
+                    pointers name indexes, ranges bracket subarrays. \
+                    GRID: {"cells":[["1","1","0"],["0","1","0"]],"highlight":[[0,0]],"fills":{"1":"GREEN","0":"BLUE"},\
+                    "path":[[0,0],[0,1],[1,1]],"boxes":3}: highlight [row,col] pairs, fills colour cells by value (YELLOW, \
+                    GREEN, BLUE, GREY, DARK, RED, ORANGE, PURPLE), path cells in visiting order drawn as one arrow, boxes a heavy \
+                    line every n cells (3 for sudoku). \
                     BARS: an array of heights drawn as bars standing side by side (elevation maps, histograms, heights of \
-                    lines), never as ARRAY: {"values":[0,1,0,2,1,0,1,3],"highlight":[],"fill":"WATER"}; highlight the bar indexes to \
-                    emphasise; fill NONE, WATER (the rain trapped between the bars, which the browser computes), CONTAINER \
-                    (water between the first and last highlighted bars up to the lower of the two) or RECTANGLE (outlines the \
-                    rectangle spanning the first to last highlighted bar, as high as the lowest bar in that range). \
-                    GRAPH: {"nodes":["0","1","2"],"edges":[["0","1"],["1","2","5"]],"directed":false}, an optional third edge entry being its weight.""")
+                    lines, prices), never as ARRAY: {"values":[0,1,0,2,1,0,1,3],"highlight":[],"fill":"WATER","labels":[[1,"buy"]]}; \
+                    highlight the bar indexes to emphasise; fill NONE, WATER (the rain trapped between the bars, which the browser \
+                    computes), CONTAINER (water between the first and last highlighted bars up to the lower of the two) or RECTANGLE \
+                    (outlines the rectangle spanning the first to last highlighted bar, as high as the lowest bar in that range). \
+                    GRAPH: {"nodes":["0","1","2"],"edges":[["0","1"],["1","2","5"]],"directed":false,"highlight":["2"],\
+                    "colors":{"0":"GREEN"},"highlightEdges":[["1","2"]],"layout":"LAYERS"}, an optional third edge entry being its \
+                    weight; layout LAYERS draws a directed acyclic graph left to right. \
+                    INTERVALS: {"intervals":[[1,3],[2,6]],"highlight":[1],"labels":["A","B"]} on a number line (overlapping ones get separate lanes), or \
+                    {"rows":[{"label":"A","intervals":[[0,2],[5,10]]}]} for lists of intervals, one lane per list. \
+                    POINTS: {"points":[[1,3],[-2,2]],"highlight":[1],"edges":[[0,1]],"labels":["A","B"]} on a plane, or \
+                    [[2],[5]] single coordinates on a number line. \
+                    TRIANGLE: {"rows":[[2],[3,4],[6,5,7]],"highlight":[[0,0]]}. \
+                    NARY_TREE: {"root":{"label":"","children":[{"label":"a","mark":true,"note":"3","children":[]}]}} (tries, \
+                    hierarchies; mark fills a node). \
+                    Any kind may instead be {"panels":[{"caption":"Before",...},{"caption":"After",...}],"arrow":true}: \
+                    several drawings of that kind (a panel may set its own "kind"), with an arrow between them for before -> after; \
+                    a tree panel gives its array as "values".""")
             String data)
     {
     }
@@ -210,7 +232,11 @@ public final class AiOutputs
         ARRAY,
         GRID,
         GRAPH,
-        BARS
+        BARS,
+        INTERVALS,
+        POINTS,
+        TRIANGLE,
+        NARY_TREE
     }
 
     public record CodeSignature(

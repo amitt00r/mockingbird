@@ -1,0 +1,126 @@
+{
+  "topic": "DP over prefixes",
+  "title": "Word Break",
+  "spokenPrompt": "You're given a string with no spaces and a dictionary of words, and I'd like to know whether the string can be split entirely into dictionary words. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` and a list of strings `wordDict`. Return `true` if `s` can be split into a sequence of one or more words from `wordDict`, with every character used exactly once in order, otherwise `false`.\n\nA dictionary word may be used any number of times.",
+  "examples": [
+    {
+      "input": "s = \"leetcode\", wordDict = [\"leet\",\"code\"]",
+      "output": "true",
+      "explanation": "\"leet\" + \"code\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"applepenapple\", wordDict = [\"apple\",\"pen\"]",
+      "output": "true",
+      "explanation": "\"apple\" is used twice.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"catsandog\", wordDict = [\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]",
+      "output": "false",
+      "explanation": "Every split leaves \"og\" or a similar piece over.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 300",
+    "1 <= wordDict.length <= 1000",
+    "1 <= wordDict[i].length <= 20",
+    "s and wordDict[i] consist of lowercase English letters",
+    "All words in wordDict are distinct"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "wordBreak",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "wordDict",
+            "type": "STRING_LIST"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"leetcode\",[\"leet\",\"code\"]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"applepenapple\",[\"apple\",\"pen\"]]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"catsandog\",[\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",[\"a\"]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",[\"b\"]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaaaaa\",[\"aaaa\",\"aaa\"]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaaaaa\",[\"aaaa\",\"aa\"]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"cars\",[\"car\",\"ca\",\"rs\"]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\",[\"a\",\"aa\",\"aaa\",\"aaaa\"]]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"bb\",[\"a\",\"b\",\"bbb\",\"bbbb\"]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"pineapplepenapple\",[\"apple\",\"pen\",\"applepen\",\"pine\",\"pineapple\"]]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"goalspecial\",[\"go\",\"goal\",\"goals\",\"special\"]]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public boolean wordBreak(String s, List<String> wordDict) {\n        Set<String> words = new HashSet<>(wordDict);\n        int longest = 0;\n        for (String w : wordDict) longest = Math.max(longest, w.length());\n        boolean[] ok = new boolean[s.length() + 1];\n        ok[0] = true;\n        for (int end = 1; end <= s.length(); end++) {\n            for (int start = Math.max(0, end - longest); start < end && !ok[end]; start++) {\n                ok[end] = ok[start] && words.contains(s.substring(start, end));\n            }\n        }\n        return ok[s.length()];\n    }\n}"
+}

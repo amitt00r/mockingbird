@@ -1,0 +1,119 @@
+{
+  "topic": "Linked list: two pointers a gap apart",
+  "title": "Remove Nth Node From End of List",
+  "spokenPrompt": "You're given a linked list and a number n, and I'd like you to remove the n-th node counting from the end and return the head, ideally in one pass. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `head` of a singly linked list and an integer `n`. Remove the `n`-th node from the end of the list (`n = 1` is the last node) and return the head of the resulting list, which is empty (`null`) when the only node is removed.\n\nTry to do it in a single pass.",
+  "examples": [
+    {
+      "input": "head = [1,2,3,4,5], n = 2",
+      "output": "[1,2,3,5]",
+      "explanation": "The second node from the end holds 4.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"head\",\"values\":[1,2,3,4,5],\"highlight\":[3]},{\"caption\":\"Result\",\"values\":[1,2,3,5]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "head = [1], n = 1",
+      "output": "null",
+      "explanation": "Removing the only node leaves an empty list, returned as `null`.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"head\",\"values\":[1],\"highlight\":[0]},{\"caption\":\"Result\",\"values\":[]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "head = [1,2], n = 2",
+      "output": "[2]",
+      "explanation": "Removing the head.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"head\",\"values\":[1,2],\"highlight\":[0]},{\"caption\":\"Result\",\"values\":[2]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "The list has sz nodes, 1 <= sz <= 30",
+    "0 <= Node.val <= 100",
+    "1 <= n <= sz"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "removeNthFromEnd",
+        "parameters": [
+          {
+            "name": "head",
+            "type": "LIST_NODE"
+          },
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "LIST_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,4,5],2]",
+      "expected": "[1,2,3,5]",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "null",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2],2]",
+      "expected": "[2]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2],1]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[7,7,7],2]",
+      "expected": "[7,7]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,2,3],4]",
+      "expected": "[1,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,2,3],1]",
+      "expected": "[0,1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29],30]",
+      "expected": "[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29],15]",
+      "expected": "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29]",
+      "hidden": true
+    },
+    {
+      "input": "[[43,66,36,26,33,2,93,46,91,92,30,7,25,43,69,55,66,25,65,43],7]",
+      "expected": "[43,66,36,26,33,2,93,46,91,92,30,7,25,69,55,66,25,65,43]",
+      "hidden": true
+    },
+    {
+      "input": "[[100,0,100],3]",
+      "expected": "[0,100]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public ListNode removeNthFromEnd(ListNode head, int n) {\n        ListNode dummy = new ListNode(0);\n        dummy.next = head;\n        ListNode fast = dummy, slow = dummy;\n        for (int i = 0; i <= n; i++) fast = fast.next;\n        while (fast != null) {\n            fast = fast.next;\n            slow = slow.next;\n        }\n        slow.next = slow.next.next;\n        return dummy.next;\n    }\n}"
+}

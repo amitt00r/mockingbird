@@ -1,0 +1,102 @@
+{
+  "topic": "Stack of running calls",
+  "title": "Exclusive Time of Functions",
+  "spokenPrompt": "A single-threaded program logs when each function call starts and ends. I'd like the time each function spent running itself, not counting the calls it made. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "A single-threaded CPU runs a program with `n` functions, each with a unique id from `0` to `n - 1`. You are given the program's `logs`, in time order, where each entry is `\"{id}:start:{time}\"` or `\"{id}:end:{time}\"`. A start log means the call begins at the start of unit `time`; an end log means it finishes at the end of unit `time`. Functions can call other functions, including themselves recursively.\n\nThe exclusive time of a function is the total time all its calls spent running, excluding time spent in calls they made. Return the exclusive times as an array indexed by function id.",
+  "examples": [
+    {
+      "input": "n = 2, logs = [\"0:start:0\",\"1:start:2\",\"1:end:5\",\"0:end:6\"]",
+      "output": "[3,4]",
+      "explanation": "Function 0 runs for units 0-1 and 6; function 1 for units 2-5.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"rows\":[{\"label\":\"function 0\",\"intervals\":[[0,2],[6,7]],\"labels\":[\"2\",\"1\"]},{\"label\":\"function 1\",\"intervals\":[[2,6]],\"labels\":[\"4\"]}]}"
+      }
+    },
+    {
+      "input": "n = 1, logs = [\"0:start:0\",\"0:start:2\",\"0:end:5\",\"0:start:6\",\"0:end:6\",\"0:end:7\"]",
+      "output": "[8]",
+      "explanation": "All eight units belong to function 0, across its recursive calls.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"rows\":[{\"label\":\"function 0\",\"intervals\":[[0,2],[2,6],[6,7],[7,8]],\"labels\":[\"2\",\"4\",\"1\",\"1\"]}]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 100",
+    "2 <= logs.length <= 500",
+    "0 <= id < n",
+    "0 <= time <= 10^9",
+    "Every start has a matching end, the logs are in order, and calls are properly nested"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "exclusiveTime",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "logs",
+            "type": "STRING_LIST"
+          }
+        ],
+        "returnType": "INT_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[2,[\"0:start:0\",\"1:start:2\",\"1:end:5\",\"0:end:6\"]]",
+      "expected": "[3,4]",
+      "hidden": false
+    },
+    {
+      "input": "[1,[\"0:start:0\",\"0:start:2\",\"0:end:5\",\"0:start:6\",\"0:end:6\",\"0:end:7\"]]",
+      "expected": "[8]",
+      "hidden": false
+    },
+    {
+      "input": "[1,[\"0:start:0\",\"0:end:0\"]]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[2,[\"0:start:0\",\"0:end:0\",\"1:start:1\",\"1:end:1\"]]",
+      "expected": "[1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[2,[\"0:start:0\",\"1:start:1\",\"1:end:1\",\"0:end:2\"]]",
+      "expected": "[2,1]",
+      "hidden": true
+    },
+    {
+      "input": "[3,[\"0:start:0\",\"1:start:2\",\"2:start:3\",\"2:end:4\",\"1:end:6\",\"0:end:10\"]]",
+      "expected": "[6,3,2]",
+      "hidden": true
+    },
+    {
+      "input": "[1,[\"0:start:0\",\"0:end:1000000000\"]]",
+      "expected": "[1000000001]",
+      "hidden": true
+    },
+    {
+      "input": "[2,[\"0:start:0\",\"0:start:1\",\"1:start:2\",\"1:end:3\",\"0:end:4\",\"0:end:5\"]]",
+      "expected": "[4,2]",
+      "hidden": true
+    },
+    {
+      "input": "[3,[\"1:start:0\",\"0:start:4\",\"0:end:4\",\"2:start:7\",\"2:end:9\",\"1:end:12\",\"0:start:13\",\"0:end:20\"]]",
+      "expected": "[9,9,3]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int[] exclusiveTime(int n, List<String> logs) {\n        int[] times = new int[n];\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        int previous = 0;\n        for (String log : logs) {\n            String[] parts = log.split(\":\");\n            int id = Integer.parseInt(parts[0]), time = Integer.parseInt(parts[2]);\n            if (parts[1].equals(\"start\")) {\n                if (!stack.isEmpty()) times[stack.peek()] += time - previous;\n                stack.push(id);\n                previous = time;\n            } else {\n                times[stack.pop()] += time - previous + 1;\n                previous = time + 1;\n            }\n        }\n        return times;\n    }\n}"
+}

@@ -1,0 +1,116 @@
+{
+  "topic": "Dijkstra on the largest step",
+  "title": "Path With Minimum Effort",
+  "spokenPrompt": "A hiker crosses a grid of heights from the top-left to the bottom-right corner, and a route's effort is its largest height difference between consecutive cells. I'd like the smallest effort possible. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` grid `heights`, where `heights[r][c]` is the height of cell `(r, c)`. You start at the top-left cell and want to reach the bottom-right cell, moving up, down, left or right.\n\nThe effort of a route is the largest absolute difference in height between two consecutive cells on it. Return the minimum effort needed to travel from the top-left to the bottom-right cell.",
+  "examples": [
+    {
+      "input": "heights = [[1,2,2],[3,8,2],[5,3,5]]",
+      "output": "2",
+      "explanation": "The route 1, 3, 5, 3, 5 down the left and along the bottom never climbs or drops more than 2.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"2\",\"2\"],[\"3\",\"8\",\"2\"],[\"5\",\"3\",\"5\"]],\"path\":[[0,0],[1,0],[2,0],[2,1],[2,2]]}"
+      }
+    },
+    {
+      "input": "heights = [[1,2,3],[3,8,4],[5,3,5]]",
+      "output": "1",
+      "explanation": "Along the top and down the right, every step changes height by 1.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"2\",\"3\"],[\"3\",\"8\",\"4\"],[\"5\",\"3\",\"5\"]],\"path\":[[0,0],[0,1],[0,2],[1,2],[2,2]]}"
+      }
+    },
+    {
+      "input": "heights = [[1,2,1,1,1],[1,2,1,2,1],[1,2,1,2,1],[1,2,1,2,1],[1,1,1,2,1]]",
+      "output": "0",
+      "explanation": "A winding route through the 1s needs no climbing at all.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"2\",\"1\",\"1\",\"1\"],[\"1\",\"2\",\"1\",\"2\",\"1\"],[\"1\",\"2\",\"1\",\"2\",\"1\"],[\"1\",\"2\",\"1\",\"2\",\"1\"],[\"1\",\"1\",\"1\",\"2\",\"1\"]],\"path\":[[0,0],[1,0],[2,0],[3,0],[4,0],[4,1],[4,2],[3,2],[2,2],[1,2],[0,2],[0,3],[0,4],[1,4],[2,4],[3,4],[4,4]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == heights.length",
+    "n == heights[i].length",
+    "1 <= m, n <= 100",
+    "1 <= heights[i][j] <= 10^6"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minimumEffortPath",
+        "parameters": [
+          {
+            "name": "heights",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,2,2],[3,8,2],[5,3,5]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,2,3],[3,8,4],[5,3,5]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,2,1,1,1],[1,2,1,2,1],[1,2,1,2,1],[1,2,1,2,1],[1,1,1,2,1]]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[[5]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1000000]]]",
+      "expected": "999999",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[10],[3]]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,10,6,7,9,10,4,9]]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[[9,34,25,31,26,41],[15,11,12,11,34,26],[3,12,4,25,20,20],[24,30,26,48,43,2],[29,28,37,47,49,14]]]",
+      "expected": "18",
+      "hidden": true
+    },
+    {
+      "input": "[[[857906,518096,501900,834277,588018,657243,536018,499536],[548217,126434,250864,737165,970569,928606,974512,149085],[353279,140722,656550,581826,449589,443749,610891,711676],[448214,153866,40091,355617,424619,675479,22047,377398],[992656,553715,369181,108739,379623,557529,282652,879995],[390926,771009,538879,961004,155040,427022,627890,970594],[536467,727103,460587,224220,838833,239103,321150,97528]]]",
+      "expected": "315526",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,100,1],[1,100,1],[1,1,1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,3,3],[3,9,3],[3,3,3]]]",
+      "expected": "0",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int minimumEffortPath(int[][] heights) {\n        int m = heights.length, n = heights[0].length;\n        int[][] best = new int[m][n];\n        for (int[] row : best) Arrays.fill(row, Integer.MAX_VALUE);\n        best[0][0] = 0;\n        PriorityQueue<int[]> queue = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));\n        queue.offer(new int[] {0, 0, 0});\n        int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        while (!queue.isEmpty()) {\n            int[] top = queue.poll();\n            int effort = top[0], r = top[1], c = top[2];\n            if (r == m - 1 && c == n - 1) return effort;\n            if (effort > best[r][c]) continue;\n            for (int[] s : steps) {\n                int x = r + s[0], y = c + s[1];\n                if (x < 0 || y < 0 || x >= m || y >= n) continue;\n                int next = Math.max(effort, Math.abs(heights[x][y] - heights[r][c]));\n                if (next < best[x][y]) {\n                    best[x][y] = next;\n                    queue.offer(new int[] {next, x, y});\n                }\n            }\n        }\n        return 0;\n    }\n}"
+}

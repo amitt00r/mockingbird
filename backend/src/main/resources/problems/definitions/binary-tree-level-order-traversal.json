@@ -1,0 +1,114 @@
+{
+  "topic": "Trees: BFS by level",
+  "title": "Binary Tree Level Order Traversal",
+  "spokenPrompt": "You're given a binary tree, and I'd like its values level by level, from the root down and left to right within each level. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree. Return its level order traversal: a list with one list per level, from the root's level down, each holding that level's values from left to right. An empty tree gives an empty list.",
+  "examples": [
+    {
+      "input": "root = [3,9,20,null,null,15,7]",
+      "output": "[[3],[9,20],[15,7]]",
+      "explanation": "",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[3,9,20,null,null,15,7]}"
+      }
+    },
+    {
+      "input": "root = [1,2,null,3,null,4]",
+      "output": "[[1],[2],[3],[4]]",
+      "explanation": "Each level holds a single node.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[1,2,null,3,null,4]}"
+      }
+    },
+    {
+      "input": "root = []",
+      "output": "[]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 0 and 2000 nodes",
+    "-1000 <= Node.val <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "levelOrder",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "INT_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,9,20,null,null,15,7]]",
+      "expected": "[[3],[9,20],[15,7]]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,null,3,null,4]]",
+      "expected": "[[1],[2],[3],[4]]",
+      "hidden": false
+    },
+    {
+      "input": "[[]]",
+      "expected": "[]",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "[[1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "[[1],[2,3]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2,null,3]]",
+      "expected": "[[1],[2],[3]]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,-1,1,-2,null,null,2]]",
+      "expected": "[[0],[-1,1],[-2,2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]]",
+      "expected": "[[1],[2,3],[4,5,6,7],[8,9,10,11,12,13,14,15]]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,8,11,null,13,4,7,2,null,null,5,1]]",
+      "expected": "[[5],[4,8],[11,13,4],[7,2,5,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1000,1000,null,null,-1000]]",
+      "expected": "[[-1000],[1000],[-1000]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,null,4,null,5,6,null,null,7]]",
+      "expected": "[[1],[2,3],[4,5],[6,7]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<Integer>> levelOrder(TreeNode root) {\n        List<List<Integer>> levels = new ArrayList<>();\n        if (root == null) return levels;\n        ArrayDeque<TreeNode> queue = new ArrayDeque<>();\n        queue.offer(root);\n        while (!queue.isEmpty()) {\n            List<Integer> level = new ArrayList<>();\n            for (int size = queue.size(); size > 0; size--) {\n                TreeNode node = queue.poll();\n                level.add(node.val);\n                if (node.left != null) queue.offer(node.left);\n                if (node.right != null) queue.offer(node.right);\n            }\n            levels.add(level);\n        }\n        return levels;\n    }\n}"
+}

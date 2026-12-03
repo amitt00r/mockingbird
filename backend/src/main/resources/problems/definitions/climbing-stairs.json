@@ -1,0 +1,99 @@
+{
+  "topic": "Fibonacci-style DP",
+  "title": "Climbing Stairs",
+  "spokenPrompt": "You're climbing a staircase of n steps, taking one or two steps at a time, and I'd like the number of distinct ways to reach the top. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are climbing a staircase that takes `n` steps to reach the top. Each time you can climb either `1` or `2` steps. In how many distinct ways can you climb to the top? Two ways are different if their sequences of step sizes differ.",
+  "examples": [
+    {
+      "input": "n = 4",
+      "output": "5",
+      "explanation": "1+1+1+1, 1+1+2, 1+2+1, 2+1+1 and 2+2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 1",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 45"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "climbStairs",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[4]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[1]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[2]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[3]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[5]",
+      "expected": "8",
+      "hidden": true
+    },
+    {
+      "input": "[10]",
+      "expected": "89",
+      "hidden": true
+    },
+    {
+      "input": "[20]",
+      "expected": "10946",
+      "hidden": true
+    },
+    {
+      "input": "[33]",
+      "expected": "5702887",
+      "hidden": true
+    },
+    {
+      "input": "[44]",
+      "expected": "1134903170",
+      "hidden": true
+    },
+    {
+      "input": "[45]",
+      "expected": "1836311903",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int climbStairs(int n) {\n        int a = 1, b = 1;\n        for (int i = 0; i < n; i++) {\n            int next = a + b;\n            a = b;\n            b = next;\n        }\n        return a;\n    }\n}"
+}

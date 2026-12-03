@@ -1,0 +1,119 @@
+{
+  "topic": "Simulate rows, or index arithmetic",
+  "title": "Zigzag Conversion",
+  "spokenPrompt": "A string is written in a zigzag down and up across a number of rows, then read row by row. I'd like the text you get when reading it back. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Write the string `s` in a zigzag pattern over `numRows` rows: the first character in the top row, then each next character one row lower until the bottom row, then one row higher each time until the top row, and so on. Then read the rows from top to bottom, each from left to right, and return the resulting string.\n\nFor example, `\"ZIGZAGPATTERN\"` over 3 rows is written as\n\n`Z   A   T   N`\n`I Z G A T R`\n`G   P   E`\n\nand read as `\"ZATNIZGATRGPE\"`. With one row the string is unchanged.",
+  "examples": [
+    {
+      "input": "s = \"ZIGZAGPATTERN\", numRows = 3",
+      "output": "\"ZATNIZGATRGPE\"",
+      "explanation": "The rows read ZATN, IZGATR and GPE.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"Z\",\"\",\"A\",\"\",\"T\",\"\",\"N\"],[\"I\",\"Z\",\"G\",\"A\",\"T\",\"R\",\"\"],[\"G\",\"\",\"P\",\"\",\"E\",\"\",\"\"]]}"
+      }
+    },
+    {
+      "input": "s = \"ZIGZAGPATTERN\", numRows = 4",
+      "output": "\"ZPNIGARGATEZT\"",
+      "explanation": "The rows read ZPN, IGAR, GATE and ZT.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"Z\",\"\",\"\",\"P\",\"\",\"\",\"N\"],[\"I\",\"\",\"G\",\"A\",\"\",\"R\",\"\"],[\"G\",\"A\",\"\",\"T\",\"E\",\"\",\"\"],[\"Z\",\"\",\"\",\"T\",\"\",\"\",\"\"]]}"
+      }
+    },
+    {
+      "input": "s = \"A\", numRows = 1",
+      "output": "\"A\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"A\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 1000",
+    "s consists of English letters, ',' and '.'",
+    "1 <= numRows <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "convert",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "numRows",
+            "type": "INT"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"ZIGZAGPATTERN\",3]",
+      "expected": "\"ZATNIZGATRGPE\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"ZIGZAGPATTERN\",4]",
+      "expected": "\"ZPNIGARGATEZT\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"A\",1]",
+      "expected": "\"A\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"AB\",1]",
+      "expected": "\"AB\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"AB\",2]",
+      "expected": "\"AB\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"ABC\",5]",
+      "expected": "\"ABC\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcdef\",2]",
+      "expected": "\"acebdf\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"a,b.c,d.\",3]",
+      "expected": "\"ac,.,.bd\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"ac..,XZ,YabaY.Zb.bcY.c,YbcY,ZX,,XYbc.X,,\",6]",
+      "expected": "\"ab.,caaYcX,,.YYc,ZX,.,.bY,YX,ZZ.bYb.Xbcc\"",
+      "hidden": true
+    },
+    {
+      "input": "[\".bZbb.bYXabc,X.bZYcaY,.bXX,bZb,XZZbZZaZ.X.ab.XZbX.,bbbY.Xc,caXa,,cbcYXc,caba.Za,aXc,,ccZac,XbbcZbcXZ\",13]",
+      "expected": "\".XXcbbbXb.,aZcZ.,Z,cbcXb,bXbXabZbYZ.bY.b.abbbcZXbc,aYba,YYX..c,cXZZXX,aaabZ.c,XZb.bZ,acccXZacX,c,Za,\"",
+      "hidden": true
+    },
+    {
+      "input": "[\",Y.aacXbaXXcZX,Z,,ca.acXabZ,cY\",1000]",
+      "expected": "\",Y.aacXbaXXcZX,Z,,ca.acXabZ,cY\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public String convert(String s, int numRows) {\n        if (numRows == 1) return s;\n        StringBuilder[] rows = new StringBuilder[Math.min(numRows, s.length())];\n        for (int i = 0; i < rows.length; i++) rows[i] = new StringBuilder();\n        int row = 0, step = 1;\n        for (char c : s.toCharArray()) {\n            rows[row].append(c);\n            if (row == 0) step = 1;\n            else if (row == numRows - 1) step = -1;\n            row += step;\n        }\n        StringBuilder out = new StringBuilder();\n        for (StringBuilder r : rows) out.append(r);\n        return out.toString();\n    }\n}"
+}

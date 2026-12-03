@@ -9,8 +9,8 @@
       "output": "[60,40,30,24]",
       "explanation": "For index 0 the product is 3 * 4 * 5 = 60, and so on.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"nums\",\"values\":[2,3,4,5]},{\"caption\":\"answer\",\"values\":[60,40,30,24]}],\"arrow\":true}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "[0,0,-6,0]",
       "explanation": "Every product that includes the 0 is 0; skipping it gives -1 * 2 * 3 = -6.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"nums\",\"values\":[-1,2,0,3]},{\"caption\":\"answer\",\"values\":[0,0,-6,0]}],\"arrow\":true}"
       }
     }
   ],

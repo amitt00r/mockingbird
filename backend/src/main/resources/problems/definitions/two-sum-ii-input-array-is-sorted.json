@@ -1,0 +1,112 @@
+{
+  "topic": "Two pointers on a sorted array",
+  "title": "Two Sum II - Input Array Is Sorted",
+  "spokenPrompt": "You're given a sorted array and a target, and I'd like the positions of the two numbers that add up to it, using only constant extra space. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a 1-indexed array of integers `numbers` sorted in non-decreasing order, and an integer `target`. Find the two numbers that add up to `target` and return their positions as `[index1, index2]`, where `1 <= index1 < index2 <= numbers.length`.\n\nExactly one pair adds up to `target`, and you may not use the same element twice. Use only constant extra space.",
+  "examples": [
+    {
+      "input": "numbers = [1,3,4,9,11], target = 13",
+      "output": "[3,4]",
+      "explanation": "4 + 9 = 13, at positions 3 and 4.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,3,4,9,11],\"highlight\":[2,3],\"pointers\":[[2,\"index1\"],[3,\"index2\"]]}"
+      }
+    },
+    {
+      "input": "numbers = [-3,0,5], target = 2",
+      "output": "[1,3]",
+      "explanation": "-3 + 5 = 2.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[-3,0,5],\"highlight\":[0,2],\"pointers\":[[0,\"index1\"],[2,\"index2\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "2 <= numbers.length <= 3 * 10^4",
+    "-1000 <= numbers[i] <= 1000",
+    "numbers is sorted in non-decreasing order",
+    "-1000 <= target <= 1000",
+    "Exactly one solution exists"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "twoSum",
+        "parameters": [
+          {
+            "name": "numbers",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "target",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,3,4,9,11],13]",
+      "expected": "[3,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[-3,0,5],2]",
+      "expected": "[1,3]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2],3]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,5],10]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[-10,-3,0,4],-13]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,3,4],0]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,4,9,56,90],8]",
+      "expected": "[4,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,7,11,15],26]",
+      "expected": "[3,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1000,-1,999,1000],0]",
+      "expected": "[1,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,100],101]",
+      "expected": "[1,41]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,24,50,79,88,150,345],200]",
+      "expected": "[3,6]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int[] twoSum(int[] numbers, int target) {\n        int i = 0, j = numbers.length - 1;\n        while (i < j) {\n            int sum = numbers[i] + numbers[j];\n            if (sum == target) return new int[] {i + 1, j + 1};\n            if (sum < target) i++; else j--;\n        }\n        return new int[0];\n    }\n}"
+}

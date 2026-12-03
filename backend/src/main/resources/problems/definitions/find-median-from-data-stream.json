@@ -1,0 +1,111 @@
+{
+  "topic": "Two heaps",
+  "title": "Find Median from Data Stream",
+  "spokenPrompt": "Numbers arrive one at a time, and at any point I'd like to know the median of everything seen so far, efficiently. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `MedianFinder`:\n\n`MedianFinder()` creates the object. `addNum(num)` adds the integer `num` from the stream. `findMedian()` returns the median of all numbers added so far.\n\nThe median is the middle value of the numbers in sorted order; with an even count it is the mean of the two middle values. `findMedian` is only called after at least one number has been added. Answers within `10^-5` of the true median are accepted.",
+  "examples": [
+    {
+      "input": "MedianFinder(), addNum(1), addNum(2), findMedian(), addNum(3), findMedian()",
+      "output": "[null,null,null,1.5,null,2.0]",
+      "explanation": "The median of 1 and 2 is 1.5; of 1, 2 and 3 it is 2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "MedianFinder(), addNum(-5), findMedian(), addNum(-5), findMedian()",
+      "output": "[null,null,-5.0,null,-5.0]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "-10^5 <= num <= 10^5",
+    "findMedian is only called after at least one addNum",
+    "At most 5 * 10^4 calls are made"
+  ],
+  "signature": {
+    "className": "MedianFinder",
+    "methods": [
+      {
+        "name": "MedianFinder",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "addNum",
+        "parameters": [
+          {
+            "name": "num",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "findMedian",
+        "parameters": [],
+        "returnType": "DOUBLE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[1]],[\"addNum\",[2]],[\"findMedian\",[]],[\"addNum\",[3]],[\"findMedian\",[]]]",
+      "expected": "[null,null,null,1.5,null,2.0]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[-5]],[\"findMedian\",[]],[\"addNum\",[-5]],[\"findMedian\",[]]]",
+      "expected": "[null,null,-5.0,null,-5.0]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[7]],[\"findMedian\",[]]]",
+      "expected": "[null,null,7.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[2]],[\"findMedian\",[]],[\"addNum\",[1]],[\"findMedian\",[]]]",
+      "expected": "[null,null,2.0,null,1.5]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[5]],[\"findMedian\",[]],[\"addNum\",[15]],[\"findMedian\",[]],[\"addNum\",[1]],[\"findMedian\",[]],[\"addNum\",[3]],[\"findMedian\",[]]]",
+      "expected": "[null,null,5.0,null,10.0,null,5.0,null,4.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[-100000]],[\"findMedian\",[]],[\"addNum\",[100000]],[\"findMedian\",[]]]",
+      "expected": "[null,null,-100000.0,null,0.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[3]],[\"findMedian\",[]],[\"addNum\",[3]],[\"findMedian\",[]],[\"addNum\",[3]],[\"findMedian\",[]],[\"addNum\",[3]],[\"findMedian\",[]],[\"addNum\",[3]],[\"findMedian\",[]]]",
+      "expected": "[null,null,3.0,null,3.0,null,3.0,null,3.0,null,3.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[22]],[\"findMedian\",[]],[\"addNum\",[-97]],[\"findMedian\",[]],[\"addNum\",[-8]],[\"findMedian\",[]],[\"addNum\",[-29]],[\"findMedian\",[]],[\"addNum\",[-12]],[\"findMedian\",[]],[\"addNum\",[-41]],[\"findMedian\",[]],[\"addNum\",[-8]],[\"findMedian\",[]],[\"addNum\",[34]],[\"findMedian\",[]],[\"addNum\",[82]],[\"findMedian\",[]],[\"addNum\",[92]],[\"findMedian\",[]],[\"addNum\",[34]],[\"findMedian\",[]],[\"addNum\",[86]],[\"findMedian\",[]],[\"addNum\",[-22]],[\"findMedian\",[]],[\"addNum\",[45]],[\"findMedian\",[]],[\"addNum\",[38]],[\"findMedian\",[]],[\"addNum\",[16]],[\"findMedian\",[]],[\"addNum\",[29]],[\"findMedian\",[]],[\"addNum\",[-90]],[\"findMedian\",[]],[\"addNum\",[-64]],[\"findMedian\",[]],[\"addNum\",[-58]],[\"findMedian\",[]],[\"addNum\",[-91]],[\"findMedian\",[]],[\"addNum\",[29]],[\"findMedian\",[]],[\"addNum\",[35]],[\"findMedian\",[]],[\"addNum\",[-51]],[\"findMedian\",[]],[\"addNum\",[-24]],[\"findMedian\",[]],[\"addNum\",[-28]],[\"findMedian\",[]],[\"addNum\",[20]],[\"findMedian\",[]],[\"addNum\",[-33]],[\"findMedian\",[]],[\"addNum\",[50]],[\"findMedian\",[]],[\"addNum\",[50]],[\"findMedian\",[]]]",
+      "expected": "[null,null,22.0,null,-37.5,null,-8.0,null,-18.5,null,-12.0,null,-20.5,null,-12.0,null,-10.0,null,-8.0,null,-8.0,null,-8.0,null,7.0,null,-8.0,null,7.0,null,22.0,null,19.0,null,22.0,null,19.0,null,16.0,null,4.0,null,-8.0,null,4.0,null,16.0,null,4.0,null,-8.0,null,-8.0,null,-8.0,null,-8.0,null,-8.0,null,4.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[19535]],[\"addNum\",[40779]],[\"addNum\",[11658]],[\"addNum\",[-7977]],[\"findMedian\",[]],[\"addNum\",[67183]],[\"addNum\",[-35720]],[\"addNum\",[11206]],[\"addNum\",[-13488]],[\"findMedian\",[]],[\"addNum\",[-54196]],[\"addNum\",[-35595]],[\"addNum\",[42795]],[\"addNum\",[-80013]],[\"findMedian\",[]],[\"addNum\",[-17333]],[\"addNum\",[-95576]],[\"addNum\",[-16128]],[\"addNum\",[-13158]],[\"findMedian\",[]],[\"addNum\",[48202]],[\"addNum\",[-26806]],[\"addNum\",[13678]],[\"addNum\",[82554]],[\"findMedian\",[]],[\"addNum\",[-49503]],[\"addNum\",[86900]],[\"addNum\",[-53716]],[\"addNum\",[-66557]],[\"findMedian\",[]],[\"addNum\",[15962]],[\"addNum\",[-91053]],[\"addNum\",[-95531]],[\"addNum\",[-1034]],[\"findMedian\",[]],[\"addNum\",[23879]],[\"addNum\",[56106]],[\"addNum\",[-93817]],[\"addNum\",[98988]],[\"findMedian\",[]],[\"addNum\",[40084]],[\"addNum\",[19710]],[\"addNum\",[62165]],[\"addNum\",[-10006]],[\"findMedian\",[]],[\"addNum\",[90624]],[\"addNum\",[96975]],[\"addNum\",[-3788]],[\"addNum\",[-78953]],[\"findMedian\",[]]]",
+      "expected": "[null,null,null,null,null,15596.5,null,null,null,null,11432.0,null,null,null,null,1614.5,null,null,null,null,-13323.0,null,null,null,null,-10567.5,null,null,null,null,-13323.0,null,null,null,null,-13323.0,null,null,null,null,-10567.5,null,null,null,null,-4505.5,null,null,null,null,-2411.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MedianFinder\",[]],[\"addNum\",[6]],[\"findMedian\",[]],[\"addNum\",[10]],[\"findMedian\",[]],[\"addNum\",[2]],[\"findMedian\",[]],[\"addNum\",[6]],[\"findMedian\",[]],[\"addNum\",[5]],[\"findMedian\",[]],[\"addNum\",[0]],[\"findMedian\",[]],[\"addNum\",[6]],[\"findMedian\",[]],[\"addNum\",[3]],[\"findMedian\",[]],[\"addNum\",[1]],[\"findMedian\",[]],[\"addNum\",[0]],[\"findMedian\",[]],[\"addNum\",[0]],[\"findMedian\",[]]]",
+      "expected": "[null,null,6.0,null,8.0,null,6.0,null,6.0,null,6.0,null,5.5,null,6.0,null,5.5,null,5.0,null,4.0,null,3.0]",
+      "hidden": true
+    }
+  ],
+  "compare": "FLOAT",
+  "referenceSolution": "import java.util.*;\n\nclass MedianFinder {\n    private final PriorityQueue<Integer> low = new PriorityQueue<>(Comparator.reverseOrder());\n    private final PriorityQueue<Integer> high = new PriorityQueue<>();\n\n    public MedianFinder() {\n    }\n\n    public void addNum(int num) {\n        low.offer(num);\n        high.offer(low.poll());\n        if (high.size() > low.size()) low.offer(high.poll());\n    }\n\n    public double findMedian() {\n        return low.size() > high.size() ? low.peek() : (low.peek() + (double) high.peek()) / 2;\n    }\n}"
+}

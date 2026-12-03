@@ -1,0 +1,115 @@
+{
+  "topic": "Label islands, then try each water cell",
+  "title": "Making A Large Island",
+  "spokenPrompt": "You're given a square grid of land and water, and you may turn at most one water cell into land. I'd like the size of the largest island you can end up with. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `n x n` binary matrix `grid`, where `1` is land and `0` is water. You may change at most one `0` to `1`. Return the size of the largest island in the grid after this change. An island is a group of land cells connected up, down, left or right.",
+  "examples": [
+    {
+      "input": "grid = [[1,0],[0,1]]",
+      "output": "3",
+      "explanation": "Turning either 0 into land joins the two 1s into an island of 3.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"0\"],[\"0\",\"1\"]],\"highlight\":[[0,1]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    },
+    {
+      "input": "grid = [[1,1],[1,0]]",
+      "output": "4",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"1\"],[\"1\",\"0\"]],\"highlight\":[[1,1]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    },
+    {
+      "input": "grid = [[1,1],[1,1]]",
+      "output": "4",
+      "explanation": "There is no water to change.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"1\"],[\"1\",\"1\"]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == grid.length == grid[i].length",
+    "1 <= n <= 500",
+    "grid[i][j] is 0 or 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "largestIsland",
+        "parameters": [
+          {
+            "name": "grid",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,0],[0,1]]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,1],[1,0]]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,1],[1,1]]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[0,0]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,0,1],[0,0,0],[1,0,1]]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,0,1,1],[1,1,0,1,1],[0,0,0,0,0],[1,1,0,1,1],[1,1,0,1,1]]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,1,1,0],[0,1,1,0,1,1],[0,0,0,1,0,0],[0,1,0,0,0,1],[0,1,0,0,0,1],[0,1,1,1,0,1]]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,0,0,0,1,1,0],[0,1,0,0,1,1,1,1],[1,0,1,1,0,1,0,0],[1,1,1,1,1,0,1,1],[1,0,1,1,1,1,1,1],[0,0,1,0,1,0,1,1],[0,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,0]]]",
+      "expected": "42",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,1,0,0,0,1],[0,0,1,0,1,0,1],[1,0,0,1,1,1,0],[0,0,0,1,0,1,0],[0,0,0,0,0,0,0],[0,0,0,1,1,1,0],[0,0,0,0,0,0,0]]]",
+      "expected": "10",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n\n    public int largestIsland(int[][] grid) {\n        int n = grid.length, label = 2, best = 0;\n        Map<Integer, Integer> sizes = new HashMap<>();\n        for (int r = 0; r < n; r++) {\n            for (int c = 0; c < n; c++) {\n                if (grid[r][c] == 1) {\n                    int size = fill(grid, r, c, label);\n                    sizes.put(label++, size);\n                    best = Math.max(best, size);\n                }\n            }\n        }\n        for (int r = 0; r < n; r++) {\n            for (int c = 0; c < n; c++) {\n                if (grid[r][c] != 0) continue;\n                Set<Integer> touching = new HashSet<>();\n                for (int[] s : STEPS) {\n                    int x = r + s[0], y = c + s[1];\n                    if (x >= 0 && y >= 0 && x < n && y < n && grid[x][y] > 1) touching.add(grid[x][y]);\n                }\n                int size = 1;\n                for (int t : touching) size += sizes.get(t);\n                best = Math.max(best, size);\n            }\n        }\n        return best;\n    }\n\n    private int fill(int[][] grid, int r, int c, int label) {\n        ArrayDeque<int[]> stack = new ArrayDeque<>();\n        stack.push(new int[] {r, c});\n        grid[r][c] = label;\n        int size = 0;\n        while (!stack.isEmpty()) {\n            int[] cell = stack.pop();\n            size++;\n            for (int[] s : STEPS) {\n                int x = cell[0] + s[0], y = cell[1] + s[1];\n                if (x >= 0 && y >= 0 && x < grid.length && y < grid.length && grid[x][y] == 1) {\n                    grid[x][y] = label;\n                    stack.push(new int[] {x, y});\n                }\n            }\n        }\n        return size;\n    }\n}"
+}

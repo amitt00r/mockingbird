@@ -1,0 +1,121 @@
+{
+  "topic": "Stack plus an ordered map of values",
+  "title": "Max Stack",
+  "spokenPrompt": "I'd like you to design a stack that, besides the usual operations, can report its largest element and remove the top-most copy of it. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `MaxStack`:\n\n`MaxStack()` creates an empty stack. `push(x)` pushes `x` onto the stack. `pop()` removes and returns the top element. `top()` returns the top element without removing it. `peekMax()` returns the largest element without removing it. `popMax()` removes and returns the largest element; if there are several, it removes the one closest to the top.\n\n`pop`, `top`, `peekMax` and `popMax` are only called when the stack is not empty. Aim for `O(log n)` per call (`O(1)` for `top`).",
+  "examples": [
+    {
+      "input": "MaxStack(), push(5), push(1), push(5), top(), popMax(), top(), peekMax(), pop(), top()",
+      "output": "[null,null,null,null,5,5,1,5,1,5]",
+      "explanation": "popMax removes the upper 5, leaving 5 and 1; pop then removes 1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "MaxStack(), push(-3), peekMax(), popMax()",
+      "output": "[null,null,-3,-3]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "-10^7 <= x <= 10^7",
+    "At most 10^5 calls are made",
+    "pop, top, peekMax and popMax are only called on a non-empty stack"
+  ],
+  "signature": {
+    "className": "MaxStack",
+    "methods": [
+      {
+        "name": "MaxStack",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "push",
+        "parameters": [
+          {
+            "name": "x",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "pop",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "top",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "peekMax",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "popMax",
+        "parameters": [],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"MaxStack\",[]],[\"push\",[5]],[\"push\",[1]],[\"push\",[5]],[\"top\",[]],[\"popMax\",[]],[\"top\",[]],[\"peekMax\",[]],[\"pop\",[]],[\"top\",[]]]",
+      "expected": "[null,null,null,null,5,5,1,5,1,5]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MaxStack\",[]],[\"push\",[-3]],[\"peekMax\",[]],[\"popMax\",[]]]",
+      "expected": "[null,null,-3,-3]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MaxStack\",[]],[\"push\",[1]],[\"pop\",[]]]",
+      "expected": "[null,null,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MaxStack\",[]],[\"push\",[2]],[\"push\",[9]],[\"popMax\",[]],[\"top\",[]]]",
+      "expected": "[null,null,null,9,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MaxStack\",[]],[\"push\",[7]],[\"push\",[7]],[\"push\",[7]],[\"popMax\",[]],[\"pop\",[]],[\"peekMax\",[]]]",
+      "expected": "[null,null,null,null,7,7,7]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MaxStack\",[]],[\"push\",[-5]],[\"push\",[5]],[\"push\",[-2]],[\"push\",[4]],[\"top\",[]],[\"push\",[5]],[\"peekMax\",[]],[\"push\",[-1]],[\"popMax\",[]],[\"popMax\",[]],[\"push\",[1]],[\"push\",[4]],[\"popMax\",[]],[\"push\",[-3]],[\"peekMax\",[]],[\"pop\",[]],[\"push\",[-5]],[\"push\",[2]],[\"push\",[-3]],[\"push\",[2]],[\"peekMax\",[]],[\"pop\",[]],[\"peekMax\",[]],[\"peekMax\",[]],[\"push\",[-4]],[\"top\",[]],[\"top\",[]],[\"popMax\",[]],[\"top\",[]],[\"popMax\",[]]]",
+      "expected": "[null,null,null,null,null,4,null,5,null,5,5,null,null,4,null,4,-3,null,null,null,null,4,2,4,4,null,-4,-4,4,-4,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MaxStack\",[]],[\"push\",[5250778]],[\"push\",[-254208]],[\"peekMax\",[]],[\"peekMax\",[]],[\"popMax\",[]],[\"push\",[-4989011]],[\"push\",[-5809993]],[\"peekMax\",[]],[\"push\",[5598711]],[\"push\",[-6216976]],[\"popMax\",[]],[\"popMax\",[]],[\"peekMax\",[]],[\"popMax\",[]],[\"push\",[-6073561]],[\"peekMax\",[]],[\"push\",[-1287843]],[\"peekMax\",[]],[\"top\",[]],[\"peekMax\",[]],[\"top\",[]],[\"push\",[-4074582]],[\"push\",[190696]],[\"push\",[1617184]],[\"push\",[-6712548]],[\"push\",[9403612]],[\"peekMax\",[]],[\"peekMax\",[]],[\"top\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[8014137]],[\"push\",[453077]],[\"push\",[5331790]],[\"push\",[4374855]],[\"popMax\",[]],[\"pop\",[]],[\"push\",[8485319]],[\"pop\",[]],[\"popMax\",[]],[\"peekMax\",[]],[\"top\",[]],[\"popMax\",[]],[\"popMax\",[]],[\"pop\",[]],[\"pop\",[]],[\"peekMax\",[]],[\"popMax\",[]],[\"push\",[327140]],[\"top\",[]],[\"push\",[-8282367]],[\"push\",[-9567822]],[\"push\",[-8322731]],[\"pop\",[]],[\"top\",[]],[\"pop\",[]],[\"push\",[-8011859]],[\"top\",[]],[\"pop\",[]],[\"push\",[-4124486]]]",
+      "expected": "[null,null,null,5250778,5250778,5250778,null,null,-254208,null,null,5598711,-254208,-4989011,-4989011,null,-5809993,null,-1287843,-1287843,-1287843,-1287843,null,null,null,null,null,9403612,9403612,9403612,9403612,-6712548,null,null,null,null,8014137,4374855,null,8485319,5331790,1617184,453077,1617184,453077,190696,-4074582,-1287843,-1287843,null,327140,null,null,null,-8322731,-9567822,-9567822,null,-8011859,-8011859,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MaxStack\",[]],[\"push\",[2]],[\"pop\",[]],[\"push\",[3]],[\"push\",[2]],[\"popMax\",[]],[\"pop\",[]],[\"push\",[2]],[\"push\",[1]],[\"push\",[1]],[\"push\",[3]],[\"pop\",[]],[\"push\",[0]],[\"push\",[0]],[\"push\",[3]],[\"top\",[]],[\"push\",[2]],[\"push\",[0]],[\"peekMax\",[]],[\"push\",[2]],[\"peekMax\",[]],[\"push\",[3]],[\"peekMax\",[]],[\"top\",[]],[\"peekMax\",[]],[\"pop\",[]],[\"peekMax\",[]],[\"popMax\",[]],[\"popMax\",[]],[\"push\",[2]],[\"pop\",[]],[\"top\",[]],[\"push\",[1]],[\"top\",[]],[\"popMax\",[]],[\"popMax\",[]],[\"top\",[]],[\"top\",[]],[\"pop\",[]],[\"popMax\",[]],[\"push\",[1]]]",
+      "expected": "[null,null,2,null,null,3,2,null,null,null,null,3,null,null,null,3,null,null,3,null,3,null,3,3,3,3,3,3,2,null,2,0,null,1,2,2,1,1,1,1,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MaxStack\",[]],[\"push\",[63]],[\"push\",[71]],[\"peekMax\",[]],[\"push\",[-59]],[\"pop\",[]],[\"push\",[-99]],[\"peekMax\",[]],[\"push\",[42]],[\"popMax\",[]],[\"peekMax\",[]],[\"push\",[-43]],[\"push\",[-54]],[\"pop\",[]],[\"popMax\",[]],[\"push\",[24]],[\"popMax\",[]],[\"peekMax\",[]],[\"pop\",[]],[\"push\",[-97]],[\"push\",[30]],[\"popMax\",[]],[\"peekMax\",[]],[\"peekMax\",[]],[\"peekMax\",[]],[\"peekMax\",[]],[\"push\",[80]],[\"top\",[]],[\"push\",[37]],[\"push\",[-97]],[\"pop\",[]],[\"peekMax\",[]],[\"top\",[]],[\"push\",[-83]],[\"push\",[-1]],[\"push\",[51]],[\"peekMax\",[]],[\"top\",[]],[\"top\",[]],[\"popMax\",[]],[\"push\",[82]],[\"pop\",[]],[\"push\",[90]],[\"peekMax\",[]],[\"popMax\",[]],[\"pop\",[]],[\"pop\",[]],[\"push\",[90]],[\"push\",[-2]],[\"peekMax\",[]],[\"peekMax\",[]]]",
+      "expected": "[null,null,null,71,null,-59,null,71,null,71,63,null,null,-54,63,null,42,24,24,null,null,30,-43,-43,-43,-43,null,80,null,null,-97,80,37,null,null,null,80,51,51,80,null,82,null,90,90,51,-1,null,null,90,90]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass MaxStack {\n    private final TreeSet<long[]> byValue = new TreeSet<>((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));\n    private final TreeSet<long[]> byOrder = new TreeSet<>((a, b) -> Long.compare(a[1], b[1]));\n    private long counter;\n\n    public MaxStack() {\n    }\n\n    public void push(int x) {\n        long[] entry = {x, counter++};\n        byValue.add(entry);\n        byOrder.add(entry);\n    }\n\n    public int pop() {\n        long[] entry = byOrder.pollLast();\n        byValue.remove(entry);\n        return (int) entry[0];\n    }\n\n    public int top() {\n        return (int) byOrder.last()[0];\n    }\n\n    public int peekMax() {\n        return (int) byValue.last()[0];\n    }\n\n    public int popMax() {\n        long[] entry = byValue.pollLast();\n        byOrder.remove(entry);\n        return (int) entry[0];\n    }\n}"
+}

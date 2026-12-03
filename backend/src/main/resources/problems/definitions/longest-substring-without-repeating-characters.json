@@ -9,8 +9,8 @@
       "output": "4",
       "explanation": "The substring \"abcd\" at the end has no repeated character; no longer one exists.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"a\",\"b\",\"c\",\"a\",\"b\",\"c\",\"d\"],\"ranges\":[[3,6,\"length 4\"]]}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "1",
       "explanation": "Any substring longer than one character repeats \"a\".",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"a\",\"a\",\"a\",\"a\"],\"ranges\":[[0,0,\"length 1\"]]}"
       }
     }
   ],

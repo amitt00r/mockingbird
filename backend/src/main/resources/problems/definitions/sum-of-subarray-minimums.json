@@ -1,0 +1,105 @@
+{
+  "topic": "Monotonic stack: each element's reach",
+  "title": "Sum of Subarray Minimums",
+  "spokenPrompt": "You're given an array of integers, and I'd like the sum of the minimum of every contiguous subarray, modulo a large prime. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of integers `arr`. For every contiguous non-empty subarray, take its minimum element. Return the sum of all these minimums modulo `10^9 + 7`.",
+  "examples": [
+    {
+      "input": "arr = [3,1,2,4]",
+      "output": "17",
+      "explanation": "The minimums of the ten subarrays are 3, 1, 1, 1, 1, 1, 1, 2, 2 and 4, which add up to 17.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[3,1,2,4]}"
+      }
+    },
+    {
+      "input": "arr = [11,81,94,43,3]",
+      "output": "444",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[11,81,94,43,3]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= arr.length <= 3 * 10^4",
+    "1 <= arr[i] <= 3 * 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "sumSubarrayMins",
+        "parameters": [
+          {
+            "name": "arr",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,1,2,4]]",
+      "expected": "17",
+      "hidden": false
+    },
+    {
+      "input": "[[11,81,94,43,3]]",
+      "expected": "444",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[5,5]]",
+      "expected": "15",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[[3,2,1]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2,2,2]]",
+      "expected": "20",
+      "hidden": true
+    },
+    {
+      "input": "[[30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000,30000]]",
+      "expected": "38250000",
+      "hidden": true
+    },
+    {
+      "input": "[[7912,27873,16187,19923,8465,7171,4427,23324,4172,9081,19959,11745,214,16316,7768,19704,5775,11674,21042,28300,29838,18212,21240,17911,13965,18051,2826,2314,3506,6566,284,8047,24805,28069,6213,23261,12727,2832,17070,27645,17400,24024,29101,8278,29108,15152,23209,27697,4658,3750]]",
+      "expected": "3257149",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50]]",
+      "expected": "22100",
+      "hidden": true
+    },
+    {
+      "input": "[[71,55,82,55]]",
+      "expected": "593",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int sumSubarrayMins(int[] arr) {\n        final long MOD = 1_000_000_007L;\n        int n = arr.length;\n        int[] left = new int[n], right = new int[n];\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) {\n            while (!stack.isEmpty() && arr[stack.peek()] > arr[i]) stack.pop();\n            left[i] = stack.isEmpty() ? i + 1 : i - stack.peek();\n            stack.push(i);\n        }\n        stack.clear();\n        for (int i = n - 1; i >= 0; i--) {\n            while (!stack.isEmpty() && arr[stack.peek()] >= arr[i]) stack.pop();\n            right[i] = stack.isEmpty() ? n - i : stack.peek() - i;\n            stack.push(i);\n        }\n        long total = 0;\n        for (int i = 0; i < n; i++) total = (total + (long) arr[i] * left[i] % MOD * right[i]) % MOD;\n        return (int) total;\n    }\n}"
+}

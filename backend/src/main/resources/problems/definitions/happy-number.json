@@ -1,0 +1,99 @@
+{
+  "topic": "Cycle detection on digit-square sums",
+  "title": "Happy Number",
+  "spokenPrompt": "A number is happy if repeatedly replacing it with the sum of the squares of its digits eventually reaches one. I'd like to know whether a given number is happy. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Write an algorithm to determine whether a number `n` is happy. Starting with `n`, replace the number by the sum of the squares of its digits, and repeat. The number is happy if this process reaches `1`; otherwise it loops forever in a cycle that does not include `1`.\n\nReturn `true` if `n` is happy, and `false` if not.",
+  "examples": [
+    {
+      "input": "n = 7",
+      "output": "true",
+      "explanation": "7 -> 49 -> 97 -> 130 -> 10 -> 1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 4",
+      "output": "false",
+      "explanation": "4 -> 16 -> 37 -> 58 -> 89 -> 145 -> 42 -> 20 -> 4 loops.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isHappy",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[7]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[4]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[1]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[2]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[10]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[19]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[100]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[2147483647]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[1111111]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[591663970]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean isHappy(int n) {\n        int slow = n, fast = next(n);\n        while (fast != 1 && slow != fast) {\n            slow = next(slow);\n            fast = next(next(fast));\n        }\n        return fast == 1;\n    }\n\n    private int next(int n) {\n        int sum = 0;\n        for (; n > 0; n /= 10) sum += (n % 10) * (n % 10);\n        return sum;\n    }\n}"
+}

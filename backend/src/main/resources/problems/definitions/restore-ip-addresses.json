@@ -1,0 +1,119 @@
+{
+  "topic": "Backtracking over four segments",
+  "title": "Restore IP Addresses",
+  "spokenPrompt": "You're given a string of digits, and I'd like every valid IP address you can make by inserting three dots, without reordering or removing digits. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "A valid IP address consists of exactly four integers separated by single dots. Each integer is between `0` and `255` inclusive and has no leading zeros (`\"0\"` is fine, `\"01\"` is not).\n\nGiven a string `s` of digits, return all possible valid IP addresses that can be formed by inserting three dots into `s`. You may not reorder or remove any digits. Return them in any order.",
+  "examples": [
+    {
+      "input": "s = \"19216811\"",
+      "output": "[\"1.92.168.11\",\"19.2.168.11\",\"19.21.68.11\",\"19.216.8.11\",\"19.216.81.1\",\"192.1.68.11\",\"192.16.8.11\",\"192.16.81.1\",\"192.168.1.1\"]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"0000\"",
+      "output": "[\"0.0.0.0\"]",
+      "explanation": "Each part must be a single 0.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"1023045\"",
+      "output": "[\"1.0.230.45\",\"10.2.30.45\",\"10.23.0.45\",\"10.230.4.5\",\"102.3.0.45\",\"102.30.4.5\"]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 20",
+    "s consists of digits only"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "restoreIpAddresses",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"19216811\"]",
+      "expected": "[\"1.92.168.11\",\"19.2.168.11\",\"19.21.68.11\",\"19.216.8.11\",\"19.216.81.1\",\"192.1.68.11\",\"192.16.8.11\",\"192.16.81.1\",\"192.168.1.1\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\"0000\"]",
+      "expected": "[\"0.0.0.0\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\"1023045\"]",
+      "expected": "[\"1.0.230.45\",\"10.2.30.45\",\"10.23.0.45\",\"10.230.4.5\",\"102.3.0.45\",\"102.30.4.5\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\"1\"]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"1111\"]",
+      "expected": "[\"1.1.1.1\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"255255255255\"]",
+      "expected": "[\"255.255.255.255\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"256256256256\"]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"010010\"]",
+      "expected": "[\"0.10.0.10\",\"0.100.1.0\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"123456789012\"]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"10101010\"]",
+      "expected": "[\"10.10.10.10\",\"10.10.101.0\",\"10.101.0.10\",\"101.0.10.10\",\"101.0.101.0\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"99999999999999999999\"]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"172160110\"]",
+      "expected": "[\"1.72.160.110\",\"17.2.160.110\",\"17.21.60.110\",\"17.216.0.110\",\"172.1.60.110\",\"172.16.0.110\",\"172.160.1.10\",\"172.160.11.0\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<String> restoreIpAddresses(String s) {\n        List<String> result = new ArrayList<>();\n        build(s, 0, new ArrayList<>(), result);\n        return result;\n    }\n\n    private void build(String s, int start, List<String> parts, List<String> result) {\n        if (parts.size() == 4) {\n            if (start == s.length()) result.add(String.join(\".\", parts));\n            return;\n        }\n        for (int end = start + 1; end <= Math.min(s.length(), start + 3); end++) {\n            String part = s.substring(start, end);\n            if ((part.length() > 1 && part.charAt(0) == '0') || Integer.parseInt(part) > 255) continue;\n            parts.add(part);\n            build(s, end, parts, result);\n            parts.remove(parts.size() - 1);\n        }\n    }\n}"
+}

@@ -1,0 +1,130 @@
+{
+  "topic": "Binary search on the day",
+  "title": "Minimum Number of Days to Make m Bouquets",
+  "spokenPrompt": "Flowers in a row bloom on different days, and each bouquet needs k flowers that are next to each other. I'd like the earliest day on which you can make m bouquets. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `bloomDay`, where flower `i` in a garden row blooms on day `bloomDay[i]` and can be used from that day on, and integers `m` and `k`. A bouquet takes `k` adjacent bloomed flowers, and each flower can be used in only one bouquet.\n\nReturn the minimum number of days to wait before you can make `m` bouquets, or `-1` if it is impossible.",
+  "examples": [
+    {
+      "input": "bloomDay = [1,10,3,10,2], m = 3, k = 1",
+      "output": "3",
+      "explanation": "By day 3, flowers 0, 2 and 4 have bloomed: three one-flower bouquets.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,10,3,10,2],\"highlight\":[0,2,4]}"
+      }
+    },
+    {
+      "input": "bloomDay = [1,10,3,10,2], m = 3, k = 2",
+      "output": "-1",
+      "explanation": "Three bouquets of two need six flowers, but there are only five.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,10,3,10,2]}"
+      }
+    },
+    {
+      "input": "bloomDay = [7,7,7,7,12,7,7], m = 2, k = 3",
+      "output": "12",
+      "explanation": "On day 12 every flower has bloomed, so two runs of three can be cut.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[7,7,7,7,12,7,7],\"highlight\":[0,1,2,3,4,5,6]}"
+      }
+    }
+  ],
+  "constraints": [
+    "bloomDay.length == n",
+    "1 <= n <= 10^5",
+    "1 <= bloomDay[i] <= 10^9",
+    "1 <= m <= 10^6",
+    "1 <= k <= n"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minDays",
+        "parameters": [
+          {
+            "name": "bloomDay",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "m",
+            "type": "INT"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,10,3,10,2],3,1]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[1,10,3,10,2],3,2]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[[7,7,7,7,12,7,7],2,3]",
+      "expected": "12",
+      "hidden": false
+    },
+    {
+      "input": "[[5],1,1]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[5],2,1]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],1,2]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[1000000000,1000000000],1,1]",
+      "expected": "1000000000",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5],1,5]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,3,2,1],2,2]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[84,98,45,52,85,81,69,20,92,18,56,39,28,9,80,23,31,60,92,56,49,13,50,39,40,88,51,63,92,77,59,51,86,65,33,6,44,68,37,9,65,19,36,99,99,98,98,66,81,78],5,4]",
+      "expected": "80",
+      "hidden": true
+    },
+    {
+      "input": "[[1,10,2,9,3,8,4,7,5,6],4,2]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[886326449,77763367,175557055,73882452,247055227,680092886,806153548,395348420,614413964,62809304,497977272,985390789,357852447,669571022,360324251,513889748,153715137,544698692,623060838,365138046,97186058,906777826,52742023,879846054,101606141,982820127,640419272,682294237,701196706,998574853],1000000,1]",
+      "expected": "-1",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int minDays(int[] bloomDay, int m, int k) {\n        if ((long) m * k > bloomDay.length) return -1;\n        int low = Integer.MAX_VALUE, high = 0;\n        for (int d : bloomDay) {\n            low = Math.min(low, d);\n            high = Math.max(high, d);\n        }\n        while (low < high) {\n            int mid = low + (high - low) / 2;\n            if (bouquets(bloomDay, k, mid) >= m) high = mid; else low = mid + 1;\n        }\n        return low;\n    }\n\n    private int bouquets(int[] bloomDay, int k, int day) {\n        int made = 0, run = 0;\n        for (int d : bloomDay) {\n            run = d <= day ? run + 1 : 0;\n            if (run == k) {\n                made++;\n                run = 0;\n            }\n        }\n        return made;\n    }\n}"
+}

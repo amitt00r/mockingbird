@@ -1,0 +1,109 @@
+{
+  "topic": "Linked list: relinking pairs",
+  "title": "Swap Nodes in Pairs",
+  "spokenPrompt": "You're given a linked list, and I'd like you to swap every two adjacent nodes and return the new head, by relinking the nodes rather than changing their values. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `head` of a linked list. Swap every two adjacent nodes (the first with the second, the third with the fourth, and so on) and return the head of the resulting list. If the list has an odd number of nodes, the last one stays where it is.\n\nChange the links between nodes; do not modify the values stored in them.",
+  "examples": [
+    {
+      "input": "head = [1,2,3,4]",
+      "output": "[2,1,4,3]",
+      "explanation": "",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"head\",\"values\":[1,2,3,4]},{\"caption\":\"Result\",\"values\":[2,1,4,3]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "head = [1,2,3]",
+      "output": "[2,1,3]",
+      "explanation": "The last node has no partner and stays in place.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"head\",\"values\":[1,2,3]},{\"caption\":\"Result\",\"values\":[2,1,3]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "head = []",
+      "output": "null",
+      "explanation": "An empty list stays empty: `null`.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "The list has between 0 and 100 nodes",
+    "0 <= Node.val <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "swapPairs",
+        "parameters": [
+          {
+            "name": "head",
+            "type": "LIST_NODE"
+          }
+        ],
+        "returnType": "LIST_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,4]]",
+      "expected": "[2,1,4,3]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "[2,1,3]",
+      "hidden": false
+    },
+    {
+      "input": "[[]]",
+      "expected": "null",
+      "hidden": false
+    },
+    {
+      "input": "[[7]]",
+      "expected": "[7]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "[2,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,5,6,6]]",
+      "expected": "[5,5,6,6]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,100,0,100,0]]",
+      "expected": "[100,0,100,0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]]",
+      "expected": "[2,1,4,3,6,5,8,7,10,9,12,11,14,13,16,15,18,17,20,19]",
+      "hidden": true
+    },
+    {
+      "input": "[[90,82,96,8,8,33,27,32,72,87,9,49,59,12,51,61,52,60,65,74,63,57,84,42,31,39,15,22,75,41,86,92,99,29,30,52,48]]",
+      "expected": "[82,90,8,96,33,8,32,27,87,72,49,9,12,59,61,51,60,52,74,65,57,63,42,84,39,31,22,15,41,75,92,86,29,99,52,30,48]",
+      "hidden": true
+    },
+    {
+      "input": "[[9,8,7,6,5,4]]",
+      "expected": "[8,9,6,7,4,5]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public ListNode swapPairs(ListNode head) {\n        ListNode dummy = new ListNode(0);\n        dummy.next = head;\n        ListNode prev = dummy;\n        while (prev.next != null && prev.next.next != null) {\n            ListNode first = prev.next, second = first.next;\n            first.next = second.next;\n            second.next = first;\n            prev.next = second;\n            prev = first;\n        }\n        return dummy.next;\n    }\n}"
+}

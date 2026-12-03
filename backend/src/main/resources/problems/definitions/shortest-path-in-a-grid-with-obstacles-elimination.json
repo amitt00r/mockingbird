@@ -1,0 +1,113 @@
+{
+  "topic": "BFS over cell and walls left",
+  "title": "Shortest Path in a Grid with Obstacles Elimination",
+  "spokenPrompt": "You're crossing a grid of empty cells and walls from the top-left to the bottom-right corner, and you may knock down up to k walls. I'd like the fewest steps, or minus one if it can't be done. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` integer matrix `grid` where each cell is `0` (empty) or `1` (an obstacle). In one step you can move up, down, left or right to an empty cell.\n\nReturn the minimum number of steps to walk from the upper-left corner `(0, 0)` to the lower-right corner `(m - 1, n - 1)` if you may eliminate at most `k` obstacles (walking onto an obstacle eliminates it), or `-1` if it is not possible.",
+  "examples": [
+    {
+      "input": "grid = [[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]], k = 1",
+      "output": "6",
+      "explanation": "Going round would take 10 steps; knocking down the wall at (3,2) gives a 6-step path.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"0\",\"0\"],[\"1\",\"1\",\"0\"],[\"0\",\"0\",\"0\"],[\"0\",\"1\",\"1\"],[\"0\",\"0\",\"0\"]],\"highlight\":[[3,2]],\"fills\":{\"1\":\"DARK\"},\"path\":[[0,0],[0,1],[0,2],[1,2],[2,2],[3,2],[4,2]]}"
+      }
+    },
+    {
+      "input": "grid = [[0,1,1],[1,1,1],[1,0,0]], k = 1",
+      "output": "-1",
+      "explanation": "Every route needs at least two eliminations.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"1\",\"1\"],[\"1\",\"1\",\"1\"],[\"1\",\"0\",\"0\"]],\"fills\":{\"1\":\"DARK\"}}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == grid.length",
+    "n == grid[i].length",
+    "1 <= m, n <= 40",
+    "1 <= k <= m * n",
+    "grid[i][j] is 0 or 1",
+    "grid[0][0] == grid[m - 1][n - 1] == 0"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "shortestPath",
+        "parameters": [
+          {
+            "name": "grid",
+            "type": "INT_MATRIX"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]],1]",
+      "expected": "6",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,1,1],[1,1,1],[1,0,0]],1]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[[[0]],1]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0]],1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,0]],1]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,1,0]],1]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,1,0]],2]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,0,0,1,1,0],[0,0,0,0,0,1,0],[0,1,1,1,0,0,0],[0,0,1,1,0,1,0],[0,0,1,0,0,0,1],[1,0,0,1,0,0,0]],2]",
+      "expected": "11",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,1,0,1,0,0,0,0,1],[0,1,0,0,0,0,1,1,0,1],[0,0,0,1,0,0,0,0,1,0],[0,0,0,0,1,1,0,0,1,0],[1,0,1,0,1,0,0,1,0,0],[0,0,1,1,0,0,1,0,1,0],[1,1,1,1,1,1,1,0,0,0],[1,1,0,1,1,0,0,1,1,1],[1,0,0,0,0,0,0,1,0,0],[0,1,0,1,0,1,0,0,0,0]],3]",
+      "expected": "18",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,1,0,0,1,0,0,1,0,1],[0,1,0,0,1,1,0,0,1,0,0,0],[0,0,0,0,0,0,0,0,1,1,1,0],[1,0,0,0,1,1,0,1,1,1,0,1],[0,0,0,0,0,0,0,0,0,1,0,0],[0,0,0,0,0,0,0,1,0,1,0,0],[1,0,0,0,0,0,1,0,0,1,0,0],[1,0,0,0,0,1,0,0,0,0,1,0]],1]",
+      "expected": "18",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,1,1,1],[1,1,1,1,1],[0,0,1,1,1],[1,1,0,1,1],[1,1,1,1,0]],25]",
+      "expected": "8",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int shortestPath(int[][] grid, int k) {\n        int m = grid.length, n = grid[0].length;\n        int[][] bestLeft = new int[m][n];\n        for (int[] row : bestLeft) Arrays.fill(row, -1);\n        ArrayDeque<int[]> queue = new ArrayDeque<>();\n        queue.offer(new int[] {0, 0, k});\n        bestLeft[0][0] = k;\n        int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        for (int distance = 0; !queue.isEmpty(); distance++) {\n            for (int size = queue.size(); size > 0; size--) {\n                int[] s = queue.poll();\n                if (s[0] == m - 1 && s[1] == n - 1) return distance;\n                for (int[] d : steps) {\n                    int x = s[0] + d[0], y = s[1] + d[1];\n                    if (x < 0 || y < 0 || x >= m || y >= n) continue;\n                    int left = s[2] - grid[x][y];\n                    if (left > bestLeft[x][y]) {\n                        bestLeft[x][y] = left;\n                        queue.offer(new int[] {x, y, left});\n                    }\n                }\n            }\n        }\n        return -1;\n    }\n}"
+}

@@ -1,0 +1,123 @@
+{
+  "topic": "DP with a monotonic deque",
+  "title": "Constrained Subsequence Sum",
+  "spokenPrompt": "You're given an array and a number k, and I'd like the largest sum of a non-empty subsequence where any two consecutive chosen elements are at most k positions apart. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and an integer `k`. Return the maximum sum of a non-empty subsequence of `nums` such that for every two consecutive elements of the subsequence, `nums[i]` and `nums[j]` with `i < j`, the condition `j - i <= k` holds.\n\nA subsequence keeps some elements, at least one, in their original order.",
+  "examples": [
+    {
+      "input": "nums = [10,2,-10,5,20], k = 2",
+      "output": "37",
+      "explanation": "Take 10, 2, 5 and 20; the -10 can be stepped over because 5 is two positions after 2.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[10,2,-10,5,20],\"highlight\":[0,1,3,4]}"
+      }
+    },
+    {
+      "input": "nums = [-1,-2,-3], k = 1",
+      "output": "-1",
+      "explanation": "Every sum is negative, so take the single largest element.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[-1,-2,-3],\"highlight\":[0]}"
+      }
+    },
+    {
+      "input": "nums = [10,-2,-10,-5,20], k = 2",
+      "output": "23",
+      "explanation": "10, -2, -5 and 20: the gap from 10 to 20 is too wide to jump at once.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[10,-2,-10,-5,20],\"highlight\":[0,1,3,4]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= k <= nums.length <= 10^5",
+    "-10^4 <= nums[i] <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "constrainedSubsetSum",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[10,2,-10,5,20],2]",
+      "expected": "37",
+      "hidden": false
+    },
+    {
+      "input": "[[-1,-2,-3],1]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[[10,-2,-10,-5,20],2]",
+      "expected": "23",
+      "hidden": false
+    },
+    {
+      "input": "[[5],1]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[-5],1]",
+      "expected": "-5",
+      "hidden": true
+    },
+    {
+      "input": "[[1,-100,1],1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,-100,1],2]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[-10000,10000,-10000],3]",
+      "expected": "10000",
+      "hidden": true
+    },
+    {
+      "input": "[[12,12,-10,20,1,8,-1,-13,-5,-7,5,1,4,-15],3]",
+      "expected": "58",
+      "hidden": true
+    },
+    {
+      "input": "[[-4710,7741,6202,5381,1527,7773,6624,6074,2722,-714,-9112,9414,-7703,9043,5658,8847,-4862,-2290,9406,3483,-9727,-554,-3482,2416,9933,1583,648,388,6857,8499,2208,5275,-1317,-4786,-4859,2283,-3954,-4146,-5657,-5185,3762,9565,8819,-111,2137,2487,-4548,2444,-3464,-6791,5658,1943,-6640,6589,2895,9375,-4068,-6379,-3047,9631],5]",
+      "expected": "195290",
+      "hidden": true
+    },
+    {
+      "input": "[[-22,-21,-15,-45,5,10,-48,-48,-32,-20,-40,-33,-15,-42,-10,-32,-29,-48,1,-47,-21,-41,-45,0,-29,-50,-2,7,2,-48,-36,-10,5,-1,-4,-27,3,-45,-36,0],2]",
+      "expected": "15",
+      "hidden": true
+    },
+    {
+      "input": "[[3,-1,-1,-1,-1,3],4]",
+      "expected": "5",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int constrainedSubsetSum(int[] nums, int k) {\n        int n = nums.length, best = Integer.MIN_VALUE;\n        int[] dp = new int[n];\n        ArrayDeque<Integer> window = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) {\n            if (!window.isEmpty() && window.peekFirst() < i - k) window.pollFirst();\n            dp[i] = nums[i] + (window.isEmpty() ? 0 : Math.max(0, dp[window.peekFirst()]));\n            best = Math.max(best, dp[i]);\n            while (!window.isEmpty() && dp[window.peekLast()] <= dp[i]) window.pollLast();\n            window.offerLast(i);\n        }\n        return best;\n    }\n}"
+}

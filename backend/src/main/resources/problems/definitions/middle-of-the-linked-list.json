@@ -1,0 +1,90 @@
+{
+  "topic": "Slow and fast pointers",
+  "title": "Middle of the Linked List",
+  "spokenPrompt": "You're given the head of a linked list, and I'd like its middle node, taking the second middle when there are two. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given the `head` of a singly linked list, return the middle node of the list. If there are two middle nodes, return the second one.",
+  "examples": [
+    {
+      "input": "head = [4,9,2,7,5]",
+      "output": "[2,7,5]",
+      "explanation": "The middle node is 2; the list from it on is returned.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"values\":[4,9,2,7,5],\"highlight\":[2]}"
+      }
+    },
+    {
+      "input": "head = [4,9,2,7]",
+      "output": "[2,7]",
+      "explanation": "Two middles, 9 and 2; the second is returned.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"values\":[4,9,2,7],\"highlight\":[2]}"
+      }
+    }
+  ],
+  "constraints": [
+    "The number of nodes in the list is in the range [1, 100]",
+    "1 <= Node.val <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "middleNode",
+        "parameters": [
+          {
+            "name": "head",
+            "type": "LIST_NODE"
+          }
+        ],
+        "returnType": "LIST_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[4,9,2,7,5]]",
+      "expected": "[2,7,5]",
+      "hidden": false
+    },
+    {
+      "input": "[[4,9,2,7]]",
+      "expected": "[2,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "[2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "[2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[83,46,37,46,77,79,51,92,93,72,4,37,48,95,94,26,17,44,71,73,60,27,59,53,100,79,58,24,35,54,68,50,91,34,3,73,16,68,62,54,98,85,38,59,81,75,84,13,91,48,68,82,67,45,78,14,68,37,50,2,28,43,69,89,32,41,56,39,96,20,92,65,67,49,65,71,96,62,60,35,25,46,62,77,7,63,85,41,74,62,58,56,80,54,12,90,96,25,69]]",
+      "expected": "[48,68,82,67,45,78,14,68,37,50,2,28,43,69,89,32,41,56,39,96,20,92,65,67,49,65,71,96,62,60,35,25,46,62,77,7,63,85,41,74,62,58,56,80,54,12,90,96,25,69]",
+      "hidden": true
+    },
+    {
+      "input": "[[20,33,71,2,73,84,37,27,83,1,7,17,85,95,30,62,96,50,10,98,91,52,51,3,5,38,60,22,83,91,67,7,1,51,26,19,88,13,18,26,74,88,48,33,8,27,47,60,90,100,61,29,3,84,87,50,69,22,85,53,89,97,67,43,38,9,48,95,25,91,100,96,71,2,97,43,82,26,15,29,85,8,14,15,33,62,57,81,29,53,55,63,95,51,12,5,4,36,19,29]]",
+      "expected": "[61,29,3,84,87,50,69,22,85,53,89,97,67,43,38,9,48,95,25,91,100,96,71,2,97,43,82,26,15,29,85,8,14,15,33,62,57,81,29,53,55,63,95,51,12,5,4,36,19,29]",
+      "hidden": true
+    },
+    {
+      "input": "[[7,2,7,4,4,8,1,8]]",
+      "expected": "[4,8,1,8]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public ListNode middleNode(ListNode head) {\n        ListNode slow = head, fast = head;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        return slow;\n    }\n}"
+}

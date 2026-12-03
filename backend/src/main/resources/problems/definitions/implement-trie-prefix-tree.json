@@ -1,0 +1,121 @@
+{
+  "topic": "Trie",
+  "title": "Implement Trie (Prefix Tree)",
+  "spokenPrompt": "I'd like you to build a prefix tree that stores words and can tell you whether a whole word, or just a prefix, has been inserted. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `Trie` that stores strings:\n\n`Trie()` creates an empty trie. `insert(word)` adds `word`. `search(word)` returns `true` if `word` was inserted before, otherwise `false`. `startsWith(prefix)` returns `true` if some inserted word starts with `prefix` (a word counts as starting with itself), otherwise `false`.",
+  "examples": [
+    {
+      "input": "Trie(), insert(\"apple\"), search(\"apple\"), search(\"app\"), startsWith(\"app\"), insert(\"app\"), search(\"app\")",
+      "output": "[null,null,true,false,true,null,true]",
+      "explanation": "\"app\" is only a prefix until it is inserted as a word itself.",
+      "diagram": {
+        "kind": "NARY_TREE",
+        "data": "{\"root\":{\"label\":\"\",\"mark\":false,\"children\":[{\"label\":\"a\",\"mark\":false,\"children\":[{\"label\":\"p\",\"mark\":false,\"children\":[{\"label\":\"p\",\"mark\":true,\"children\":[{\"label\":\"l\",\"mark\":false,\"children\":[{\"label\":\"e\",\"mark\":true,\"children\":[]}]}]}]}]}]}}"
+      }
+    },
+    {
+      "input": "Trie(), insert(\"cat\"), startsWith(\"cat\"), startsWith(\"cats\"), search(\"ca\")",
+      "output": "[null,null,true,false,false]",
+      "explanation": "A word counts as its own prefix; \"cats\" is longer than anything inserted.",
+      "diagram": {
+        "kind": "NARY_TREE",
+        "data": "{\"root\":{\"label\":\"\",\"mark\":false,\"children\":[{\"label\":\"c\",\"mark\":false,\"children\":[{\"label\":\"a\",\"mark\":false,\"children\":[{\"label\":\"t\",\"mark\":true,\"children\":[]}]}]}]}}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= word.length, prefix.length <= 2000",
+    "word and prefix consist of lowercase English letters",
+    "At most 3 * 10^4 calls are made"
+  ],
+  "signature": {
+    "className": "Trie",
+    "methods": [
+      {
+        "name": "Trie",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "insert",
+        "parameters": [
+          {
+            "name": "word",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "search",
+        "parameters": [
+          {
+            "name": "word",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      },
+      {
+        "name": "startsWith",
+        "parameters": [
+          {
+            "name": "prefix",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"Trie\",[]],[\"insert\",[\"apple\"]],[\"search\",[\"apple\"]],[\"search\",[\"app\"]],[\"startsWith\",[\"app\"]],[\"insert\",[\"app\"]],[\"search\",[\"app\"]]]",
+      "expected": "[null,null,true,false,true,null,true]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"Trie\",[]],[\"insert\",[\"cat\"]],[\"startsWith\",[\"cat\"]],[\"startsWith\",[\"cats\"]],[\"search\",[\"ca\"]]]",
+      "expected": "[null,null,true,false,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"Trie\",[]],[\"search\",[\"a\"]],[\"startsWith\",[\"a\"]]]",
+      "expected": "[null,false,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Trie\",[]],[\"insert\",[\"a\"]],[\"search\",[\"a\"]],[\"startsWith\",[\"a\"]],[\"search\",[\"aa\"]]]",
+      "expected": "[null,null,true,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Trie\",[]],[\"insert\",[\"abc\"]],[\"insert\",[\"abd\"]],[\"search\",[\"ab\"]],[\"startsWith\",[\"ab\"]],[\"search\",[\"abd\"]],[\"startsWith\",[\"abe\"]]]",
+      "expected": "[null,null,null,false,true,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Trie\",[]],[\"insert\",[\"hello\"]],[\"insert\",[\"hello\"]],[\"search\",[\"hello\"]],[\"search\",[\"hell\"]],[\"startsWith\",[\"hell\"]],[\"startsWith\",[\"helloo\"]]]",
+      "expected": "[null,null,null,true,false,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Trie\",[]],[\"insert\",[\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"]],[\"search\",[\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"]],[\"startsWith\",[\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"]],[\"search\",[\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"]]]",
+      "expected": "[null,null,false,true,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Trie\",[]],[\"insert\",[\"banana\"]],[\"insert\",[\"band\"]],[\"insert\",[\"ban\"]],[\"search\",[\"ban\"]],[\"search\",[\"bana\"]],[\"startsWith\",[\"bana\"]],[\"startsWith\",[\"bandana\"]],[\"search\",[\"band\"]]]",
+      "expected": "[null,null,null,null,true,false,true,false,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"Trie\",[]],[\"insert\",[\"xyz\"]],[\"search\",[\"y\"]],[\"startsWith\",[\"yz\"]],[\"startsWith\",[\"x\"]]]",
+      "expected": "[null,null,false,false,true]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Trie {\n    private final Trie[] children = new Trie[26];\n    private boolean word;\n\n    public Trie() {\n    }\n\n    public void insert(String word) {\n        Trie node = this;\n        for (char c : word.toCharArray()) {\n            if (node.children[c - 'a'] == null) node.children[c - 'a'] = new Trie();\n            node = node.children[c - 'a'];\n        }\n        node.word = true;\n    }\n\n    public boolean search(String word) {\n        Trie node = find(word);\n        return node != null && node.word;\n    }\n\n    public boolean startsWith(String prefix) {\n        return find(prefix) != null;\n    }\n\n    private Trie find(String text) {\n        Trie node = this;\n        for (char c : text.toCharArray()) {\n            node = node.children[c - 'a'];\n            if (node == null) return null;\n        }\n        return node;\n    }\n}"
+}

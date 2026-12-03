@@ -1,0 +1,112 @@
+{
+  "topic": "Prefix products, reset at zero",
+  "title": "Product of the Last K Numbers",
+  "spokenPrompt": "Numbers are added to a stream one at a time, and at any point I'd like the product of the last k numbers, in constant time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `ProductOfNumbers` that supports two methods on a stream of integers:\n\n`ProductOfNumbers()` creates the object with an empty stream. `add(num)` appends `num` to the stream. `getProduct(k)` returns the product of the last `k` numbers in the stream.\n\n`getProduct` is only called with `k` at most the current length of the stream, and its answer always fits in a 32-bit signed integer. Aim for `O(1)` per call.",
+  "examples": [
+    {
+      "input": "ProductOfNumbers(), add(2), add(6), add(0), add(3), add(5), getProduct(2), getProduct(3), add(4), getProduct(3)",
+      "output": "[null,null,null,null,null,null,15,0,null,60]",
+      "explanation": "The last two are 3 and 5 (15); the last three include the 0; after adding 4, the last three give 60.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "ProductOfNumbers(), add(7), getProduct(1)",
+      "output": "[null,null,7]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= num <= 100",
+    "1 <= k <= 4 * 10^4",
+    "At most 4 * 10^4 calls are made",
+    "The product of the stream over any range fits in a 32-bit signed integer"
+  ],
+  "signature": {
+    "className": "ProductOfNumbers",
+    "methods": [
+      {
+        "name": "ProductOfNumbers",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "add",
+        "parameters": [
+          {
+            "name": "num",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "getProduct",
+        "parameters": [
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"ProductOfNumbers\",[]],[\"add\",[2]],[\"add\",[6]],[\"add\",[0]],[\"add\",[3]],[\"add\",[5]],[\"getProduct\",[2]],[\"getProduct\",[3]],[\"add\",[4]],[\"getProduct\",[3]]]",
+      "expected": "[null,null,null,null,null,null,15,0,null,60]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"ProductOfNumbers\",[]],[\"add\",[7]],[\"getProduct\",[1]]]",
+      "expected": "[null,null,7]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"ProductOfNumbers\",[]],[\"add\",[0]],[\"getProduct\",[1]]]",
+      "expected": "[null,null,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ProductOfNumbers\",[]],[\"add\",[1]],[\"add\",[1]],[\"getProduct\",[2]]]",
+      "expected": "[null,null,null,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ProductOfNumbers\",[]],[\"add\",[9]],[\"getProduct\",[1]],[\"add\",[1]],[\"add\",[9]],[\"getProduct\",[2]],[\"add\",[3]],[\"getProduct\",[3]],[\"getProduct\",[1]],[\"add\",[0]],[\"getProduct\",[3]],[\"add\",[0]],[\"getProduct\",[4]],[\"add\",[3]],[\"add\",[0]],[\"getProduct\",[2]],[\"getProduct\",[2]],[\"getProduct\",[4]],[\"add\",[0]],[\"getProduct\",[1]],[\"add\",[5]],[\"add\",[8]],[\"add\",[9]],[\"add\",[1]],[\"getProduct\",[6]],[\"getProduct\",[3]],[\"getProduct\",[1]],[\"getProduct\",[1]],[\"add\",[8]],[\"getProduct\",[3]],[\"getProduct\",[6]]]",
+      "expected": "[null,null,9,null,null,9,null,27,3,null,0,null,0,null,null,0,0,0,null,0,null,null,null,null,0,72,1,1,null,72,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ProductOfNumbers\",[]],[\"add\",[1]],[\"add\",[4]],[\"getProduct\",[2]],[\"add\",[4]],[\"getProduct\",[3]],[\"add\",[2]],[\"add\",[2]],[\"add\",[4]],[\"getProduct\",[1]],[\"add\",[1]],[\"add\",[1]],[\"add\",[1]],[\"getProduct\",[3]],[\"add\",[3]],[\"getProduct\",[1]],[\"add\",[4]],[\"getProduct\",[6]],[\"getProduct\",[5]],[\"getProduct\",[2]],[\"add\",[4]],[\"getProduct\",[2]],[\"getProduct\",[2]],[\"add\",[4]],[\"add\",[0]],[\"getProduct\",[3]],[\"add\",[1]],[\"add\",[3]],[\"getProduct\",[2]],[\"add\",[3]],[\"add\",[2]],[\"add\",[4]],[\"getProduct\",[2]],[\"add\",[4]],[\"getProduct\",[1]],[\"getProduct\",[1]],[\"getProduct\",[5]],[\"add\",[2]],[\"add\",[2]],[\"add\",[1]],[\"getProduct\",[2]],[\"getProduct\",[3]],[\"add\",[2]],[\"getProduct\",[3]],[\"add\",[4]],[\"getProduct\",[5]],[\"add\",[4]],[\"getProduct\",[4]],[\"getProduct\",[3]],[\"add\",[2]],[\"add\",[1]]]",
+      "expected": "[null,null,null,4,null,16,null,null,null,4,null,null,null,1,null,3,null,48,12,12,null,16,16,null,null,0,null,null,3,null,null,null,8,null,4,4,288,null,null,null,2,4,null,4,null,32,null,32,32,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ProductOfNumbers\",[]],[\"add\",[37]],[\"add\",[55]],[\"add\",[0]],[\"getProduct\",[1]],[\"add\",[0]],[\"getProduct\",[3]],[\"getProduct\",[3]],[\"getProduct\",[2]],[\"add\",[81]],[\"add\",[35]],[\"add\",[0]],[\"add\",[0]],[\"getProduct\",[3]],[\"add\",[36]],[\"getProduct\",[1]],[\"getProduct\",[3]],[\"getProduct\",[3]],[\"add\",[5]],[\"getProduct\",[2]],[\"getProduct\",[4]],[\"add\",[89]],[\"getProduct\",[3]],[\"add\",[46]],[\"getProduct\",[2]],[\"getProduct\",[1]],[\"getProduct\",[4]],[\"add\",[0]],[\"getProduct\",[2]],[\"getProduct\",[6]],[\"add\",[51]],[\"getProduct\",[4]],[\"getProduct\",[1]],[\"add\",[16]],[\"getProduct\",[1]],[\"getProduct\",[3]],[\"getProduct\",[5]],[\"getProduct\",[2]],[\"add\",[64]],[\"add\",[48]],[\"add\",[63]]]",
+      "expected": "[null,null,null,null,0,null,0,0,0,null,null,null,null,0,null,36,0,0,null,180,0,null,16020,null,4094,46,736920,null,0,0,null,0,51,null,16,0,0,816,null,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ProductOfNumbers\",[]],[\"add\",[3]],[\"getProduct\",[1]],[\"add\",[3]],[\"add\",[0]],[\"getProduct\",[3]],[\"getProduct\",[1]],[\"getProduct\",[3]],[\"add\",[2]],[\"getProduct\",[1]],[\"add\",[2]],[\"add\",[1]],[\"getProduct\",[4]],[\"getProduct\",[2]],[\"add\",[2]],[\"getProduct\",[4]],[\"add\",[3]],[\"add\",[3]],[\"add\",[1]],[\"add\",[3]],[\"getProduct\",[4]],[\"add\",[3]],[\"add\",[3]],[\"getProduct\",[2]],[\"add\",[0]],[\"add\",[2]],[\"getProduct\",[4]],[\"add\",[1]],[\"add\",[3]],[\"getProduct\",[6]],[\"add\",[3]],[\"add\",[1]],[\"getProduct\",[2]],[\"add\",[2]],[\"getProduct\",[1]],[\"add\",[3]],[\"getProduct\",[5]],[\"add\",[0]],[\"getProduct\",[3]],[\"getProduct\",[1]],[\"getProduct\",[6]],[\"add\",[1]],[\"getProduct\",[1]],[\"getProduct\",[4]],[\"getProduct\",[2]],[\"getProduct\",[4]],[\"add\",[3]],[\"getProduct\",[1]],[\"add\",[2]],[\"add\",[1]],[\"getProduct\",[2]],[\"add\",[2]],[\"add\",[3]],[\"getProduct\",[1]],[\"add\",[2]],[\"add\",[3]],[\"getProduct\",[5]],[\"getProduct\",[3]],[\"getProduct\",[5]],[\"getProduct\",[6]],[\"getProduct\",[2]]]",
+      "expected": "[null,null,3,null,null,0,0,0,null,2,null,null,0,2,null,8,null,null,null,null,27,null,null,9,null,null,0,null,null,0,null,null,3,null,2,null,54,null,0,0,0,null,1,0,0,0,null,3,null,null,2,null,null,3,null,null,36,18,36,72,6]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ProductOfNumbers\",[]],[\"add\",[2]],[\"add\",[0]],[\"add\",[0]],[\"add\",[3]],[\"getProduct\",[1]],[\"getProduct\",[2]],[\"getProduct\",[4]]]",
+      "expected": "[null,null,null,null,null,3,0,0]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass ProductOfNumbers {\n    private final List<Integer> prefix = new ArrayList<>();\n\n    public ProductOfNumbers() {\n        prefix.add(1);\n    }\n\n    public void add(int num) {\n        if (num == 0) {\n            prefix.clear();\n            prefix.add(1);\n        } else {\n            prefix.add(prefix.get(prefix.size() - 1) * num);\n        }\n    }\n\n    public int getProduct(int k) {\n        int n = prefix.size();\n        return k >= n ? 0 : prefix.get(n - 1) / prefix.get(n - 1 - k);\n    }\n}"
+}

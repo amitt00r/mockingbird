@@ -9,8 +9,8 @@
       "output": "4",
       "explanation": "Connect (0,0)-(1,0) for 1, (1,1)-(1,0) for 1, and (-1,1)-(0,0) for 2. The total is 4.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "POINTS",
+        "data": "{\"points\":[[0,0],[1,1],[1,0],[-1,1]],\"edges\":[[0,2],[2,1],[0,3]]}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "0",
       "explanation": "A single point is already connected, so the cost is 0.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "POINTS",
+        "data": "{\"points\":[[5,5]],\"edges\":[]}"
       }
     },
     {
@@ -27,8 +27,8 @@
       "output": "10",
       "explanation": "The two points are |-3-2| + |4-(-1)| = 10 apart, and one connection is needed.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "POINTS",
+        "data": "{\"points\":[[-3,4],[2,-1]],\"edges\":[[0,1]]}"
       }
     }
   ],

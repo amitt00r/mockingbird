@@ -10,7 +10,7 @@
       "explanation": "The three land cells in the top-left corner form one island and the three on the right form another.",
       "diagram": {
         "kind": "GRID",
-        "data": "{\"cells\":[[\"1\",\"1\",\"0\",\"0\"],[\"1\",\"0\",\"0\",\"1\"],[\"0\",\"0\",\"1\",\"1\"],[\"0\",\"0\",\"0\",\"0\"]],\"highlight\":[]}"
+        "data": "{\"cells\":[[\"1\",\"1\",\"0\",\"0\"],[\"1\",\"0\",\"0\",\"1\"],[\"0\",\"0\",\"1\",\"1\"],[\"0\",\"0\",\"0\",\"0\"]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "0",
       "explanation": "There is no land.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"0\"],[\"0\",\"0\"]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
       }
     }
   ],

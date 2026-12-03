@@ -1,0 +1,114 @@
+{
+  "topic": "Trees: BFS with position indexes",
+  "title": "Maximum Width of Binary Tree",
+  "spokenPrompt": "You're given a binary tree, and I'd like its maximum width, where a level's width counts the gaps between its leftmost and rightmost nodes as if the tree were complete. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree. Return its maximum width over all levels.\n\nThe width of a level is the number of positions between its leftmost and rightmost non-null nodes, both included, where the positions are those the nodes would have in a complete binary tree. Missing nodes between the two ends count toward the width. The answer fits in a 32-bit signed integer.",
+  "examples": [
+    {
+      "input": "root = [1,3,2,5,3,null,9]",
+      "output": "4",
+      "explanation": "The third level spans 5, 3, a gap and 9: width 4.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[1,3,2,5,3,null,9],\"highlight\":[3,6],\"labels\":[[3,\"#0\"],[4,\"#1\"],[6,\"#3\"]]}"
+      }
+    },
+    {
+      "input": "root = [1,3,2,5,null,null,9,6,null,7]",
+      "output": "7",
+      "explanation": "On the last level, 6 and 7 have five empty positions between them: width 7.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[1,3,2,5,null,null,9,6,null,7],\"highlight\":[7,9],\"labels\":[[7,\"#0\"],[9,\"#6\"]]}"
+      }
+    },
+    {
+      "input": "root = [1,3,2,5]",
+      "output": "2",
+      "explanation": "",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[1,3,2,5],\"highlight\":[1,2],\"labels\":[[1,\"#0\"],[2,\"#1\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 1 and 3000 nodes",
+    "-100 <= Node.val <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "widthOfBinaryTree",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,3,2,5,3,null,9]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[1,3,2,5,null,null,9,6,null,7]]",
+      "expected": "7",
+      "hidden": false
+    },
+    {
+      "input": "[[1,3,2,5]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,null,3,null,4]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0,null,null,0,0,null,null,0,0,null,null,0]]",
+      "expected": "16",
+      "hidden": true
+    },
+    {
+      "input": "[[-25,79,100,-43,1,100,33,null,null,null,null,-51,1,-68,-100,-20,75,null,-44,null,-81,-73,-31,-55,-10,94,-65,null,null,null,null,null,null,47,-58,null,null,47,null,54,null,12,null,98,null,-82,null,null,null,null,-33,null,null,-52,null,95,-56,null,null,null,49,null,null,-18,-26,null,null,52,null,87,null,null,-35,-71,null,null,36]]",
+      "expected": "53",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1,null,null,1,1,null,null,1]]",
+      "expected": "8",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int widthOfBinaryTree(TreeNode root) {\n        long best = 0;\n        ArrayDeque<Object[]> queue = new ArrayDeque<>();\n        queue.offer(new Object[] {root, 0L});\n        while (!queue.isEmpty()) {\n            int size = queue.size();\n            long first = (Long) queue.peek()[1], last = first;\n            for (int i = 0; i < size; i++) {\n                Object[] entry = queue.poll();\n                TreeNode node = (TreeNode) entry[0];\n                long position = (Long) entry[1] - first;\n                last = position;\n                if (node.left != null) queue.offer(new Object[] {node.left, 2 * position});\n                if (node.right != null) queue.offer(new Object[] {node.right, 2 * position + 1});\n            }\n            best = Math.max(best, last + 1);\n        }\n        return (int) best;\n    }\n}"
+}

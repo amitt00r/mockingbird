@@ -1,0 +1,109 @@
+{
+  "topic": "Sliding window with counts",
+  "title": "Permutation in String",
+  "spokenPrompt": "You're given two strings, and I'd like to know whether some rearrangement of the first one appears as a contiguous piece of the second. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two strings `s1` and `s2`. Return `true` if `s2` contains a substring that is a permutation of `s1` (the same letters with the same counts, in any order), otherwise `false`.",
+  "examples": [
+    {
+      "input": "s1 = \"ab\", s2 = \"eidbaooo\"",
+      "output": "true",
+      "explanation": "\"ba\" at index 3 is a permutation of \"ab\".",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"e\",\"i\",\"d\",\"b\",\"a\",\"o\",\"o\",\"o\"],\"ranges\":[[3,4,\"permutation of s1\"]]}"
+      }
+    },
+    {
+      "input": "s1 = \"ab\", s2 = \"eidboaoo\"",
+      "output": "false",
+      "explanation": "The letters a and b never sit next to each other.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"e\",\"i\",\"d\",\"b\",\"o\",\"a\",\"o\",\"o\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s1.length, s2.length <= 10^4",
+    "s1 and s2 consist of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "checkInclusion",
+        "parameters": [
+          {
+            "name": "s1",
+            "type": "STRING"
+          },
+          {
+            "name": "s2",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"ab\",\"eidbaooo\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"ab\",\"eidboaoo\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"b\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"abc\",\"ab\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"abc\",\"cbadef\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aab\",\"abab\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aab\",\"abba\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"hello\",\"ooolleoooleh\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"adc\",\"dcda\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"xyz\",\"wwwyywxwwwxzyywywzwywwxyzwwwzxyxxwzxyyyxzyyywyzzyzzyx\"]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean checkInclusion(String s1, String s2) {\n        int n = s1.length();\n        if (n > s2.length()) return false;\n        int[] need = new int[26], window = new int[26];\n        for (int i = 0; i < n; i++) {\n            need[s1.charAt(i) - 'a']++;\n            window[s2.charAt(i) - 'a']++;\n        }\n        if (java.util.Arrays.equals(need, window)) return true;\n        for (int i = n; i < s2.length(); i++) {\n            window[s2.charAt(i) - 'a']++;\n            window[s2.charAt(i - n) - 'a']--;\n            if (java.util.Arrays.equals(need, window)) return true;\n        }\n        return false;\n    }\n}"
+}

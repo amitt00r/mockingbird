@@ -1,0 +1,104 @@
+{
+  "topic": "DP over smaller totals",
+  "title": "Perfect Squares",
+  "spokenPrompt": "Given a positive integer n, I'd like the fewest perfect squares, like one, four or nine, that add up to it. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer `n`. Return the least number of perfect square numbers that sum to `n`. A perfect square is the square of an integer, such as `1`, `4`, `9` and `16`; the same square may be used more than once.",
+  "examples": [
+    {
+      "input": "n = 12",
+      "output": "3",
+      "explanation": "12 = 4 + 4 + 4.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 13",
+      "output": "2",
+      "explanation": "13 = 4 + 9.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "numSquares",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[12]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[13]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[2]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[3]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[4]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[7]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[43]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[9999]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[10000]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[6175]",
+      "expected": "4",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int numSquares(int n) {\n        int[] best = new int[n + 1];\n        Arrays.fill(best, Integer.MAX_VALUE);\n        best[0] = 0;\n        for (int total = 1; total <= n; total++) {\n            for (int k = 1; k * k <= total; k++) best[total] = Math.min(best[total], best[total - k * k] + 1);\n        }\n        return best[n];\n    }\n}"
+}

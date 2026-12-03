@@ -27,6 +27,12 @@ public class ProblemDefinition
     private boolean verified;
     @Column(nullable = false)
     private Instant writtenAt;
+    /**
+     * SHA-256 of the bundled file ({@code problems/definitions/<slug>.json}) this write-up was stored from; null when
+     * the AI wrote it or it was stored before files were tracked. Startup re-syncs the write-up when the file differs.
+     */
+    @Column(length = 64)
+    private String bundledHash;
 
     protected ProblemDefinition()
     {
@@ -38,6 +44,23 @@ public class ProblemDefinition
         this.definition = definition;
         this.verified = verified;
         this.writtenAt = Instant.now();
+    }
+
+    /** A write-up stored from a bundled file, unverified until its first use. */
+    static ProblemDefinition bundled(Long problemId, CodingProblem definition, String hash)
+    {
+        ProblemDefinition d = new ProblemDefinition(problemId, definition, false);
+        d.bundledHash = hash;
+        return d;
+    }
+
+    /** Replaces the write-up with a bundled file's (changed or not stored from it before); checked again on use. */
+    void resync(CodingProblem fromFile, String hash)
+    {
+        this.definition = fromFile;
+        this.verified = false;
+        this.writtenAt = Instant.now();
+        this.bundledHash = hash;
     }
 
     void markVerified(CodingProblem checked)
@@ -53,4 +76,6 @@ public class ProblemDefinition
     public boolean isVerified() { return verified; }
 
     public Instant getWrittenAt() { return writtenAt; }
+
+    public String getBundledHash() { return bundledHash; }
 }

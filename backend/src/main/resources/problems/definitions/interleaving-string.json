@@ -1,0 +1,128 @@
+{
+  "topic": "2D DP over prefixes",
+  "title": "Interleaving String",
+  "spokenPrompt": "You're given three strings, and I'd like to know whether the third can be formed by interleaving the first two, keeping each one's characters in their original order. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given strings `s1`, `s2` and `s3`. Return `true` if `s3` is an interleaving of `s1` and `s2`: if `s3` can be formed by taking all the characters of `s1` and `s2` and merging them so that each string's characters keep their relative order.",
+  "examples": [
+    {
+      "input": "s1 = \"aabcc\", s2 = \"dbbca\", s3 = \"aadbbcbcac\"",
+      "output": "true",
+      "explanation": "Take aa from s1, dbbc from s2, bc from s1, a from s2 and c from s1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s1 = \"aabcc\", s2 = \"dbbca\", s3 = \"aadbbbaccc\"",
+      "output": "false",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s1 = \"\", s2 = \"\", s3 = \"\"",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= s1.length, s2.length <= 100",
+    "0 <= s3.length <= 200",
+    "s1, s2 and s3 consist of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isInterleave",
+        "parameters": [
+          {
+            "name": "s1",
+            "type": "STRING"
+          },
+          {
+            "name": "s2",
+            "type": "STRING"
+          },
+          {
+            "name": "s3",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"aabcc\",\"dbbca\",\"aadbbcbcac\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"aabcc\",\"dbbca\",\"aadbbbaccc\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"\",\"\",\"\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"\",\"a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"\",\"b\",\"b\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"b\",\"ab\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"b\",\"ba\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"b\",\"aa\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\"cd\",\"abc\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aabbbbbababbbabbbaaababbaababb\",\"aababaabbaaabbbaaaaaababb\",\"aaaabbbabbabbabbaaaabbbababaaabbaababbabaababbabbaababb\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aabbbbbababbbabbbaaababbaababb\",\"aababaabbaaabbbaaaaaababb\",\"aaabbbabbabbabbaaaabbbababaaabbaababbabaababbabbaababba\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcabcabcabcabcabcabcabcabcabc\",\"abcabcabcabcabcabcabcabcabcabc\",\"abababababababababababababababcccccccccccccccabababababababababababababababccccccccccccccc\"]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean isInterleave(String s1, String s2, String s3) {\n        int m = s1.length(), n = s2.length();\n        if (m + n != s3.length()) return false;\n        boolean[] dp = new boolean[n + 1];\n        for (int i = 0; i <= m; i++) {\n            for (int j = 0; j <= n; j++) {\n                if (i == 0 && j == 0) dp[j] = true;\n                else {\n                    boolean fromS1 = i > 0 && dp[j] && s1.charAt(i - 1) == s3.charAt(i + j - 1);\n                    boolean fromS2 = j > 0 && dp[j - 1] && s2.charAt(j - 1) == s3.charAt(i + j - 1);\n                    dp[j] = fromS1 || fromS2;\n                }\n            }\n        }\n        return dp[n];\n    }\n}"
+}

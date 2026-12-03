@@ -1,0 +1,108 @@
+{
+  "topic": "Base 26 without a zero, shifting by one",
+  "title": "Excel Sheet Column Title",
+  "spokenPrompt": "Spreadsheet columns are labelled A to Z, then AA, AB and so on. Given a column number, I'd like its label. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given an integer `columnNumber`, return its corresponding column title as it appears in a spreadsheet: `1` is `\"A\"`, `2` is `\"B\"`, ..., `26` is `\"Z\"`, `27` is `\"AA\"`, `28` is `\"AB\"`, and so on.",
+  "examples": [
+    {
+      "input": "columnNumber = 3",
+      "output": "\"C\"",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "columnNumber = 56",
+      "output": "\"BD\"",
+      "explanation": "56 = 2 * 26 + 4, so B then D.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "columnNumber = 52",
+      "output": "\"AZ\"",
+      "explanation": "52 = 1 * 26 + 26: A then Z.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= columnNumber <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "convertToTitle",
+        "parameters": [
+          {
+            "name": "columnNumber",
+            "type": "INT"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[3]",
+      "expected": "\"C\"",
+      "hidden": false
+    },
+    {
+      "input": "[56]",
+      "expected": "\"BD\"",
+      "hidden": false
+    },
+    {
+      "input": "[52]",
+      "expected": "\"AZ\"",
+      "hidden": false
+    },
+    {
+      "input": "[1]",
+      "expected": "\"A\"",
+      "hidden": true
+    },
+    {
+      "input": "[26]",
+      "expected": "\"Z\"",
+      "hidden": true
+    },
+    {
+      "input": "[27]",
+      "expected": "\"AA\"",
+      "hidden": true
+    },
+    {
+      "input": "[702]",
+      "expected": "\"ZZ\"",
+      "hidden": true
+    },
+    {
+      "input": "[703]",
+      "expected": "\"AAA\"",
+      "hidden": true
+    },
+    {
+      "input": "[2147483647]",
+      "expected": "\"FXSHRXW\"",
+      "hidden": true
+    },
+    {
+      "input": "[189348594]",
+      "expected": "\"OXICLF\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public String convertToTitle(int columnNumber) {\n        StringBuilder out = new StringBuilder();\n        while (columnNumber > 0) {\n            columnNumber--;\n            out.append((char) ('A' + columnNumber % 26));\n            columnNumber /= 26;\n        }\n        return out.reverse().toString();\n    }\n}"
+}

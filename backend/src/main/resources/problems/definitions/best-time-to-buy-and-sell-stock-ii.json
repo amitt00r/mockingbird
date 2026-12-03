@@ -1,0 +1,119 @@
+{
+  "topic": "Greedy: collect every rise",
+  "title": "Best Time to Buy and Sell Stock II",
+  "spokenPrompt": "You're given a stock's price on each day and can buy and sell as often as you like, holding at most one share at a time. I'd like the most profit you can make. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `prices` where `prices[i]` is the price of a stock on day `i`. Each day you may buy one share, sell the share you hold, or do nothing. You can hold at most one share at a time, but you may sell and buy again on the same day.\n\nReturn the maximum total profit you can achieve.",
+  "examples": [
+    {
+      "input": "prices = [7,1,5,3,6,4]",
+      "output": "7",
+      "explanation": "Buy at 1 and sell at 5, then buy at 3 and sell at 6: 4 + 3 = 7.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[7,1,5,3,6,4],\"highlight\":[1,2,3,4],\"labels\":[[1,\"buy\"],[2,\"sell\"],[3,\"buy\"],[4,\"sell\"]]}"
+      }
+    },
+    {
+      "input": "prices = [1,2,3,4,5]",
+      "output": "4",
+      "explanation": "Buy on the first day and sell on the last.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[1,2,3,4,5],\"highlight\":[0,4],\"labels\":[[0,\"buy\"],[4,\"sell\"]]}"
+      }
+    },
+    {
+      "input": "prices = [7,6,4,3,1]",
+      "output": "0",
+      "explanation": "Prices only fall, so do nothing.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[7,6,4,3,1]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= prices.length <= 3 * 10^4",
+    "0 <= prices[i] <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "maxProfit",
+        "parameters": [
+          {
+            "name": "prices",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[7,1,5,3,6,4]]",
+      "expected": "7",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3,4,5]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[7,6,4,3,1]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[5]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,5]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[5,1]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[3,3,3]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[0,10000,0,10000]]",
+      "expected": "20000",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1,2,0,1]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[27,25,44,97,82,18,46,57,10,93,64,23,11,76,43,84,87,13,56,18,80,72,22,34,5,47,61,36,44,39,27,16,81,66,74,58,45,55,15,60,76,17,1,57,37,28,100,17,57,31]]",
+      "expected": "796",
+      "hidden": true
+    },
+    {
+      "input": "[[6,1,3,2,4,7]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,4,2,5,7,2,4,9,0]]",
+      "expected": "15",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int maxProfit(int[] prices) {\n        int profit = 0;\n        for (int i = 1; i < prices.length; i++) {\n            if (prices[i] > prices[i - 1]) profit += prices[i] - prices[i - 1];\n        }\n        return profit;\n    }\n}"
+}

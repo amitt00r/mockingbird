@@ -9,8 +9,8 @@
       "output": "6",
       "explanation": "The subarray [5,-1,2] sums to 6.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"values\":[3,-4,5,-1,2,-6,1],\"ranges\":[[2,4,\"sum 6\"]]}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "-1",
       "explanation": "Every subarray is negative; the best is the single element -1.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"values\":[-3,-1,-2],\"ranges\":[[1,1,\"sum -1\"]]}"
       }
     }
   ],

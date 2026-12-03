@@ -1,0 +1,115 @@
+{
+  "topic": "Greedy: earliest end first",
+  "title": "Non-overlapping Intervals",
+  "spokenPrompt": "You're given a list of intervals, and I'd like the fewest you need to remove so that none of the remaining ones overlap. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array `intervals` where `intervals[i] = [start, end]`. Return the minimum number of intervals to remove so that the rest do not overlap.\n\nIntervals that only touch at a point do not overlap: `[1,2]` and `[2,3]` can both stay.",
+  "examples": [
+    {
+      "input": "intervals = [[1,2],[2,3],[3,4],[1,3]]",
+      "output": "1",
+      "explanation": "Removing [1,3] leaves [1,2], [2,3], [3,4], which only touch.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,2],[2,3],[3,4],[1,3]],\"highlight\":[3],\"labels\":[\"[1,2]\",\"[2,3]\",\"[3,4]\",\"remove\"]}"
+      }
+    },
+    {
+      "input": "intervals = [[1,2],[1,2],[1,2]]",
+      "output": "2",
+      "explanation": "Only one copy can stay.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,2],[1,2],[1,2]],\"highlight\":[1,2],\"labels\":[\"[1,2]\",\"remove\",\"remove\"]}"
+      }
+    },
+    {
+      "input": "intervals = [[1,2],[2,3]]",
+      "output": "0",
+      "explanation": "",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,2],[2,3]],\"labels\":[\"[1,2]\",\"[2,3]\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= intervals.length <= 10^5",
+    "intervals[i].length == 2",
+    "-5 * 10^4 <= start < end <= 5 * 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "eraseOverlapIntervals",
+        "parameters": [
+          {
+            "name": "intervals",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,2],[2,3],[3,4],[1,3]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,2],[1,2],[1,2]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,2],[2,3]]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,100],[11,22],[1,11],[2,12]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[-50000,50000],[0,1],[1,2]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,5],[2,3],[3,4],[4,6]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,2],[1,3],[2,4],[3,5],[4,6]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[2,9],[28,29],[16,18],[21,23],[10,13],[12,14],[0,8],[2,3],[5,8],[6,9]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[64,76],[16,21],[52,64],[34,43],[5,10],[43,58],[69,79],[26,28],[6,11],[12,19],[56,69],[54,64],[20,29],[49,51],[64,77],[27,41],[89,94],[3,15],[66,72],[44,55],[32,43],[25,32],[27,35],[30,37],[33,38],[64,69],[25,34],[5,8],[45,47],[58,59],[61,68],[14,16],[65,71],[75,88],[5,16],[86,91],[70,75],[72,79],[36,47],[25,33]]]",
+      "expected": "28",
+      "hidden": true
+    },
+    {
+      "input": "[[[5,6],[1,2],[3,4]]]",
+      "expected": "0",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int eraseOverlapIntervals(int[][] intervals) {\n        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));\n        int kept = 0;\n        long end = Long.MIN_VALUE;\n        for (int[] interval : intervals) {\n            if (interval[0] >= end) {\n                kept++;\n                end = interval[1];\n            }\n        }\n        return intervals.length - kept;\n    }\n}"
+}

@@ -1,0 +1,106 @@
+{
+  "topic": "Trees: DFS building numbers",
+  "title": "Sum Root to Leaf Numbers",
+  "spokenPrompt": "You're given a binary tree whose nodes hold single digits. Each path from the root to a leaf spells a number, and I'd like the sum of all those numbers. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree where every node holds a digit from `0` to `9`. Each root-to-leaf path represents a number formed by reading its digits from the root down: the path `1 -> 2 -> 3` is `123`.\n\nReturn the sum of the numbers of all root-to-leaf paths. A leaf is a node with no children. The answer fits in a 32-bit signed integer.",
+  "examples": [
+    {
+      "input": "root = [1,2,3]",
+      "output": "25",
+      "explanation": "12 + 13 = 25.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[1,2,3]}"
+      }
+    },
+    {
+      "input": "root = [4,9,0,5,1]",
+      "output": "1026",
+      "explanation": "495 + 491 + 40 = 1026.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[4,9,0,5,1]}"
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 1 and 1000 nodes",
+    "0 <= Node.val <= 9",
+    "The depth of the tree is at most 10"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "sumNumbers",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3]]",
+      "expected": "25",
+      "hidden": false
+    },
+    {
+      "input": "[[4,9,0,5,1]]",
+      "expected": "1026",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[7]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[1,0]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,1]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[9,9,9,9,9,9,9]]",
+      "expected": "3996",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2,null,3,null,4,null,5]]",
+      "expected": "12345",
+      "hidden": true
+    },
+    {
+      "input": "[[7,3,3,2,5,null,null,4,3,5,0,7,7,4,1,null,null,0,4,null,null,9,null,7,null,3,1,7,8,null,null,1,0,null,null,null,null,null,null,null,null,null,null,9,null,null,null,null,7]]",
+      "expected": "743625152",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1,null,4,null,7,3]]",
+      "expected": "4290",
+      "hidden": true
+    },
+    {
+      "input": "[[5,3,2,7,0,6,null,null,null,0]]",
+      "expected": "6363",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int sumNumbers(TreeNode root) {\n        return sum(root, 0);\n    }\n\n    private int sum(TreeNode node, int number) {\n        if (node == null) return 0;\n        number = number * 10 + node.val;\n        if (node.left == null && node.right == null) return number;\n        return sum(node.left, number) + sum(node.right, number);\n    }\n}"
+}

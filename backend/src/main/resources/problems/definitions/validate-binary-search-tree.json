@@ -10,7 +10,7 @@
       "explanation": "Every left subtree holds smaller values and every right subtree larger ones.",
       "diagram": {
         "kind": "BINARY_TREE",
-        "data": "[8,4,12,2,6,10,14]"
+        "data": "{\"values\":[8,4,12,2,6,10,14]}"
       }
     },
     {
@@ -19,7 +19,7 @@
       "explanation": "9 is in the left subtree of 8 but is larger than 8, even though it is a valid right child of 4.",
       "diagram": {
         "kind": "BINARY_TREE",
-        "data": "[8,4,12,2,9]"
+        "data": "{\"values\":[8,4,12,2,9]}"
       }
     }
   ],

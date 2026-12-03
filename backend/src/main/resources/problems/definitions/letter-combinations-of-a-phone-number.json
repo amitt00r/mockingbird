@@ -1,0 +1,114 @@
+{
+  "topic": "Backtracking over choices",
+  "title": "Letter Combinations of a Phone Number",
+  "spokenPrompt": "On a phone keypad each digit from two to nine stands for a few letters. Given a string of such digits, I'd like every letter string they could spell. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `digits` containing digits from `2` to `9`. Each digit maps to letters as on a phone keypad: `2` to \"abc\", `3` to \"def\", `4` to \"ghi\", `5` to \"jkl\", `6` to \"mno\", `7` to \"pqrs\", `8` to \"tuv\" and `9` to \"wxyz\".\n\nReturn every string formed by choosing one letter for each digit, in order. Return them in any order. If `digits` is empty, return an empty list.",
+  "examples": [
+    {
+      "input": "digits = \"23\"",
+      "output": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"abc\",\"def\"]],\"columnLabels\":[\"2\",\"3\"]}"
+      }
+    },
+    {
+      "input": "digits = \"\"",
+      "output": "[]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "digits = \"7\"",
+      "output": "[\"p\",\"q\",\"r\",\"s\"]",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"pqrs\"]],\"columnLabels\":[\"7\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= digits.length <= 4",
+    "digits[i] is a digit from '2' to '9'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "letterCombinations",
+        "parameters": [
+          {
+            "name": "digits",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"23\"]",
+      "expected": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\"\"]",
+      "expected": "[]",
+      "hidden": false
+    },
+    {
+      "input": "[\"7\"]",
+      "expected": "[\"p\",\"q\",\"r\",\"s\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\"2\"]",
+      "expected": "[\"a\",\"b\",\"c\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"9\"]",
+      "expected": "[\"w\",\"x\",\"y\",\"z\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"79\"]",
+      "expected": "[\"pw\",\"px\",\"py\",\"pz\",\"qw\",\"qx\",\"qy\",\"qz\",\"rw\",\"rx\",\"ry\",\"rz\",\"sw\",\"sx\",\"sy\",\"sz\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"234\"]",
+      "expected": "[\"adg\",\"adh\",\"adi\",\"aeg\",\"aeh\",\"aei\",\"afg\",\"afh\",\"afi\",\"bdg\",\"bdh\",\"bdi\",\"beg\",\"beh\",\"bei\",\"bfg\",\"bfh\",\"bfi\",\"cdg\",\"cdh\",\"cdi\",\"ceg\",\"ceh\",\"cei\",\"cfg\",\"cfh\",\"cfi\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"2222\"]",
+      "expected": "[\"aaaa\",\"aaab\",\"aaac\",\"aaba\",\"aabb\",\"aabc\",\"aaca\",\"aacb\",\"aacc\",\"abaa\",\"abab\",\"abac\",\"abba\",\"abbb\",\"abbc\",\"abca\",\"abcb\",\"abcc\",\"acaa\",\"acab\",\"acac\",\"acba\",\"acbb\",\"acbc\",\"acca\",\"accb\",\"accc\",\"baaa\",\"baab\",\"baac\",\"baba\",\"babb\",\"babc\",\"baca\",\"bacb\",\"bacc\",\"bbaa\",\"bbab\",\"bbac\",\"bbba\",\"bbbb\",\"bbbc\",\"bbca\",\"bbcb\",\"bbcc\",\"bcaa\",\"bcab\",\"bcac\",\"bcba\",\"bcbb\",\"bcbc\",\"bcca\",\"bccb\",\"bccc\",\"caaa\",\"caab\",\"caac\",\"caba\",\"cabb\",\"cabc\",\"caca\",\"cacb\",\"cacc\",\"cbaa\",\"cbab\",\"cbac\",\"cbba\",\"cbbb\",\"cbbc\",\"cbca\",\"cbcb\",\"cbcc\",\"ccaa\",\"ccab\",\"ccac\",\"ccba\",\"ccbb\",\"ccbc\",\"ccca\",\"cccb\",\"cccc\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"7979\"]",
+      "expected": "[\"pwpw\",\"pwpx\",\"pwpy\",\"pwpz\",\"pwqw\",\"pwqx\",\"pwqy\",\"pwqz\",\"pwrw\",\"pwrx\",\"pwry\",\"pwrz\",\"pwsw\",\"pwsx\",\"pwsy\",\"pwsz\",\"pxpw\",\"pxpx\",\"pxpy\",\"pxpz\",\"pxqw\",\"pxqx\",\"pxqy\",\"pxqz\",\"pxrw\",\"pxrx\",\"pxry\",\"pxrz\",\"pxsw\",\"pxsx\",\"pxsy\",\"pxsz\",\"pypw\",\"pypx\",\"pypy\",\"pypz\",\"pyqw\",\"pyqx\",\"pyqy\",\"pyqz\",\"pyrw\",\"pyrx\",\"pyry\",\"pyrz\",\"pysw\",\"pysx\",\"pysy\",\"pysz\",\"pzpw\",\"pzpx\",\"pzpy\",\"pzpz\",\"pzqw\",\"pzqx\",\"pzqy\",\"pzqz\",\"pzrw\",\"pzrx\",\"pzry\",\"pzrz\",\"pzsw\",\"pzsx\",\"pzsy\",\"pzsz\",\"qwpw\",\"qwpx\",\"qwpy\",\"qwpz\",\"qwqw\",\"qwqx\",\"qwqy\",\"qwqz\",\"qwrw\",\"qwrx\",\"qwry\",\"qwrz\",\"qwsw\",\"qwsx\",\"qwsy\",\"qwsz\",\"qxpw\",\"qxpx\",\"qxpy\",\"qxpz\",\"qxqw\",\"qxqx\",\"qxqy\",\"qxqz\",\"qxrw\",\"qxrx\",\"qxry\",\"qxrz\",\"qxsw\",\"qxsx\",\"qxsy\",\"qxsz\",\"qypw\",\"qypx\",\"qypy\",\"qypz\",\"qyqw\",\"qyqx\",\"qyqy\",\"qyqz\",\"qyrw\",\"qyrx\",\"qyry\",\"qyrz\",\"qysw\",\"qysx\",\"qysy\",\"qysz\",\"qzpw\",\"qzpx\",\"qzpy\",\"qzpz\",\"qzqw\",\"qzqx\",\"qzqy\",\"qzqz\",\"qzrw\",\"qzrx\",\"qzry\",\"qzrz\",\"qzsw\",\"qzsx\",\"qzsy\",\"qzsz\",\"rwpw\",\"rwpx\",\"rwpy\",\"rwpz\",\"rwqw\",\"rwqx\",\"rwqy\",\"rwqz\",\"rwrw\",\"rwrx\",\"rwry\",\"rwrz\",\"rwsw\",\"rwsx\",\"rwsy\",\"rwsz\",\"rxpw\",\"rxpx\",\"rxpy\",\"rxpz\",\"rxqw\",\"rxqx\",\"rxqy\",\"rxqz\",\"rxrw\",\"rxrx\",\"rxry\",\"rxrz\",\"rxsw\",\"rxsx\",\"rxsy\",\"rxsz\",\"rypw\",\"rypx\",\"rypy\",\"rypz\",\"ryqw\",\"ryqx\",\"ryqy\",\"ryqz\",\"ryrw\",\"ryrx\",\"ryry\",\"ryrz\",\"rysw\",\"rysx\",\"rysy\",\"rysz\",\"rzpw\",\"rzpx\",\"rzpy\",\"rzpz\",\"rzqw\",\"rzqx\",\"rzqy\",\"rzqz\",\"rzrw\",\"rzrx\",\"rzry\",\"rzrz\",\"rzsw\",\"rzsx\",\"rzsy\",\"rzsz\",\"swpw\",\"swpx\",\"swpy\",\"swpz\",\"swqw\",\"swqx\",\"swqy\",\"swqz\",\"swrw\",\"swrx\",\"swry\",\"swrz\",\"swsw\",\"swsx\",\"swsy\",\"swsz\",\"sxpw\",\"sxpx\",\"sxpy\",\"sxpz\",\"sxqw\",\"sxqx\",\"sxqy\",\"sxqz\",\"sxrw\",\"sxrx\",\"sxry\",\"sxrz\",\"sxsw\",\"sxsx\",\"sxsy\",\"sxsz\",\"sypw\",\"sypx\",\"sypy\",\"sypz\",\"syqw\",\"syqx\",\"syqy\",\"syqz\",\"syrw\",\"syrx\",\"syry\",\"syrz\",\"sysw\",\"sysx\",\"sysy\",\"sysz\",\"szpw\",\"szpx\",\"szpy\",\"szpz\",\"szqw\",\"szqx\",\"szqy\",\"szqz\",\"szrw\",\"szrx\",\"szry\",\"szrz\",\"szsw\",\"szsx\",\"szsy\",\"szsz\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"5678\"]",
+      "expected": "[\"jmpt\",\"jmpu\",\"jmpv\",\"jmqt\",\"jmqu\",\"jmqv\",\"jmrt\",\"jmru\",\"jmrv\",\"jmst\",\"jmsu\",\"jmsv\",\"jnpt\",\"jnpu\",\"jnpv\",\"jnqt\",\"jnqu\",\"jnqv\",\"jnrt\",\"jnru\",\"jnrv\",\"jnst\",\"jnsu\",\"jnsv\",\"jopt\",\"jopu\",\"jopv\",\"joqt\",\"joqu\",\"joqv\",\"jort\",\"joru\",\"jorv\",\"jost\",\"josu\",\"josv\",\"kmpt\",\"kmpu\",\"kmpv\",\"kmqt\",\"kmqu\",\"kmqv\",\"kmrt\",\"kmru\",\"kmrv\",\"kmst\",\"kmsu\",\"kmsv\",\"knpt\",\"knpu\",\"knpv\",\"knqt\",\"knqu\",\"knqv\",\"knrt\",\"knru\",\"knrv\",\"knst\",\"knsu\",\"knsv\",\"kopt\",\"kopu\",\"kopv\",\"koqt\",\"koqu\",\"koqv\",\"kort\",\"koru\",\"korv\",\"kost\",\"kosu\",\"kosv\",\"lmpt\",\"lmpu\",\"lmpv\",\"lmqt\",\"lmqu\",\"lmqv\",\"lmrt\",\"lmru\",\"lmrv\",\"lmst\",\"lmsu\",\"lmsv\",\"lnpt\",\"lnpu\",\"lnpv\",\"lnqt\",\"lnqu\",\"lnqv\",\"lnrt\",\"lnru\",\"lnrv\",\"lnst\",\"lnsu\",\"lnsv\",\"lopt\",\"lopu\",\"lopv\",\"loqt\",\"loqu\",\"loqv\",\"lort\",\"loru\",\"lorv\",\"lost\",\"losu\",\"losv\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"98\"]",
+      "expected": "[\"wt\",\"wu\",\"wv\",\"xt\",\"xu\",\"xv\",\"yt\",\"yu\",\"yv\",\"zt\",\"zu\",\"zv\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    private static final String[] KEYS = {\"\", \"\", \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqrs\", \"tuv\", \"wxyz\"};\n\n    public List<String> letterCombinations(String digits) {\n        List<String> result = new ArrayList<>();\n        if (digits.isEmpty()) return result;\n        build(digits, 0, new StringBuilder(), result);\n        return result;\n    }\n\n    private void build(String digits, int i, StringBuilder current, List<String> result) {\n        if (i == digits.length()) {\n            result.add(current.toString());\n            return;\n        }\n        for (char c : KEYS[digits.charAt(i) - '0'].toCharArray()) {\n            current.append(c);\n            build(digits, i + 1, current, result);\n            current.deleteCharAt(current.length() - 1);\n        }\n    }\n}"
+}

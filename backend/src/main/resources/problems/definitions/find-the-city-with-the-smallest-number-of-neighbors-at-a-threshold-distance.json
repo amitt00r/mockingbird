@@ -1,0 +1,108 @@
+{
+  "topic": "All-pairs shortest paths",
+  "title": "Find the City With the Smallest Number of Neighbors at a Threshold Distance",
+  "spokenPrompt": "You're given cities joined by weighted roads and a distance threshold, and I'd like the city that can reach the fewest other cities within that distance, preferring the larger label on ties. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "There are `n` cities labelled `0` to `n - 1`, and `edges[i] = [a, b, w]` is a two-way road of length `w` between cities `a` and `b`. Given `distanceThreshold`, a city reaches another if the shortest path between them has length at most `distanceThreshold`.\n\nReturn the city that reaches the fewest other cities. If several cities tie, return the one with the greatest label.",
+  "examples": [
+    {
+      "input": "n = 4, edges = [[0,1,3],[1,2,1],[1,3,4],[2,3,1]], distanceThreshold = 4",
+      "output": "3",
+      "explanation": "Cities 0 and 3 each reach two others within 4; the tie goes to 3.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\",\"3\"],[\"1\",\"2\",\"1\"],[\"1\",\"3\",\"4\"],[\"2\",\"3\",\"1\"]],\"highlight\":[\"3\"]}"
+      }
+    },
+    {
+      "input": "n = 5, edges = [[0,1,2],[0,4,8],[1,2,3],[1,4,2],[2,3,1],[3,4,1]], distanceThreshold = 2",
+      "output": "0",
+      "explanation": "Only city 0 reaches just one other.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\"],\"edges\":[[\"0\",\"1\",\"2\"],[\"0\",\"4\",\"8\"],[\"1\",\"2\",\"3\"],[\"1\",\"4\",\"2\"],[\"2\",\"3\",\"1\"],[\"3\",\"4\",\"1\"]],\"highlight\":[\"0\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "2 <= n <= 100",
+    "1 <= edges.length <= n * (n - 1) / 2",
+    "edges[i].length == 3",
+    "0 <= a, b < n",
+    "a != b",
+    "1 <= w, distanceThreshold <= 10^4",
+    "All pairs (a, b) are distinct"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findTheCity",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "edges",
+            "type": "INT_MATRIX"
+          },
+          {
+            "name": "distanceThreshold",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[4,[[0,1,3],[1,2,1],[1,3,4],[2,3,1]],4]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[5,[[0,1,2],[0,4,8],[1,2,3],[1,4,2],[2,3,1],[3,4,1]],2]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[2,[[0,1,5]],4]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[2,[[0,1,5]],5]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[3,[[0,1,1]],1]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[4,[[0,1,1],[1,2,1],[2,3,1]],1]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[10,[[2,7,6],[1,6,4],[3,9,4],[6,7,10],[0,4,7],[4,9,2],[1,4,16],[7,8,10],[3,5,19],[2,6,6],[1,7,18],[2,9,17],[4,8,14],[5,6,18],[0,8,14]],15]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[25,[[5,20,16],[14,24,38],[10,13,9],[6,14,2],[2,16,36],[11,23,32],[5,24,19],[5,14,21],[17,21,16],[8,11,36],[9,11,5],[3,7,40],[5,12,23],[7,21,20],[0,8,40],[18,22,8],[1,11,3],[2,22,6],[10,17,5],[10,23,36],[15,23,41],[7,22,11],[0,17,36],[18,20,6],[9,16,50],[5,10,35],[13,16,41],[9,20,5],[17,22,34],[16,22,18],[3,17,29],[11,24,45],[9,19,12],[14,15,41],[1,21,18],[6,10,49],[2,21,41],[0,6,8],[6,23,6],[4,6,16],[0,4,34],[7,16,31],[11,15,48],[7,20,38],[1,10,42],[1,19,49],[12,13,17],[18,21,34],[4,8,40],[8,17,9],[6,9,32],[12,21,7],[19,22,37],[10,16,35],[4,18,18],[1,7,29],[19,24,36],[2,19,4],[22,24,13],[14,21,24]],40]",
+      "expected": "15",
+      "hidden": true
+    },
+    {
+      "input": "[6,[[0,1,10000],[2,3,1],[4,5,2]],10000]",
+      "expected": "5",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int findTheCity(int n, int[][] edges, int distanceThreshold) {\n        int[][] dist = new int[n][n];\n        for (int[] row : dist) Arrays.fill(row, Integer.MAX_VALUE / 2);\n        for (int i = 0; i < n; i++) dist[i][i] = 0;\n        for (int[] e : edges) {\n            dist[e[0]][e[1]] = Math.min(dist[e[0]][e[1]], e[2]);\n            dist[e[1]][e[0]] = Math.min(dist[e[1]][e[0]], e[2]);\n        }\n        for (int k = 0; k < n; k++) {\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < n; j++) dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);\n            }\n        }\n        int best = -1, fewest = Integer.MAX_VALUE;\n        for (int i = 0; i < n; i++) {\n            int count = 0;\n            for (int j = 0; j < n; j++) if (j != i && dist[i][j] <= distanceThreshold) count++;\n            if (count <= fewest) {\n                fewest = count;\n                best = i;\n            }\n        }\n        return best;\n    }\n}"
+}

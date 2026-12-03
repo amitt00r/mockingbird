@@ -1,0 +1,105 @@
+{
+  "topic": "Two pointers over sorted intervals",
+  "title": "Interval List Intersections",
+  "spokenPrompt": "You're given two lists of closed intervals, each sorted and non-overlapping within itself, and I'd like every interval where the two lists overlap. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two lists of closed intervals, `firstList` and `secondList`. The intervals within each list are pairwise disjoint and sorted by start. A closed interval `[a, b]` contains every real `x` with `a <= x <= b`.\n\nReturn the intersection of the two lists: every non-empty interval that lies in both, sorted by start. Two intervals that touch at a point intersect in that single point, written `[x, x]`.",
+  "examples": [
+    {
+      "input": "firstList = [[0,2],[5,10],[13,23],[24,25]], secondList = [[1,5],[8,12],[15,24],[25,26]]",
+      "output": "[[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]]",
+      "explanation": "Touching at 5, 24 and 25 gives single-point intervals.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"rows\":[{\"label\":\"firstList\",\"intervals\":[[0,2],[5,10],[13,23],[24,25]]},{\"label\":\"secondList\",\"intervals\":[[1,5],[8,12],[15,24],[25,26]]},{\"label\":\"intersections\",\"intervals\":[[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]]}],\"highlight\":[[2,0],[2,1],[2,2],[2,3],[2,4],[2,5]]}"
+      }
+    },
+    {
+      "input": "firstList = [[1,3],[5,9]], secondList = []",
+      "output": "[]",
+      "explanation": "Nothing intersects an empty list.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"rows\":[{\"label\":\"firstList\",\"intervals\":[[1,3],[5,9]]},{\"label\":\"secondList\",\"intervals\":[]},{\"label\":\"intersections\",\"intervals\":[]}],\"highlight\":[]}"
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= firstList.length, secondList.length <= 1000",
+    "0 <= start < end <= 10^9",
+    "Each list is sorted by start and its intervals are pairwise disjoint"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "intervalIntersection",
+        "parameters": [
+          {
+            "name": "firstList",
+            "type": "INT_MATRIX"
+          },
+          {
+            "name": "secondList",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT_MATRIX"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[0,2],[5,10],[13,23],[24,25]],[[1,5],[8,12],[15,24],[25,26]]]",
+      "expected": "[[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,3],[5,9]],[]]",
+      "expected": "[]",
+      "hidden": false
+    },
+    {
+      "input": "[[],[]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,7]],[[3,10]]]",
+      "expected": "[[3,7]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2]],[[3,4]]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,100]],[[1,2],[5,6],[99,100]]]",
+      "expected": "[[1,2],[5,6],[99,100]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,5],[9,20]],[[4,5],[7,10],[11,12],[14,15],[16,20]]]",
+      "expected": "[[4,5],[9,10],[11,12],[14,15],[16,20]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[7,46],[50,52],[121,134],[145,150],[165,167],[192,203],[225,230],[242,254],[270,280],[281,286]],[[0,18],[22,38],[46,49],[62,169],[171,175],[185,190],[196,204],[207,223],[233,253],[255,256],[267,278],[279,292]]]",
+      "expected": "[[7,18],[22,38],[46,46],[121,134],[145,150],[165,167],[196,203],[242,253],[270,278],[279,280],[281,286]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[9,11],[20,21],[44,50],[51,62],[76,78],[86,87],[101,102],[106,108],[114,115],[117,123],[125,140],[148,153],[154,158],[161,169],[175,186],[191,198],[204,219],[220,224],[225,248],[250,254]],[[21,81],[101,128],[169,170],[199,250],[267,298]]]",
+      "expected": "[[21,21],[44,50],[51,62],[76,78],[101,102],[106,108],[114,115],[117,123],[125,128],[169,169],[204,219],[220,224],[225,248],[250,250]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1000000000]],[[999999999,1000000000]]]",
+      "expected": "[[999999999,1000000000]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int[][] intervalIntersection(int[][] firstList, int[][] secondList) {\n        List<int[]> result = new ArrayList<>();\n        int i = 0, j = 0;\n        while (i < firstList.length && j < secondList.length) {\n            int low = Math.max(firstList[i][0], secondList[j][0]);\n            int high = Math.min(firstList[i][1], secondList[j][1]);\n            if (low <= high) result.add(new int[] {low, high});\n            if (firstList[i][1] < secondList[j][1]) i++; else j++;\n        }\n        return result.toArray(new int[0][]);\n    }\n}"
+}

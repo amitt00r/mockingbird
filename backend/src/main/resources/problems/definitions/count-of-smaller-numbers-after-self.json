@@ -1,0 +1,100 @@
+{
+  "topic": "Merge sort or a Fenwick tree",
+  "title": "Count of Smaller Numbers After Self",
+  "spokenPrompt": "You're given an array of integers, and for each position I'd like the count of smaller numbers to its right, faster than checking every pair. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums`. Return an integer array `counts` where `counts[i]` is the number of elements to the right of `nums[i]` that are strictly smaller than `nums[i]`.",
+  "examples": [
+    {
+      "input": "nums = [5,2,6,1]",
+      "output": "[2,1,1,0]",
+      "explanation": "Two numbers to the right of 5 are smaller (2 and 1), one for 2, one for 6, none for 1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = [-1,-1]",
+      "output": "[0,0]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "-10^4 <= nums[i] <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "countSmaller",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[5,2,6,1]]",
+      "expected": "[2,1,1,0]",
+      "hidden": false
+    },
+    {
+      "input": "[[-1,-1]]",
+      "expected": "[0,0]",
+      "hidden": false
+    },
+    {
+      "input": "[[7]]",
+      "expected": "[0]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "[0,0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,2,1]]",
+      "expected": "[2,1,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[-10000,10000,-10000,10000]]",
+      "expected": "[0,1,0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,0,1]]",
+      "expected": "[2,0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[8,3,6,2,3,-1,4,9,7,6,4,2,-6,-10,6,-2,-2,-2,6,0,-9,1,8,6,5,-10,-10,8,5,-4,4,1,3,-7,9,7,1,4,-2,-6]]",
+      "expected": "[35,19,27,17,18,12,18,31,27,23,18,16,5,0,19,6,6,6,16,7,2,6,15,13,11,0,0,11,9,2,6,3,4,0,5,4,2,2,1,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[-6856,5360,4398,5504,-3970,-2360,-9651,1067,-3413,6167,9125,2681,8958,2181,-1015,2672,-427,-1916,-3362,2843,613,9642,-988,7600,-9405,-4763,6697,-8990,-3065,1077,3406,9069,-178,8487,119,3321,2103,-9318,-7716,4136,-9191,6851,3097,-435,1624,9151,7184,-5047,4440,-7798,-7160,917,416,-2021,-6434,7205,9430,7779,5891,8080,7332,8038,-2152,3242,-1682,-609,8597,9351,8056,5533,4669,-99,7913,-7785,6470,1166,1799,1116,-9323,9186]]",
+      "expected": "[10,52,49,51,13,16,0,30,12,48,64,37,61,35,18,34,21,16,12,31,23,58,16,44,0,10,37,3,9,19,27,44,14,41,15,24,21,1,4,21,1,25,18,10,15,31,22,5,16,1,2,9,8,4,2,14,23,15,12,17,13,14,2,8,2,2,11,12,10,7,6,2,6,1,4,2,2,1,0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[5,5,5,4,4,3]]",
+      "expected": "[3,3,3,1,1,0]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<Integer> countSmaller(int[] nums) {\n        int offset = 10001, size = 20003;\n        int[] tree = new int[size + 1];\n        Integer[] counts = new Integer[nums.length];\n        for (int i = nums.length - 1; i >= 0; i--) {\n            int v = nums[i] + offset, smaller = 0;\n            for (int j = v - 1; j > 0; j -= j & -j) smaller += tree[j];\n            counts[i] = smaller;\n            for (int j = v; j <= size; j += j & -j) tree[j]++;\n        }\n        return Arrays.asList(counts);\n    }\n}"
+}

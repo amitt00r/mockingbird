@@ -1,0 +1,125 @@
+{
+  "topic": "Split and compare revisions",
+  "title": "Compare Version Numbers",
+  "spokenPrompt": "You're given two version strings made of numbers separated by dots, and I'd like to know which version is newer, or whether they're equal. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two version strings `version1` and `version2`. Each consists of revisions separated by dots; a revision is a non-negative integer that may have leading zeros. Compare revisions from left to right by their integer values, ignoring leading zeros; a version with fewer revisions is treated as having `0` for the missing ones.\n\nReturn `-1` if `version1 < version2`, `1` if `version1 > version2`, and `0` if they are equal.",
+  "examples": [
+    {
+      "input": "version1 = \"1.2\", version2 = \"1.10\"",
+      "output": "-1",
+      "explanation": "The second revisions are 2 and 10, and 2 < 10.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "version1 = \"1.01\", version2 = \"1.001\"",
+      "output": "0",
+      "explanation": "Leading zeros are ignored: both are 1.1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "version1 = \"1.0\", version2 = \"1.0.0.0\"",
+      "output": "0",
+      "explanation": "Missing revisions count as 0.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= version1.length, version2.length <= 500",
+    "The versions contain only digits and '.'",
+    "Both are valid versions: no empty revisions",
+    "Every revision fits in a 32-bit signed integer"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "compareVersion",
+        "parameters": [
+          {
+            "name": "version1",
+            "type": "STRING"
+          },
+          {
+            "name": "version2",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"1.2\",\"1.10\"]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[\"1.01\",\"1.001\"]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[\"1.0\",\"1.0.0.0\"]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[\"1\",\"1\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"0.1\",\"1.1\"]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[\"1.0.1\",\"1\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"7.5.2.4\",\"7.5.3\"]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[\"2147483647\",\"2147483646.9\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"01\",\"1.0.0\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"000.0.002.0.003.02.003.001\",\"2.003.2.02.02.0.003.01\"]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[\"0.01.3.2.01\",\"003.02.1.000.0.2.001.03.3\"]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[\"1.2.3.4.5.6.7.8.9.10\",\"1.2.3.4.5.6.7.8.9.9\"]",
+      "expected": "1",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int compareVersion(String version1, String version2) {\n        String[] a = version1.split(\"\\\\.\"), b = version2.split(\"\\\\.\");\n        for (int i = 0; i < Math.max(a.length, b.length); i++) {\n            int x = i < a.length ? Integer.parseInt(a[i]) : 0;\n            int y = i < b.length ? Integer.parseInt(b[i]) : 0;\n            if (x != y) return x < y ? -1 : 1;\n        }\n        return 0;\n    }\n}"
+}

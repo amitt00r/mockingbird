@@ -1,0 +1,99 @@
+{
+  "topic": "Bookings plus their pairwise overlaps",
+  "title": "My Calendar II",
+  "spokenPrompt": "I'd like you to design a calendar that accepts a booking unless it would make some moment triple-booked. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `MyCalendarTwo`:\n\n`MyCalendarTwo()` creates an empty calendar. `book(start, end)` tries to add an event over the half-open interval `[start, end)`. It returns `true` and adds the event if doing so does not cause a triple booking (some moment covered by three events); otherwise it returns `false` and does not add it.",
+  "examples": [
+    {
+      "input": "MyCalendarTwo(), book(0, 8), book(20, 30), book(0, 15), book(4, 10), book(8, 10), book(12, 25)",
+      "output": "[null,true,true,true,false,true,true]",
+      "explanation": "[4,10) would triple-book [4,8); [8,10) and [12,25) never overlap more than one other event at a time.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[0,8],[20,30],[0,15],[4,10],[8,10],[12,25]],\"highlight\":[3],\"labels\":[\"booked [0,8)\",\"booked [20,30)\",\"booked [0,15)\",\"refused [4,10)\",\"booked [8,10)\",\"booked [12,25)\"]}"
+      }
+    },
+    {
+      "input": "MyCalendarTwo(), book(1, 2), book(1, 2), book(1, 2)",
+      "output": "[null,true,true,false]",
+      "explanation": "",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,2],[1,2],[1,2]],\"highlight\":[2],\"labels\":[\"booked [1,2)\",\"booked [1,2)\",\"refused [1,2)\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= start < end <= 10^9",
+    "At most 1000 calls are made to book"
+  ],
+  "signature": {
+    "className": "MyCalendarTwo",
+    "methods": [
+      {
+        "name": "MyCalendarTwo",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "book",
+        "parameters": [
+          {
+            "name": "start",
+            "type": "INT"
+          },
+          {
+            "name": "end",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"MyCalendarTwo\",[]],[\"book\",[0,8]],[\"book\",[20,30]],[\"book\",[0,15]],[\"book\",[4,10]],[\"book\",[8,10]],[\"book\",[12,25]]]",
+      "expected": "[null,true,true,true,false,true,true]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyCalendarTwo\",[]],[\"book\",[1,2]],[\"book\",[1,2]],[\"book\",[1,2]]]",
+      "expected": "[null,true,true,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"MyCalendarTwo\",[]],[\"book\",[0,1000000000]]]",
+      "expected": "[null,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendarTwo\",[]],[\"book\",[0,5]],[\"book\",[5,10]],[\"book\",[0,10]],[\"book\",[4,6]]]",
+      "expected": "[null,true,true,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendarTwo\",[]],[\"book\",[16,24]],[\"book\",[14,15]],[\"book\",[7,15]],[\"book\",[0,10]],[\"book\",[22,28]],[\"book\",[44,46]],[\"book\",[10,16]],[\"book\",[28,36]],[\"book\",[23,33]],[\"book\",[18,21]],[\"book\",[31,36]],[\"book\",[40,42]],[\"book\",[1,6]],[\"book\",[18,27]],[\"book\",[4,10]],[\"book\",[48,49]],[\"book\",[28,29]],[\"book\",[0,7]],[\"book\",[38,48]],[\"book\",[0,10]]]",
+      "expected": "[null,true,true,true,true,true,true,false,true,false,true,true,true,true,false,false,true,true,false,true,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendarTwo\",[]],[\"book\",[73,90]],[\"book\",[31,50]],[\"book\",[76,78]],[\"book\",[32,50]],[\"book\",[39,45]],[\"book\",[86,92]],[\"book\",[83,86]],[\"book\",[21,34]],[\"book\",[42,46]],[\"book\",[62,76]],[\"book\",[64,81]],[\"book\",[39,54]],[\"book\",[67,84]],[\"book\",[34,38]],[\"book\",[68,76]],[\"book\",[37,49]],[\"book\",[45,64]],[\"book\",[81,89]],[\"book\",[56,61]],[\"book\",[86,88]],[\"book\",[43,63]],[\"book\",[59,62]],[\"book\",[85,89]],[\"book\",[71,77]],[\"book\",[100,117]],[\"book\",[69,87]],[\"book\",[84,91]],[\"book\",[32,45]],[\"book\",[47,56]],[\"book\",[9,15]],[\"book\",[60,62]],[\"book\",[51,58]],[\"book\",[98,114]],[\"book\",[69,79]],[\"book\",[27,40]],[\"book\",[7,9]],[\"book\",[100,104]],[\"book\",[35,50]],[\"book\",[77,90]],[\"book\",[5,18]]]",
+      "expected": "[null,true,true,true,true,false,true,true,false,false,true,false,false,false,false,false,false,false,false,true,false,false,true,false,false,true,false,false,false,false,true,false,true,true,false,false,true,false,false,false,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendarTwo\",[]],[\"book\",[932,1117]],[\"book\",[272,515]],[\"book\",[471,572]],[\"book\",[401,698]],[\"book\",[184,185]],[\"book\",[602,786]],[\"book\",[785,913]],[\"book\",[7,16]],[\"book\",[110,408]],[\"book\",[671,929]],[\"book\",[410,635]],[\"book\",[388,486]],[\"book\",[720,726]],[\"book\",[761,870]],[\"book\",[321,323]],[\"book\",[135,207]],[\"book\",[911,1119]],[\"book\",[231,429]],[\"book\",[741,744]],[\"book\",[19,265]],[\"book\",[348,493]],[\"book\",[603,798]],[\"book\",[352,499]],[\"book\",[537,794]],[\"book\",[649,681]],[\"book\",[168,271]],[\"book\",[361,505]],[\"book\",[345,561]],[\"book\",[195,234]],[\"book\",[792,839]]]",
+      "expected": "[null,true,true,true,false,true,true,true,true,true,false,false,false,true,false,false,false,true,false,true,false,false,false,false,false,true,false,false,false,true,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"MyCalendarTwo\",[]],[\"book\",[23,24]],[\"book\",[27,28]],[\"book\",[0,3]],[\"book\",[16,19]],[\"book\",[30,31]],[\"book\",[10,11]],[\"book\",[22,26]],[\"book\",[0,3]],[\"book\",[14,17]],[\"book\",[2,4]],[\"book\",[25,26]],[\"book\",[29,32]],[\"book\",[25,26]],[\"book\",[9,14]],[\"book\",[21,23]],[\"book\",[27,32]],[\"book\",[10,13]],[\"book\",[25,28]],[\"book\",[5,10]],[\"book\",[22,24]],[\"book\",[12,13]],[\"book\",[6,9]],[\"book\",[15,17]],[\"book\",[29,32]],[\"book\",[28,30]],[\"book\",[19,24]],[\"book\",[2,6]],[\"book\",[0,2]],[\"book\",[29,31]],[\"book\",[5,7]],[\"book\",[18,21]],[\"book\",[28,29]],[\"book\",[10,12]],[\"book\",[18,22]],[\"book\",[4,7]],[\"book\",[21,26]],[\"book\",[0,3]],[\"book\",[26,28]],[\"book\",[16,19]],[\"book\",[28,32]],[\"book\",[21,22]],[\"book\",[30,33]],[\"book\",[7,9]],[\"book\",[13,16]],[\"book\",[8,13]],[\"book\",[12,13]],[\"book\",[19,24]],[\"book\",[7,9]],[\"book\",[3,6]],[\"book\",[13,17]],[\"book\",[18,22]],[\"book\",[8,12]],[\"book\",[18,20]],[\"book\",[2,7]],[\"book\",[10,11]],[\"book\",[28,29]],[\"book\",[7,9]],[\"book\",[18,23]],[\"book\",[20,25]],[\"book\",[0,4]]]",
+      "expected": "[null,true,true,true,true,true,true,true,true,true,false,true,true,false,true,true,false,false,false,true,false,true,true,false,false,true,false,false,false,false,false,true,true,false,false,false,false,false,true,false,false,true,false,false,true,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass MyCalendarTwo {\n    private final List<int[]> booked = new ArrayList<>();\n    private final List<int[]> overlaps = new ArrayList<>();\n\n    public MyCalendarTwo() {\n    }\n\n    public boolean book(int start, int end) {\n        for (int[] o : overlaps) if (start < o[1] && o[0] < end) return false;\n        for (int[] b : booked) {\n            if (start < b[1] && b[0] < end) overlaps.add(new int[] {Math.max(start, b[0]), Math.min(end, b[1])});\n        }\n        booked.add(new int[] {start, end});\n        return true;\n    }\n}"
+}

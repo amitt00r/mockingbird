@@ -1,0 +1,99 @@
+{
+  "topic": "DP or the rule of threes",
+  "title": "Integer Break",
+  "spokenPrompt": "Given an integer n, I'd like you to split it into at least two positive integers whose sum is n, so that their product is as large as possible. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer `n`. Break it into the sum of `k` positive integers, where `k >= 2`, and maximise the product of those integers. Return the maximum product.",
+  "examples": [
+    {
+      "input": "n = 2",
+      "output": "1",
+      "explanation": "2 = 1 + 1, and 1 * 1 = 1.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 10",
+      "output": "36",
+      "explanation": "10 = 3 + 3 + 4, and 3 * 3 * 4 = 36.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "2 <= n <= 58"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "integerBreak",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[2]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[10]",
+      "expected": "36",
+      "hidden": false
+    },
+    {
+      "input": "[3]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[4]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[5]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[6]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[7]",
+      "expected": "12",
+      "hidden": true
+    },
+    {
+      "input": "[13]",
+      "expected": "108",
+      "hidden": true
+    },
+    {
+      "input": "[50]",
+      "expected": "86093442",
+      "hidden": true
+    },
+    {
+      "input": "[58]",
+      "expected": "1549681956",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int integerBreak(int n) {\n        long[] best = new long[n + 1];\n        best[1] = 1;\n        for (int total = 2; total <= n; total++) {\n            for (int first = 1; first < total; first++) {\n                best[total] = Math.max(best[total], first * Math.max(total - first, best[total - first]));\n            }\n        }\n        return (int) best[n];\n    }\n}"
+}

@@ -18,8 +18,8 @@
       "output": "-1",
       "explanation": "3 does not occur.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"values\":[6,7,1,2]}"
       }
     }
   ],

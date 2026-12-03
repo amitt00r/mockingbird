@@ -1,0 +1,102 @@
+{
+  "topic": "Grid search from both oceans",
+  "title": "Pacific Atlantic Water Flow",
+  "spokenPrompt": "You're given a height map of an island with one ocean along its top and left edges and another along its bottom and right edges. I'd like every cell from which rain could flow to both oceans. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` integer matrix `heights`, where `heights[r][c]` is the height of the land at cell `(r, c)`. The Pacific ocean touches the island's top and left edges and the Atlantic ocean touches its bottom and right edges.\n\nRain on a cell flows to a neighbouring cell (up, down, left or right) whose height is less than or equal to the current cell's. Water flows into an ocean from any cell next to it. Return the coordinates `[r, c]` of every cell from which water can reach both oceans, in any order.",
+  "examples": [
+    {
+      "input": "heights = [[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]",
+      "output": "[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]",
+      "explanation": "For example, from (2,2) at height 5 water runs up-left to the Pacific and down-right to the Atlantic.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"2\",\"2\",\"3\",\"5\"],[\"3\",\"2\",\"3\",\"4\",\"4\"],[\"2\",\"4\",\"5\",\"3\",\"1\"],[\"6\",\"7\",\"1\",\"4\",\"5\"],[\"5\",\"1\",\"1\",\"2\",\"4\"]],\"highlight\":[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]}"
+      }
+    },
+    {
+      "input": "heights = [[1]]",
+      "output": "[[0,0]]",
+      "explanation": "A single cell touches both oceans.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\"]],\"highlight\":[[0,0]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == heights.length",
+    "n == heights[r].length",
+    "1 <= m, n <= 200",
+    "0 <= heights[r][c] <= 10^5"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "pacificAtlantic",
+        "parameters": [
+          {
+            "name": "heights",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]]",
+      "expected": "[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "[[0,0]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,1],[1,1]]]",
+      "expected": "[[0,0],[0,1],[1,0],[1,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,2,1]]]",
+      "expected": "[[0,0],[0,1],[0,2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[2],[3]]]",
+      "expected": "[[0,0],[1,0],[2,0]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3],[8,9,4],[7,6,5]]]",
+      "expected": "[[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[10,10,10],[10,1,10],[10,10,10]]]",
+      "expected": "[[0,0],[0,1],[0,2],[1,0],[1,2],[2,0],[2,1],[2,2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[5,8,8,4,8,1,7],[9,5,3,4,3,4,3],[0,2,7,6,3,1,1],[1,5,5,0,1,6,6],[8,9,1,6,5,2,8],[7,7,2,9,5,3,0]]]",
+      "expected": "[[0,1],[0,2],[0,3],[0,4],[0,6],[1,3],[1,5],[2,2],[2,3],[4,0],[4,1],[5,0],[5,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[39093,16175,85539,35892,41934],[60006,32716,64046,11789,99761],[40863,31930,22253,3565,72799],[4566,70856,72746,55362,11103],[44761,48531,80772,1460,11934],[99667,13212,50128,9896,79719],[50169,62321,99231,40840,65870],[7546,58089,19647,99428,32647]]]",
+      "expected": "[[0,4],[1,4],[3,2],[4,2],[5,0],[6,0],[6,1],[6,2],[7,0],[7,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[2,1],[1,2]]]",
+      "expected": "[[0,0],[0,1],[1,0],[1,1]]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n\n    public List<List<Integer>> pacificAtlantic(int[][] heights) {\n        int m = heights.length, n = heights[0].length;\n        boolean[][] pacific = new boolean[m][n], atlantic = new boolean[m][n];\n        for (int r = 0; r < m; r++) {\n            flow(heights, pacific, r, 0);\n            flow(heights, atlantic, r, n - 1);\n        }\n        for (int c = 0; c < n; c++) {\n            flow(heights, pacific, 0, c);\n            flow(heights, atlantic, m - 1, c);\n        }\n        List<List<Integer>> cells = new ArrayList<>();\n        for (int r = 0; r < m; r++) {\n            for (int c = 0; c < n; c++) {\n                if (pacific[r][c] && atlantic[r][c]) cells.add(List.of(r, c));\n            }\n        }\n        return cells;\n    }\n\n    private void flow(int[][] heights, boolean[][] seen, int r, int c) {\n        if (seen[r][c]) return;\n        seen[r][c] = true;\n        ArrayDeque<int[]> queue = new ArrayDeque<>();\n        queue.offer(new int[] {r, c});\n        while (!queue.isEmpty()) {\n            int[] cell = queue.poll();\n            for (int[] s : STEPS) {\n                int a = cell[0] + s[0], b = cell[1] + s[1];\n                if (a < 0 || b < 0 || a >= heights.length || b >= heights[0].length || seen[a][b]) continue;\n                if (heights[a][b] < heights[cell[0]][cell[1]]) continue;\n                seen[a][b] = true;\n                queue.offer(new int[] {a, b});\n            }\n        }\n    }\n}"
+}

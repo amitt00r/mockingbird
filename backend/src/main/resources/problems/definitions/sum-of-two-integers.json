@@ -1,0 +1,103 @@
+{
+  "topic": "XOR for the sum, AND shifted for the carry",
+  "title": "Sum of Two Integers",
+  "spokenPrompt": "I'd like you to add two integers without using the plus or minus operators. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given two integers `a` and `b`, return their sum without using the operators `+` and `-`.",
+  "examples": [
+    {
+      "input": "a = 6, b = 9",
+      "output": "15",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "a = -4, b = 11",
+      "output": "7",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "-1000 <= a, b <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "getSum",
+        "parameters": [
+          {
+            "name": "a",
+            "type": "INT"
+          },
+          {
+            "name": "b",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[6,9]",
+      "expected": "15",
+      "hidden": false
+    },
+    {
+      "input": "[-4,11]",
+      "expected": "7",
+      "hidden": false
+    },
+    {
+      "input": "[0,0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[1000,1000]",
+      "expected": "2000",
+      "hidden": true
+    },
+    {
+      "input": "[-1000,-1000]",
+      "expected": "-2000",
+      "hidden": true
+    },
+    {
+      "input": "[-1,1]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[1000,-999]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[-7,3]",
+      "expected": "-4",
+      "hidden": true
+    },
+    {
+      "input": "[-112,-639]",
+      "expected": "-751",
+      "hidden": true
+    },
+    {
+      "input": "[512,511]",
+      "expected": "1023",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int getSum(int a, int b) {\n        while (b != 0) {\n            int carry = (a & b) << 1;\n            a ^= b;\n            b = carry;\n        }\n        return a;\n    }\n}"
+}

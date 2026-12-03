@@ -10,7 +10,7 @@
       "explanation": "Take course 0, then 1, then 2.",
       "diagram": {
         "kind": "GRAPH",
-        "data": "{\"nodes\":[\"0\",\"1\",\"2\"],\"edges\":[[\"0\",\"1\"],[\"1\",\"2\"]],\"directed\":true}"
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\"],\"edges\":[[\"0\",\"1\"],[\"1\",\"2\"]],\"directed\":true,\"layout\":\"LAYERS\"}"
       }
     },
     {
@@ -19,7 +19,7 @@
       "explanation": "Each course needs another first, in a circle, so none can start.",
       "diagram": {
         "kind": "GRAPH",
-        "data": "{\"nodes\":[\"0\",\"1\",\"2\"],\"edges\":[[\"1\",\"0\"],[\"2\",\"1\"],[\"0\",\"2\"]],\"directed\":true}"
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\"],\"edges\":[[\"1\",\"0\"],[\"2\",\"1\"],[\"0\",\"2\"]],\"directed\":true,\"layout\":\"LAYERS\"}"
       }
     }
   ],

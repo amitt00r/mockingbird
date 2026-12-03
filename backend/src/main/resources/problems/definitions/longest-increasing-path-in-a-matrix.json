@@ -1,0 +1,116 @@
+{
+  "topic": "DFS with memoisation",
+  "title": "Longest Increasing Path in a Matrix",
+  "spokenPrompt": "You're given a grid of integers, and I'd like the length of the longest path that moves up, down, left or right and is strictly increasing all the way. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` integer `matrix`. Return the length of the longest strictly increasing path in it. From each cell you may move to an adjacent cell up, down, left or right, but not diagonally and not outside the matrix.",
+  "examples": [
+    {
+      "input": "matrix = [[9,9,4],[6,6,8],[2,1,1]]",
+      "output": "4",
+      "explanation": "The longest path is 1, 2, 6, 9.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"9\",\"9\",\"4\"],[\"6\",\"6\",\"8\"],[\"2\",\"1\",\"1\"]],\"highlight\":[[2,1]],\"path\":[[2,1],[2,0],[1,0],[0,0]]}"
+      }
+    },
+    {
+      "input": "matrix = [[3,4,5],[3,2,6],[2,2,1]]",
+      "output": "4",
+      "explanation": "3, 4, 5, 6 along the top and down the right.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"3\",\"4\",\"5\"],[\"3\",\"2\",\"6\"],[\"2\",\"2\",\"1\"]],\"highlight\":[[0,0]],\"path\":[[0,0],[0,1],[0,2],[1,2]]}"
+      }
+    },
+    {
+      "input": "matrix = [[1]]",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\"]],\"highlight\":[[0,0]],\"path\":[[0,0]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == matrix.length",
+    "n == matrix[i].length",
+    "1 <= m, n <= 200",
+    "0 <= matrix[i][j] <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "longestIncreasingPath",
+        "parameters": [
+          {
+            "name": "matrix",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[9,9,4],[6,6,8],[2,1,1]]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[[3,4,5],[3,2,6],[2,2,1]]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[[7,7],[7,7]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3,4,5]]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[[5],[4],[3]]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[4,3]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,2147483647]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,17,10,12,11,14,8],[3,19,13,1,11,9,3],[20,14,5,9,2,9,5],[17,15,12,12,10,3,3],[9,19,18,5,9,20,19],[2,19,0,4,10,8,18]]]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[[[139024281,715365725,646623323,307617059,1355359113,2146140420,1557557179,1455573219,470223314,2071820652],[636440999,392821296,368196508,247355105,902886884,1856869411,103452173,396046194,663421614,1620225342],[1623972031,1868847041,1380650458,1088016937,1614021925,884293955,20542699,1653803058,1737205337,760298203],[1825481469,1275197539,1850280137,1786547257,20684942,640619047,190473570,1000225204,762169619,260832616],[1502427879,1173242789,492838482,1316414945,349522566,2103165735,1926246932,844190329,792011382,1755366924],[631871216,1541827257,1840036181,671964428,65723045,1156565905,2050957797,99377303,283659539,1547853176],[1708123705,686594545,1901144551,1934105601,102826329,1104796029,1028990621,1001088793,1515966123,455901572],[1456406852,1821389418,254297617,706445523,882988891,1539411271,484400297,1169376593,661213149,1358415203],[1031752601,1184243026,319910972,1353415389,1731367490,167606746,1531736240,2133336275,813270615,132115020],[1887892472,2129498536,1271717078,410663018,1661599951,611968127,1638717124,1444967572,1583032159,195526178]]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3],[8,9,4],[7,6,5]]]",
+      "expected": "9",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n\n    public int longestIncreasingPath(int[][] matrix) {\n        int m = matrix.length, n = matrix[0].length, best = 0;\n        int[][] memo = new int[m][n];\n        for (int r = 0; r < m; r++) {\n            for (int c = 0; c < n; c++) best = Math.max(best, longest(matrix, r, c, memo));\n        }\n        return best;\n    }\n\n    private int longest(int[][] matrix, int r, int c, int[][] memo) {\n        if (memo[r][c] != 0) return memo[r][c];\n        int best = 1;\n        for (int[] s : STEPS) {\n            int x = r + s[0], y = c + s[1];\n            if (x >= 0 && y >= 0 && x < matrix.length && y < matrix[0].length && matrix[x][y] > matrix[r][c]) {\n                best = Math.max(best, 1 + longest(matrix, x, y, memo));\n            }\n        }\n        return memo[r][c] = best;\n    }\n}"
+}

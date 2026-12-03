@@ -1,0 +1,123 @@
+{
+  "topic": "2D DP over prefixes",
+  "title": "Longest Common Subsequence",
+  "spokenPrompt": "You're given two strings, and I'd like the length of the longest sequence of characters that appears in both, in the same order but not necessarily side by side. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given two strings `text1` and `text2`. Return the length of their longest common subsequence, or `0` if they have none.\n\nA subsequence of a string keeps some of its characters, possibly none, in their original order: \"ace\" is a subsequence of \"abcde\". A common subsequence is a subsequence of both strings.",
+  "examples": [
+    {
+      "input": "text1 = \"abcde\", text2 = \"ace\"",
+      "output": "3",
+      "explanation": "\"ace\" appears in both, in order.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "text1 = \"abc\", text2 = \"abc\"",
+      "output": "3",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "text1 = \"abc\", text2 = \"def\"",
+      "output": "0",
+      "explanation": "No character is shared.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= text1.length, text2.length <= 1000",
+    "text1 and text2 consist of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "longestCommonSubsequence",
+        "parameters": [
+          {
+            "name": "text1",
+            "type": "STRING"
+          },
+          {
+            "name": "text2",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"abcde\",\"ace\"]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[\"abc\",\"abc\"]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[\"abc\",\"def\"]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"a\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"b\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\"ba\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"bsbininm\",\"jmjkbkjkv\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"oxcpqrsvwf\",\"shmtulqrypy\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"bacbaaacabbbccbccaacacbcbcaacbacaccccbcacccaa\",\"bacbccbcaabacaaccccabbbccabcbcccccbcabcb\"]",
+      "expected": "29",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaa\",\"aa\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcdefghij\",\"jihgfedcba\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"pmjghexybyrgzczy\",\"hafcdqbgncrcbihkd\"]",
+      "expected": "4",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int longestCommonSubsequence(String text1, String text2) {\n        int n = text2.length();\n        int[] prev = new int[n + 1], cur = new int[n + 1];\n        for (int i = 1; i <= text1.length(); i++) {\n            for (int k = 1; k <= n; k++) {\n                cur[k] = text1.charAt(i - 1) == text2.charAt(k - 1)\n                        ? prev[k - 1] + 1 : Math.max(prev[k], cur[k - 1]);\n            }\n            int[] t = prev; prev = cur; cur = t;\n        }\n        return prev[n];\n    }\n}"
+}

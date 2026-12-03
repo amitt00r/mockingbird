@@ -1,0 +1,109 @@
+{
+  "topic": "Cycle detection with three colours",
+  "title": "Find Eventual Safe States",
+  "spokenPrompt": "You're given a directed graph, and I'd like every node from which every possible walk eventually stops at a node with no outgoing edges. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a directed graph of `n` nodes labelled `0` to `n - 1` as an adjacency list `graph`, where `graph[i]` lists the nodes with an edge from node `i`. A node is terminal if it has no outgoing edges. A node is safe if every path starting from it leads to a terminal node (so no path from it reaches a cycle).\n\nReturn all safe nodes, sorted in ascending order.",
+  "examples": [
+    {
+      "input": "graph = [[1,2],[2,3],[5],[0],[5],[],[]]",
+      "output": "[2,4,5,6]",
+      "explanation": "Nodes 5 and 6 are terminal; 0, 1 and 3 can loop round 0 -> 1 -> 3 -> 0.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"1\",\"2\"],[\"1\",\"3\"],[\"2\",\"5\"],[\"3\",\"0\"],[\"4\",\"5\"]],\"directed\":true,\"highlight\":[\"2\",\"4\",\"5\",\"6\"]}"
+      }
+    },
+    {
+      "input": "graph = [[1,2,3,4],[1,2],[3,4],[0,4],[]]",
+      "output": "[4]",
+      "explanation": "Only node 4 is safe; node 1 has a self-loop.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"0\",\"3\"],[\"0\",\"4\"],[\"1\",\"1\"],[\"1\",\"2\"],[\"2\",\"3\"],[\"2\",\"4\"],[\"3\",\"0\"],[\"3\",\"4\"]],\"directed\":true,\"highlight\":[\"4\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == graph.length",
+    "1 <= n <= 10^4",
+    "0 <= graph[i].length <= n",
+    "0 <= graph[i][j] < n",
+    "graph[i] is sorted in strictly increasing order",
+    "The graph may contain self-loops"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "eventualSafeNodes",
+        "parameters": [
+          {
+            "name": "graph",
+            "type": "INT_LIST_LIST"
+          }
+        ],
+        "returnType": "INT_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,2],[2,3],[5],[0],[5],[],[]]]",
+      "expected": "[2,4,5,6]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,2,3,4],[1,2],[3,4],[0,4],[]]]",
+      "expected": "[4]",
+      "hidden": false
+    },
+    {
+      "input": "[[[]]]",
+      "expected": "[0]",
+      "hidden": true
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[]]]",
+      "expected": "[0,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[0]]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[2],[]]]",
+      "expected": "[0,1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[[],[0,2],[3],[2]]]",
+      "expected": "[0]",
+      "hidden": true
+    },
+    {
+      "input": "[[[3],[3,7],[5],[6,7,9],[],[0,1],[2,9],[1,3],[],[5]]]",
+      "expected": "[4,8]",
+      "hidden": true
+    },
+    {
+      "input": "[[[3],[0,5],[12],[2],[14],[12,13],[10],[9],[4,9],[13],[0,12],[13],[],[0],[12]]]",
+      "expected": "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[2],[3],[4],[],[0,6],[5]]]",
+      "expected": "[0,1,2,3,4]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<Integer> eventualSafeNodes(List<List<Integer>> graph) {\n        int n = graph.size();\n        int[] state = new int[n];\n        List<Integer> safe = new ArrayList<>();\n        for (int i = 0; i < n; i++) if (isSafe(graph, i, state)) safe.add(i);\n        return safe;\n    }\n\n    /** 0 unvisited, 1 on the current path or unsafe, 2 safe. */\n    private boolean isSafe(List<List<Integer>> graph, int node, int[] state) {\n        if (state[node] != 0) return state[node] == 2;\n        state[node] = 1;\n        for (int next : graph.get(node)) {\n            if (!isSafe(graph, next, state)) return false;\n        }\n        state[node] = 2;\n        return true;\n    }\n}"
+}

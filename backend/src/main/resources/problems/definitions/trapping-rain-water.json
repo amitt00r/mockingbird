@@ -10,7 +10,7 @@
       "explanation": "Water fills 3 units above index 1, 1 unit above index 2 and 3 units above index 3, for a total of 7.",
       "diagram": {
         "kind": "BARS",
-        "data": "{\"values\":[3,0,2,0,4],\"highlight\":[],\"fill\":\"WATER\"}"
+        "data": "{\"values\":[3,0,2,0,4],\"fill\":\"WATER\"}"
       }
     },
     {
@@ -19,7 +19,7 @@
       "explanation": "The water above indexes 1 to 4 is 2, 4, 1 and 2 units, which adds up to 9.",
       "diagram": {
         "kind": "BARS",
-        "data": "{\"values\":[4,2,0,3,2,5],\"highlight\":[],\"fill\":\"WATER\"}"
+        "data": "{\"values\":[4,2,0,3,2,5],\"fill\":\"WATER\"}"
       }
     },
     {
@@ -28,7 +28,7 @@
       "explanation": "The heights only increase, so there is no wall on the right to hold any water.",
       "diagram": {
         "kind": "BARS",
-        "data": "{\"values\":[1,2,3,4],\"highlight\":[],\"fill\":\"WATER\"}"
+        "data": "{\"values\":[1,2,3,4],\"fill\":\"WATER\"}"
       }
     }
   ],

@@ -1,0 +1,129 @@
+{
+  "topic": "Min-heap of the largest climbs",
+  "title": "Furthest Building You Can Reach",
+  "spokenPrompt": "You're walking along a row of buildings with some bricks and some ladders, and each climb to a taller building needs either enough bricks or one ladder. I'd like the furthest building you can reach. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `heights` of buildings in a row, and integers `bricks` and `ladders`. You start at building `0` and move to the next building one at a time.\n\nMoving from building `i` to building `i + 1`: if the next building is not taller, it costs nothing. If it is taller, you must use either one ladder or exactly `heights[i + 1] - heights[i]` bricks. Each ladder and brick can be used only once.\n\nReturn the index of the furthest building you can reach, using your bricks and ladders optimally.",
+  "examples": [
+    {
+      "input": "heights = [4,2,7,6,9,14,12], bricks = 5, ladders = 1",
+      "output": "4",
+      "explanation": "Use 5 bricks for 2 -> 7 and the ladder for 6 -> 9; then 9 -> 14 cannot be climbed.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[4,2,7,6,9,14,12],\"highlight\":[0,1,2,3,4],\"labels\":[[4,\"furthest\"]]}"
+      }
+    },
+    {
+      "input": "heights = [4,12,2,7,3,18,20,3,19], bricks = 10, ladders = 2",
+      "output": "7",
+      "explanation": "",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[4,12,2,7,3,18,20,3,19],\"highlight\":[0,1,2,3,4,5,6,7],\"labels\":[[7,\"furthest\"]]}"
+      }
+    },
+    {
+      "input": "heights = [14,3,19,3], bricks = 17, ladders = 0",
+      "output": "3",
+      "explanation": "",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[14,3,19,3],\"highlight\":[0,1,2,3],\"labels\":[[3,\"furthest\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= heights.length <= 10^5",
+    "1 <= heights[i] <= 10^6",
+    "0 <= bricks <= 10^9",
+    "0 <= ladders <= heights.length"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "furthestBuilding",
+        "parameters": [
+          {
+            "name": "heights",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "bricks",
+            "type": "INT"
+          },
+          {
+            "name": "ladders",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[4,2,7,6,9,14,12],5,1]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[4,12,2,7,3,18,20,3,19],10,2]",
+      "expected": "7",
+      "hidden": false
+    },
+    {
+      "input": "[[14,3,19,3],17,0]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[5],0,0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],0,0]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],1,0]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],0,1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[3,2,1],0,0]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[1,5,1,5,1,5],4,1]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1000000],999999,0]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[9,19,12,23,12,5,22,8,18,11,1,12,19,8,1,20,4,21,3,17,21,20,15,6,20,20,8,23,28,29],40,3]",
+      "expected": "16",
+      "hidden": true
+    },
+    {
+      "input": "[[1,13,1,1,13,5,7,9,1,4],12,1]",
+      "expected": "5",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int furthestBuilding(int[] heights, int bricks, int ladders) {\n        PriorityQueue<Integer> climbs = new PriorityQueue<>();\n        long used = 0;\n        for (int i = 0; i + 1 < heights.length; i++) {\n            int climb = heights[i + 1] - heights[i];\n            if (climb <= 0) continue;\n            climbs.offer(climb);\n            if (climbs.size() > ladders) used += climbs.poll();\n            if (used > bricks) return i;\n        }\n        return heights.length - 1;\n    }\n}"
+}

@@ -1,0 +1,109 @@
+{
+  "topic": "Heap or quickselect",
+  "title": "Kth Largest Element in an Array",
+  "spokenPrompt": "You're given an unsorted array and a number k, and I'd like the k-th largest value, ideally without sorting the whole array. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and an integer `k`. Return the `k`-th largest element of the array: the element that would be at position `k` (counting from 1) if the array were sorted in descending order. Duplicates count separately, so this is not the `k`-th largest distinct value.\n\nTry to solve it without sorting the whole array.",
+  "examples": [
+    {
+      "input": "nums = [3,2,1,5,6,4], k = 2",
+      "output": "5",
+      "explanation": "Sorted descending: 6, 5, 4, ... The second is 5.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[3,2,1,5,6,4],\"highlight\":[3]}"
+      }
+    },
+    {
+      "input": "nums = [3,2,3,1,2,4,5,5,6], k = 4",
+      "output": "4",
+      "explanation": "Sorted descending: 6, 5, 5, 4, ... Duplicates count, so the fourth is 4.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[3,2,3,1,2,4,5,5,6],\"highlight\":[5]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= k <= nums.length <= 10^5",
+    "-10^4 <= nums[i] <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findKthLargest",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,2,1,5,6,4],2]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[[3,2,3,1,2,4,5,5,6],4]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1],2]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[7,7,7],2]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[-1,-5,-3],1]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[-1,-5,-3],3]",
+      "expected": "-5",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,3,2,1],5]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[2538,-5472,4514,3205,1912,1741,-3811,614,-458,1522,5063,-4860,-2915,6837,1831,1524,2538,8850,-521,-8806,1341,-1173,7482,3044,-5795,9413,3803,-9233,5603,-5668,6650,-3217,-8822,856,5708,-6524,3865,-5481,163,-7045,-7744,-4035,9867,6753,-8315,-2612,1513,-3310,-624,3307],17]",
+      "expected": "2538",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,4,3,4,4,0,2,5,1,4,3,2,5,1,0,2,3,0,3,5,2,2,1,2,1,0,4,5,0,4,3,5,0,2,3,3,0,0,4],30]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[10000,-10000,0],2]",
+      "expected": "0",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int findKthLargest(int[] nums, int k) {\n        PriorityQueue<Integer> heap = new PriorityQueue<>();\n        for (int x : nums) {\n            heap.offer(x);\n            if (heap.size() > k) heap.poll();\n        }\n        return heap.peek();\n    }\n}"
+}

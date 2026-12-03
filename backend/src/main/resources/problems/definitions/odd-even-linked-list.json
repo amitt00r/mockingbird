@@ -1,0 +1,105 @@
+{
+  "topic": "Linked list: two interleaved chains",
+  "title": "Odd Even Linked List",
+  "spokenPrompt": "You're given a linked list, and I'd like all the nodes in odd positions first, followed by the nodes in even positions, keeping their order within each group, in place. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `head` of a singly linked list. Group the nodes at odd positions (the first, third, fifth, ...) followed by the nodes at even positions (second, fourth, ...), and return the head of the reordered list. Positions count from 1 and refer to where nodes stand, not to their values. Keep the relative order within each group.\n\nDo it in `O(n)` time with `O(1)` extra space by relinking the nodes.",
+  "examples": [
+    {
+      "input": "head = [1,2,3,4,5]",
+      "output": "[1,3,5,2,4]",
+      "explanation": "Positions 1, 3, 5 hold 1, 3, 5; positions 2, 4 hold 2, 4.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"head\",\"values\":[1,2,3,4,5]},{\"caption\":\"Result\",\"values\":[1,3,5,2,4]}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "head = [2,1,3,5,6,4,7]",
+      "output": "[2,3,6,7,1,5,4]",
+      "explanation": "The groups follow positions, not values.",
+      "diagram": {
+        "kind": "LINKED_LIST",
+        "data": "{\"panels\":[{\"caption\":\"head\",\"values\":[2,1,3,5,6,4,7]},{\"caption\":\"Result\",\"values\":[2,3,6,7,1,5,4]}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "The list has between 0 and 10^4 nodes",
+    "-10^6 <= Node.val <= 10^6"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "oddEvenList",
+        "parameters": [
+          {
+            "name": "head",
+            "type": "LIST_NODE"
+          }
+        ],
+        "returnType": "LIST_NODE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,4,5]]",
+      "expected": "[1,3,5,2,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[2,1,3,5,6,4,7]]",
+      "expected": "[2,3,6,7,1,5,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[]]",
+      "expected": "null",
+      "hidden": true
+    },
+    {
+      "input": "[[1]]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1]]",
+      "expected": "[2,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3]]",
+      "expected": "[1,3,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1000000,1000000,0,0]]",
+      "expected": "[-1000000,0,1000000,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]]",
+      "expected": "[1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30]",
+      "hidden": true
+    },
+    {
+      "input": "[[20,43,-29,28,41,-19,22,14,-33,48,23,50,12,-49,-21,-31,47,-1,29,46,15,34,-37,-29,15,-9,2,-39,25,-33,16,19,21,4,15,-26,15,22,32,-7,22]]",
+      "expected": "[20,-29,41,22,-33,23,12,-21,47,29,15,-37,15,2,25,16,21,15,15,32,22,43,28,-19,14,48,50,-49,-31,-1,46,34,-29,-9,-39,-33,19,4,-26,22,-7]",
+      "hidden": true
+    },
+    {
+      "input": "[[9,9,8,8,7,7]]",
+      "expected": "[9,8,7,9,8,7]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public ListNode oddEvenList(ListNode head) {\n        if (head == null) return null;\n        ListNode odd = head, even = head.next, evenHead = even;\n        while (even != null && even.next != null) {\n            odd.next = even.next;\n            odd = odd.next;\n            even.next = odd.next;\n            even = even.next;\n        }\n        odd.next = evenHead;\n        return head;\n    }\n}"
+}

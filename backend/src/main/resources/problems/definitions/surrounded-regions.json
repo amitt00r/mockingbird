@@ -1,0 +1,107 @@
+{
+  "topic": "Grid search from the border",
+  "title": "Surrounded Regions",
+  "spokenPrompt": "You're given a board of X's and O's, and I'd like every region of O's that is completely enclosed by X's flipped to X, in place. Regions touching the edge stay. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` board of characters `'X'` and `'O'`. A region is a group of `'O'` cells connected horizontally or vertically. A region is surrounded if none of its cells is on the edge of the board.\n\nCapture every surrounded region by turning all of its cells into `'X'`. Modify `board` in place and do not return anything.",
+  "examples": [
+    {
+      "input": "board = [[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"O\",\"X\"],[\"X\",\"X\",\"O\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]]",
+      "output": "[[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]]",
+      "explanation": "The O in the bottom row touches the edge and stays; the three enclosed O's are captured.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"panels\":[{\"caption\":\"board\",\"cells\":[[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"O\",\"X\"],[\"X\",\"X\",\"O\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]],\"fills\":{\"X\":\"GREY\",\"O\":\"BLUE\"}},{\"caption\":\"After\",\"cells\":[[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]],\"fills\":{\"X\":\"GREY\",\"O\":\"BLUE\"}}],\"arrow\":true}"
+      }
+    },
+    {
+      "input": "board = [[\"X\"]]",
+      "output": "[[\"X\"]]",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"panels\":[{\"caption\":\"board\",\"cells\":[[\"X\"]],\"fills\":{\"X\":\"GREY\",\"O\":\"BLUE\"}},{\"caption\":\"After\",\"cells\":[[\"X\"]],\"fills\":{\"X\":\"GREY\",\"O\":\"BLUE\"}}],\"arrow\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == board.length",
+    "n == board[i].length",
+    "1 <= m, n <= 200",
+    "board[i][j] is 'X' or 'O'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "solve",
+        "parameters": [
+          {
+            "name": "board",
+            "type": "CHAR_MATRIX"
+          }
+        ],
+        "returnType": "VOID"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"O\",\"X\"],[\"X\",\"X\",\"O\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]]]",
+      "expected": "[[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"X\"]]]",
+      "expected": "[[\"X\"]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"O\"]]]",
+      "expected": "[[\"O\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"O\",\"O\"],[\"O\",\"O\"]]]",
+      "expected": "[[\"O\",\"O\"],[\"O\",\"O\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"X\",\"X\",\"X\"],[\"X\",\"O\",\"X\"],[\"X\",\"X\",\"X\"]]]",
+      "expected": "[[\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"X\",\"O\",\"X\"],[\"O\",\"X\",\"O\"],[\"X\",\"O\",\"X\"]]]",
+      "expected": "[[\"X\",\"O\",\"X\"],[\"O\",\"X\",\"O\"],[\"X\",\"O\",\"X\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"X\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"O\",\"O\",\"X\"],[\"X\",\"O\",\"X\",\"O\",\"X\"],[\"X\",\"O\",\"O\",\"O\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\"]]]",
+      "expected": "[[\"X\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"O\",\"X\",\"X\",\"O\",\"X\"],[\"X\",\"O\",\"O\",\"X\",\"O\"],[\"X\",\"O\",\"X\",\"O\",\"X\"],[\"O\",\"X\",\"O\",\"O\",\"O\"],[\"X\",\"X\",\"O\",\"X\",\"O\"]]]",
+      "expected": "[[\"O\",\"X\",\"X\",\"O\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"O\"],[\"X\",\"X\",\"X\",\"O\",\"X\"],[\"O\",\"X\",\"O\",\"O\",\"O\"],[\"X\",\"X\",\"O\",\"X\",\"O\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"X\",\"X\",\"X\",\"X\",\"O\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\",\"X\",\"X\",\"X\"],[\"O\",\"O\",\"X\",\"X\",\"X\",\"X\",\"X\",\"O\"],[\"O\",\"X\",\"X\",\"X\",\"X\",\"O\",\"O\",\"O\"],[\"O\",\"X\",\"X\",\"O\",\"X\",\"X\",\"X\",\"X\"],[\"O\",\"X\",\"O\",\"X\",\"X\",\"O\",\"X\",\"X\"],[\"O\",\"O\",\"X\",\"O\",\"O\",\"X\",\"O\",\"X\"]]]",
+      "expected": "[[\"X\",\"X\",\"X\",\"X\",\"O\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\",\"X\",\"X\",\"X\"],[\"O\",\"O\",\"X\",\"X\",\"X\",\"X\",\"X\",\"O\"],[\"O\",\"X\",\"X\",\"X\",\"X\",\"O\",\"O\",\"O\"],[\"O\",\"X\",\"X\",\"X\",\"X\",\"X\",\"X\",\"X\"],[\"O\",\"X\",\"X\",\"X\",\"X\",\"X\",\"X\",\"X\"],[\"O\",\"O\",\"X\",\"O\",\"O\",\"X\",\"O\",\"X\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"O\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"O\"],[\"X\",\"X\",\"O\",\"O\",\"X\"],[\"O\",\"O\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"O\",\"X\",\"O\"],[\"X\",\"X\",\"O\",\"O\",\"X\"],[\"O\",\"X\",\"X\",\"O\",\"O\"],[\"O\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"X\",\"O\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\"]]]",
+      "expected": "[[\"O\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"O\"],[\"X\",\"X\",\"X\",\"X\",\"X\"],[\"O\",\"O\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"O\",\"X\",\"O\"],[\"X\",\"X\",\"O\",\"O\",\"X\"],[\"O\",\"X\",\"X\",\"O\",\"O\"],[\"O\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\"],[\"X\",\"X\",\"X\",\"X\",\"X\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"O\",\"X\"],[\"X\",\"O\",\"O\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]]]",
+      "expected": "[[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"O\",\"X\"],[\"X\",\"O\",\"O\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public void solve(char[][] board) {\n        int m = board.length, n = board[0].length;\n        ArrayDeque<int[]> queue = new ArrayDeque<>();\n        for (int r = 0; r < m; r++) {\n            for (int c = 0; c < n; c++) {\n                if ((r == 0 || c == 0 || r == m - 1 || c == n - 1) && board[r][c] == 'O') {\n                    board[r][c] = 'S';\n                    queue.offer(new int[] {r, c});\n                }\n            }\n        }\n        int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        while (!queue.isEmpty()) {\n            int[] cell = queue.poll();\n            for (int[] s : steps) {\n                int a = cell[0] + s[0], b = cell[1] + s[1];\n                if (a >= 0 && b >= 0 && a < m && b < n && board[a][b] == 'O') {\n                    board[a][b] = 'S';\n                    queue.offer(new int[] {a, b});\n                }\n            }\n        }\n        for (char[] row : board) {\n            for (int c = 0; c < n; c++) row[c] = row[c] == 'S' ? 'O' : 'X';\n        }\n    }\n}"
+}

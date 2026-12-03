@@ -1,0 +1,136 @@
+{
+  "topic": "2D DP over string and pattern",
+  "title": "Regular Expression Matching",
+  "spokenPrompt": "I'd like you to implement pattern matching where a dot matches any single character and a star matches zero or more of the character before it, with the pattern covering the whole string. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` and a pattern `p`. Implement matching with support for `'.'` and `'*'`:\n\n`'.'` matches any single character.\n`'*'` matches zero or more of the element just before it.\n\nThe match must cover the entire string, not just part of it. Return `true` if `p` matches `s`.",
+  "examples": [
+    {
+      "input": "s = \"aa\", p = \"a\"",
+      "output": "false",
+      "explanation": "\"a\" covers only one of the two characters.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"aa\", p = \"a*\"",
+      "output": "true",
+      "explanation": "`a*` matches any number of a's, here two.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"ab\", p = \".*\"",
+      "output": "true",
+      "explanation": "`.*` matches any string.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 20",
+    "1 <= p.length <= 20",
+    "s contains only lowercase English letters",
+    "p contains only lowercase English letters, '.' and '*'",
+    "Every '*' has a letter or '.' just before it"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isMatch",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "p",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"aa\",\"a\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"aa\",\"a*\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"ab\",\".*\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\".\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"ab*\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\",\".*c\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aab\",\"c*a*b\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"mississippi\",\"mis*is*p*.\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"mississippi\",\"mis*is*ip*.\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaa\",\"a*a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaa\",\"ab*a*c*a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcd\",\"d*\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"bbbba\",\".*a*a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaaaaaaaaaaaaaaaaab\",\"a*a*a*a*a*a*c\"]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean isMatch(String s, String p) {\n        int m = s.length(), n = p.length();\n        boolean[][] dp = new boolean[m + 1][n + 1];\n        dp[m][n] = true;\n        for (int i = m; i >= 0; i--) {\n            for (int j = n - 1; j >= 0; j--) {\n                boolean first = i < m && (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');\n                if (j + 1 < n && p.charAt(j + 1) == '*') dp[i][j] = dp[i][j + 2] || (first && dp[i + 1][j]);\n                else dp[i][j] = first && dp[i + 1][j + 1];\n            }\n        }\n        return dp[0][0];\n    }\n}"
+}

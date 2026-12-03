@@ -1,0 +1,134 @@
+{
+  "topic": "DP or greedy with backtracking to the last star",
+  "title": "Wildcard Matching",
+  "spokenPrompt": "I'd like you to implement wildcard matching where a question mark matches any single character and a star matches any sequence of characters, with the pattern covering the whole string. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` and a pattern `p`. Implement wildcard matching with support for `'?'` and `'*'`:\n\n`'?'` matches any single character.\n`'*'` matches any sequence of characters, including the empty one.\n\nThe match must cover the entire string. Return `true` if `p` matches `s`.",
+  "examples": [
+    {
+      "input": "s = \"aa\", p = \"a\"",
+      "output": "false",
+      "explanation": "The pattern covers only one character.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"aa\", p = \"*\"",
+      "output": "true",
+      "explanation": "`*` matches any sequence.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"cb\", p = \"?a\"",
+      "output": "false",
+      "explanation": "`?` matches c, but a does not match b.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= s.length, p.length <= 2000",
+    "s contains only lowercase English letters",
+    "p contains only lowercase English letters, '?' and '*'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "isMatch",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "p",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"aa\",\"a\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"aa\",\"*\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"cb\",\"?a\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"\",\"\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"\",\"*\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"\",\"?\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"adceb\",\"*a*b\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"acdcb\",\"a*c?b\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcabczzzde\",\"*abc???de*\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"mississippi\",\"m??*ss*?i*pi\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaa\",\"***a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"ho\",\"**ho\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"abefcdgiescdfimde\",\"ab*cd?i*de\"]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean isMatch(String s, String p) {\n        int i = 0, j = 0, star = -1, mark = 0;\n        while (i < s.length()) {\n            if (j < p.length() && (p.charAt(j) == '?' || p.charAt(j) == s.charAt(i))) {\n                i++;\n                j++;\n            } else if (j < p.length() && p.charAt(j) == '*') {\n                star = j++;\n                mark = i;\n            } else if (star >= 0) {\n                j = star + 1;\n                i = ++mark;\n            } else {\n                return false;\n            }\n        }\n        while (j < p.length() && p.charAt(j) == '*') j++;\n        return j == p.length();\n    }\n}"
+}

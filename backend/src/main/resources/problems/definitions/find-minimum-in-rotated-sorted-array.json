@@ -1,0 +1,122 @@
+{
+  "topic": "Binary search on a rotation",
+  "title": "Find Minimum in Rotated Sorted Array",
+  "spokenPrompt": "You're given an array that was sorted and then rotated by some unknown amount, and I'd like its smallest element in logarithmic time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "An array of distinct integers sorted in ascending order has been rotated between `1` and `n` times: one rotation moves the last element to the front, so `[0,1,2,4,5,6,7]` rotated 4 times is `[4,5,6,7,0,1,2]`, and rotated `n` times it is unchanged.\n\nYou are given the rotated array `nums`. Return its minimum element in `O(log n)` time.",
+  "examples": [
+    {
+      "input": "nums = [4,5,6,7,0,1,2]",
+      "output": "0",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[4,5,6,7,0,1,2],\"highlight\":[4]}"
+      }
+    },
+    {
+      "input": "nums = [11,13,15,17]",
+      "output": "11",
+      "explanation": "Rotated n times, the array is back in order.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[11,13,15,17],\"highlight\":[0]}"
+      }
+    },
+    {
+      "input": "nums = [3,1,2]",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[3,1,2],\"highlight\":[1]}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == nums.length",
+    "1 <= n <= 5000",
+    "-5000 <= nums[i] <= 5000",
+    "All values are distinct",
+    "nums is a sorted array rotated between 1 and n times"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findMin",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[4,5,6,7,0,1,2]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[11,13,15,17]]",
+      "expected": "11",
+      "hidden": false
+    },
+    {
+      "input": "[[3,1,2]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[5,1,2,3,4]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[2,3,4,5,1]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[-5000,5000]]",
+      "expected": "-5000",
+      "hidden": true
+    },
+    {
+      "input": "[[2303,2431,2453,2628,2726,2823,3594,3651,3680,4222,4234,4604,4914,-4987,-4797,-4690,-4108,-4016,-3836,-3550,-3531,-3427,-3395,-3281,-3141,-3139,-2732,-2540,-2424,-2195,-1957,-1691,-951,-626,-594,-368,-193,-138,91,387,399,988,1137,1396,1931]]",
+      "expected": "-4987",
+      "hidden": true
+    },
+    {
+      "input": "[[3971,4034,4413,4946,-4820,-3792,-3656,-3578,-3207,-2731,-2459,-2137,-1984,-1086,-975,-951,-899,-619,-263,-96,-11,321,488,754,879,1827,2232,2409,2639,3602]]",
+      "expected": "-4820",
+      "hidden": true
+    },
+    {
+      "input": "[[10,20,30,40,-3,0]]",
+      "expected": "-3",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int findMin(int[] nums) {\n        int low = 0, high = nums.length - 1;\n        while (low < high) {\n            int mid = (low + high) >>> 1;\n            if (nums[mid] > nums[high]) low = mid + 1; else high = mid;\n        }\n        return nums[low];\n    }\n}"
+}

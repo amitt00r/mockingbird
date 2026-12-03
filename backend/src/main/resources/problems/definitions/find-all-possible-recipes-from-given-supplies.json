@@ -1,0 +1,113 @@
+{
+  "topic": "Topological sort from the supplies",
+  "title": "Find All Possible Recipes from Given Supplies",
+  "spokenPrompt": "You're given recipes, each needing some ingredients, where an ingredient may itself be another recipe, plus the supplies you have in unlimited amounts. I'd like every recipe you can make. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You have `n` recipes: recipe `recipes[i]` can be made if you have all of `ingredients[i]`. An ingredient may be another recipe, so making one recipe may let you make others. You start with every item in `supplies`, in unlimited amounts.\n\nReturn all the recipes you can make, in any order. Recipes that need each other, directly or through a chain, can never be made.",
+  "examples": [
+    {
+      "input": "recipes = [\"bread\"], ingredients = [[\"yeast\",\"flour\"]], supplies = [\"yeast\",\"flour\",\"corn\"]",
+      "output": "[\"bread\"]",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"yeast\",\"flour\",\"corn\",\"bread\"],\"edges\":[[\"yeast\",\"bread\"],[\"flour\",\"bread\"]],\"directed\":true,\"highlight\":[\"bread\"],\"colors\":{\"yeast\":\"GREEN\",\"flour\":\"GREEN\",\"corn\":\"GREEN\"},\"layout\":\"LAYERS\"}"
+      }
+    },
+    {
+      "input": "recipes = [\"bread\",\"sandwich\",\"burger\"], ingredients = [[\"yeast\",\"flour\"],[\"bread\",\"meat\"],[\"sandwich\",\"meat\",\"bread\"]], supplies = [\"yeast\",\"flour\",\"meat\"]",
+      "output": "[\"bread\",\"sandwich\",\"burger\"]",
+      "explanation": "Bread unlocks the sandwich, which unlocks the burger.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"yeast\",\"flour\",\"meat\",\"bread\",\"sandwich\",\"burger\"],\"edges\":[[\"yeast\",\"bread\"],[\"flour\",\"bread\"],[\"bread\",\"sandwich\"],[\"meat\",\"sandwich\"],[\"sandwich\",\"burger\"],[\"meat\",\"burger\"],[\"bread\",\"burger\"]],\"directed\":true,\"highlight\":[\"bread\",\"sandwich\",\"burger\"],\"colors\":{\"yeast\":\"GREEN\",\"flour\":\"GREEN\",\"meat\":\"GREEN\"},\"layout\":\"LAYERS\"}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == recipes.length == ingredients.length",
+    "1 <= n <= 100",
+    "1 <= ingredients[i].length, supplies.length <= 100",
+    "1 <= every name's length <= 10",
+    "Names consist of lowercase English letters",
+    "All recipes and supplies are distinct",
+    "Each ingredients[i] has distinct values and does not contain recipes[i]"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findAllRecipes",
+        "parameters": [
+          {
+            "name": "recipes",
+            "type": "STRING_ARRAY"
+          },
+          {
+            "name": "ingredients",
+            "type": "STRING_LIST_LIST"
+          },
+          {
+            "name": "supplies",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"bread\"],[[\"yeast\",\"flour\"]],[\"yeast\",\"flour\",\"corn\"]]",
+      "expected": "[\"bread\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"bread\",\"sandwich\",\"burger\"],[[\"yeast\",\"flour\"],[\"bread\",\"meat\"],[\"sandwich\",\"meat\",\"bread\"]],[\"yeast\",\"flour\",\"meat\"]]",
+      "expected": "[\"bread\",\"sandwich\",\"burger\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a\"],[[\"b\"]],[\"c\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"b\"],[[\"b\"],[\"a\"]],[\"c\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"b\"],[[\"c\"],[\"a\"]],[\"c\"]]",
+      "expected": "[\"a\",\"b\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"disha\",\"dishb\",\"dishc\",\"dishd\",\"dishe\"],[[\"flour\",\"milk\",\"yeast\"],[\"egg\",\"salt\"],[\"disha\",\"salt\",\"yeast\"],[\"flour\",\"salt\"],[\"dishb\"]],[\"flour\",\"milk\",\"egg\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"disha\",\"dishb\",\"dishc\",\"dishd\",\"dishe\",\"dishf\",\"dishg\",\"dishh\"],[[\"dishc\",\"dishg\",\"yeast\"],[\"dishd\",\"dishe\",\"salt\"],[\"yeast\"],[\"dishb\",\"salt\",\"yeast\"],[\"dishb\",\"oil\",\"rice\"],[\"dishc\",\"salt\"],[\"dishd\",\"rice\"],[\"disha\",\"salt\",\"yeast\"]],[\"rice\",\"oil\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"disha\",\"dishb\",\"dishc\",\"dishd\",\"dishe\",\"dishf\",\"dishg\",\"dishh\",\"dishi\",\"dishj\",\"dishk\",\"dishl\"],[[\"yeast\"],[\"disha\"],[\"lime\",\"yeast\"],[\"lime\",\"salt\"],[\"sugar\",\"water\"],[\"dishb\",\"dishd\",\"salt\"],[\"disha\",\"dishb\",\"salt\"],[\"disha\",\"dishe\",\"salt\"],[\"dishd\",\"dishh\",\"lime\"],[\"dishg\"],[\"dishj\"],[\"dishh\",\"lime\",\"salt\"]],[\"water\",\"sugar\",\"lime\"]]",
+      "expected": "[\"dishe\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"disha\",\"dishb\",\"dishc\",\"dishd\",\"dishe\",\"dishf\",\"dishg\",\"dishh\",\"dishi\",\"dishj\"],[[\"dishh\",\"yeast\"],[\"disha\"],[\"dishi\",\"dishj\",\"tea\"],[\"disha\",\"dishc\"],[\"dishc\"],[\"yeast\"],[\"dishe\",\"dishh\",\"salt\"],[\"dishc\"],[\"salt\"],[\"dishb\"]],[\"tea\"]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"cake\",\"icing\"],[[\"icing\",\"flour\"],[\"sugar\"]],[\"flour\",\"sugar\"]]",
+      "expected": "[\"cake\",\"icing\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<String> findAllRecipes(String[] recipes, List<List<String>> ingredients, String[] supplies) {\n        Map<String, List<Integer>> usedBy = new HashMap<>();\n        int[] missing = new int[recipes.length];\n        for (int i = 0; i < recipes.length; i++) {\n            missing[i] = ingredients.get(i).size();\n            for (String item : ingredients.get(i)) usedBy.computeIfAbsent(item, k -> new ArrayList<>()).add(i);\n        }\n        ArrayDeque<String> available = new ArrayDeque<>(Arrays.asList(supplies));\n        List<String> made = new ArrayList<>();\n        while (!available.isEmpty()) {\n            for (int r : usedBy.getOrDefault(available.poll(), List.of())) {\n                if (--missing[r] == 0) {\n                    made.add(recipes[r]);\n                    available.offer(recipes[r]);\n                }\n            }\n        }\n        return made;\n    }\n}"
+}

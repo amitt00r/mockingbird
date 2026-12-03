@@ -1,0 +1,108 @@
+{
+  "topic": "Controlled inorder with a stack",
+  "title": "Binary Search Tree Iterator",
+  "spokenPrompt": "I'd like you to design an iterator over a binary search tree that returns its values in ascending order, one at a time, using memory proportional to the tree's height. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `BSTIterator` that iterates over the values of a binary search tree in ascending (inorder) order:\n\n`BSTIterator(root)` creates the iterator for the tree rooted at `root`. `next()` returns the next smallest value. `hasNext()` returns `true` if there are values left to return.\n\n`next()` is only called when a value remains. Aim for `O(1)` average time per call and `O(h)` memory, where `h` is the height of the tree.",
+  "examples": [
+    {
+      "input": "BSTIterator([7,3,15,null,null,9,20]), next(), next(), hasNext(), next(), hasNext(), next(), hasNext(), next(), hasNext()",
+      "output": "[null,3,7,true,9,true,15,true,20,false]",
+      "explanation": "The values come out as 3, 7, 9, 15, 20.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[7,3,15,null,null,9,20]}"
+      }
+    },
+    {
+      "input": "BSTIterator([1]), hasNext(), next(), hasNext()",
+      "output": "[null,true,1,false]",
+      "explanation": "",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[1]}"
+      }
+    }
+  ],
+  "constraints": [
+    "The tree has between 1 and 10^5 nodes",
+    "0 <= Node.val <= 10^6",
+    "The tree is a valid binary search tree",
+    "At most 10^5 calls are made",
+    "next is only called when a value remains"
+  ],
+  "signature": {
+    "className": "BSTIterator",
+    "methods": [
+      {
+        "name": "BSTIterator",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "next",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "hasNext",
+        "parameters": [],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"BSTIterator\",[[7,3,15,null,null,9,20]]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,3,7,true,9,true,15,true,20,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"BSTIterator\",[[1]]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,true,1,false]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"BSTIterator\",[[2,1,3]]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,true,1,true,2,true,3,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BSTIterator\",[[1,null,2,null,3]]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,true,1,true,2,true,3,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BSTIterator\",[[3,2,null,1]]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,true,1,true,2,true,3,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BSTIterator\",[[50,30,70,20,40,60,80,10]]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,10,20,30,40,50,60,70,80,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BSTIterator\",[[679119,102233,876040,8922,518774,767507,985644,null,83452,151690,664055,724745,790012,918188,null,54789,null,null,244444,593354,null,null,756374,null,860453,null,939707,52186,null,234661,457828,null,null,null,null,790566,null,null,null,9496,null,null,null,361057,null,null,null,null,null,320269,364927,275875,null,null,439155,null,null,386075]]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,true,8922,true,9496,true,52186,true,54789,true,83452,true,102233,true,151690,true,234661,true,244444,true,275875,true,320269,true,361057,true,364927,true,386075,true,439155,true,457828,true,518774,true,593354,true,664055,true,679119,true,724745,true,756374,true,767507,true,790012,true,790566,true,860453,true,876040,true,918188,true,939707,true,985644,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BSTIterator\",[[5,3,8,1,4,7,9]]],[\"next\",[]],[\"next\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,1,3,4,true]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BSTIterator\",[[0,null,1000000]]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]],[\"next\",[]],[\"hasNext\",[]]]",
+      "expected": "[null,true,0,true,1000000,false]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass BSTIterator {\n    private final ArrayDeque<TreeNode> stack = new ArrayDeque<>();\n\n    public BSTIterator(TreeNode root) {\n        pushLeft(root);\n    }\n\n    public int next() {\n        TreeNode node = stack.pop();\n        pushLeft(node.right);\n        return node.val;\n    }\n\n    public boolean hasNext() {\n        return !stack.isEmpty();\n    }\n\n    private void pushLeft(TreeNode node) {\n        while (node != null) {\n            stack.push(node);\n            node = node.left;\n        }\n    }\n}"
+}

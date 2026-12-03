@@ -1,0 +1,115 @@
+{
+  "topic": "Greedy: shoot at the earliest end",
+  "title": "Minimum Number of Arrows to Burst Balloons",
+  "spokenPrompt": "Balloons are taped along a wall, each covering a horizontal range, and an arrow shot straight up at some position bursts every balloon whose range covers it. I'd like the fewest arrows that burst them all. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array `points` where `points[i] = [start, end]` is the horizontal range covered by balloon `i`. An arrow shot straight up from position `x` bursts every balloon with `start <= x <= end`, and keeps going.\n\nReturn the minimum number of arrows needed to burst all the balloons.",
+  "examples": [
+    {
+      "input": "points = [[10,16],[2,8],[1,6],[7,12]]",
+      "output": "2",
+      "explanation": "An arrow at 6 bursts [2,8] and [1,6]; one at 11 bursts [10,16] and [7,12].",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[10,16],[2,8],[1,6],[7,12]],\"labels\":[\"arrow at 12\",\"arrow at 6\",\"arrow at 6\",\"arrow at 12\"]}"
+      }
+    },
+    {
+      "input": "points = [[1,2],[3,4],[5,6],[7,8]]",
+      "output": "4",
+      "explanation": "No two balloons overlap.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,2],[3,4],[5,6],[7,8]],\"labels\":[\"arrow at 2\",\"arrow at 4\",\"arrow at 6\",\"arrow at 8\"]}"
+      }
+    },
+    {
+      "input": "points = [[1,2],[2,3],[3,4],[4,5]]",
+      "output": "2",
+      "explanation": "Arrows at 2 and 4 burst all four, since touching ranges share a point.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,2],[2,3],[3,4],[4,5]],\"labels\":[\"arrow at 2\",\"arrow at 2\",\"arrow at 4\",\"arrow at 4\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= points.length <= 10^5",
+    "points[i].length == 2",
+    "-2^31 <= start < end <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findMinArrowShots",
+        "parameters": [
+          {
+            "name": "points",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[10,16],[2,8],[1,6],[7,12]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,2],[3,4],[5,6],[7,8]]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,2],[2,3],[3,4],[4,5]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,1]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,5],[1,5]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,10],[2,3],[4,5],[6,7]]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[[-2147483648,2147483647]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[-2147483648,-2147483647],[2147483646,2147483647]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,9],[7,12],[3,8],[6,8],[9,10],[2,9],[0,9],[3,9],[0,6]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[77,79],[56,68],[22,31],[33,38],[68,79],[75,83],[37,46],[45,50],[27,34],[50,58],[22,25],[30,33],[18,24],[11,15],[20,25],[32,37],[6,9],[36,43],[49,61],[3,12],[19,32],[19,32],[80,90],[35,49],[41,42],[6,8],[77,78],[18,27],[23,27],[23,38],[11,17],[29,41],[75,77],[10,14],[38,50],[78,79],[29,34],[72,78],[41,55],[22,37]]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[4,5],[1,5]]]",
+      "expected": "2",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int findMinArrowShots(int[][] points) {\n        Arrays.sort(points, (a, b) -> Integer.compare(a[1], b[1]));\n        int arrows = 1;\n        long position = points[0][1];\n        for (int[] p : points) {\n            if (p[0] > position) {\n                arrows++;\n                position = p[1];\n            }\n        }\n        return arrows;\n    }\n}"
+}

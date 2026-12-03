@@ -1,0 +1,111 @@
+{
+  "topic": "Hash map of full paths",
+  "title": "Design File System",
+  "spokenPrompt": "I'd like you to design a simple file system where you create paths with values, but only when the parent path already exists, and look values up by path. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `FileSystem`. A path is one or more strings of lowercase letters, each preceded by `/`, such as `\"/leet\"` or `\"/leet/code\"`; the empty string and `\"/\"` are not valid paths.\n\n`FileSystem()` creates an empty file system. `createPath(path, value)` creates `path` with the given value and returns `true`, or returns `false` without changing anything if `path` already exists or its parent path does not exist (the parent of a single-level path such as `\"/a\"` always exists). `get(path)` returns the value of `path`, or `-1` if it does not exist.",
+  "examples": [
+    {
+      "input": "FileSystem(), createPath(\"/home\", 1), createPath(\"/home/docs\", 2), get(\"/home/docs\"), createPath(\"/home/docs\", 3), createPath(\"/tmp/cache\", 4), get(\"/tmp\")",
+      "output": "[null,true,true,2,false,false,-1]",
+      "explanation": "\"/home/docs\" already exists the second time, and \"/tmp/cache\" has no parent.",
+      "diagram": {
+        "kind": "NARY_TREE",
+        "data": "{\"root\":{\"label\":\"/\",\"children\":[{\"label\":\"home\",\"note\":\"1\",\"children\":[{\"label\":\"docs\",\"note\":\"2\",\"children\":[]}]}]}}"
+      }
+    },
+    {
+      "input": "FileSystem(), get(\"/a\")",
+      "output": "[null,-1]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NARY_TREE",
+        "data": "{\"root\":{\"label\":\"/\",\"children\":[]}}"
+      }
+    }
+  ],
+  "constraints": [
+    "2 <= path.length <= 100",
+    "1 <= value <= 10^9",
+    "Each path is valid",
+    "At most 10^4 calls are made"
+  ],
+  "signature": {
+    "className": "FileSystem",
+    "methods": [
+      {
+        "name": "FileSystem",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "createPath",
+        "parameters": [
+          {
+            "name": "path",
+            "type": "STRING"
+          },
+          {
+            "name": "value",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      },
+      {
+        "name": "get",
+        "parameters": [
+          {
+            "name": "path",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"FileSystem\",[]],[\"createPath\",[\"/home\",1]],[\"createPath\",[\"/home/docs\",2]],[\"get\",[\"/home/docs\"]],[\"createPath\",[\"/home/docs\",3]],[\"createPath\",[\"/tmp/cache\",4]],[\"get\",[\"/tmp\"]]]",
+      "expected": "[null,true,true,2,false,false,-1]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"FileSystem\",[]],[\"get\",[\"/a\"]]]",
+      "expected": "[null,-1]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"FileSystem\",[]],[\"createPath\",[\"/a\",5]],[\"get\",[\"/a\"]]]",
+      "expected": "[null,true,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FileSystem\",[]],[\"createPath\",[\"/a/b\",5]],[\"get\",[\"/a/b\"]]]",
+      "expected": "[null,false,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FileSystem\",[]],[\"createPath\",[\"/b/b/b\",372838096]],[\"get\",[\"/a/b\"]],[\"createPath\",[\"/a/a/a\",82380454]],[\"createPath\",[\"/a/a/b\",293505590]],[\"get\",[\"/a\"]],[\"createPath\",[\"/b/a\",698479181]],[\"createPath\",[\"/b/b/a\",462080733]],[\"get\",[\"/a\"]],[\"createPath\",[\"/b/a\",188129105]],[\"createPath\",[\"/b\",443855412]],[\"createPath\",[\"/b/b/b\",446120255]],[\"get\",[\"/a/b\"]],[\"get\",[\"/b\"]],[\"createPath\",[\"/a\",688867810]],[\"createPath\",[\"/b/a/b\",892973408]],[\"get\",[\"/b/b\"]],[\"get\",[\"/b/b/b\"]],[\"get\",[\"/b\"]],[\"get\",[\"/b/b/a\"]],[\"createPath\",[\"/a\",492791293]],[\"createPath\",[\"/a/b\",910300658]],[\"createPath\",[\"/a/a/b\",561130136]],[\"createPath\",[\"/b/a\",647097167]],[\"get\",[\"/a/a\"]],[\"createPath\",[\"/b/b\",178595589]],[\"createPath\",[\"/b/b/b\",120281850]],[\"createPath\",[\"/b/a/a\",321699375]],[\"createPath\",[\"/b/b\",444090727]],[\"get\",[\"/b\"]],[\"createPath\",[\"/b/a\",451624413]]]",
+      "expected": "[null,false,-1,false,false,-1,false,false,-1,false,true,false,-1,443855412,true,false,-1,-1,443855412,-1,false,true,false,true,-1,true,true,true,false,443855412,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FileSystem\",[]],[\"createPath\",[\"/x\",223556023]],[\"createPath\",[\"/x\",119474836]],[\"get\",[\"/x/y/z\"]],[\"createPath\",[\"/x/y/z\",207829031]],[\"get\",[\"/x/y/z/y\"]],[\"get\",[\"/x/z\"]],[\"createPath\",[\"/x/z/y/x\",359314007]],[\"get\",[\"/z/x/z/z\"]],[\"get\",[\"/z/x/z\"]],[\"createPath\",[\"/y/z\",491929133]],[\"get\",[\"/y\"]],[\"createPath\",[\"/y\",96489056]],[\"get\",[\"/x/y/x/z\"]],[\"get\",[\"/x/y/x/x\"]],[\"createPath\",[\"/y\",464266227]],[\"createPath\",[\"/z\",44994460]],[\"get\",[\"/z/y/y\"]],[\"get\",[\"/y/y\"]],[\"get\",[\"/y/y\"]],[\"get\",[\"/y/z\"]],[\"createPath\",[\"/x/z/z/x\",442383380]],[\"get\",[\"/y\"]],[\"createPath\",[\"/y/y\",500917060]],[\"createPath\",[\"/z/x/z/z\",460015928]],[\"createPath\",[\"/x/x/x/z\",101592019]],[\"get\",[\"/x/y/z/z\"]],[\"createPath\",[\"/z\",423669912]],[\"createPath\",[\"/y/z/z/z\",639258459]],[\"createPath\",[\"/y/x/z\",381476774]],[\"createPath\",[\"/y/y/x\",460906853]],[\"createPath\",[\"/x/x\",104317051]],[\"createPath\",[\"/z/x\",60839119]],[\"createPath\",[\"/x\",478914956]],[\"createPath\",[\"/x/x\",987640500]],[\"createPath\",[\"/x\",927849328]],[\"createPath\",[\"/z/z/y/y\",649555170]],[\"createPath\",[\"/z/x/y/z\",37524869]],[\"get\",[\"/x/z\"]],[\"createPath\",[\"/y\",729726071]],[\"get\",[\"/y/x/x/x\"]],[\"get\",[\"/y/x/z\"]],[\"createPath\",[\"/y\",964455874]],[\"createPath\",[\"/z/y/x/x\",152579250]],[\"createPath\",[\"/z/y\",55724198]],[\"createPath\",[\"/x\",492024775]],[\"createPath\",[\"/x/y/z\",913137491]],[\"createPath\",[\"/y\",119133405]],[\"get\",[\"/z/z\"]],[\"get\",[\"/y/x/x\"]],[\"get\",[\"/z\"]],[\"get\",[\"/y/y/y\"]],[\"createPath\",[\"/y/z/z/z\",350498796]],[\"createPath\",[\"/y/x/x/y\",245381207]],[\"createPath\",[\"/z\",839046999]],[\"get\",[\"/y/z/z\"]],[\"get\",[\"/x/z\"]],[\"createPath\",[\"/x\",175539731]],[\"createPath\",[\"/z/x/z/x\",107403621]],[\"get\",[\"/z/y\"]],[\"createPath\",[\"/y\",998230528]]]",
+      "expected": "[null,true,false,-1,false,-1,-1,false,-1,-1,false,-1,true,-1,-1,false,true,-1,-1,-1,-1,false,96489056,true,false,false,-1,false,false,false,true,true,true,false,false,false,false,false,-1,false,-1,-1,false,false,true,false,false,false,-1,-1,44994460,-1,false,false,false,-1,-1,false,false,55724198,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FileSystem\",[]],[\"createPath\",[\"/data\",794932616]],[\"createPath\",[\"/logs\",617290748]],[\"get\",[\"/logs\"]],[\"get\",[\"/data/logs\"]],[\"createPath\",[\"/data/logs\",304527423]],[\"get\",[\"/logs/data\"]],[\"createPath\",[\"/data\",557853782]],[\"createPath\",[\"/logs\",858144715]],[\"createPath\",[\"/data\",393937029]],[\"createPath\",[\"/data/logs\",415917570]],[\"createPath\",[\"/data\",700925796]],[\"get\",[\"/data\"]],[\"get\",[\"/logs\"]],[\"createPath\",[\"/logs/logs\",411196690]],[\"get\",[\"/logs\"]],[\"createPath\",[\"/logs/logs\",479884907]],[\"createPath\",[\"/data\",525423593]],[\"createPath\",[\"/logs\",445324451]],[\"createPath\",[\"/logs\",861894537]],[\"get\",[\"/logs/data\"]],[\"createPath\",[\"/data\",821661243]],[\"get\",[\"/logs\"]],[\"get\",[\"/data\"]],[\"createPath\",[\"/data/logs\",665905321]],[\"get\",[\"/logs\"]],[\"createPath\",[\"/data\",975700127]],[\"createPath\",[\"/logs\",599671501]],[\"createPath\",[\"/logs\",823917412]],[\"createPath\",[\"/logs/data\",298772249]],[\"createPath\",[\"/logs/data\",660778517]],[\"createPath\",[\"/data\",726907992]],[\"get\",[\"/data\"]],[\"createPath\",[\"/logs/logs\",507957492]],[\"get\",[\"/logs\"]],[\"get\",[\"/data\"]],[\"get\",[\"/data\"]],[\"createPath\",[\"/logs\",487990194]],[\"get\",[\"/logs\"]],[\"get\",[\"/logs\"]],[\"createPath\",[\"/logs\",230733751]]]",
+      "expected": "[null,true,true,617290748,-1,true,-1,false,false,false,false,false,794932616,617290748,true,617290748,false,false,false,false,-1,false,617290748,794932616,false,617290748,false,false,false,true,false,false,794932616,false,617290748,794932616,794932616,false,617290748,617290748,false]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"FileSystem\",[]],[\"get\",[\"/p/q/p\"]],[\"get\",[\"/q/p/p\"]],[\"get\",[\"/p/q/p\"]],[\"createPath\",[\"/q\",733561196]],[\"get\",[\"/p/q\"]],[\"createPath\",[\"/p/p/p\",644206628]],[\"get\",[\"/p/q/p\"]],[\"createPath\",[\"/q\",149720363]],[\"createPath\",[\"/q/p/p\",417466079]],[\"createPath\",[\"/p/q/q\",643173983]],[\"createPath\",[\"/p/q\",388389492]],[\"createPath\",[\"/q/p/p/p/q\",238284386]],[\"createPath\",[\"/q/p/p/p/p\",279844319]],[\"get\",[\"/p/p/q/q/q\"]],[\"createPath\",[\"/p/q/p/q\",855131954]],[\"get\",[\"/q/p/q/q/p\"]],[\"createPath\",[\"/q/q/q\",611749190]],[\"get\",[\"/p/p/p\"]],[\"createPath\",[\"/p/p/q/q\",753218001]],[\"createPath\",[\"/p/q/q\",306231260]],[\"get\",[\"/p/q\"]],[\"get\",[\"/p/q\"]],[\"get\",[\"/q\"]],[\"createPath\",[\"/q/p\",705905585]],[\"get\",[\"/q/p/p\"]],[\"createPath\",[\"/q/q\",98088061]],[\"get\",[\"/p\"]],[\"createPath\",[\"/q/p\",531160464]],[\"get\",[\"/q/p\"]],[\"createPath\",[\"/q/p\",473519099]],[\"createPath\",[\"/p/q/p/q\",4411439]],[\"createPath\",[\"/q\",10669521]],[\"get\",[\"/p/q/p/p/q\"]],[\"get\",[\"/q/p/q/p\"]],[\"createPath\",[\"/q\",810198237]],[\"createPath\",[\"/q/q\",164289610]],[\"createPath\",[\"/p\",835341135]],[\"createPath\",[\"/q/p/q/q/q\",210753516]],[\"createPath\",[\"/p\",101528676]],[\"get\",[\"/q/q\"]],[\"get\",[\"/p/q/q/p/q\"]],[\"createPath\",[\"/p\",871151507]],[\"createPath\",[\"/q/p\",568510223]],[\"createPath\",[\"/q/p/q/p\",664604778]],[\"createPath\",[\"/q\",110196754]],[\"createPath\",[\"/q/p/q\",579397922]],[\"get\",[\"/p/q\"]],[\"createPath\",[\"/q\",640840034]],[\"createPath\",[\"/q/q\",770847812]],[\"createPath\",[\"/q/q/q\",650236423]],[\"createPath\",[\"/q/p/q\",394424310]],[\"createPath\",[\"/q/q/q/q/p\",843079505]],[\"get\",[\"/p/q/q\"]],[\"get\",[\"/p\"]],[\"get\",[\"/q/p/p\"]],[\"get\",[\"/q/q/q/p/q\"]],[\"get\",[\"/p/q/p/q\"]],[\"get\",[\"/q\"]],[\"createPath\",[\"/q/q\",630530574]],[\"get\",[\"/q\"]],[\"createPath\",[\"/p/q/q/q\",148612276]],[\"createPath\",[\"/p/q\",142257268]],[\"get\",[\"/p/q/p/p/q\"]],[\"get\",[\"/p/q/p/q\"]],[\"get\",[\"/p/q/q/q\"]],[\"get\",[\"/q/p/p\"]],[\"createPath\",[\"/q/q\",851150752]],[\"createPath\",[\"/p\",70747988]],[\"get\",[\"/p/p/p/p/q\"]],[\"createPath\",[\"/q/q\",210121822]],[\"get\",[\"/p\"]],[\"get\",[\"/p/p/q/p\"]],[\"createPath\",[\"/q\",115359026]],[\"get\",[\"/q/p/q\"]],[\"createPath\",[\"/p/p/p\",244913454]],[\"get\",[\"/p/p/q/p\"]],[\"createPath\",[\"/q/q/q/p\",958191485]],[\"get\",[\"/p/q\"]],[\"createPath\",[\"/p/q/p/p\",615191668]],[\"createPath\",[\"/q/p/q/p\",68546364]]]",
+      "expected": "[null,-1,-1,-1,true,-1,false,-1,false,false,false,false,false,false,-1,false,-1,false,-1,false,false,-1,-1,733561196,true,-1,true,-1,false,705905585,false,false,false,-1,-1,false,false,true,false,false,98088061,-1,false,false,false,false,true,-1,false,false,true,false,false,-1,835341135,-1,-1,-1,733561196,false,733561196,false,true,-1,-1,-1,-1,false,false,-1,false,835341135,-1,false,579397922,false,-1,true,142257268,false,true]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass FileSystem {\n    private final Map<String, Integer> paths = new HashMap<>();\n\n    public FileSystem() {\n        paths.put(\"\", -1);\n    }\n\n    public boolean createPath(String path, int value) {\n        if (paths.containsKey(path)) return false;\n        if (!paths.containsKey(path.substring(0, path.lastIndexOf('/')))) return false;\n        paths.put(path, value);\n        return true;\n    }\n\n    public int get(String path) {\n        return path.isEmpty() ? -1 : paths.getOrDefault(path, -1);\n    }\n}"
+}

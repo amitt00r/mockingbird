@@ -10,7 +10,7 @@
       "explanation": "C at the top left, down to O, right to R, right to E.",
       "diagram": {
         "kind": "GRID",
-        "data": "{\"cells\":[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]],\"highlight\":[[0,0],[1,0],[1,1],[1,2]]}"
+        "data": "{\"cells\":[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]],\"highlight\":[[0,0]],\"path\":[[0,0],[1,0],[1,1],[1,2]]}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "false",
       "explanation": "The board has a single T, and it cannot be used twice.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"C\",\"A\",\"T\",\"S\"],[\"O\",\"R\",\"E\",\"A\"],[\"D\",\"O\",\"G\",\"N\"]]}"
       }
     }
   ],

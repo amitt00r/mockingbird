@@ -10,7 +10,7 @@
       "explanation": "Nodes 0, 1 and 2 form a triangle, so they cannot be split into two groups with no edge inside a group.",
       "diagram": {
         "kind": "GRAPH",
-        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"0\",\"3\"],[\"1\",\"2\"],[\"2\",\"3\"]],\"directed\":false}"
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"0\",\"3\"],[\"1\",\"2\"],[\"2\",\"3\"]],\"highlightEdges\":[[\"1\",\"2\"]]}"
       }
     },
     {
@@ -19,7 +19,7 @@
       "explanation": "Put nodes 0 and 2 in one group and nodes 1 and 3 in the other; every edge crosses between the groups.",
       "diagram": {
         "kind": "GRAPH",
-        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"3\"],[\"1\",\"2\"],[\"2\",\"3\"]],\"directed\":false}"
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"3\"],[\"1\",\"2\"],[\"2\",\"3\"]],\"colors\":{\"0\":\"GREEN\",\"1\":\"ORANGE\",\"3\":\"ORANGE\",\"2\":\"GREEN\"}}"
       }
     },
     {
@@ -28,7 +28,7 @@
       "explanation": "With no edges, any split works.",
       "diagram": {
         "kind": "GRAPH",
-        "data": "{\"nodes\":[\"0\",\"1\",\"2\"],\"edges\":[],\"directed\":false}"
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\"],\"edges\":[],\"colors\":{\"0\":\"GREEN\",\"1\":\"GREEN\",\"2\":\"GREEN\"}}"
       }
     }
   ],

@@ -1,0 +1,122 @@
+{
+  "topic": "Array with a cursor",
+  "title": "Design Browser History",
+  "spokenPrompt": "I'd like you to design a browser history for a single tab, supporting visiting a new page and going back or forward a number of steps. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `BrowserHistory` for a single browser tab:\n\n`BrowserHistory(homepage)` starts the tab on `homepage`. `visit(url)` goes from the current page to `url` and clears all forward history. `back(steps)` moves back up to `steps` pages (as many as there are) and returns the current page after moving. `forward(steps)` moves forward up to `steps` pages (as many as there are) and returns the current page after moving.",
+  "examples": [
+    {
+      "input": "BrowserHistory(\"home.com\"), visit(\"a.com\"), visit(\"b.com\"), visit(\"c.com\"), back(1), back(1), forward(1), visit(\"d.com\"), forward(2), back(2), back(7)",
+      "output": "[null,null,null,null,\"b.com\",\"a.com\",\"b.com\",null,\"d.com\",\"a.com\",\"home.com\"]",
+      "explanation": "Visiting d.com clears the forward history (c.com), so forward(2) stays on d.com; back(7) stops at the homepage.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "BrowserHistory(\"x.org\"), back(3), forward(3)",
+      "output": "[null,\"x.org\",\"x.org\"]",
+      "explanation": "There is nowhere to go either way.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= homepage.length, url.length <= 20",
+    "1 <= steps <= 100",
+    "homepage and url consist of lowercase English letters and '.'",
+    "At most 5000 calls are made"
+  ],
+  "signature": {
+    "className": "BrowserHistory",
+    "methods": [
+      {
+        "name": "BrowserHistory",
+        "parameters": [
+          {
+            "name": "homepage",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "visit",
+        "parameters": [
+          {
+            "name": "url",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "back",
+        "parameters": [
+          {
+            "name": "steps",
+            "type": "INT"
+          }
+        ],
+        "returnType": "STRING"
+      },
+      {
+        "name": "forward",
+        "parameters": [
+          {
+            "name": "steps",
+            "type": "INT"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"BrowserHistory\",[\"home.com\"]],[\"visit\",[\"a.com\"]],[\"visit\",[\"b.com\"]],[\"visit\",[\"c.com\"]],[\"back\",[1]],[\"back\",[1]],[\"forward\",[1]],[\"visit\",[\"d.com\"]],[\"forward\",[2]],[\"back\",[2]],[\"back\",[7]]]",
+      "expected": "[null,null,null,null,\"b.com\",\"a.com\",\"b.com\",null,\"d.com\",\"a.com\",\"home.com\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"BrowserHistory\",[\"x.org\"]],[\"back\",[3]],[\"forward\",[3]]]",
+      "expected": "[null,\"x.org\",\"x.org\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"BrowserHistory\",[\"a\"]],[\"visit\",[\"b\"]],[\"back\",[1]],[\"visit\",[\"c\"]],[\"forward\",[1]],[\"back\",[1]]]",
+      "expected": "[null,null,\"a\",null,\"c\",\"a\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BrowserHistory\",[\"a\"]],[\"visit\",[\"b\"]],[\"visit\",[\"c\"]],[\"back\",[2]],[\"forward\",[100]]]",
+      "expected": "[null,null,null,\"a\",\"c\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BrowserHistory\",[\"a\"]],[\"visit\",[\"b\"]],[\"visit\",[\"c\"]],[\"visit\",[\"d\"]],[\"back\",[2]],[\"visit\",[\"e\"]],[\"forward\",[1]],[\"back\",[1]],[\"back\",[1]],[\"forward\",[5]]]",
+      "expected": "[null,null,null,null,\"b\",null,\"e\",\"b\",\"a\",\"e\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BrowserHistory\",[\"p\"]],[\"visit\",[\"q\"]],[\"visit\",[\"qq\"]],[\"visit\",[\"qqq\"]],[\"visit\",[\"qqqq\"]],[\"visit\",[\"qqqqq\"]],[\"back\",[3]],[\"back\",[1]],[\"forward\",[2]],[\"visit\",[\"z\"]],[\"forward\",[1]],[\"back\",[10]]]",
+      "expected": "[null,null,null,null,null,null,\"qq\",\"q\",\"qqq\",null,\"z\",\"p\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BrowserHistory\",[\"leetcode.com\"]],[\"visit\",[\"google.com\"]],[\"visit\",[\"facebook.com\"]],[\"visit\",[\"youtube.com\"]],[\"back\",[1]],[\"back\",[1]],[\"forward\",[1]],[\"visit\",[\"linkedin.com\"]],[\"forward\",[2]],[\"back\",[2]],[\"back\",[7]]]",
+      "expected": "[null,null,null,null,\"facebook.com\",\"google.com\",\"facebook.com\",null,\"linkedin.com\",\"google.com\",\"leetcode.com\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"BrowserHistory\",[\"a\"]],[\"visit\",[\"a\"]],[\"visit\",[\"a\"]],[\"back\",[1]],[\"forward\",[1]],[\"back\",[5]]]",
+      "expected": "[null,null,null,\"a\",\"a\",\"a\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass BrowserHistory {\n    private final List<String> pages = new ArrayList<>();\n    private int current, last;\n\n    public BrowserHistory(String homepage) {\n        pages.add(homepage);\n    }\n\n    public void visit(String url) {\n        current++;\n        if (current < pages.size()) pages.set(current, url); else pages.add(url);\n        last = current;\n    }\n\n    public String back(int steps) {\n        current = Math.max(0, current - steps);\n        return pages.get(current);\n    }\n\n    public String forward(int steps) {\n        current = Math.min(last, current + steps);\n        return pages.get(current);\n    }\n}"
+}

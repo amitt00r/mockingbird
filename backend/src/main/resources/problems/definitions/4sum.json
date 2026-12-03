@@ -10,7 +10,7 @@
       "explanation": "Three distinct sets of four values add up to 0. Each is listed once.",
       "diagram": {
         "kind": "ARRAY",
-        "data": "{\"values\":[1,0,-1,0,-2,2],\"highlight\":[]}"
+        "data": "{\"values\":[1,0,-1,0,-2,2]}"
       }
     },
     {
@@ -19,7 +19,7 @@
       "explanation": "Many index choices give 2+2+2+2 = 8, but they all produce the same quadruplet, so it is returned once.",
       "diagram": {
         "kind": "ARRAY",
-        "data": "{\"values\":[2,2,2,2,2],\"highlight\":[]}"
+        "data": "{\"values\":[2,2,2,2,2]}"
       }
     }
   ],

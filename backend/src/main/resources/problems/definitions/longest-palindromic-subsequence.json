@@ -1,0 +1,105 @@
+{
+  "topic": "Interval DP",
+  "title": "Longest Palindromic Subsequence",
+  "spokenPrompt": "You're given a string, and I'd like the length of the longest subsequence of it that reads the same forwards and backwards. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s`. Return the length of its longest palindromic subsequence.\n\nA subsequence keeps some of the characters, at least one, in their original order, not necessarily next to each other. A palindrome reads the same forwards and backwards.",
+  "examples": [
+    {
+      "input": "s = \"bbbab\"",
+      "output": "4",
+      "explanation": "\"bbbb\" is a palindromic subsequence.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"cbbd\"",
+      "output": "2",
+      "explanation": "\"bb\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 1000",
+    "s consists of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "longestPalindromeSubseq",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"bbbab\"]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[\"cbbd\"]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcba\"]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcd\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"agbdba\"]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[\"character\"]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[\"ccccabcacabacacbabbbcaccaaabcaaacaabaaaa\"]",
+      "expected": "24",
+      "hidden": true
+    },
+    {
+      "input": "[\"euazbipzncptldueeuechubrcourfpftcebikrxhybkymimgvldiwqvkszfycvqyvtiwfckexmowcxztkfyzqovbtmzpxojfofbvwnncajvrvdbvjhcrameamcfmcoxryjukhpljwszknhiypvyskmsujkuggpztltpgoczafmfelahqwjbhxtjmebnymdyxoeodqmvkxittxjnlltmoobsgzdfhismogqfpfhvqnxeuosjqqalvwhsidgiavcatjjgeztrjuoixxxoznklcxolgpuktirmduxdywwlbikaqkqajzbsjvdgjcnbtfksqhquiwnwflkldgdrqrnwmshdpykicozfowmumzeuznolmgjlltypyufpzjpuvucmesnnrwppheizkapovoloneaxpfinaontwtdqsdvzmqlgkdxlbeguackbdkftzbnynmcejtwudocemcfnuzbttcoew\"]",
+      "expected": "159",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int longestPalindromeSubseq(String s) {\n        int n = s.length();\n        int[] dp = new int[n];\n        for (int i = n - 1; i >= 0; i--) {\n            dp[i] = 1;\n            int diagonal = 0;\n            for (int j = i + 1; j < n; j++) {\n                int saved = dp[j];\n                dp[j] = s.charAt(i) == s.charAt(j) ? diagonal + 2 : Math.max(dp[j], dp[j - 1]);\n                diagonal = saved;\n            }\n        }\n        return dp[n - 1];\n    }\n}"
+}

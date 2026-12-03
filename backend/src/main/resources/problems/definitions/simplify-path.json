@@ -1,0 +1,120 @@
+{
+  "topic": "Stack of path segments",
+  "title": "Simplify Path",
+  "spokenPrompt": "You're given an absolute Unix-style file path that may contain dots, double dots and repeated slashes, and I'd like its simplified canonical form. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an absolute Unix-style path `path` (it starts with `/`). Return its simplified canonical path.\n\nIn the input, `.` means the current directory, `..` means the parent directory (at the root it stays at the root), and any run of slashes such as `//` counts as one `/`. Any other name, including one made of three or more dots such as `...`, is a directory name.\n\nThe canonical path starts with a single `/`, separates directories with single slashes, has no trailing `/` (unless it is the root `/` itself), and contains no `.` or `..` segments.",
+  "examples": [
+    {
+      "input": "path = \"/home/\"",
+      "output": "\"/home\"",
+      "explanation": "The trailing slash is dropped.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "path = \"/home//user/./docs/../photos\"",
+      "output": "\"/home/user/photos\"",
+      "explanation": "`//` is one slash, `.` stays put and `..` leaves docs.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "path = \"/../\"",
+      "output": "\"/\"",
+      "explanation": "Going up from the root stays at the root.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= path.length <= 3000",
+    "path consists of English letters, digits, '.', '/' and '_'",
+    "path is a valid absolute Unix path"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "simplifyPath",
+        "parameters": [
+          {
+            "name": "path",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"/home/\"]",
+      "expected": "\"/home\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"/home//user/./docs/../photos\"]",
+      "expected": "\"/home/user/photos\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"/../\"]",
+      "expected": "\"/\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"/\"]",
+      "expected": "\"/\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"/a\"]",
+      "expected": "\"/a\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"/a/./b/../../c/\"]",
+      "expected": "\"/c\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"/a/../../b/../c//.//\"]",
+      "expected": "\"/c\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"/a//b////c/d//././/..\"]",
+      "expected": "\"/a/b/c\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"/.../a/../b\"]",
+      "expected": "\"/.../b\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"/..hidden/.x/...\"]",
+      "expected": "\"/..hidden/.x/...\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"/x/y/z/../../../..\"]",
+      "expected": "\"/\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"/A_1/b2/./C_3//d4/\"]",
+      "expected": "\"/A_1/b2/C_3/d4\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String simplifyPath(String path) {\n        ArrayDeque<String> stack = new ArrayDeque<>();\n        for (String part : path.split(\"/\")) {\n            if (part.equals(\"..\")) {\n                if (!stack.isEmpty()) stack.pollLast();\n            } else if (!part.isEmpty() && !part.equals(\".\")) {\n                stack.offerLast(part);\n            }\n        }\n        return \"/\" + String.join(\"/\", stack);\n    }\n}"
+}

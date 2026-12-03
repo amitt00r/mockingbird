@@ -1,0 +1,100 @@
+{
+  "topic": "DP on the largest square ending here",
+  "title": "Count Square Submatrices with All Ones",
+  "spokenPrompt": "You're given a grid of zeros and ones, and I'd like the number of square blocks of any size made only of ones. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` matrix of ones and zeros. Return the number of square submatrices of any size whose cells are all ones.",
+  "examples": [
+    {
+      "input": "matrix = [[0,1,1,1],[1,1,1,1],[0,1,1,1]]",
+      "output": "15",
+      "explanation": "Ten 1x1 squares, four 2x2 squares and one 3x3 square: 15.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\"],[\"0\",\"1\",\"1\",\"1\"]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    },
+    {
+      "input": "matrix = [[1,0,1],[1,1,0],[1,1,0]]",
+      "output": "7",
+      "explanation": "Six 1x1 squares and one 2x2 square.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"0\",\"1\"],[\"1\",\"1\",\"0\"],[\"1\",\"1\",\"0\"]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= m, n <= 300",
+    "matrix[i][j] is 0 or 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "countSquares",
+        "parameters": [
+          {
+            "name": "matrix",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[0,1,1,1],[1,1,1,1],[0,1,1,1]]]",
+      "expected": "15",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,0,1],[1,1,0],[1,1,0]]]",
+      "expected": "7",
+      "hidden": false
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,1,1]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1],[1,1]]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,1,1,1,1],[1,1,1,1,1,1],[1,1,1,1,1,1],[1,1,1,1,1,1],[1,1,1,1,1,1],[1,1,1,1,1,1]]]",
+      "expected": "91",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,0,0,1,0,1,1,1],[1,1,1,1,1,1,1,1,0],[1,1,1,1,0,0,1,0,1],[1,0,1,0,1,1,1,1,1],[1,1,1,1,1,1,1,0,0],[0,1,1,1,0,1,1,0,1],[1,1,1,0,0,0,1,1,1]]]",
+      "expected": "57",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,0,1,1],[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1],[1,0,1,1,1],[1,1,0,1,0],[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,0],[1,1,1,1,1]]]",
+      "expected": "104",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1],[1,0]]]",
+      "expected": "2",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int countSquares(int[][] matrix) {\n        int m = matrix.length, n = matrix[0].length, total = 0;\n        int[][] size = new int[m][n];\n        for (int r = 0; r < m; r++) {\n            for (int c = 0; c < n; c++) {\n                if (matrix[r][c] == 0) continue;\n                size[r][c] = r == 0 || c == 0 ? 1\n                        : 1 + Math.min(size[r - 1][c - 1], Math.min(size[r - 1][c], size[r][c - 1]));\n                total += size[r][c];\n            }\n        }\n        return total;\n    }\n}"
+}

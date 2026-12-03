@@ -1,0 +1,100 @@
+{
+  "topic": "Hashing every 10-letter window",
+  "title": "Repeated DNA Sequences",
+  "spokenPrompt": "You're given a DNA string of the letters A, C, G and T, and I'd like every ten-letter sequence that occurs more than once in it. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "A DNA sequence is a string of the letters `'A'`, `'C'`, `'G'` and `'T'`. Given a DNA sequence `s`, return all the 10-letter-long sequences (substrings) that occur more than once in `s`, in any order. Occurrences may overlap.",
+  "examples": [
+    {
+      "input": "s = \"ACGTACGTTTACGTACGTTT\"",
+      "output": "[\"ACGTACGTTT\"]",
+      "explanation": "\"ACGTACGTTT\" occurs twice, at indexes 0 and 10.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"GGGGGGGGGGGG\"",
+      "output": "[\"GGGGGGGGGG\"]",
+      "explanation": "Overlapping windows count: \"GGGGGGGGGG\" occurs three times.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 10^5",
+    "s[i] is 'A', 'C', 'G' or 'T'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findRepeatedDnaSequences",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"ACGTACGTTTACGTACGTTT\"]",
+      "expected": "[\"ACGTACGTTT\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\"GGGGGGGGGGGG\"]",
+      "expected": "[\"GGGGGGGGGG\"]",
+      "hidden": false
+    },
+    {
+      "input": "[\"A\"]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"ACGTACGTAC\"]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"AAAAAAAAAAA\"]",
+      "expected": "[\"AAAAAAAAAA\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"ACGTACGTACGTACGT\"]",
+      "expected": "[\"ACGTACGTAC\",\"CGTACGTACG\",\"GTACGTACGT\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"TGGATGGGTACCCCGTAGTAAAGACTCTTCCACACAGCTTGCGTCGGCGCCCGTGTTCGGTGGATGGGTACCCCGTAGTAAAGACTCTTCCACACAGCTTGCGTCGGCGCCCGTGTTCGG\"]",
+      "expected": "[\"AAAGACTCTT\",\"AAGACTCTTC\",\"ACACAGCTTG\",\"ACAGCTTGCG\",\"ACCCCGTAGT\",\"ACTCTTCCAC\",\"AGACTCTTCC\",\"AGCTTGCGTC\",\"AGTAAAGACT\",\"ATGGGTACCC\",\"CACACAGCTT\",\"CACAGCTTGC\",\"CAGCTTGCGT\",\"CCACACAGCT\",\"CCCCGTAGTA\",\"CCCGTAGTAA\",\"CCCGTGTTCG\",\"CCGTAGTAAA\",\"CCGTGTTCGG\",\"CGCCCGTGTT\",\"CGGCGCCCGT\",\"CGTAGTAAAG\",\"CGTCGGCGCC\",\"CTCTTCCACA\",\"CTTCCACACA\",\"CTTGCGTCGG\",\"GACTCTTCCA\",\"GATGGGTACC\",\"GCCCGTGTTC\",\"GCGCCCGTGT\",\"GCGTCGGCGC\",\"GCTTGCGTCG\",\"GGATGGGTAC\",\"GGCGCCCGTG\",\"GGGTACCCCG\",\"GGTACCCCGT\",\"GTAAAGACTC\",\"GTACCCCGTA\",\"GTAGTAAAGA\",\"GTCGGCGCCC\",\"TAAAGACTCT\",\"TACCCCGTAG\",\"TAGTAAAGAC\",\"TCCACACAGC\",\"TCGGCGCCCG\",\"TCTTCCACAC\",\"TGCGTCGGCG\",\"TGGATGGGTA\",\"TGGGTACCCC\",\"TTCCACACAG\",\"TTGCGTCGGC\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"CTCAATACGAAGCCAGATAGGGAGGCGTCGTTAGCGGTTGCGACGGTTGCTGAAAGGGTATTAAACTCCAGGAGCACGGCAATCGACAGGCCATACGAAGAATACCAAGGCGATGATTATACACGCGCCCCGCGGGAGCGGATTTGGCTTTGATGACAATCTCCCATCCCTATCGAGCGTGGGAAGTCGGCGCGCAACAC\"]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[\"AAACACCCACAAAAACCCAAACAAAAACCCAAACCACCCCCAACCACAACAACAAAACCACACCCCAAACAAAACACCCA\"]",
+      "expected": "[\"AAAAACCCAA\",\"AAAACCCAAA\",\"AAACCCAAAC\",\"ACAAAAACCC\",\"CAAAAACCCA\",\"CCAAACAAAA\",\"CCCAAACAAA\"]",
+      "hidden": true
+    },
+    {
+      "input": "[\"TTTTTCCCCCTTTTTCCCCCAAAAAGGGTTT\"]",
+      "expected": "[\"TTTTTCCCCC\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<String> findRepeatedDnaSequences(String s) {\n        Set<String> seen = new HashSet<>(), repeated = new HashSet<>();\n        for (int i = 0; i + 10 <= s.length(); i++) {\n            String window = s.substring(i, i + 10);\n            if (!seen.add(window)) repeated.add(window);\n        }\n        return new ArrayList<>(repeated);\n    }\n}"
+}

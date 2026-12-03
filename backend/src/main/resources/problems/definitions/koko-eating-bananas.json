@@ -1,0 +1,124 @@
+{
+  "topic": "Binary search on the answer",
+  "title": "Koko Eating Bananas",
+  "spokenPrompt": "Someone has a few piles of bananas to finish within a number of hours, eating at a steady speed. I'd like the slowest speed that still gets every pile eaten in time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `piles`, where `piles[i]` is the number of bananas in pile `i`, and an integer `h`, the number of hours available.\n\nKoko eats at a fixed speed of `k` bananas per hour. Each hour she picks one pile and eats `k` bananas from it; if the pile has fewer than `k` left, she finishes it and eats nothing more that hour. Return the smallest integer `k` that lets her finish every pile within `h` hours.",
+  "examples": [
+    {
+      "input": "piles = [3,6,7,11], h = 8",
+      "output": "4",
+      "explanation": "At 4 per hour the piles take 1 + 2 + 2 + 3 = 8 hours; at 3 they would take 10.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[3,6,7,11],\"labels\":[[0,\"1h\"],[1,\"2h\"],[2,\"2h\"],[3,\"3h\"]]}"
+      }
+    },
+    {
+      "input": "piles = [30,11,23,4,20], h = 5",
+      "output": "30",
+      "explanation": "With one hour per pile, she must eat the largest pile in an hour.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[30,11,23,4,20],\"labels\":[[0,\"1h\"],[1,\"1h\"],[2,\"1h\"],[3,\"1h\"],[4,\"1h\"]]}"
+      }
+    },
+    {
+      "input": "piles = [30,11,23,4,20], h = 6",
+      "output": "23",
+      "explanation": "",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[30,11,23,4,20],\"labels\":[[0,\"2h\"],[1,\"1h\"],[2,\"1h\"],[3,\"1h\"],[4,\"1h\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= piles.length <= 10^4",
+    "piles.length <= h <= 10^9",
+    "1 <= piles[i] <= 10^9"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "minEatingSpeed",
+        "parameters": [
+          {
+            "name": "piles",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "h",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,6,7,11],8]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[30,11,23,4,20],5]",
+      "expected": "30",
+      "hidden": false
+    },
+    {
+      "input": "[[30,11,23,4,20],6]",
+      "expected": "23",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1],1000000000]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1000000000],2]",
+      "expected": "500000000",
+      "hidden": true
+    },
+    {
+      "input": "[[1000000000,1000000000],3]",
+      "expected": "1000000000",
+      "hidden": true
+    },
+    {
+      "input": "[[5,5,5],15]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2],2]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[569,341,707,911,152,591,947,816,894,751,271,420,584,698,548,684,934,917,643,528,503,216,195,520,304,873,530,484,2,737,362,841,353,844,674,169,675,624,96,803],100]",
+      "expected": "285",
+      "hidden": true
+    },
+    {
+      "input": "[[312884470],312884469]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[805306368,805306368,805306368],1000000000]",
+      "expected": "3",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int minEatingSpeed(int[] piles, int h) {\n        int low = 1, high = 0;\n        for (int p : piles) high = Math.max(high, p);\n        while (low < high) {\n            int mid = low + (high - low) / 2;\n            long hours = 0;\n            for (int p : piles) hours += (p + mid - 1) / mid;\n            if (hours <= h) high = mid; else low = mid + 1;\n        }\n        return low;\n    }\n}"
+}

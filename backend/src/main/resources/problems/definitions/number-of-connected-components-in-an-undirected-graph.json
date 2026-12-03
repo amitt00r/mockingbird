@@ -1,0 +1,108 @@
+{
+  "topic": "Union-find",
+  "title": "Number of Connected Components in an Undirected Graph",
+  "spokenPrompt": "You're given a number of nodes and a list of undirected edges, and I'd like the number of connected components. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer `n`, the number of nodes labelled `0` to `n - 1`, and an array `edges` where `edges[i] = [a, b]` is an undirected edge between nodes `a` and `b`. Return the number of connected components in the graph. A node with no edges is a component on its own.",
+  "examples": [
+    {
+      "input": "n = 5, edges = [[0,1],[1,2],[3,4]]",
+      "output": "2",
+      "explanation": "{0, 1, 2} and {3, 4}.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\"],\"edges\":[[\"0\",\"1\"],[\"1\",\"2\"],[\"3\",\"4\"]]}"
+      }
+    },
+    {
+      "input": "n = 5, edges = [[0,1],[1,2],[2,3],[3,4]]",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\"],\"edges\":[[\"0\",\"1\"],[\"1\",\"2\"],[\"2\",\"3\"],[\"3\",\"4\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 2000",
+    "1 <= edges.length <= 5000",
+    "edges[i].length == 2",
+    "0 <= a, b < n",
+    "a != b",
+    "There are no repeated edges"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "countComponents",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "edges",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[5,[[0,1],[1,2],[3,4]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[5,[[0,1],[1,2],[2,3],[3,4]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[2,[[0,1]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[3,[[0,1]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[4,[[0,1],[2,3],[1,2]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[6,[[0,1],[1,2],[0,2],[4,5]]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[20,[[16,17],[1,18],[15,17],[0,1],[8,18],[4,14],[11,17],[15,18],[8,12],[0,7],[6,17],[3,17]]]",
+      "expected": "8",
+      "hidden": true
+    },
+    {
+      "input": "[40,[[19,38],[2,8],[8,10],[13,32],[5,37],[12,31],[6,17],[30,35],[16,18],[22,36],[7,20],[9,26],[14,29],[1,25],[1,7],[17,33],[21,24],[5,24],[22,39],[3,4],[10,22],[22,38],[11,14],[24,34],[3,25],[19,24],[9,18],[7,26],[20,37],[31,33]]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[10,[[0,1],[2,3],[4,5],[6,7],[8,9]]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[2000,[[0,1999]]]",
+      "expected": "1999",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    private int[] parent;\n\n    public int countComponents(int n, int[][] edges) {\n        parent = new int[n];\n        for (int i = 0; i < n; i++) parent[i] = i;\n        int components = n;\n        for (int[] e : edges) {\n            int a = find(e[0]), b = find(e[1]);\n            if (a != b) {\n                parent[a] = b;\n                components--;\n            }\n        }\n        return components;\n    }\n\n    private int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n}"
+}

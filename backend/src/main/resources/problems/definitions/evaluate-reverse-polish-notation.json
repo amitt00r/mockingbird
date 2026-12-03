@@ -1,0 +1,119 @@
+{
+  "topic": "Stack evaluation",
+  "title": "Evaluate Reverse Polish Notation",
+  "spokenPrompt": "You're given an arithmetic expression written in postfix order, where each operator comes after its two operands, and I'd like you to compute its value. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of strings `tokens` holding an arithmetic expression in Reverse Polish Notation: each operator comes after its two operands. Evaluate it and return the result as an integer.\n\nThe operators are `+`, `-`, `*` and `/`; every other token is an integer. Division between two integers truncates toward zero. The expression is always valid, never divides by zero, and every intermediate result fits in a 32-bit signed integer.",
+  "examples": [
+    {
+      "input": "tokens = [\"2\",\"1\",\"+\",\"3\",\"*\"]",
+      "output": "9",
+      "explanation": "((2 + 1) * 3) = 9.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "tokens = [\"4\",\"13\",\"5\",\"/\",\"+\"]",
+      "output": "6",
+      "explanation": "13 / 5 truncates to 2, and 4 + 2 = 6.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "tokens = [\"10\",\"6\",\"9\",\"3\",\"+\",\"-11\",\"*\",\"/\",\"*\",\"17\",\"+\",\"5\",\"+\"]",
+      "output": "22",
+      "explanation": "6 / (12 * -11) truncates toward zero to 0, so the result is 10 * 0 + 17 + 5 = 22.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= tokens.length <= 10^4",
+    "tokens[i] is an operator or an integer in the range [-200, 200]"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "evalRPN",
+        "parameters": [
+          {
+            "name": "tokens",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"2\",\"1\",\"+\",\"3\",\"*\"]]",
+      "expected": "9",
+      "hidden": false
+    },
+    {
+      "input": "[[\"4\",\"13\",\"5\",\"/\",\"+\"]]",
+      "expected": "6",
+      "hidden": false
+    },
+    {
+      "input": "[[\"10\",\"6\",\"9\",\"3\",\"+\",\"-11\",\"*\",\"/\",\"*\",\"17\",\"+\",\"5\",\"+\"]]",
+      "expected": "22",
+      "hidden": false
+    },
+    {
+      "input": "[[\"7\"]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[\"-7\"]]",
+      "expected": "-7",
+      "hidden": true
+    },
+    {
+      "input": "[[\"3\",\"4\",\"-\"]]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"-7\",\"2\",\"/\"]]",
+      "expected": "-3",
+      "hidden": true
+    },
+    {
+      "input": "[[\"7\",\"-2\",\"/\"]]",
+      "expected": "-3",
+      "hidden": true
+    },
+    {
+      "input": "[[\"0\",\"5\",\"/\"]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[\"200\",\"200\",\"*\",\"200\",\"*\",\"-200\",\"*\"]]",
+      "expected": "-1600000000",
+      "hidden": true
+    },
+    {
+      "input": "[[\"1\",\"2\",\"+\",\"3\",\"+\",\"4\",\"+\",\"5\",\"+\",\"6\",\"-\"]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[\"15\",\"7\",\"1\",\"1\",\"+\",\"-\",\"/\",\"3\",\"*\",\"2\",\"1\",\"1\",\"+\",\"+\",\"-\"]]",
+      "expected": "5",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int evalRPN(String[] tokens) {\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        for (String token : tokens) {\n            switch (token) {\n                case \"+\" -> stack.push(stack.pop() + stack.pop());\n                case \"*\" -> stack.push(stack.pop() * stack.pop());\n                case \"-\" -> { int b = stack.pop(); stack.push(stack.pop() - b); }\n                case \"/\" -> { int b = stack.pop(); stack.push(stack.pop() / b); }\n                default -> stack.push(Integer.parseInt(token));\n            }\n        }\n        return stack.pop();\n    }\n}"
+}

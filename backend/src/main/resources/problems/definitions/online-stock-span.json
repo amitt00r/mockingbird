@@ -1,0 +1,100 @@
+{
+  "topic": "Monotonic stack of spans",
+  "title": "Online Stock Span",
+  "spokenPrompt": "I'd like you to design a class that receives a stock's price one day at a time and, for each new price, says how many consecutive days up to today the price has been no higher than today's. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `StockSpanner` that collects daily prices of a stock and returns the span of each new price.\n\nThe span of today's price is the number of consecutive days, ending with today and going backwards, on which the price was less than or equal to today's price.\n\n`StockSpanner()` creates the object. `next(price)` records today's `price` and returns its span.",
+  "examples": [
+    {
+      "input": "StockSpanner(), next(100), next(80), next(60), next(70), next(60), next(75), next(85)",
+      "output": "[null,1,1,1,2,1,4,6]",
+      "explanation": "On the day of 75, the four days 60, 70, 60, 75 are all at or below 75.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "StockSpanner(), next(31), next(41), next(48), next(59), next(79)",
+      "output": "[null,1,2,3,4,5]",
+      "explanation": "Every price is higher than all before it.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= price <= 10^5",
+    "At most 10^4 calls are made to next"
+  ],
+  "signature": {
+    "className": "StockSpanner",
+    "methods": [
+      {
+        "name": "StockSpanner",
+        "parameters": [],
+        "returnType": "VOID"
+      },
+      {
+        "name": "next",
+        "parameters": [
+          {
+            "name": "price",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"StockSpanner\",[]],[\"next\",[100]],[\"next\",[80]],[\"next\",[60]],[\"next\",[70]],[\"next\",[60]],[\"next\",[75]],[\"next\",[85]]]",
+      "expected": "[null,1,1,1,2,1,4,6]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"StockSpanner\",[]],[\"next\",[31]],[\"next\",[41]],[\"next\",[48]],[\"next\",[59]],[\"next\",[79]]]",
+      "expected": "[null,1,2,3,4,5]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"StockSpanner\",[]],[\"next\",[5]]]",
+      "expected": "[null,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StockSpanner\",[]],[\"next\",[7]],[\"next\",[7]],[\"next\",[7]]]",
+      "expected": "[null,1,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StockSpanner\",[]],[\"next\",[9]],[\"next\",[8]],[\"next\",[7]],[\"next\",[6]]]",
+      "expected": "[null,1,1,1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StockSpanner\",[]],[\"next\",[1]],[\"next\",[3]],[\"next\",[2]],[\"next\",[4]]]",
+      "expected": "[null,1,2,1,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StockSpanner\",[]],[\"next\",[100000]],[\"next\",[1]],[\"next\",[100000]]]",
+      "expected": "[null,1,1,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StockSpanner\",[]],[\"next\",[16]],[\"next\",[15]],[\"next\",[19]],[\"next\",[24]],[\"next\",[13]],[\"next\",[26]],[\"next\",[19]],[\"next\",[26]],[\"next\",[28]],[\"next\",[4]],[\"next\",[30]],[\"next\",[15]],[\"next\",[2]],[\"next\",[17]],[\"next\",[23]],[\"next\",[23]],[\"next\",[11]],[\"next\",[17]],[\"next\",[19]],[\"next\",[22]],[\"next\",[29]],[\"next\",[28]],[\"next\",[11]],[\"next\",[14]],[\"next\",[5]],[\"next\",[26]],[\"next\",[1]],[\"next\",[13]],[\"next\",[26]],[\"next\",[17]],[\"next\",[10]],[\"next\",[7]],[\"next\",[25]],[\"next\",[11]],[\"next\",[15]],[\"next\",[2]],[\"next\",[19]],[\"next\",[14]],[\"next\",[29]],[\"next\",[4]]]",
+      "expected": "[null,1,1,3,4,1,6,1,8,9,1,11,1,1,3,4,5,1,2,3,4,10,1,1,2,1,4,1,2,7,1,1,1,4,1,2,1,4,1,28,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"StockSpanner\",[]],[\"next\",[28]],[\"next\",[14]],[\"next\",[28]],[\"next\",[35]],[\"next\",[46]],[\"next\",[53]],[\"next\",[66]],[\"next\",[80]],[\"next\",[87]],[\"next\",[88]]]",
+      "expected": "[null,1,1,3,4,5,6,7,8,9,10]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass StockSpanner {\n    private final ArrayDeque<int[]> stack = new ArrayDeque<>();\n\n    public StockSpanner() {\n    }\n\n    public int next(int price) {\n        int span = 1;\n        while (!stack.isEmpty() && stack.peek()[0] <= price) span += stack.pop()[1];\n        stack.push(new int[] {price, span});\n        return span;\n    }\n}"
+}

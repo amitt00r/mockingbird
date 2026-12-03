@@ -1,0 +1,104 @@
+{
+  "topic": "DFS over a DAG",
+  "title": "All Paths From Source to Target",
+  "spokenPrompt": "You're given a directed acyclic graph, and I'd like every path from the first node to the last. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a directed acyclic graph of `n` nodes labelled `0` to `n - 1` as an adjacency list `graph`, where `graph[i]` lists the nodes you can go to directly from node `i`. Return every path from node `0` to node `n - 1`, each as the list of nodes visited in order. Return the paths in any order.",
+  "examples": [
+    {
+      "input": "graph = [[1,2],[3],[3],[]]",
+      "output": "[[0,1,3],[0,2,3]]",
+      "explanation": "0 -> 1 -> 3 and 0 -> 2 -> 3.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\"],\"edges\":[[\"0\",\"1\"],[\"0\",\"2\"],[\"1\",\"3\"],[\"2\",\"3\"]],\"directed\":true,\"layout\":\"LAYERS\"}"
+      }
+    },
+    {
+      "input": "graph = [[4,3,1],[3,2,4],[3],[4],[]]",
+      "output": "[[0,4],[0,3,4],[0,1,3,4],[0,1,2,3,4],[0,1,4]]",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\",\"3\",\"4\"],\"edges\":[[\"0\",\"4\"],[\"0\",\"3\"],[\"0\",\"1\"],[\"1\",\"3\"],[\"1\",\"2\"],[\"1\",\"4\"],[\"2\",\"3\"],[\"3\",\"4\"]],\"directed\":true,\"layout\":\"LAYERS\"}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == graph.length",
+    "2 <= n <= 15",
+    "0 <= graph[i][j] < n",
+    "graph[i][j] != i",
+    "The values in each graph[i] are distinct",
+    "The graph is directed and acyclic"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "allPathsSourceTarget",
+        "parameters": [
+          {
+            "name": "graph",
+            "type": "INT_LIST_LIST"
+          }
+        ],
+        "returnType": "INT_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,2],[3],[3],[]]]",
+      "expected": "[[0,1,3],[0,2,3]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[4,3,1],[3,2,4],[3],[4],[]]]",
+      "expected": "[[0,4],[0,3,4],[0,1,3,4],[0,1,2,3,4],[0,1,4]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1],[]]]",
+      "expected": "[[0,1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[],[]]]",
+      "expected": "[]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[2],[]]]",
+      "expected": "[[0,1,2],[0,2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[2],[],[1]]]",
+      "expected": "[[0,2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,3,4,6],[2,5,6],[3,5],[6],[],[6],[]]]",
+      "expected": "[[0,1,2,3,6],[0,1,2,5,6],[0,1,5,6],[0,1,6],[0,3,6],[0,6]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[5,8],[8],[6,8],[6,7,8,9],[],[6,7,9],[],[8],[],[]]]",
+      "expected": "[[0,5,9]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2,3,4,5,6,7],[2,3,4,5,6,7],[3,4,5,6,7],[4,5,6,7],[5,6,7],[6,7],[7],[]]]",
+      "expected": "[[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,7],[0,1,2,3,4,6,7],[0,1,2,3,4,7],[0,1,2,3,5,6,7],[0,1,2,3,5,7],[0,1,2,3,6,7],[0,1,2,3,7],[0,1,2,4,5,6,7],[0,1,2,4,5,7],[0,1,2,4,6,7],[0,1,2,4,7],[0,1,2,5,6,7],[0,1,2,5,7],[0,1,2,6,7],[0,1,2,7],[0,1,3,4,5,6,7],[0,1,3,4,5,7],[0,1,3,4,6,7],[0,1,3,4,7],[0,1,3,5,6,7],[0,1,3,5,7],[0,1,3,6,7],[0,1,3,7],[0,1,4,5,6,7],[0,1,4,5,7],[0,1,4,6,7],[0,1,4,7],[0,1,5,6,7],[0,1,5,7],[0,1,6,7],[0,1,7],[0,2,3,4,5,6,7],[0,2,3,4,5,7],[0,2,3,4,6,7],[0,2,3,4,7],[0,2,3,5,6,7],[0,2,3,5,7],[0,2,3,6,7],[0,2,3,7],[0,2,4,5,6,7],[0,2,4,5,7],[0,2,4,6,7],[0,2,4,7],[0,2,5,6,7],[0,2,5,7],[0,2,6,7],[0,2,7],[0,3,4,5,6,7],[0,3,4,5,7],[0,3,4,6,7],[0,3,4,7],[0,3,5,6,7],[0,3,5,7],[0,3,6,7],[0,3,7],[0,4,5,6,7],[0,4,5,7],[0,4,6,7],[0,4,7],[0,5,6,7],[0,5,7],[0,6,7],[0,7]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[2],[3],[4],[]]]",
+      "expected": "[[0,1,2,3,4]]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<Integer>> allPathsSourceTarget(List<List<Integer>> graph) {\n        List<List<Integer>> paths = new ArrayList<>();\n        List<Integer> path = new ArrayList<>();\n        path.add(0);\n        walk(graph, 0, path, paths);\n        return paths;\n    }\n\n    private void walk(List<List<Integer>> graph, int node, List<Integer> path, List<List<Integer>> paths) {\n        if (node == graph.size() - 1) {\n            paths.add(new ArrayList<>(path));\n            return;\n        }\n        for (int next : graph.get(node)) {\n            path.add(next);\n            walk(graph, next, path, paths);\n            path.remove(path.size() - 1);\n        }\n    }\n}"
+}

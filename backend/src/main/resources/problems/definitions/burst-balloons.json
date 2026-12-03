@@ -1,0 +1,106 @@
+{
+  "topic": "Interval DP on the last balloon burst",
+  "title": "Burst Balloons",
+  "spokenPrompt": "You're given a row of balloons with numbers on them. Bursting one earns the product of its number and its current neighbours' numbers, and then the neighbours close up. I'd like the most you can earn bursting them all. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given `n` balloons in a row, where balloon `i` shows the number `nums[i]`. You burst all of them, one at a time. Bursting balloon `i` earns `left * nums[i] * right` coins, where `left` and `right` are the numbers on the balloons currently next to it; a missing neighbour (past either end) counts as `1`. After a burst, its two neighbours become adjacent.\n\nReturn the maximum number of coins you can collect.",
+  "examples": [
+    {
+      "input": "nums = [3,1,5,8]",
+      "output": "167",
+      "explanation": "Burst 1, then 5, then 3, then 8: 15 + 120 + 24 + 8 = 167.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[3,1,5,8]}"
+      }
+    },
+    {
+      "input": "nums = [1,5]",
+      "output": "10",
+      "explanation": "Burst 1 first (1 * 1 * 5 = 5), then 5 (1 * 5 * 1 = 5).",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,5]}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == nums.length",
+    "1 <= n <= 300",
+    "0 <= nums[i] <= 100"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "maxCoins",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,1,5,8]]",
+      "expected": "167",
+      "hidden": false
+    },
+    {
+      "input": "[[1,5]]",
+      "expected": "10",
+      "hidden": false
+    },
+    {
+      "input": "[[7]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[0]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[2,3]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[9,1,9]]",
+      "expected": "171",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7]]",
+      "expected": "504",
+      "hidden": true
+    },
+    {
+      "input": "[[63,54,61,24,82,36,61]]",
+      "expected": "1168224",
+      "hidden": true
+    },
+    {
+      "input": "[[22,24,7,39,84,33,50,93,73,28,36,36,98,97,49,94,68,80,41,22,71,97,42,64,64]]",
+      "expected": "9127376",
+      "hidden": true
+    },
+    {
+      "input": "[[35,16,83,87,84,59,48,41]]",
+      "expected": "1583373",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int maxCoins(int[] nums) {\n        int n = nums.length;\n        int[] b = new int[n + 2];\n        b[0] = b[n + 1] = 1;\n        for (int i = 0; i < n; i++) b[i + 1] = nums[i];\n        int[][] dp = new int[n + 2][n + 2];\n        for (int width = 2; width <= n + 1; width++) {\n            for (int lo = 0; lo + width <= n + 1; lo++) {\n                int hi = lo + width;\n                for (int k = lo + 1; k < hi; k++) {\n                    dp[lo][hi] = Math.max(dp[lo][hi], dp[lo][k] + b[lo] * b[k] * b[hi] + dp[k][hi]);\n                }\n            }\n        }\n        return dp[0][n + 1];\n    }\n}"
+}

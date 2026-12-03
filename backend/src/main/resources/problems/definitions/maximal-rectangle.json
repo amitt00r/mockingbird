@@ -1,0 +1,116 @@
+{
+  "topic": "Histogram per row plus monotonic stack",
+  "title": "Maximal Rectangle",
+  "spokenPrompt": "You're given a grid of zeros and ones, and I'd like the area of the largest rectangle made only of ones. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a `rows x cols` binary `matrix` of characters `'0'` and `'1'`. Return the area of the largest rectangle, with sides along the grid lines, that contains only `'1'`s, or `0` if there is none.",
+  "examples": [
+    {
+      "input": "matrix = [[\"1\",\"0\",\"1\",\"0\",\"0\"],[\"1\",\"0\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"0\",\"0\",\"1\",\"0\"]]",
+      "output": "6",
+      "explanation": "The rectangle of ones in rows 1-2, columns 2-4 has area 6.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"0\",\"1\",\"0\",\"0\"],[\"1\",\"0\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"0\",\"0\",\"1\",\"0\"]],\"highlight\":[[1,2],[1,3],[1,4],[2,2],[2,3],[2,4]],\"fills\":{\"1\":\"GREEN\"}}"
+      }
+    },
+    {
+      "input": "matrix = [[\"0\"]]",
+      "output": "0",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\"]],\"fills\":{\"1\":\"GREEN\"}}"
+      }
+    },
+    {
+      "input": "matrix = [[\"1\"]]",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\"]],\"highlight\":[[0,0]],\"fills\":{\"1\":\"GREEN\"}}"
+      }
+    }
+  ],
+  "constraints": [
+    "rows == matrix.length",
+    "cols == matrix[i].length",
+    "1 <= rows, cols <= 200",
+    "matrix[i][j] is '0' or '1'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "maximalRectangle",
+        "parameters": [
+          {
+            "name": "matrix",
+            "type": "CHAR_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[\"1\",\"0\",\"1\",\"0\",\"0\"],[\"1\",\"0\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"0\",\"0\",\"1\",\"0\"]]]",
+      "expected": "6",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"0\"]]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"1\"]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"0\",\"0\"]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"1\",\"1\",\"1\",\"1\"]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"1\"],[\"1\"],[\"0\"],[\"1\"]]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"1\",\"1\"],[\"1\",\"1\"]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"0\",\"0\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"0\",\"1\",\"1\",\"1\",\"1\",\"1\"],[\"0\",\"0\",\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"]]]",
+      "expected": "18",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"1\",\"1\",\"0\",\"1\",\"1\"],[\"1\",\"1\",\"0\",\"1\",\"1\"],[\"1\",\"1\",\"0\",\"1\",\"1\"],[\"0\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"0\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"1\",\"1\",\"1\"],[\"0\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\"]]]",
+      "expected": "12",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"]]]",
+      "expected": "80",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"0\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\"],[\"0\",\"0\",\"1\",\"1\"]]]",
+      "expected": "8",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int maximalRectangle(char[][] matrix) {\n        int cols = matrix[0].length, best = 0;\n        int[] heights = new int[cols];\n        for (char[] row : matrix) {\n            for (int c = 0; c < cols; c++) heights[c] = row[c] == '1' ? heights[c] + 1 : 0;\n            best = Math.max(best, largest(heights));\n        }\n        return best;\n    }\n\n    private int largest(int[] heights) {\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        int best = 0, n = heights.length;\n        for (int i = 0; i <= n; i++) {\n            int h = i == n ? 0 : heights[i];\n            while (!stack.isEmpty() && heights[stack.peek()] >= h) {\n                int height = heights[stack.pop()];\n                int left = stack.isEmpty() ? -1 : stack.peek();\n                best = Math.max(best, height * (i - left - 1));\n            }\n            stack.push(i);\n        }\n        return best;\n    }\n}"
+}

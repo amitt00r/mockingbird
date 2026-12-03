@@ -1,0 +1,104 @@
+{
+  "topic": "Hierholzer's algorithm with sorted destinations",
+  "title": "Reconstruct Itinerary",
+  "spokenPrompt": "You're given airline tickets as from-and-to airport pairs, and the trip starts at London Heathrow. I'd like the itinerary that uses every ticket exactly once, choosing the alphabetically smallest one if several work. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a list of airline `tickets` where `tickets[i] = [from, to]` is a flight from airport `from` to airport `to`. Reconstruct the itinerary in order and return it as a list of airports.\n\nThe trip starts at `\"LHR\"` and must use every ticket exactly once. If several itineraries are possible, return the one that is smallest in lexical order when read as a single string (comparing airport by airport). At least one valid itinerary exists.",
+  "examples": [
+    {
+      "input": "tickets = [[\"CDG\",\"AMS\"],[\"LHR\",\"BCN\"],[\"BCN\",\"CDG\"],[\"AMS\",\"FCO\"]]",
+      "output": "[\"LHR\",\"BCN\",\"CDG\",\"AMS\",\"FCO\"]",
+      "explanation": "There is only one way to chain these tickets.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"AMS\",\"BCN\",\"CDG\",\"FCO\",\"LHR\"],\"edges\":[[\"CDG\",\"AMS\",\"3\"],[\"LHR\",\"BCN\",\"1\"],[\"BCN\",\"CDG\",\"2\"],[\"AMS\",\"FCO\",\"4\"]],\"directed\":true,\"highlight\":[\"LHR\"]}"
+      }
+    },
+    {
+      "input": "tickets = [[\"LHR\",\"BER\"],[\"LHR\",\"DUB\"],[\"BER\",\"LHR\"],[\"DUB\",\"BER\"]]",
+      "output": "[\"LHR\",\"BER\",\"LHR\",\"DUB\",\"BER\"]",
+      "explanation": "LHR, DUB, BER, LHR, BER also uses every ticket, but flying to BER first is smaller.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"BER\",\"DUB\",\"LHR\"],\"edges\":[[\"LHR\",\"BER\",\"1\"],[\"LHR\",\"DUB\",\"3\"],[\"BER\",\"LHR\",\"2\"],[\"DUB\",\"BER\",\"4\"]],\"directed\":true,\"highlight\":[\"LHR\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= tickets.length <= 300",
+    "tickets[i].length == 2",
+    "from.length == 3 and to.length == 3",
+    "Airport codes are uppercase English letters",
+    "from != to",
+    "At least one itinerary uses every ticket"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findItinerary",
+        "parameters": [
+          {
+            "name": "tickets",
+            "type": "STRING_LIST_LIST"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[\"CDG\",\"AMS\"],[\"LHR\",\"BCN\"],[\"BCN\",\"CDG\"],[\"AMS\",\"FCO\"]]]",
+      "expected": "[\"LHR\",\"BCN\",\"CDG\",\"AMS\",\"FCO\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"LHR\",\"BER\"],[\"LHR\",\"DUB\"],[\"BER\",\"LHR\"],[\"DUB\",\"BER\"]]]",
+      "expected": "[\"LHR\",\"BER\",\"LHR\",\"DUB\",\"BER\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"LHR\",\"AMS\"]]]",
+      "expected": "[\"LHR\",\"AMS\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"LHR\",\"AMS\"],[\"AMS\",\"LHR\"]]]",
+      "expected": "[\"LHR\",\"AMS\",\"LHR\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"LHR\",\"ZRH\"],[\"LHR\",\"AMS\"],[\"AMS\",\"LHR\"]]]",
+      "expected": "[\"LHR\",\"AMS\",\"LHR\",\"ZRH\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"LHR\",\"AMS\"],[\"LHR\",\"BCN\"],[\"BCN\",\"LHR\"]]]",
+      "expected": "[\"LHR\",\"BCN\",\"LHR\",\"AMS\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"CDG\",\"BCN\"],[\"CDG\",\"LHR\"],[\"BCN\",\"CDG\"],[\"AMS\",\"LHR\"],[\"BCN\",\"CDG\"],[\"AMS\",\"BCN\"],[\"LHR\",\"CDG\"],[\"LHR\",\"CDG\"],[\"CDG\",\"AMS\"],[\"LHR\",\"AMS\"]]]",
+      "expected": "[\"LHR\",\"AMS\",\"BCN\",\"CDG\",\"AMS\",\"LHR\",\"CDG\",\"BCN\",\"CDG\",\"LHR\",\"CDG\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"CDG\",\"DUB\"],[\"FCO\",\"BCN\"],[\"CDG\",\"DUB\"],[\"CDG\",\"FCO\"],[\"LHR\",\"DUB\"],[\"LHR\",\"DUB\"],[\"FCO\",\"AMS\"],[\"DUB\",\"FCO\"],[\"DUB\",\"FCO\"],[\"BCN\",\"FCO\"],[\"FCO\",\"CDG\"],[\"LHR\",\"FCO\"],[\"BCN\",\"CDG\"],[\"CDG\",\"AMS\"],[\"DUB\",\"LHR\"],[\"FCO\",\"LHR\"],[\"FCO\",\"BCN\"],[\"FCO\",\"CDG\"],[\"LHR\",\"FCO\"],[\"AMS\",\"DUB\"],[\"BCN\",\"AMS\"],[\"DUB\",\"BCN\"],[\"FCO\",\"CDG\"],[\"CDG\",\"LHR\"],[\"AMS\",\"CDG\"],[\"AMS\",\"LHR\"],[\"LHR\",\"BCN\"],[\"BCN\",\"FCO\"],[\"LHR\",\"CDG\"],[\"CDG\",\"LHR\"]]]",
+      "expected": "[\"LHR\",\"BCN\",\"AMS\",\"CDG\",\"AMS\",\"DUB\",\"BCN\",\"CDG\",\"DUB\",\"FCO\",\"AMS\",\"LHR\",\"CDG\",\"DUB\",\"FCO\",\"BCN\",\"FCO\",\"BCN\",\"FCO\",\"CDG\",\"FCO\",\"CDG\",\"LHR\",\"DUB\",\"LHR\",\"FCO\",\"CDG\",\"LHR\",\"FCO\",\"LHR\",\"DUB\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"AMS\",\"LHR\"],[\"LHR\",\"BCN\"],[\"BCN\",\"LHR\"],[\"AMS\",\"BCN\"],[\"AMS\",\"LHR\"],[\"LHR\",\"BCN\"],[\"AMS\",\"BCN\"],[\"LHR\",\"BCN\"],[\"LHR\",\"BCN\"],[\"BCN\",\"LHR\"],[\"LHR\",\"BCN\"],[\"BCN\",\"LHR\"],[\"BCN\",\"LHR\"],[\"LHR\",\"AMS\"],[\"BCN\",\"LHR\"],[\"LHR\",\"AMS\"],[\"LHR\",\"AMS\"],[\"LHR\",\"AMS\"],[\"BCN\",\"AMS\"],[\"LHR\",\"BCN\"],[\"LHR\",\"AMS\"],[\"BCN\",\"AMS\"],[\"BCN\",\"AMS\"],[\"AMS\",\"LHR\"],[\"AMS\",\"LHR\"],[\"BCN\",\"LHR\"],[\"AMS\",\"LHR\"],[\"AMS\",\"LHR\"],[\"AMS\",\"BCN\"],[\"BCN\",\"LHR\"],[\"LHR\",\"AMS\"],[\"LHR\",\"BCN\"],[\"LHR\",\"AMS\"],[\"LHR\",\"BCN\"],[\"AMS\",\"LHR\"],[\"LHR\",\"AMS\"],[\"BCN\",\"LHR\"],[\"LHR\",\"BCN\"],[\"AMS\",\"BCN\"],[\"BCN\",\"LHR\"]]]",
+      "expected": "[\"LHR\",\"AMS\",\"BCN\",\"AMS\",\"BCN\",\"AMS\",\"BCN\",\"AMS\",\"BCN\",\"LHR\",\"AMS\",\"LHR\",\"AMS\",\"LHR\",\"AMS\",\"LHR\",\"AMS\",\"LHR\",\"AMS\",\"LHR\",\"AMS\",\"LHR\",\"AMS\",\"LHR\",\"BCN\",\"LHR\",\"BCN\",\"LHR\",\"BCN\",\"LHR\",\"BCN\",\"LHR\",\"BCN\",\"LHR\",\"BCN\",\"LHR\",\"BCN\",\"LHR\",\"BCN\",\"LHR\",\"BCN\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"MAD\",\"LHR\"],[\"LHR\",\"MAD\"],[\"WAW\",\"MAD\"],[\"MAD\",\"WAW\"],[\"OSL\",\"WAW\"],[\"VIE\",\"LHR\"],[\"LHR\",\"WAW\"],[\"LHR\",\"OSL\"],[\"VIE\",\"WAW\"],[\"LHR\",\"VIE\"],[\"WAW\",\"VIE\"],[\"WAW\",\"VIE\"],[\"MAD\",\"VIE\"],[\"MAD\",\"OSL\"],[\"OSL\",\"MAD\"],[\"WAW\",\"LHR\"],[\"WAW\",\"MAD\"],[\"WAW\",\"VIE\"],[\"VIE\",\"OSL\"],[\"OSL\",\"MAD\"],[\"OSL\",\"WAW\"],[\"VIE\",\"OSL\"],[\"VIE\",\"WAW\"],[\"MAD\",\"OSL\"],[\"OSL\",\"VIE\"]]]",
+      "expected": "[\"LHR\",\"MAD\",\"LHR\",\"OSL\",\"MAD\",\"OSL\",\"MAD\",\"OSL\",\"VIE\",\"LHR\",\"VIE\",\"OSL\",\"WAW\",\"LHR\",\"WAW\",\"MAD\",\"VIE\",\"OSL\",\"WAW\",\"MAD\",\"WAW\",\"VIE\",\"WAW\",\"VIE\",\"WAW\",\"VIE\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<String> findItinerary(List<List<String>> tickets) {\n        Map<String, PriorityQueue<String>> flights = new HashMap<>();\n        for (List<String> t : tickets) flights.computeIfAbsent(t.get(0), k -> new PriorityQueue<>()).offer(t.get(1));\n        LinkedList<String> route = new LinkedList<>();\n        ArrayDeque<String> stack = new ArrayDeque<>();\n        stack.push(\"LHR\");\n        while (!stack.isEmpty()) {\n            PriorityQueue<String> next = flights.get(stack.peek());\n            if (next != null && !next.isEmpty()) stack.push(next.poll());\n            else route.addFirst(stack.pop());\n        }\n        return route;\n    }\n}"
+}

@@ -1,0 +1,120 @@
+{
+  "topic": "Two greedy passes",
+  "title": "Candy",
+  "spokenPrompt": "Children stand in a line, each with a rating, and you hand out candy: everyone gets at least one, and a child with a higher rating than a neighbour gets more than that neighbour. I'd like the fewest candies needed. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "There are `n` children standing in a line, and `ratings[i]` is the rating of child `i`. You give candies to the children so that:\n\nEvery child gets at least one candy.\nA child with a higher rating than an adjacent child gets more candies than that child.\n\nReturn the minimum total number of candies you need. Adjacent children with equal ratings have no rule between them.",
+  "examples": [
+    {
+      "input": "ratings = [1,0,2]",
+      "output": "5",
+      "explanation": "Give 2, 1 and 2 candies.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[1,0,2],\"labels\":[[0,\"2\"],[1,\"1\"],[2,\"2\"]]}"
+      }
+    },
+    {
+      "input": "ratings = [1,2,2]",
+      "output": "4",
+      "explanation": "Give 1, 2 and 1: the two children rated 2 need not match.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[1,2,2],\"labels\":[[0,\"1\"],[1,\"2\"],[2,\"1\"]]}"
+      }
+    },
+    {
+      "input": "ratings = [1,3,4,5,2]",
+      "output": "11",
+      "explanation": "Give 1, 2, 3, 4 and 1.",
+      "diagram": {
+        "kind": "BARS",
+        "data": "{\"values\":[1,3,4,5,2],\"labels\":[[0,\"1\"],[1,\"2\"],[2,\"3\"],[3,\"4\"],[4,\"1\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == ratings.length",
+    "1 <= n <= 2 * 10^4",
+    "0 <= ratings[i] <= 2 * 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "candy",
+        "parameters": [
+          {
+            "name": "ratings",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,0,2]]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,2]]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[[1,3,4,5,2]]",
+      "expected": "11",
+      "hidden": false
+    },
+    {
+      "input": "[[5]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5]]",
+      "expected": "15",
+      "hidden": true
+    },
+    {
+      "input": "[[5,4,3,2,1]]",
+      "expected": "15",
+      "hidden": true
+    },
+    {
+      "input": "[[1,3,2,2,1]]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,87,87,87,2,1]]",
+      "expected": "13",
+      "hidden": true
+    },
+    {
+      "input": "[[5,7,6,3,1,17,7,19,4,16,9,17,14,14,20,20,11,5,11,15,13,0,15,14,0,0,5,17,2,17]]",
+      "expected": "55",
+      "hidden": true
+    },
+    {
+      "input": "[[8070,17454,6338,12404,2332,7269,6562,13707,13023,15919,16681,13162,5491,1954,12086,15832,15085,573,6923,4182,5717,9500,4061,729,1607,15664,954,2118,2163,7374,16404,18202,8163,4861,534,5999,15503,1114,17478,3637,16321,16175,18827,7625,7968,18136,10261,11122,17154,8863,8658,1362,7754,4603,15621,16779,14021,9638,4211,14802]]",
+      "expected": "126",
+      "hidden": true
+    },
+    {
+      "input": "[[0,20000,0,20000,0]]",
+      "expected": "7",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int candy(int[] ratings) {\n        int n = ratings.length;\n        int[] candies = new int[n];\n        Arrays.fill(candies, 1);\n        for (int i = 1; i < n; i++) {\n            if (ratings[i] > ratings[i - 1]) candies[i] = candies[i - 1] + 1;\n        }\n        for (int i = n - 2; i >= 0; i--) {\n            if (ratings[i] > ratings[i + 1]) candies[i] = Math.max(candies[i], candies[i + 1] + 1);\n        }\n        int total = 0;\n        for (int c : candies) total += c;\n        return total;\n    }\n}"
+}

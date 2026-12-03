@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.mockinterviewer.ai.AiOutputs.CodeMethod;
 import com.mockinterviewer.ai.AiOutputs.CodeParameter;
 import com.mockinterviewer.ai.AiOutputs.CodingProblem;
+import com.mockinterviewer.ai.AiOutputs.CompareMode;
 import com.mockinterviewer.ai.AiOutputs.ProblemLanguage;
 import com.mockinterviewer.ai.AiOutputs.ProblemTest;
 import com.mockinterviewer.ai.AiOutputs.ValueType;
@@ -307,6 +308,8 @@ public class CodeRunner
         ObjectNode spec = json.createObjectNode();
         spec.put("className", className);
         spec.put("design", isDesign(problem));
+        spec.put("roundTrip", problem.compare() == CompareMode.ROUND_TRIP);
+        spec.put("newNodes", problem.compare() == CompareMode.NEW_NODES);
         ArrayNode methods = spec.putArray("methods");
         for (CodeMethod m : problem.signature().methods())
         {

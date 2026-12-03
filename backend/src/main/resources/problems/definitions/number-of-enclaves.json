@@ -1,0 +1,102 @@
+{
+  "topic": "Grid search from the border",
+  "title": "Number of Enclaves",
+  "spokenPrompt": "You're given a grid of land and sea, and I'd like the number of land cells from which you can't walk off the edge of the grid. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` binary matrix `grid`, where `0` is sea and `1` is land. A move goes from a land cell to an adjacent land cell (up, down, left or right), or off the grid from a land cell on its boundary.\n\nReturn the number of land cells from which you cannot walk off the boundary of the grid in any number of moves.",
+  "examples": [
+    {
+      "input": "grid = [[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]",
+      "output": "3",
+      "explanation": "The 1 on the left edge can walk off; the three in the middle cannot.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"0\",\"0\",\"0\"],[\"1\",\"0\",\"1\",\"0\"],[\"0\",\"1\",\"1\",\"0\"],[\"0\",\"0\",\"0\",\"0\"]],\"highlight\":[[1,2],[2,1],[2,2]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    },
+    {
+      "input": "grid = [[0,1,1,0],[0,0,1,0],[0,0,1,0],[0,0,0,0]]",
+      "output": "0",
+      "explanation": "Every land cell connects to the top edge.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"1\",\"1\",\"0\"],[\"0\",\"0\",\"1\",\"0\"],[\"0\",\"0\",\"1\",\"0\"],[\"0\",\"0\",\"0\",\"0\"]],\"fills\":{\"1\":\"GREEN\",\"0\":\"BLUE\"}}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == grid.length",
+    "n == grid[i].length",
+    "1 <= m, n <= 500",
+    "grid[i][j] is 0 or 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "numEnclaves",
+        "parameters": [
+          {
+            "name": "grid",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,1,1,0],[0,0,1,0],[0,0,1,0],[0,0,0,0]]]",
+      "expected": "0",
+      "hidden": false
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,1,1],[1,1,1],[1,1,1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0],[0,1,0],[0,0,0]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,0,0],[0,1,1,1,0],[0,1,0,1,0],[0,1,1,1,0],[0,0,0,0,0]]]",
+      "expected": "8",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,1,1,1,1,0,0,0],[1,1,0,1,0,1,0,0,0],[1,0,1,0,1,1,0,1,0],[1,0,1,0,0,0,1,1,1],[0,1,0,0,0,0,0,0,0],[1,0,1,0,1,1,1,1,1],[1,0,0,1,0,0,1,1,1],[1,1,1,1,1,1,0,1,1]]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,0,1,1,0,0],[1,1,0,1,1,1],[0,0,1,1,0,0],[0,0,1,1,0,1],[1,1,1,1,1,1],[1,0,1,1,0,1],[1,1,1,1,1,0],[0,1,1,0,1,0],[0,0,1,1,0,0],[1,0,1,0,1,1],[1,1,1,1,0,0],[1,1,1,0,0,1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,1,0,0,0],[0,1,1,1,0],[0,0,0,1,0],[0,1,0,0,0]]]",
+      "expected": "0",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int numEnclaves(int[][] grid) {\n        int m = grid.length, n = grid[0].length;\n        for (int r = 0; r < m; r++) {\n            sink(grid, r, 0);\n            sink(grid, r, n - 1);\n        }\n        for (int c = 0; c < n; c++) {\n            sink(grid, 0, c);\n            sink(grid, m - 1, c);\n        }\n        int count = 0;\n        for (int[] row : grid) for (int x : row) count += x;\n        return count;\n    }\n\n    private void sink(int[][] grid, int r, int c) {\n        if (r < 0 || c < 0 || r >= grid.length || c >= grid[0].length || grid[r][c] == 0) return;\n        grid[r][c] = 0;\n        sink(grid, r + 1, c);\n        sink(grid, r - 1, c);\n        sink(grid, r, c + 1);\n        sink(grid, r, c - 1);\n    }\n}"
+}

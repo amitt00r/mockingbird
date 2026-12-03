@@ -1,0 +1,105 @@
+{
+  "topic": "Backtracking over palindromic prefixes",
+  "title": "Palindrome Partitioning",
+  "spokenPrompt": "You're given a string, and I'd like every way to cut it into pieces where every piece is a palindrome. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s`. Return every way to split `s` into a sequence of substrings, in order, such that every substring is a palindrome (reads the same forwards and backwards).\n\nEach partition is a list of the substrings in the order they appear in `s`. Return the partitions in any order.",
+  "examples": [
+    {
+      "input": "s = \"aab\"",
+      "output": "[[\"a\",\"a\",\"b\"],[\"aa\",\"b\"]]",
+      "explanation": "\"aa\" is a palindrome, so it can stay together.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"a\"",
+      "output": "[[\"a\"]]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 16",
+    "s consists of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "partition",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"aab\"]",
+      "expected": "[[\"a\",\"a\",\"b\"],[\"aa\",\"b\"]]",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "[[\"a\"]]",
+      "hidden": false
+    },
+    {
+      "input": "[\"ab\"]",
+      "expected": "[[\"a\",\"b\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa\"]",
+      "expected": "[[\"a\",\"a\"],[\"aa\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[\"aba\"]",
+      "expected": "[[\"a\",\"b\",\"a\"],[\"aba\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[\"abba\"]",
+      "expected": "[[\"a\",\"b\",\"b\",\"a\"],[\"a\",\"bb\",\"a\"],[\"abba\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[\"racecar\"]",
+      "expected": "[[\"r\",\"a\",\"c\",\"e\",\"c\",\"a\",\"r\"],[\"r\",\"a\",\"cec\",\"a\",\"r\"],[\"r\",\"aceca\",\"r\"],[\"racecar\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcde\"]",
+      "expected": "[[\"a\",\"b\",\"c\",\"d\",\"e\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaa\"]",
+      "expected": "[[\"a\",\"a\",\"a\",\"a\"],[\"a\",\"a\",\"aa\"],[\"a\",\"aa\",\"a\"],[\"a\",\"aaa\"],[\"aa\",\"a\",\"a\"],[\"aa\",\"aa\"],[\"aaa\",\"a\"],[\"aaaa\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[\"noonabbad\"]",
+      "expected": "[[\"n\",\"o\",\"o\",\"n\",\"a\",\"b\",\"b\",\"a\",\"d\"],[\"n\",\"o\",\"o\",\"n\",\"a\",\"bb\",\"a\",\"d\"],[\"n\",\"o\",\"o\",\"n\",\"abba\",\"d\"],[\"n\",\"oo\",\"n\",\"a\",\"b\",\"b\",\"a\",\"d\"],[\"n\",\"oo\",\"n\",\"a\",\"bb\",\"a\",\"d\"],[\"n\",\"oo\",\"n\",\"abba\",\"d\"],[\"noon\",\"a\",\"b\",\"b\",\"a\",\"d\"],[\"noon\",\"a\",\"bb\",\"a\",\"d\"],[\"noon\",\"abba\",\"d\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[\"aabbaacc\"]",
+      "expected": "[[\"a\",\"a\",\"b\",\"b\",\"a\",\"a\",\"c\",\"c\"],[\"a\",\"a\",\"b\",\"b\",\"a\",\"a\",\"cc\"],[\"a\",\"a\",\"b\",\"b\",\"aa\",\"c\",\"c\"],[\"a\",\"a\",\"b\",\"b\",\"aa\",\"cc\"],[\"a\",\"a\",\"bb\",\"a\",\"a\",\"c\",\"c\"],[\"a\",\"a\",\"bb\",\"a\",\"a\",\"cc\"],[\"a\",\"a\",\"bb\",\"aa\",\"c\",\"c\"],[\"a\",\"a\",\"bb\",\"aa\",\"cc\"],[\"a\",\"abba\",\"a\",\"c\",\"c\"],[\"a\",\"abba\",\"a\",\"cc\"],[\"aa\",\"b\",\"b\",\"a\",\"a\",\"c\",\"c\"],[\"aa\",\"b\",\"b\",\"a\",\"a\",\"cc\"],[\"aa\",\"b\",\"b\",\"aa\",\"c\",\"c\"],[\"aa\",\"b\",\"b\",\"aa\",\"cc\"],[\"aa\",\"bb\",\"a\",\"a\",\"c\",\"c\"],[\"aa\",\"bb\",\"a\",\"a\",\"cc\"],[\"aa\",\"bb\",\"aa\",\"c\",\"c\"],[\"aa\",\"bb\",\"aa\",\"cc\"],[\"aabbaa\",\"c\",\"c\"],[\"aabbaa\",\"cc\"]]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<String>> partition(String s) {\n        List<List<String>> result = new ArrayList<>();\n        split(s, 0, new ArrayList<>(), result);\n        return result;\n    }\n\n    private void split(String s, int start, List<String> current, List<List<String>> result) {\n        if (start == s.length()) {\n            result.add(new ArrayList<>(current));\n            return;\n        }\n        for (int end = start + 1; end <= s.length(); end++) {\n            if (!palindrome(s, start, end - 1)) continue;\n            current.add(s.substring(start, end));\n            split(s, end, current, result);\n            current.remove(current.size() - 1);\n        }\n    }\n\n    private boolean palindrome(String s, int i, int j) {\n        while (i < j) if (s.charAt(i++) != s.charAt(j--)) return false;\n        return true;\n    }\n}"
+}

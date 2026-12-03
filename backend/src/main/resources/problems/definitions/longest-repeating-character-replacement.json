@@ -1,0 +1,110 @@
+{
+  "topic": "Sliding window with counts",
+  "title": "Longest Repeating Character Replacement",
+  "spokenPrompt": "You're given a string of capital letters and a budget of changes. I'd like the length of the longest run of one repeated letter you can make by changing at most that many characters. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` of uppercase English letters and an integer `k`. You may change any character of `s` into any other uppercase letter, at most `k` times in total.\n\nReturn the length of the longest substring made of a single repeated letter that you can get after those changes.",
+  "examples": [
+    {
+      "input": "s = \"ABAB\", k = 2",
+      "output": "4",
+      "explanation": "Change both A's to B (or both B's to A) to get four equal letters.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"A\",\"B\",\"A\",\"B\"],\"ranges\":[[0,3,\"length 4\"]]}"
+      }
+    },
+    {
+      "input": "s = \"AABABBA\", k = 1",
+      "output": "4",
+      "explanation": "Change the B at index 2 to get \"AAAA\" at the start.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"A\",\"A\",\"B\",\"A\",\"B\",\"B\",\"A\"],\"ranges\":[[0,3,\"length 4\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 10^5",
+    "s consists of uppercase English letters",
+    "0 <= k <= s.length"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "characterReplacement",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"ABAB\",2]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[\"AABABBA\",1]",
+      "expected": "4",
+      "hidden": false
+    },
+    {
+      "input": "[\"A\",0]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"AB\",0]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"AAAA\",2]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[\"ABCDE\",1]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"ABCDE\",5]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[\"ABBB\",0]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"BAAAB\",2]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[\"ACCAACACAACCCCABAAACCCCAACCABCACCBAAAABCCCCCABBACA\",4]",
+      "expected": "11",
+      "hidden": true
+    },
+    {
+      "input": "[\"AAABBBCCCAAA\",3]",
+      "expected": "6",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int characterReplacement(String s, int k) {\n        int[] counts = new int[26];\n        int left = 0, top = 0, best = 0;\n        for (int right = 0; right < s.length(); right++) {\n            top = Math.max(top, ++counts[s.charAt(right) - 'A']);\n            while (right - left + 1 - top > k) {\n                counts[s.charAt(left++) - 'A']--;\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}"
+}

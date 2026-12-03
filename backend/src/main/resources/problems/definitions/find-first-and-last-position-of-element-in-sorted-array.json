@@ -1,0 +1,129 @@
+{
+  "topic": "Binary search for both boundaries",
+  "title": "Find First and Last Position of Element in Sorted Array",
+  "spokenPrompt": "You're given a sorted array that may contain duplicates, and a target. I'd like the first and last positions of the target, in logarithmic time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` sorted in non-decreasing order and an integer `target`. Return `[first, last]`, the indices of the first and last occurrences of `target` in `nums`, or `[-1, -1]` if it does not occur.\n\nYour algorithm must run in `O(log n)` time.",
+  "examples": [
+    {
+      "input": "nums = [5,7,7,8,8,10], target = 8",
+      "output": "[3,4]",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[5,7,7,8,8,10],\"ranges\":[[3,4,\"8\"]]}"
+      }
+    },
+    {
+      "input": "nums = [5,7,7,8,8,10], target = 6",
+      "output": "[-1,-1]",
+      "explanation": "6 does not occur.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[5,7,7,8,8,10]}"
+      }
+    },
+    {
+      "input": "nums = [], target = 0",
+      "output": "[-1,-1]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= nums.length <= 10^5",
+    "-10^9 <= nums[i], target <= 10^9",
+    "nums is sorted in non-decreasing order"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "searchRange",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "target",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[5,7,7,8,8,10],8]",
+      "expected": "[3,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[5,7,7,8,8,10],6]",
+      "expected": "[-1,-1]",
+      "hidden": false
+    },
+    {
+      "input": "[[],0]",
+      "expected": "[-1,-1]",
+      "hidden": false
+    },
+    {
+      "input": "[[1],1]",
+      "expected": "[0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[1],0]",
+      "expected": "[-1,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,2],2]",
+      "expected": "[0,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3],3]",
+      "expected": "[2,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,2],1]",
+      "expected": "[0,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1000000000,1000000000],1000000000]",
+      "expected": "[1,1]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0,0,1,1,2,2,2,3,4,4,4,5,5,5,6,6,6,6,7,7,7,7,8,8,8,8,8,8,9,9,10,11,11,11,12,12,12,13,13,15,15,15,15,15,15,15,15],6]",
+      "expected": "[17,20]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,0,0,1,1,2,2,2,3,4,4,4,5,5,5,6,6,6,6,7,7,7,7,8,8,8,8,8,8,9,9,10,11,11,11,12,12,12,13,13,15,15,15,15,15,15,15,15],16]",
+      "expected": "[-1,-1]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,3,3,3,3,3,3],3]",
+      "expected": "[0,6]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,4,4,4,9,9,12],9]",
+      "expected": "[4,5]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int[] searchRange(int[] nums, int target) {\n        int first = lowerBound(nums, target);\n        if (first == nums.length || nums[first] != target) return new int[] {-1, -1};\n        return new int[] {first, lowerBound(nums, target + 1L) - 1};\n    }\n\n    private int lowerBound(int[] nums, long target) {\n        int low = 0, high = nums.length;\n        while (low < high) {\n            int mid = (low + high) >>> 1;\n            if (nums[mid] < target) low = mid + 1; else high = mid;\n        }\n        return low;\n    }\n}"
+}

@@ -1,0 +1,105 @@
+{
+  "topic": "Expand around centres",
+  "title": "Palindromic Substrings",
+  "spokenPrompt": "You're given a string, and I'd like to count how many of its substrings are palindromes, counting each position separately. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s`. Return the number of substrings of `s` that are palindromes (read the same forwards and backwards).\n\nA substring is a contiguous, non-empty sequence of characters. Substrings at different positions count separately, even if they are equal.",
+  "examples": [
+    {
+      "input": "s = \"abc\"",
+      "output": "3",
+      "explanation": "Only the three single letters.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"aaa\"",
+      "output": "6",
+      "explanation": "Three single letters, two \"aa\" and one \"aaa\".",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 1000",
+    "s consists of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "countSubstrings",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"abc\"]",
+      "expected": "3",
+      "hidden": false
+    },
+    {
+      "input": "[\"aaa\"]",
+      "expected": "6",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"ab\"]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa\"]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[\"abba\"]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[\"racecar\"]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcba\"]",
+      "expected": "7",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaabbaabababbabbabbbaaaababbabbbbbbbabbababbbaabaa\"]",
+      "expected": "141",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]",
+      "expected": "820",
+      "hidden": true
+    },
+    {
+      "input": "[\"noonmadamlevel\"]",
+      "expected": "20",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int countSubstrings(String s) {\n        int count = 0;\n        for (int centre = 0; centre < 2 * s.length() - 1; centre++) {\n            int i = centre / 2, j = i + centre % 2;\n            while (i >= 0 && j < s.length() && s.charAt(i) == s.charAt(j)) {\n                count++;\n                i--;\n                j++;\n            }\n        }\n        return count;\n    }\n}"
+}

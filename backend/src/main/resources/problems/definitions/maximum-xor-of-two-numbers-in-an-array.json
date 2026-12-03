@@ -1,0 +1,105 @@
+{
+  "topic": "Binary trie, greedy from the top bit",
+  "title": "Maximum XOR of Two Numbers in an Array",
+  "spokenPrompt": "You're given an array of non-negative integers, and I'd like the largest XOR of any two of them, faster than trying every pair. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums`. Return the maximum result of `nums[i] XOR nums[j]`, where `0 <= i <= j < n`. Aim for better than `O(n^2)`.",
+  "examples": [
+    {
+      "input": "nums = [6,9,20,3,17]",
+      "output": "29",
+      "explanation": "9 XOR 20 = 29.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = [12,7,31,64,18,45,9]",
+      "output": "109",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 2 * 10^5",
+    "0 <= nums[i] <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findMaximumXOR",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[6,9,20,3,17]]",
+      "expected": "29",
+      "hidden": false
+    },
+    {
+      "input": "[[12,7,31,64,18,45,9]]",
+      "expected": "109",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[7]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "3",
+      "hidden": true
+    },
+    {
+      "input": "[[8,8,8]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[0,2147483647]]",
+      "expected": "2147483647",
+      "hidden": true
+    },
+    {
+      "input": "[[610,532,525,846,518,791,727,908,340,942,430,862,226,763,944,137,61,381,756,126,403,949,78,876,883,827,853,791,183,325,396,932,707,643,983,453,613,888,494,37,66,727,576,740,965,758,372,367,398,300]]",
+      "expected": "1022",
+      "hidden": true
+    },
+    {
+      "input": "[[608916879,360597968,122567541,957110050,656262916,795079973,1765225368,1143611206,730878030,1890820113,747496338,881425714,734334000,237057671,1662448186,452115575,1019715600,2140316043,1463376848,217435165,1652473771,1935627604,204117380,1077058401,1774938063,1678641295,102375452,698619392,156122350,403924753,734703792,53848602,2094267058,637014299,640702925,1035240354,916348142,957557748,141381231,106191120,752108234,1609554240,1309142510,1649494124,343976571,1725334902,334887967,340675552,2042805443,926342370,1233614048,2415062,1168127100,80385558,1101644961,619745218,2106318933,1651042047,452880034,544275642,1680792703,2055687807,614050541,1947177609,782998926,1739188300,276610210,639817012,1475647304,1133237327,1476374836,965432406,681453590,1546739431,1837600412,960821124,1110524384,1141681316,73142069,1628250955]]",
+      "expected": "2145800360",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536,131072,262144,524288,1048576,2097152,4194304,8388608,16777216,33554432,67108864,134217728,268435456,536870912,1073741824]]",
+      "expected": "1610612736",
+      "hidden": true
+    },
+    {
+      "input": "[[4,6,7]]",
+      "expected": "3",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int findMaximumXOR(int[] nums) {\n        int[][] children = new int[nums.length * 31 + 1][2];\n        int nodes = 1, best = 0;\n        for (int x : nums) {\n            int node = 0;\n            for (int bit = 30; bit >= 0; bit--) {\n                int b = (x >> bit) & 1;\n                if (children[node][b] == 0) children[node][b] = nodes++;\n                node = children[node][b];\n            }\n            node = 0;\n            int value = 0;\n            for (int bit = 30; bit >= 0; bit--) {\n                int want = ((x >> bit) & 1) ^ 1;\n                if (children[node][want] != 0) {\n                    value |= 1 << bit;\n                    node = children[node][want];\n                } else {\n                    node = children[node][want ^ 1];\n                }\n            }\n            best = Math.max(best, value);\n        }\n        return best;\n    }\n}"
+}

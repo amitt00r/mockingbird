@@ -94,7 +94,8 @@ export type ValueType = 'VOID' | 'INT' | 'LONG' | 'DOUBLE' | 'BOOLEAN' | 'CHAR' 
   | 'INT_LIST' | 'STRING_LIST' | 'INT_LIST_LIST' | 'STRING_LIST_LIST' | 'TREE_NODE' | 'LIST_NODE' | 'GRAPH_NODE'
   | 'TREE_NODE_LIST' | 'LIST_NODE_ARRAY';
 
-export type DiagramKind = 'NONE' | 'BINARY_TREE' | 'LINKED_LIST' | 'ARRAY' | 'GRID' | 'GRAPH' | 'BARS';
+export type DiagramKind = 'NONE' | 'BINARY_TREE' | 'LINKED_LIST' | 'ARRAY' | 'GRID' | 'GRAPH' | 'BARS' | 'INTERVALS'
+  | 'POINTS' | 'TRIANGLE' | 'NARY_TREE';
 
 /** A diagram as data (JSON in `data`, shaped by `kind`); the browser draws it. */
 export interface Diagram {
@@ -137,7 +138,7 @@ export interface CodingProblem {
   compare: CompareMode | null;
 }
 
-export type CompareMode = 'EXACT' | 'ANY_ORDER' | 'ANY_ORDER_DEEP' | 'FLOAT';
+export type CompareMode = 'EXACT' | 'ANY_ORDER' | 'ANY_ORDER_DEEP' | 'FLOAT' | 'ROUND_TRIP' | 'NEW_NODES';
 
 /** `input` and `expected` are JSON text (see `AiOutputs.ProblemTest`). */
 export interface ProblemTest {

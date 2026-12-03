@@ -1,0 +1,130 @@
+{
+  "topic": "Prefix sums modulo k",
+  "title": "Continuous Subarray Sum",
+  "spokenPrompt": "You're given an array of non-negative integers and a number k, and I'd like to know whether some stretch of at least two elements adds up to a multiple of k. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer array `nums` and an integer `k`. Return `true` if `nums` has a contiguous subarray of length at least two whose sum is a multiple of `k`, otherwise `false`.\n\nAn integer `x` is a multiple of `k` if `x = n * k` for some integer `n`; `0` is always a multiple of `k`.",
+  "examples": [
+    {
+      "input": "nums = [23,2,4,6,7], k = 6",
+      "output": "true",
+      "explanation": "`[2,4]` sums to 6.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[23,2,4,6,7],\"ranges\":[[1,2,\"sum 6\"]]}"
+      }
+    },
+    {
+      "input": "nums = [23,2,6,4,7], k = 13",
+      "output": "false",
+      "explanation": "No subarray of two or more elements sums to a multiple of 13.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[23,2,6,4,7]}"
+      }
+    },
+    {
+      "input": "nums = [5,0,0], k = 3",
+      "output": "true",
+      "explanation": "`[0,0]` sums to 0, which is a multiple of 3.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[5,0,0],\"ranges\":[[1,2,\"sum 0\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "0 <= nums[i] <= 10^9",
+    "0 <= sum(nums) <= 2^31 - 1",
+    "1 <= k <= 2^31 - 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "checkSubarraySum",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[23,2,4,6,7],6]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[23,2,6,4,7],13]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[5,0,0],3]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[6],6]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[0],1]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1],2]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],4]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,0],1]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[2,4,3],6]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,12],6]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[31,34,25,38,37,49,69,10,81,68,42,1,32,48,71,34,18,33,67,86,80,72,26,88,17,1,1,69,41,96],2000000]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[1000000000,1000000000],2000000000]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[23,2,4,6,6],7]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public boolean checkSubarraySum(int[] nums, int k) {\n        Map<Integer, Integer> first = new HashMap<>();\n        first.put(0, -1);\n        int remainder = 0;\n        for (int i = 0; i < nums.length; i++) {\n            remainder = (int) ((remainder + (long) nums[i]) % k);\n            Integer seen = first.putIfAbsent(remainder, i);\n            if (seen != null && i - seen >= 2) return true;\n        }\n        return false;\n    }\n}"
+}

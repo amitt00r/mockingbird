@@ -1,0 +1,133 @@
+{
+  "topic": "Greedy over symbol values",
+  "title": "Integer to Roman",
+  "spokenPrompt": "Given a whole number from one to three thousand nine hundred and ninety-nine, I'd like you to write it in Roman numerals. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an integer `num`. Return it written as a Roman numeral.\n\nThe symbols are `I` = 1, `V` = 5, `X` = 10, `L` = 50, `C` = 100, `D` = 500 and `M` = 1000. A numeral is written from the largest values to the smallest, adding them up, except for six subtractive forms where a smaller symbol comes before a larger one: `IV` = 4, `IX` = 9, `XL` = 40, `XC` = 90, `CD` = 400 and `CM` = 900. These must be used wherever they apply, so 4 is `IV`, never `IIII`. `I`, `X`, `C` and `M` may repeat at most three times in a row; `V`, `L` and `D` never repeat.",
+  "examples": [
+    {
+      "input": "num = 58",
+      "output": "\"LVIII\"",
+      "explanation": "L = 50, V = 5 and III = 3.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "num = 1994",
+      "output": "\"MCMXCIV\"",
+      "explanation": "M = 1000, CM = 900, XC = 90 and IV = 4.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "num = 3749",
+      "output": "\"MMMDCCXLIX\"",
+      "explanation": "MMM = 3000, DCC = 700, XL = 40 and IX = 9.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= num <= 3999"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "intToRoman",
+        "parameters": [
+          {
+            "name": "num",
+            "type": "INT"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[58]",
+      "expected": "\"LVIII\"",
+      "hidden": false
+    },
+    {
+      "input": "[1994]",
+      "expected": "\"MCMXCIV\"",
+      "hidden": false
+    },
+    {
+      "input": "[3749]",
+      "expected": "\"MMMDCCXLIX\"",
+      "hidden": false
+    },
+    {
+      "input": "[1]",
+      "expected": "\"I\"",
+      "hidden": true
+    },
+    {
+      "input": "[4]",
+      "expected": "\"IV\"",
+      "hidden": true
+    },
+    {
+      "input": "[9]",
+      "expected": "\"IX\"",
+      "hidden": true
+    },
+    {
+      "input": "[14]",
+      "expected": "\"XIV\"",
+      "hidden": true
+    },
+    {
+      "input": "[40]",
+      "expected": "\"XL\"",
+      "hidden": true
+    },
+    {
+      "input": "[90]",
+      "expected": "\"XC\"",
+      "hidden": true
+    },
+    {
+      "input": "[400]",
+      "expected": "\"CD\"",
+      "hidden": true
+    },
+    {
+      "input": "[444]",
+      "expected": "\"CDXLIV\"",
+      "hidden": true
+    },
+    {
+      "input": "[999]",
+      "expected": "\"CMXCIX\"",
+      "hidden": true
+    },
+    {
+      "input": "[2024]",
+      "expected": "\"MMXXIV\"",
+      "hidden": true
+    },
+    {
+      "input": "[3888]",
+      "expected": "\"MMMDCCCLXXXVIII\"",
+      "hidden": true
+    },
+    {
+      "input": "[3999]",
+      "expected": "\"MMMCMXCIX\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    private static final int[] VALUES = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};\n    private static final String[] SYMBOLS = {\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"};\n\n    public String intToRoman(int num) {\n        StringBuilder out = new StringBuilder();\n        for (int i = 0; i < VALUES.length; i++) {\n            while (num >= VALUES[i]) {\n                out.append(SYMBOLS[i]);\n                num -= VALUES[i];\n            }\n        }\n        return out.toString();\n    }\n}"
+}

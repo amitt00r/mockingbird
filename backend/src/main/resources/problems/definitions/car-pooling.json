@@ -1,0 +1,121 @@
+{
+  "topic": "Difference array over stops",
+  "title": "Car Pooling",
+  "spokenPrompt": "A car with a fixed number of seats drives east along a road, picking up and dropping off groups of passengers at given points. I'd like to know whether it can carry every group without ever going over capacity. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "A car has `capacity` empty seats and only drives east. You are given an array `trips` where `trips[i] = [numPassengers, from, to]`: a group of `numPassengers` gets in at kilometre `from` and out at kilometre `to`.\n\nReturn `true` if the car can pick up and drop off every group without ever carrying more than `capacity` passengers, otherwise `false`. Passengers getting out at a point leave before others get in there.",
+  "examples": [
+    {
+      "input": "trips = [[2,1,5],[3,3,7]], capacity = 4",
+      "output": "false",
+      "explanation": "Between kilometres 3 and 5 both groups are in the car: 5 passengers.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,5],[3,7]],\"labels\":[\"2 people\",\"3 people\"]}"
+      }
+    },
+    {
+      "input": "trips = [[2,1,5],[3,3,7]], capacity = 5",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,5],[3,7]],\"labels\":[\"2 people\",\"3 people\"]}"
+      }
+    },
+    {
+      "input": "trips = [[2,1,5],[3,5,7]], capacity = 3",
+      "output": "true",
+      "explanation": "The first group gets out at 5 before the second gets in.",
+      "diagram": {
+        "kind": "INTERVALS",
+        "data": "{\"intervals\":[[1,5],[5,7]],\"labels\":[\"2 people\",\"3 people\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= trips.length <= 1000",
+    "trips[i].length == 3",
+    "1 <= numPassengers <= 100",
+    "0 <= from < to <= 1000",
+    "1 <= capacity <= 10^5"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "carPooling",
+        "parameters": [
+          {
+            "name": "trips",
+            "type": "INT_MATRIX"
+          },
+          {
+            "name": "capacity",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[2,1,5],[3,3,7]],4]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[[2,1,5],[3,3,7]],5]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[[2,1,5],[3,5,7]],3]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,0,1]],1]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[5,0,1000]],4]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,2,7],[3,7,9],[8,3,9]],11]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[2,0,5],[2,1,4],[2,2,3]],5]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[100,0,10],[100,0,10],[100,0,10],[100,0,10],[100,0,10],[100,0,10],[100,0,10],[100,0,10],[100,0,10],[100,0,10]],1000]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[4,542,562],[7,35,45],[10,688,715],[3,31,39],[3,169,174],[2,847,867],[9,608,620],[10,724,741],[5,203,220],[2,398,412],[6,342,348],[6,166,183],[8,378,400],[10,635,664],[2,627,629],[3,695,713],[5,523,532],[3,575,583],[4,757,774],[10,235,240],[4,661,684],[5,187,207],[9,657,659],[4,685,708],[6,899,927],[5,312,332],[6,156,170],[3,496,521],[5,474,482],[4,469,471],[3,802,814],[7,423,444],[5,609,613],[6,254,283],[7,273,282],[4,116,127],[10,389,402],[6,719,746],[2,248,266],[5,128,138]],40]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[13,330,347],[61,629,636],[78,733,734],[86,444,459],[6,152,194],[88,280,290],[79,613,647],[78,843,874],[98,542,565],[34,255,281],[98,571,578],[99,83,109],[37,570,572],[83,333,350],[86,383,405],[67,743,771],[94,487,528],[28,87,114],[73,810,857],[91,276,317],[91,882,924],[87,710,731],[78,97,107],[23,385,399],[29,375,394],[58,686,698],[2,566,597],[26,778,814],[99,664,666],[72,633,634]],300]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[9,0,1],[3,3,7]],4]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean carPooling(int[][] trips, int capacity) {\n        int[] change = new int[1001];\n        for (int[] t : trips) {\n            change[t[1]] += t[0];\n            change[t[2]] -= t[0];\n        }\n        int load = 0;\n        for (int delta : change) {\n            load += delta;\n            if (load > capacity) return false;\n        }\n        return true;\n    }\n}"
+}

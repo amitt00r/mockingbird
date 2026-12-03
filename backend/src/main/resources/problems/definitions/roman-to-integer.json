@@ -1,0 +1,106 @@
+{
+  "topic": "Subtract when a smaller symbol comes first",
+  "title": "Roman to Integer",
+  "spokenPrompt": "You're given a valid Roman numeral from one to 3999, and I'd like its integer value. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Roman numerals use seven symbols: `I` = 1, `V` = 5, `X` = 10, `L` = 50, `C` = 100, `D` = 500 and `M` = 1000. They are usually written from largest to smallest left to right, and the values are added. Six cases use subtraction instead, where a smaller symbol comes before a larger one: `IV` = 4, `IX` = 9, `XL` = 40, `XC` = 90, `CD` = 400 and `CM` = 900.\n\nGiven a valid Roman numeral `s`, return its integer value.",
+  "examples": [
+    {
+      "input": "s = \"XXVII\"",
+      "output": "27",
+      "explanation": "X + X + V + I + I = 27.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"CDXCII\"",
+      "output": "492",
+      "explanation": "CD = 400, XC = 90, II = 2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 15",
+    "s contains only the characters I, V, X, L, C, D and M",
+    "s is a valid Roman numeral in the range [1, 3999]"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "romanToInt",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"XXVII\"]",
+      "expected": "27",
+      "hidden": false
+    },
+    {
+      "input": "[\"CDXCII\"]",
+      "expected": "492",
+      "hidden": false
+    },
+    {
+      "input": "[\"I\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[\"IV\"]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[\"IX\"]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[\"XLIV\"]",
+      "expected": "44",
+      "hidden": true
+    },
+    {
+      "input": "[\"MMMCMXCIX\"]",
+      "expected": "3999",
+      "hidden": true
+    },
+    {
+      "input": "[\"MMMDCCCLXXXVIII\"]",
+      "expected": "3888",
+      "hidden": true
+    },
+    {
+      "input": "[\"CCCLXXII\"]",
+      "expected": "372",
+      "hidden": true
+    },
+    {
+      "input": "[\"MMDCCCLXXV\"]",
+      "expected": "2875",
+      "hidden": true
+    },
+    {
+      "input": "[\"CMXL\"]",
+      "expected": "940",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int romanToInt(String s) {\n        int total = 0;\n        for (int i = 0; i < s.length(); i++) {\n            int value = value(s.charAt(i));\n            if (i + 1 < s.length() && value < value(s.charAt(i + 1))) total -= value;\n            else total += value;\n        }\n        return total;\n    }\n\n    private int value(char c) {\n        switch (c) {\n            case 'I': return 1;\n            case 'V': return 5;\n            case 'X': return 10;\n            case 'L': return 50;\n            case 'C': return 100;\n            case 'D': return 500;\n            default: return 1000;\n        }\n    }\n}"
+}

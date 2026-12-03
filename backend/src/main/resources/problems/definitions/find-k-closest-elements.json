@@ -1,0 +1,128 @@
+{
+  "topic": "Binary search for the window start",
+  "title": "Find K Closest Elements",
+  "spokenPrompt": "You're given a sorted array, a count k and a value x, and I'd like the k elements closest to x, with ties going to the smaller element, returned in sorted order. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a sorted integer array `arr` and two integers `k` and `x`. Return the `k` elements of `arr` closest to `x`, sorted in ascending order.\n\nAn element `a` is closer to `x` than an element `b` when `|a - x| < |b - x|`, or when `|a - x| == |b - x|` and `a < b`.",
+  "examples": [
+    {
+      "input": "arr = [1,2,3,4,5], k = 4, x = 3",
+      "output": "[1,2,3,4]",
+      "explanation": "1 and 5 are equally far from 3, and the smaller one wins.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,2,3,4,5],\"ranges\":[[0,3,\"4 closest to 3\"]]}"
+      }
+    },
+    {
+      "input": "arr = [1,1,2,3,4,5], k = 4, x = -1",
+      "output": "[1,1,2,3]",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,1,2,3,4,5],\"ranges\":[[0,3,\"4 closest to -1\"]]}"
+      }
+    },
+    {
+      "input": "arr = [1,3,3,4,8,9], k = 2, x = 6",
+      "output": "[4,8]",
+      "explanation": "4 and 8 are both 2 away from 6; every other element is further.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[1,3,3,4,8,9],\"ranges\":[[3,4,\"2 closest to 6\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= k <= arr.length <= 10^4",
+    "arr is sorted in ascending order",
+    "-10^4 <= arr[i], x <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findClosestElements",
+        "parameters": [
+          {
+            "name": "arr",
+            "type": "INT_ARRAY"
+          },
+          {
+            "name": "k",
+            "type": "INT"
+          },
+          {
+            "name": "x",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,4,5],4,3]",
+      "expected": "[1,2,3,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,1,2,3,4,5],4,-1]",
+      "expected": "[1,1,2,3]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,3,3,4,8,9],2,6]",
+      "expected": "[4,8]",
+      "hidden": false
+    },
+    {
+      "input": "[[5],1,0]",
+      "expected": "[5]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2],1,10000]",
+      "expected": "[2]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,10],1,5]",
+      "expected": "[1]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,10],1,6]",
+      "expected": "[10]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,1,2,3,3,4,7,7,8],3,5]",
+      "expected": "[3,3,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,10,10,10],1,9]",
+      "expected": "[10]",
+      "hidden": true
+    },
+    {
+      "input": "[[-94,-85,-84,-81,-80,-80,-79,-79,-71,-70,-69,-62,-62,-62,-55,-54,-47,-46,-43,-37,-36,-36,-22,-18,-9,-7,-4,-1,0,3,8,13,13,17,25,31,41,43,44,62,66,69,72,73,74,76,78,80,83,89],8,17]",
+      "expected": "[0,3,8,13,13,17,25,31]",
+      "hidden": true
+    },
+    {
+      "input": "[[-20,-18,-16,-14,-12,-10,-8,-6,-4,-2,0,2,4,6,8,10,12,14,16,18,20],5,-7]",
+      "expected": "[-12,-10,-8,-6,-4]",
+      "hidden": true
+    },
+    {
+      "input": "[[-10000,10000],2,0]",
+      "expected": "[-10000,10000]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<Integer> findClosestElements(int[] arr, int k, int x) {\n        int low = 0, high = arr.length - k;\n        while (low < high) {\n            int mid = (low + high) >>> 1;\n            if (x - arr[mid] > arr[mid + k] - x) low = mid + 1; else high = mid;\n        }\n        List<Integer> result = new ArrayList<>();\n        for (int i = low; i < low + k; i++) result.add(arr[i]);\n        return result;\n    }\n}"
+}

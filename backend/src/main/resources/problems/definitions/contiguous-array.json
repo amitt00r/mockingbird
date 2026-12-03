@@ -1,0 +1,105 @@
+{
+  "topic": "Prefix balance with a hash map",
+  "title": "Contiguous Array",
+  "spokenPrompt": "You're given a binary array, and I'd like the length of the longest stretch that has as many zeros as ones. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a binary array `nums` (every element is `0` or `1`). Return the length of the longest contiguous subarray containing an equal number of `0`s and `1`s, or `0` if there is none.",
+  "examples": [
+    {
+      "input": "nums = [0,1]",
+      "output": "2",
+      "explanation": "",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[0,1],\"ranges\":[[0,1,\"length 2\"]]}"
+      }
+    },
+    {
+      "input": "nums = [0,1,1,1,1,1,0,0,0]",
+      "output": "6",
+      "explanation": "The last six elements `[1,1,1,0,0,0]` hold three of each.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[0,1,1,1,1,1,0,0,0],\"ranges\":[[3,8,\"length 6\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^5",
+    "nums[i] is 0 or 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findMaxLength",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[0,1]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[0,1,1,1,1,1,0,0,0]]",
+      "expected": "6",
+      "hidden": false
+    },
+    {
+      "input": "[[0]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,0]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[1,0,1,0,1,0]]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,0,1]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,0,0,1,1,0,0]]",
+      "expected": "8",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,0,1,0,1,0,0,0,0,0,1,1,1,0,0,0,0,1,0,0,1,0,0,1,0,1,0,1,1,1,0,0,1,1,1,1,0,1,0,1,1,0,0,0,1,1,1,1,1]]",
+      "expected": "50",
+      "hidden": true
+    },
+    {
+      "input": "[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0]]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[[0,0,1,0,0,0,1,1]]",
+      "expected": "6",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int findMaxLength(int[] nums) {\n        Map<Integer, Integer> first = new HashMap<>();\n        first.put(0, -1);\n        int balance = 0, best = 0;\n        for (int i = 0; i < nums.length; i++) {\n            balance += nums[i] == 1 ? 1 : -1;\n            Integer seen = first.putIfAbsent(balance, i);\n            if (seen != null) best = Math.max(best, i - seen);\n        }\n        return best;\n    }\n}"
+}

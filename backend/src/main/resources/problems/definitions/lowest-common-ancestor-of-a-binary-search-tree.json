@@ -10,7 +10,7 @@
       "explanation": "Node 2 is in the left subtree of 6 and node 8 is in the right subtree, so 6 is the lowest node having both as descendants.",
       "diagram": {
         "kind": "BINARY_TREE",
-        "data": "[6,2,8,0,4,7,9,null,null,3,5]"
+        "data": "{\"values\":[6,2,8,0,4,7,9,null,null,3,5],\"highlight\":[0,1,2],\"labels\":[[1,\"p\"],[2,\"q\"],[0,\"LCA\"]]}"
       }
     },
     {
@@ -19,7 +19,7 @@
       "explanation": "Node 2 is an ancestor of node 4, and a node counts as its own descendant, so the answer is node 2. The returned node is shown as its subtree.",
       "diagram": {
         "kind": "BINARY_TREE",
-        "data": "[6,2,8,0,4,7,9,null,null,3,5]"
+        "data": "{\"values\":[6,2,8,0,4,7,9,null,null,3,5],\"highlight\":[1,4],\"labels\":[[1,\"p (LCA)\"],[4,\"q\"]]}"
       }
     },
     {
@@ -28,7 +28,7 @@
       "explanation": "Node 1 is a child of node 2, so the lowest common ancestor is node 2 itself.",
       "diagram": {
         "kind": "BINARY_TREE",
-        "data": "[2,1]"
+        "data": "{\"values\":[2,1],\"highlight\":[0,1],\"labels\":[[0,\"p (LCA)\"],[1,\"q\"]]}"
       }
     }
   ],

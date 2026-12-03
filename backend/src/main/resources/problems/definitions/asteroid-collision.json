@@ -9,8 +9,8 @@
       "output": "[4,9]",
       "explanation": "-6 runs into 9 and is destroyed; 2 and -2 destroy each other.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"Before\",\"values\":[4,9,-6,2,-2]},{\"caption\":\"After\",\"values\":[4,9]}],\"arrow\":true}"
       }
     },
     {
@@ -18,8 +18,8 @@
       "output": "[-3,-1,5,8]",
       "explanation": "The left-movers are already to the left of the right-movers, so nothing collides.",
       "diagram": {
-        "kind": "NONE",
-        "data": ""
+        "kind": "ARRAY",
+        "data": "{\"panels\":[{\"caption\":\"Before\",\"values\":[-3,-1,5,8]},{\"caption\":\"After\",\"values\":[-3,-1,5,8]}],\"arrow\":true}"
       }
     }
   ],

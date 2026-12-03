@@ -1,0 +1,98 @@
+{
+  "topic": "Union-find over email addresses",
+  "title": "Accounts Merge",
+  "spokenPrompt": "You're given accounts, each a name followed by email addresses. Two accounts belong to the same person if they share any email. I'd like the accounts merged, with each person's emails sorted. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a list `accounts` where `accounts[i][0]` is a name and the rest of `accounts[i]` are emails of that account. Two accounts belong to the same person if they have some email in common (then they also have the same name); accounts with the same name but no shared email may belong to different people.\n\nMerge the accounts and return them in this format: the name first, then the person's emails in sorted order. The accounts themselves can be returned in any order.",
+  "examples": [
+    {
+      "input": "accounts = [[\"Ana\",\"ana@work.com\",\"ana.k@home.com\"],[\"Ana\",\"ana@work.com\",\"ana@club.org\"],[\"Ana\",\"ana2@other.net\"],[\"Ben\",\"ben@home.com\"]]",
+      "output": "[[\"Ana\",\"ana.k@home.com\",\"ana@club.org\",\"ana@work.com\"],[\"Ana\",\"ana2@other.net\"],[\"Ben\",\"ben@home.com\"]]",
+      "explanation": "The first two Ana accounts share ana@work.com; the third Ana shares nothing, so it stays separate.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "accounts = [[\"Cai\",\"c@x.io\"],[\"Cai\",\"c@x.io\"]]",
+      "output": "[[\"Cai\",\"c@x.io\"]]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= accounts.length <= 1000",
+    "2 <= accounts[i].length <= 10",
+    "1 <= accounts[i][j].length <= 30",
+    "accounts[i][0] consists of English letters",
+    "accounts[i][j] (for j > 0) is a valid email"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "accountsMerge",
+        "parameters": [
+          {
+            "name": "accounts",
+            "type": "STRING_LIST_LIST"
+          }
+        ],
+        "returnType": "STRING_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[\"Ana\",\"ana@work.com\",\"ana.k@home.com\"],[\"Ana\",\"ana@work.com\",\"ana@club.org\"],[\"Ana\",\"ana2@other.net\"],[\"Ben\",\"ben@home.com\"]]]",
+      "expected": "[[\"Ana\",\"ana.k@home.com\",\"ana@club.org\",\"ana@work.com\"],[\"Ana\",\"ana2@other.net\"],[\"Ben\",\"ben@home.com\"]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"Cai\",\"c@x.io\"],[\"Cai\",\"c@x.io\"]]]",
+      "expected": "[[\"Cai\",\"c@x.io\"]]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"Ana\",\"a@b.c\"]]]",
+      "expected": "[[\"Ana\",\"a@b.c\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Ana\",\"a@b.c\"],[\"Ana\",\"d@e.f\"]]]",
+      "expected": "[[\"Ana\",\"a@b.c\"],[\"Ana\",\"d@e.f\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Ana\",\"a@b.c\",\"d@e.f\"],[\"Ana\",\"d@e.f\",\"g@h.i\"],[\"Ana\",\"g@h.i\"]]]",
+      "expected": "[[\"Ana\",\"a@b.c\",\"d@e.f\",\"g@h.i\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Ana\",\"ana0@mail.com\",\"ana3@mail.com\"],[\"Ana\",\"ana2@mail.com\"],[\"Ben\",\"ben0@mail.com\",\"ben5@mail.com\",\"ben1@mail.com\"],[\"Ben\",\"ben3@mail.com\",\"ben1@mail.com\"],[\"Ben\",\"ben1@mail.com\"],[\"Ana\",\"ana0@mail.com\"]]]",
+      "expected": "[[\"Ana\",\"ana0@mail.com\",\"ana3@mail.com\"],[\"Ana\",\"ana2@mail.com\"],[\"Ben\",\"ben0@mail.com\",\"ben1@mail.com\",\"ben3@mail.com\",\"ben5@mail.com\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Dee\",\"dee5@mail.com\"],[\"Dee\",\"dee5@mail.com\",\"dee2@mail.com\",\"dee4@mail.com\"],[\"Dee\",\"dee1@mail.com\",\"dee2@mail.com\"],[\"Dee\",\"dee5@mail.com\",\"dee0@mail.com\",\"dee2@mail.com\"],[\"Dee\",\"dee2@mail.com\",\"dee4@mail.com\",\"dee0@mail.com\"],[\"Ana\",\"ana1@mail.com\",\"ana2@mail.com\"],[\"Ana\",\"ana0@mail.com\"],[\"Cai\",\"cai3@mail.com\"],[\"Ana\",\"ana2@mail.com\"],[\"Ben\",\"ben5@mail.com\",\"ben4@mail.com\"],[\"Cai\",\"cai1@mail.com\"],[\"Ben\",\"ben3@mail.com\"],[\"Ana\",\"ana3@mail.com\",\"ana2@mail.com\"],[\"Ben\",\"ben4@mail.com\"],[\"Cai\",\"cai3@mail.com\",\"cai4@mail.com\"]]]",
+      "expected": "[[\"Dee\",\"dee0@mail.com\",\"dee1@mail.com\",\"dee2@mail.com\",\"dee4@mail.com\",\"dee5@mail.com\"],[\"Ana\",\"ana1@mail.com\",\"ana2@mail.com\",\"ana3@mail.com\"],[\"Ana\",\"ana0@mail.com\"],[\"Cai\",\"cai3@mail.com\",\"cai4@mail.com\"],[\"Ben\",\"ben4@mail.com\",\"ben5@mail.com\"],[\"Cai\",\"cai1@mail.com\"],[\"Ben\",\"ben3@mail.com\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Eli\",\"eli2@mail.com\"],[\"Cai\",\"cai0@mail.com\",\"cai5@mail.com\"],[\"Dee\",\"dee1@mail.com\",\"dee4@mail.com\"],[\"Ben\",\"ben5@mail.com\",\"ben3@mail.com\"],[\"Ana\",\"ana1@mail.com\"],[\"Cai\",\"cai3@mail.com\"],[\"Ana\",\"ana5@mail.com\",\"ana0@mail.com\"],[\"Dee\",\"dee4@mail.com\",\"dee3@mail.com\"],[\"Ben\",\"ben3@mail.com\",\"ben5@mail.com\"],[\"Fay\",\"fay1@mail.com\",\"fay0@mail.com\"],[\"Cai\",\"cai0@mail.com\"],[\"Cai\",\"cai5@mail.com\",\"cai1@mail.com\"],[\"Ana\",\"ana5@mail.com\"],[\"Ana\",\"ana2@mail.com\",\"ana5@mail.com\"],[\"Dee\",\"dee1@mail.com\"],[\"Ana\",\"ana5@mail.com\",\"ana0@mail.com\"],[\"Fay\",\"fay3@mail.com\"],[\"Ben\",\"ben4@mail.com\",\"ben1@mail.com\"],[\"Fay\",\"fay5@mail.com\",\"fay4@mail.com\"],[\"Fay\",\"fay3@mail.com\"],[\"Ana\",\"ana5@mail.com\"],[\"Ben\",\"ben5@mail.com\"],[\"Ben\",\"ben1@mail.com\"],[\"Dee\",\"dee3@mail.com\"],[\"Ana\",\"ana3@mail.com\"],[\"Dee\",\"dee5@mail.com\",\"dee1@mail.com\"],[\"Fay\",\"fay3@mail.com\",\"fay2@mail.com\"],[\"Fay\",\"fay1@mail.com\"],[\"Ana\",\"ana0@mail.com\"],[\"Fay\",\"fay5@mail.com\"]]]",
+      "expected": "[[\"Eli\",\"eli2@mail.com\"],[\"Cai\",\"cai0@mail.com\",\"cai1@mail.com\",\"cai5@mail.com\"],[\"Dee\",\"dee1@mail.com\",\"dee3@mail.com\",\"dee4@mail.com\",\"dee5@mail.com\"],[\"Ben\",\"ben3@mail.com\",\"ben5@mail.com\"],[\"Ana\",\"ana1@mail.com\"],[\"Cai\",\"cai3@mail.com\"],[\"Ana\",\"ana0@mail.com\",\"ana2@mail.com\",\"ana5@mail.com\"],[\"Fay\",\"fay0@mail.com\",\"fay1@mail.com\"],[\"Fay\",\"fay2@mail.com\",\"fay3@mail.com\"],[\"Ben\",\"ben1@mail.com\",\"ben4@mail.com\"],[\"Fay\",\"fay4@mail.com\",\"fay5@mail.com\"],[\"Ana\",\"ana3@mail.com\"]]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Ana\",\"ana4@mail.com\"],[\"Ana\",\"ana4@mail.com\"],[\"Ana\",\"ana2@mail.com\"],[\"Ana\",\"ana2@mail.com\"],[\"Ana\",\"ana3@mail.com\"],[\"Ana\",\"ana0@mail.com\",\"ana5@mail.com\",\"ana4@mail.com\"],[\"Ana\",\"ana4@mail.com\",\"ana5@mail.com\",\"ana1@mail.com\"],[\"Ana\",\"ana5@mail.com\"],[\"Ana\",\"ana0@mail.com\",\"ana5@mail.com\",\"ana1@mail.com\"],[\"Ana\",\"ana1@mail.com\",\"ana4@mail.com\"]]]",
+      "expected": "[[\"Ana\",\"ana0@mail.com\",\"ana1@mail.com\",\"ana4@mail.com\",\"ana5@mail.com\"],[\"Ana\",\"ana2@mail.com\"],[\"Ana\",\"ana3@mail.com\"]]",
+      "hidden": true
+    }
+  ],
+  "compare": "ANY_ORDER",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    private final Map<String, String> parent = new HashMap<>();\n\n    public List<List<String>> accountsMerge(List<List<String>> accounts) {\n        Map<String, String> owner = new HashMap<>();\n        for (List<String> account : accounts) {\n            for (int i = 1; i < account.size(); i++) {\n                owner.put(account.get(i), account.get(0));\n                union(account.get(1), account.get(i));\n            }\n        }\n        Map<String, TreeSet<String>> groups = new HashMap<>();\n        for (String email : owner.keySet()) groups.computeIfAbsent(find(email), k -> new TreeSet<>()).add(email);\n        List<List<String>> result = new ArrayList<>();\n        for (Map.Entry<String, TreeSet<String>> g : groups.entrySet()) {\n            List<String> row = new ArrayList<>();\n            row.add(owner.get(g.getKey()));\n            row.addAll(g.getValue());\n            result.add(row);\n        }\n        return result;\n    }\n\n    private String find(String x) {\n        parent.putIfAbsent(x, x);\n        while (!parent.get(x).equals(x)) {\n            parent.put(x, parent.get(parent.get(x)));\n            x = parent.get(x);\n        }\n        return x;\n    }\n\n    private void union(String a, String b) {\n        parent.put(find(a), find(b));\n    }\n}"
+}

@@ -1,0 +1,120 @@
+{
+  "topic": "Dijkstra maximising a product",
+  "title": "Path with Maximum Probability",
+  "spokenPrompt": "You're given an undirected graph where each edge succeeds with some probability, and I'd like the highest probability of getting from a start node to an end node. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an undirected graph of `n` nodes labelled `0` to `n - 1`, with `edges[i] = [a, b]` and `succProb[i]` the probability of successfully crossing that edge. The probability of a path is the product of its edges' probabilities.\n\nReturn the maximum probability of a path from `start` to `end`, or `0` if there is no path. Answers within `10^-5` are accepted.",
+  "examples": [
+    {
+      "input": "n = 3, edges = [[0,1],[1,2],[0,2]], succProb = [0.5,0.5,0.2], start = 0, end = 2",
+      "output": "0.25",
+      "explanation": "Going through node 1 gives 0.5 * 0.5 = 0.25, better than 0.2.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\"],\"edges\":[[\"0\",\"1\",\"0.5\"],[\"1\",\"2\",\"0.5\"],[\"0\",\"2\",\"0.2\"]],\"highlight\":[\"0\",\"2\"],\"highlightEdges\":[[\"0\",\"1\"],[\"1\",\"2\"]]}"
+      }
+    },
+    {
+      "input": "n = 3, edges = [[0,1]], succProb = [0.5], start = 0, end = 2",
+      "output": "0.0",
+      "explanation": "Node 2 cannot be reached.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"0\",\"1\",\"2\"],\"edges\":[[\"0\",\"1\",\"0.5\"]],\"highlight\":[\"0\",\"2\"]}"
+      }
+    }
+  ],
+  "constraints": [
+    "2 <= n <= 10^4",
+    "0 <= start, end < n",
+    "start != end",
+    "0 <= edges.length <= 2 * 10^4",
+    "0 <= succProb[i] <= 1",
+    "There is at most one edge between any two nodes"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "maxProbability",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          },
+          {
+            "name": "edges",
+            "type": "INT_MATRIX"
+          },
+          {
+            "name": "succProb",
+            "type": "DOUBLE_ARRAY"
+          },
+          {
+            "name": "start",
+            "type": "INT"
+          },
+          {
+            "name": "end",
+            "type": "INT"
+          }
+        ],
+        "returnType": "DOUBLE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[3,[[0,1],[1,2],[0,2]],[0.5,0.5,0.2],0,2]",
+      "expected": "0.25",
+      "hidden": false
+    },
+    {
+      "input": "[3,[[0,1]],[0.5],0,2]",
+      "expected": "0.0",
+      "hidden": false
+    },
+    {
+      "input": "[2,[],[],0,1]",
+      "expected": "0.0",
+      "hidden": true
+    },
+    {
+      "input": "[2,[[0,1]],[1.0],1,0]",
+      "expected": "1.0",
+      "hidden": true
+    },
+    {
+      "input": "[2,[[0,1]],[0.0],0,1]",
+      "expected": "0.0",
+      "hidden": true
+    },
+    {
+      "input": "[4,[[0,1],[1,2],[2,3]],[0.9,0.9,0.9],0,3]",
+      "expected": "0.7290000000000001",
+      "hidden": true
+    },
+    {
+      "input": "[10,[[0,4],[3,7],[2,8],[2,6],[1,2],[4,5],[2,7],[0,6],[0,2],[3,8],[0,3],[0,5],[6,9],[1,3],[5,6]],[0.6,0.6,0.9,0.1,0.5,0.25,0.75,1.0,0.8,0.8,0.6,0.9,0.6,0.5,0.75],0,9]",
+      "expected": "0.6",
+      "hidden": true
+    },
+    {
+      "input": "[20,[[0,3],[8,18],[6,15],[12,15],[7,16],[11,12],[1,9],[3,4],[11,13],[7,9],[0,1],[3,14],[9,16],[1,2],[17,18],[2,4],[1,11],[15,17],[2,3],[6,11],[1,18],[7,8],[5,18],[10,13],[1,5],[13,15],[6,7],[4,6],[7,19],[2,19],[9,15],[7,10],[5,10],[11,18],[8,15],[0,13],[4,17],[14,18],[7,13],[6,18]],[0.6,0.1,0.25,0.6,0.5,0.1,0.25,0.9,1.0,0.1,0.5,0.8,0.6,0.6,0.8,0.25,0.1,1.0,0.75,0.75,0.1,0.1,0.8,0.25,0.1,0.6,0.25,0.8,0.6,0.8,0.6,0.1,0.75,0.25,1.0,1.0,0.1,0.9,1.0,1.0],0,19]",
+      "expected": "0.6",
+      "hidden": true
+    },
+    {
+      "input": "[30,[[1,27],[7,29],[8,18],[6,8],[8,16],[12,16],[21,27],[0,27],[0,17],[16,17],[1,16],[25,29],[0,6],[2,15],[17,27],[4,15],[5,20],[17,29],[9,22],[4,14],[5,11],[19,24],[10,13],[4,17],[15,27]],[1.0,0.6,0.25,0.6,0.8,0.1,0.6,0.6,0.75,0.1,0.1,0.75,0.1,0.9,0.5,0.9,0.9,0.6,0.6,1.0,0.5,0.9,1.0,0.9,0.1],0,29]",
+      "expected": "0.44999999999999996",
+      "hidden": true
+    },
+    {
+      "input": "[5,[[0,4],[0,1],[1,2],[2,3],[3,4]],[0.3,0.9,0.9,0.9,0.9],0,4]",
+      "expected": "0.6561000000000001",
+      "hidden": true
+    }
+  ],
+  "compare": "FLOAT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public double maxProbability(int n, int[][] edges, double[] succProb, int start, int end) {\n        List<List<double[]>> adj = new ArrayList<>();\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (int i = 0; i < edges.length; i++) {\n            adj.get(edges[i][0]).add(new double[] {edges[i][1], succProb[i]});\n            adj.get(edges[i][1]).add(new double[] {edges[i][0], succProb[i]});\n        }\n        double[] best = new double[n];\n        best[start] = 1.0;\n        PriorityQueue<double[]> queue = new PriorityQueue<>((a, b) -> Double.compare(b[0], a[0]));\n        queue.offer(new double[] {1.0, start});\n        while (!queue.isEmpty()) {\n            double[] top = queue.poll();\n            int node = (int) top[1];\n            if (node == end) return top[0];\n            if (top[0] < best[node]) continue;\n            for (double[] e : adj.get(node)) {\n                int next = (int) e[0];\n                double p = top[0] * e[1];\n                if (p > best[next]) {\n                    best[next] = p;\n                    queue.offer(new double[] {p, next});\n                }\n            }\n        }\n        return 0.0;\n    }\n}"
+}

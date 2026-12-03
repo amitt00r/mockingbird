@@ -1,0 +1,97 @@
+{
+  "topic": "Scan runs of consecutive values",
+  "title": "Summary Ranges",
+  "spokenPrompt": "You're given a sorted array of distinct integers, and I'd like it summarised as the smallest list of ranges that covers exactly its numbers. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a sorted array of unique integers `nums`. Return the smallest sorted list of ranges that cover all the numbers in the array exactly: each number is in exactly one range, and no range covers a number not in `nums`.\n\nWrite each range `[a, b]` as `\"a->b\"` if `a != b`, and as `\"a\"` if `a == b`.",
+  "examples": [
+    {
+      "input": "nums = [1,2,3,6,8,9]",
+      "output": "[\"1->3\",\"6\",\"8->9\"]",
+      "explanation": "1 to 3 is one run; 6 stands alone; 8 and 9 are another run.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "nums = []",
+      "output": "[]",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "0 <= nums.length <= 20",
+    "-2^31 <= nums[i] <= 2^31 - 1",
+    "All the values of nums are unique",
+    "nums is sorted in ascending order"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "summaryRanges",
+        "parameters": [
+          {
+            "name": "nums",
+            "type": "INT_ARRAY"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[1,2,3,6,8,9]]",
+      "expected": "[\"1->3\",\"6\",\"8->9\"]",
+      "hidden": false
+    },
+    {
+      "input": "[[]]",
+      "expected": "[]",
+      "hidden": false
+    },
+    {
+      "input": "[[5]]",
+      "expected": "[\"5\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[-1,0]]",
+      "expected": "[\"-1->0\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,3]]",
+      "expected": "[\"1\",\"3\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[-2147483648,-2147483647,2147483647]]",
+      "expected": "[\"-2147483648->-2147483647\",\"2147483647\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[-10,-9,-8,-7,-6,-4,-3,-1,0,1,2,3,4,5,6,7,8,9,10,14]]",
+      "expected": "[\"-10->-6\",\"-4->-3\",\"-1->10\",\"14\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[13,19,21,24,30,45,47,50,55,59,81,99]]",
+      "expected": "[\"13\",\"19\",\"21\",\"24\",\"30\",\"45\",\"47\",\"50\",\"55\",\"59\",\"81\",\"99\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]]",
+      "expected": "[\"0->19\"]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<String> summaryRanges(int[] nums) {\n        List<String> out = new ArrayList<>();\n        for (int i = 0; i < nums.length; ) {\n            int j = i;\n            while (j + 1 < nums.length && (long) nums[j + 1] == (long) nums[j] + 1) j++;\n            out.add(i == j ? String.valueOf(nums[i]) : nums[i] + \"->\" + nums[j]);\n            i = j + 1;\n        }\n        return out;\n    }\n}"
+}

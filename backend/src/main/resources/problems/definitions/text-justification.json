@@ -1,0 +1,112 @@
+{
+  "topic": "Greedy line filling, then spreading spaces",
+  "title": "Text Justification",
+  "spokenPrompt": "You're given a list of words and a line width, and I'd like the text laid out fully justified: as many words per line as fit, with spaces spread as evenly as possible and the last line left-aligned. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of strings `words` and a width `maxWidth`. Format the text so that each line has exactly `maxWidth` characters and is fully justified:\n\nPack words greedily: put as many words on each line as fit, with at least one space between words.\nPad each line with extra spaces between its words so it is exactly `maxWidth` long. Spread the spaces as evenly as possible; if they cannot be spread evenly, the gaps on the left get one more space than those on the right.\nThe last line, and any line holding a single word, is left-justified: words separated by single spaces, with the remaining spaces added at the end.\n\nReturn the lines as a list of strings.",
+  "examples": [
+    {
+      "input": "words = [\"Practice\",\"makes\",\"progress,\",\"not\",\"perfect.\"], maxWidth = 16",
+      "output": "[\"Practice   makes\",\"progress,    not\",\"perfect.        \"]",
+      "explanation": "\"Practice makes\" gets three spaces in its one gap; the last line is left-justified.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "words = [\"a\",\"bb\",\"ccc\",\"dddd\",\"eeeee\"], maxWidth = 9",
+      "output": "[\"a  bb ccc\",\"dddd     \",\"eeeee    \"]",
+      "explanation": "\"a bb ccc\" is 8 characters, so the left gap gets the ninth; \"dddd eeeee\" would need 10.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= words.length <= 300",
+    "1 <= words[i].length <= 20",
+    "words[i] consists of English letters and symbols, no spaces",
+    "1 <= maxWidth <= 100",
+    "words[i].length <= maxWidth"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "fullJustify",
+        "parameters": [
+          {
+            "name": "words",
+            "type": "STRING_ARRAY"
+          },
+          {
+            "name": "maxWidth",
+            "type": "INT"
+          }
+        ],
+        "returnType": "STRING_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"Practice\",\"makes\",\"progress,\",\"not\",\"perfect.\"],16]",
+      "expected": "[\"Practice   makes\",\"progress,    not\",\"perfect.        \"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a\",\"bb\",\"ccc\",\"dddd\",\"eeeee\"],9]",
+      "expected": "[\"a  bb ccc\",\"dddd     \",\"eeeee    \"]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a\"],1]",
+      "expected": "[\"a\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\"],5]",
+      "expected": "[\"a    \"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ab\",\"cd\"],5]",
+      "expected": "[\"ab cd\"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ab\",\"cd\",\"ef\"],5]",
+      "expected": "[\"ab cd\",\"ef   \"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"one\",\"two\",\"three\",\"four\",\"five\",\"six\"],12]",
+      "expected": "[\"one      two\",\"three   four\",\"five six    \"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"d.fh\",\",df\",\"gg\",\"d,b\",\".ae\",\"bgb.fe\",\"ed,fae\",\"bf\",\",f\",\",c\",\"f\",\"dec\",\"abggg\",\"hd.\",\"bhgea\",\"defdbd\",\"fchae.\",\".he\",\"b.ef\",\"c\"],15]",
+      "expected": "[\"d.fh ,df gg d,b\",\".ae      bgb.fe\",\"ed,fae bf ,f ,c\",\"f dec abggg hd.\",\"bhgea    defdbd\",\"fchae. .he b.ef\",\"c              \"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"eb\",\"affb\",\".fe,.ea\",\"ebhfedbdd,\",\"gg\",\"fhba,,a\",\"b,.g\",\"fh,bfhecea\",\"gda,eh,.fa\",\"ece,\",\",aadfg\",\"bbcc.ffc\",\"fe,ebfa..\",\"fda\",\"gdea\",\"cbchah\",\"afebheg\",\"fbhdff.cdf\",\"ddbhacbc\",\"caahf\",\"d\",\"ceee.cfh\",\"caa\",\".c,e..b\",\".cba,a,\",\"gbbef\",\"dacga\",\"g,bh,\",\"..,afe\",\".\",\"cffbhchdf\",\"ef,..edhf\",\",bhc,bff..\",\",,a,c\",\"d.cg\",\"dfddcb.\",\"c.aggaef.f\",\"fec\",\"ag\",\"ageggd.hed\",\"cc.aeg.a\",\"f,d\",\"ec\",\"gff\",\".fehb.d.\",\"h\",\"f,faf\",\"ge,.ba.g.b\",\"fcg\",\"eeg\"],30]",
+      "expected": "[\"eb  affb .fe,.ea ebhfedbdd, gg\",\"fhba,,a     b,.g    fh,bfhecea\",\"gda,eh,.fa     ece,     ,aadfg\",\"bbcc.ffc  fe,ebfa..  fda  gdea\",\"cbchah    afebheg   fbhdff.cdf\",\"ddbhacbc  caahf d ceee.cfh caa\",\".c,e..b  .cba,a,  gbbef  dacga\",\"g,bh,   ..,afe   .   cffbhchdf\",\"ef,..edhf   ,bhc,bff..   ,,a,c\",\"d.cg dfddcb. c.aggaef.f fec ag\",\"ageggd.hed cc.aeg.a f,d ec gff\",\".fehb.d.  h  f,faf  ge,.ba.g.b\",\"fcg eeg                       \"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"hb.\",\".e.gcebga.e,ef\",\"dhghaag,gf\",\"ff,,\",\",hcbbhf,,b,b.f\",\".ce.fae,fabf.a.g.ag\",\"e,ehehhfgfeb\",\"..df.faggg.,e.dc\",\"bhag.abdh,hfcc.g\",\",d.ahehcgh,.efe\",\"affhdcc\",\",\",\"c.,db\",\"bffc.cgg,dc,ac\",\"daahdgabfeabehdhcf\",\",\",\"d\",\"hacf\",\"agad.bdfb.gah.ehhff\",\".ccdca,.fgfbh.,\",\"b,f,dhfhg,ge\",\"h.\",\"effd.g\",\"gdbcgdedg\",\"bg,fcab\",\"ehb.bd,gbghhfgddaff\",\"cfbah\",\"gh,ghf,cf...\",\"dfahdf,fe,febcffc\",\"baeegbgdgfcd,ga,h,\"],20]",
+      "expected": "[\"hb.   .e.gcebga.e,ef\",\"dhghaag,gf      ff,,\",\",hcbbhf,,b,b.f      \",\".ce.fae,fabf.a.g.ag \",\"e,ehehhfgfeb        \",\"..df.faggg.,e.dc    \",\"bhag.abdh,hfcc.g    \",\",d.ahehcgh,.efe     \",\"affhdcc    ,   c.,db\",\"bffc.cgg,dc,ac      \",\"daahdgabfeabehdhcf ,\",\"d               hacf\",\"agad.bdfb.gah.ehhff \",\".ccdca,.fgfbh.,     \",\"b,f,dhfhg,ge      h.\",\"effd.g     gdbcgdedg\",\"bg,fcab             \",\"ehb.bd,gbghhfgddaff \",\"cfbah   gh,ghf,cf...\",\"dfahdf,fe,febcffc   \",\"baeegbgdgfcd,ga,h,  \"]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\"],7]",
+      "expected": "[\"x x x x\",\"x x x x\",\"x x x x\",\"x x x x\",\"x x x x\",\"x x x x\",\"x      \"]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<String> fullJustify(String[] words, int maxWidth) {\n        List<String> lines = new ArrayList<>();\n        int start = 0;\n        while (start < words.length) {\n            int end = start, length = words[start].length();\n            while (end + 1 < words.length && length + 1 + words[end + 1].length() <= maxWidth) {\n                end++;\n                length += 1 + words[end].length();\n            }\n            StringBuilder line = new StringBuilder();\n            int gaps = end - start;\n            if (end == words.length - 1 || gaps == 0) {\n                for (int i = start; i <= end; i++) {\n                    if (i > start) line.append(' ');\n                    line.append(words[i]);\n                }\n                while (line.length() < maxWidth) line.append(' ');\n            } else {\n                int letters = 0;\n                for (int i = start; i <= end; i++) letters += words[i].length();\n                int spaces = maxWidth - letters;\n                for (int i = start; i < end; i++) {\n                    line.append(words[i]);\n                    int pad = spaces / gaps + (i - start < spaces % gaps ? 1 : 0);\n                    line.append(\" \".repeat(pad));\n                }\n                line.append(words[end]);\n            }\n            lines.add(line.toString());\n            start = end + 1;\n        }\n        return lines;\n    }\n}"
+}

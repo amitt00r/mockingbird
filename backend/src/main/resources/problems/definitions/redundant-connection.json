@@ -1,0 +1,104 @@
+{
+  "topic": "Union-find",
+  "title": "Redundant Connection",
+  "spokenPrompt": "You're given a graph that started as a tree and then had one extra edge added. I'd like you to find an edge you can remove to get a tree back, preferring the one that appears last in the input. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "A tree with `n` nodes labelled `1` to `n` had one extra edge added between two different nodes; that edge was not already in the tree. You are given the resulting graph as an array `edges` of length `n`, where `edges[i] = [a, b]` is an undirected edge between `a` and `b`, written with `a < b`.\n\nReturn an edge that can be removed so that the remaining edges form a tree of all `n` nodes. If there are several, return the one that occurs last in `edges`.",
+  "examples": [
+    {
+      "input": "edges = [[1,2],[1,3],[2,3]]",
+      "output": "[2,3]",
+      "explanation": "Removing any edge of the triangle leaves a tree; [2,3] comes last.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"1\",\"2\",\"3\"],\"edges\":[[\"1\",\"2\"],[\"1\",\"3\"],[\"2\",\"3\"]],\"highlightEdges\":[[\"2\",\"3\"]]}"
+      }
+    },
+    {
+      "input": "edges = [[1,2],[2,3],[3,4],[1,4],[1,5]]",
+      "output": "[1,4]",
+      "explanation": "The cycle is 1-2-3-4; of its edges, [1,4] comes last.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"1\",\"2\",\"3\",\"4\",\"5\"],\"edges\":[[\"1\",\"2\"],[\"2\",\"3\"],[\"3\",\"4\"],[\"1\",\"4\"],[\"1\",\"5\"]],\"highlightEdges\":[[\"1\",\"4\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "n == edges.length",
+    "3 <= n <= 1000",
+    "edges[i].length == 2",
+    "1 <= a < b <= n",
+    "There are no repeated edges",
+    "The graph is connected"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "findRedundantConnection",
+        "parameters": [
+          {
+            "name": "edges",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,2],[1,3],[2,3]]]",
+      "expected": "[2,3]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,2],[2,3],[3,4],[1,4],[1,5]]]",
+      "expected": "[1,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,3],[2,3],[1,2]]]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[[2,3],[1,2],[1,3]]]",
+      "expected": "[1,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[1,3],[1,4],[3,4]]]",
+      "expected": "[3,4]",
+      "hidden": true
+    },
+    {
+      "input": "[[[3,4],[1,2],[2,4],[3,5],[2,5]]]",
+      "expected": "[2,5]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,4],[3,4],[1,3],[1,2],[4,5]]]",
+      "expected": "[1,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[[6,9],[6,7],[5,11],[1,3],[2,6],[3,10],[2,5],[3,5],[7,12],[1,4],[1,2],[4,8]]]",
+      "expected": "[1,2]",
+      "hidden": true
+    },
+    {
+      "input": "[[[30,37],[2,10],[17,38],[9,14],[1,3],[22,34],[1,19],[6,20],[5,25],[18,22],[1,2],[2,5],[16,39],[20,30],[5,15],[10,11],[5,7],[3,6],[3,17],[18,28],[5,9],[6,8],[18,26],[6,13],[7,35],[2,12],[21,40],[14,23],[17,27],[1,4],[21,32],[4,36],[13,21],[16,24],[3,18],[6,19],[24,29],[17,33],[11,31],[5,16]]]",
+      "expected": "[6,19]",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18],[18,19],[19,20],[1,20]]]",
+      "expected": "[1,20]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    private int[] parent;\n\n    public int[] findRedundantConnection(int[][] edges) {\n        parent = new int[edges.length + 1];\n        for (int i = 0; i < parent.length; i++) parent[i] = i;\n        for (int[] e : edges) {\n            int a = find(e[0]), b = find(e[1]);\n            if (a == b) return e;\n            parent[a] = b;\n        }\n        return new int[0];\n    }\n\n    private int find(int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]];\n            x = parent[x];\n        }\n        return x;\n    }\n}"
+}

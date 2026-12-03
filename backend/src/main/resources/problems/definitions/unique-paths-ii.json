@@ -1,0 +1,107 @@
+{
+  "topic": "Grid DP with obstacles",
+  "title": "Unique Paths II",
+  "spokenPrompt": "A robot starts in the top-left corner of a grid with some blocked cells and can only move right or down. I'd like the number of different paths it can take to the bottom-right corner. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` integer array `grid` where `1` marks an obstacle and `0` an open cell. A robot starts at the top-left cell and wants to reach the bottom-right cell, moving only right or down, one cell at a time, and never onto an obstacle.\n\nReturn the number of distinct paths it can take. If the start or the end is an obstacle, the answer is `0`. The answer fits in a 32-bit signed integer.",
+  "examples": [
+    {
+      "input": "grid = [[0,0,0],[0,1,0],[0,0,0]]",
+      "output": "2",
+      "explanation": "The obstacle in the middle leaves two paths: around the top-right or the bottom-left.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"0\",\"0\"],[\"0\",\"1\",\"0\"],[\"0\",\"0\",\"0\"]],\"fills\":{\"1\":\"DARK\"},\"path\":[[0,0],[0,1],[0,2],[1,2],[2,2]]}"
+      }
+    },
+    {
+      "input": "grid = [[0,1],[0,0]]",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"0\",\"1\"],[\"0\",\"0\"]],\"fills\":{\"1\":\"DARK\"},\"path\":[[0,0],[1,0],[1,1]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == grid.length",
+    "n == grid[i].length",
+    "1 <= m, n <= 100",
+    "grid[i][j] is 0 or 1"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "uniquePathsWithObstacles",
+        "parameters": [
+          {
+            "name": "grid",
+            "type": "INT_MATRIX"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[0,0,0],[0,1,0],[0,0,0]]]",
+      "expected": "2",
+      "hidden": false
+    },
+    {
+      "input": "[[[0,1],[0,0]]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[[0]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0],[0,1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,0]]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[[0],[1],[0]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0]]]",
+      "expected": "48620",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0],[0,0,0,1,1,1,0,0,1],[1,0,0,0,1,0,0,1,0],[0,0,1,0,0,1,0,0,0],[0,0,0,1,0,0,0,0,0],[0,0,0,1,0,0,1,0,1]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]]]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]]",
+      "expected": "601080390",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int uniquePathsWithObstacles(int[][] grid) {\n        int n = grid[0].length;\n        int[] ways = new int[n];\n        ways[0] = 1;\n        for (int[] row : grid) {\n            for (int c = 0; c < n; c++) {\n                if (row[c] == 1) ways[c] = 0;\n                else if (c > 0) ways[c] += ways[c - 1];\n            }\n        }\n        return ways[n - 1];\n    }\n}"
+}

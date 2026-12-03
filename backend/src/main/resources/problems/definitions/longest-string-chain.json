@@ -1,0 +1,101 @@
+{
+  "topic": "DP by length, deleting one letter",
+  "title": "Longest String Chain",
+  "spokenPrompt": "You're given a list of words, and one word leads to another by inserting a single letter anywhere. I'd like the length of the longest chain of words from the list built that way. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of `words`. A word `a` is a predecessor of `b` if you can insert exactly one letter anywhere in `a`, without changing the order of its other letters, to make `b`. A word chain is a sequence of words `[w1, w2, ..., wk]` with `k >= 1` where each word is a predecessor of the next; a single word is a chain of length 1.\n\nReturn the length of the longest word chain using words from the list.",
+  "examples": [
+    {
+      "input": "words = [\"o\",\"on\",\"one\",\"bone\",\"boned\",\"zone\"]",
+      "output": "5",
+      "explanation": "o, on, one, bone, boned.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "words = [\"cat\",\"dog\"]",
+      "output": "1",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= words.length <= 1000",
+    "1 <= words[i].length <= 16",
+    "words[i] consists of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "longestStrChain",
+        "parameters": [
+          {
+            "name": "words",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"o\",\"on\",\"one\",\"bone\",\"boned\",\"zone\"]]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[[\"cat\",\"dog\"]]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[\"a\"]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"b\",\"ab\"]]",
+      "expected": "2",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"ba\",\"bca\",\"bda\",\"bdca\"]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[\"xy\",\"x\",\"xyz\",\"wxyz\",\"yz\"]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aaa\",\"aaaa\",\"aaaaa\",\"aaab\",\"aaabb\",\"aabab\",\"ababb\",\"abba\",\"abbab\",\"abbb\",\"b\",\"ba\",\"baa\",\"baaa\",\"baaaa\",\"baaab\",\"baba\",\"babb\",\"bb\",\"bba\",\"bbb\",\"bbba\"]]",
+      "expected": "5",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aaa\",\"aaaa\",\"aaabaa\",\"aaabb\",\"aaaccc\",\"aab\",\"aabcc\",\"aac\",\"aacca\",\"abaaca\",\"abbb\",\"abcc\",\"ac\",\"acb\",\"acbac\",\"acbcab\",\"accc\",\"b\",\"baa\",\"baba\",\"babc\",\"babcaa\",\"babcca\",\"bacabb\",\"bacb\",\"bacc\",\"bb\",\"bbaab\",\"bbaabc\",\"bbab\",\"bbbabb\",\"bbc\",\"bbcbb\",\"bbccc\",\"bc\",\"bcaaa\",\"bcacac\",\"bcca\",\"c\",\"caaaac\",\"caaaba\",\"cab\",\"cabacc\",\"cabbb\",\"cacac\",\"cb\",\"cba\",\"cbacba\",\"cbacbc\",\"cbbbc\",\"cbbbcb\",\"cbbcb\",\"cbcc\",\"cc\",\"cca\",\"ccaa\",\"ccbc\",\"cccbcb\"]]",
+      "expected": "4",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a\",\"aa\",\"aaa\",\"aaaa\",\"aaaaa\",\"aaaaaa\",\"aaaaaaa\",\"aaaaaaaa\",\"aaaaaaaaa\",\"aaaaaaaaaa\",\"aaaaaaaaaaa\",\"aaaaaaaaaaaa\",\"aaaaaaaaaaaaa\",\"aaaaaaaaaaaaaa\",\"aaaaaaaaaaaaaaa\",\"aaaaaaaaaaaaaaaa\"]]",
+      "expected": "16",
+      "hidden": true
+    },
+    {
+      "input": "[[\"ksqvsyq\",\"ks\",\"kss\",\"czvh\",\"zczpzvdhx\",\"zczpzvh\",\"zczpzvhx\",\"zcpzvh\",\"zczvh\",\"gr\"]]",
+      "expected": "6",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int longestStrChain(String[] words) {\n        String[] sorted = words.clone();\n        Arrays.sort(sorted, Comparator.comparingInt(String::length));\n        Map<String, Integer> best = new HashMap<>();\n        int longest = 0;\n        for (String w : sorted) {\n            int here = 1;\n            for (int i = 0; i < w.length(); i++) {\n                here = Math.max(here, best.getOrDefault(w.substring(0, i) + w.substring(i + 1), 0) + 1);\n            }\n            best.put(w, here);\n            longest = Math.max(longest, here);\n        }\n        return longest;\n    }\n}"
+}

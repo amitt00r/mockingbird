@@ -1,0 +1,104 @@
+{
+  "topic": "Graph of ratios, DFS per query",
+  "title": "Evaluate Division",
+  "spokenPrompt": "You're given equations like a divided by b equals two, and then queries like a divided by c. I'd like each query's value worked out from the equations, or minus one when it can't be. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array of variable pairs `equations` and an array of real numbers `values`, where `equations[i] = [a, b]` and `values[i]` mean `a / b = values[i]`. Each variable is a string.\n\nYou are also given `queries`, where `queries[j] = [c, d]` asks for `c / d`. Return the answers to all queries, using `-1.0` for any query that cannot be determined from the equations (including any query naming a variable that never appears in them). The equations never contradict each other and no division is by zero. Answers within `10^-5` are accepted.",
+  "examples": [
+    {
+      "input": "equations = [[\"a\",\"b\"],[\"b\",\"c\"]], values = [2.0,3.0], queries = [[\"a\",\"c\"],[\"b\",\"a\"],[\"a\",\"e\"],[\"a\",\"a\"],[\"x\",\"x\"]]",
+      "output": "[6.0,0.5,-1.0,1.0,-1.0]",
+      "explanation": "a / c = 2 * 3 = 6 and b / a = 1 / 2; e and x never appear, so their queries are -1.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"a\",\"b\",\"c\"],\"edges\":[[\"a\",\"b\",\"2\"],[\"b\",\"c\",\"3\"]],\"directed\":true}"
+      }
+    },
+    {
+      "input": "equations = [[\"a\",\"b\"],[\"c\",\"d\"]], values = [1.5,4.0], queries = [[\"a\",\"d\"],[\"d\",\"c\"]]",
+      "output": "[-1.0,0.25]",
+      "explanation": "a and d are in unconnected equations.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"a\",\"b\",\"c\",\"d\"],\"edges\":[[\"a\",\"b\",\"1.5\"],[\"c\",\"d\",\"4\"]],\"directed\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= equations.length <= 20",
+    "equations[i].length == 2",
+    "1 <= variable name length <= 5",
+    "values.length == equations.length",
+    "0.0 < values[i] <= 20.0",
+    "1 <= queries.length <= 20",
+    "queries[i].length == 2",
+    "Variable names are lowercase English letters and digits"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "calcEquation",
+        "parameters": [
+          {
+            "name": "equations",
+            "type": "STRING_LIST_LIST"
+          },
+          {
+            "name": "values",
+            "type": "DOUBLE_ARRAY"
+          },
+          {
+            "name": "queries",
+            "type": "STRING_LIST_LIST"
+          }
+        ],
+        "returnType": "DOUBLE_ARRAY"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[\"a\",\"b\"],[\"b\",\"c\"]],[2.0,3.0],[[\"a\",\"c\"],[\"b\",\"a\"],[\"a\",\"e\"],[\"a\",\"a\"],[\"x\",\"x\"]]]",
+      "expected": "[6.0,0.5,-1.0,1.0,-1.0]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"a\",\"b\"],[\"c\",\"d\"]],[1.5,4.0],[[\"a\",\"d\"],[\"d\",\"c\"]]]",
+      "expected": "[-1.0,0.25]",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"x1\",\"x2\"]],[0.5],[[\"x2\",\"x1\"],[\"x1\",\"x1\"],[\"x3\",\"x3\"]]]",
+      "expected": "[2.0,1.0,-1.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"a\",\"b\"],[\"b\",\"c\"],[\"c\",\"d\"]],[2.0,2.0,2.0],[[\"a\",\"d\"],[\"d\",\"a\"],[\"b\",\"d\"]]]",
+      "expected": "[8.0,0.125,4.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"m\",\"n\"],[\"n\",\"m\"]],[4.0,0.25],[[\"m\",\"n\"]]]",
+      "expected": "[4.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"p\",\"q\"],[\"q\",\"r\"],[\"r\",\"s\"],[\"t\",\"u\"],[\"u\",\"v\"],[\"v\",\"w\"]],[1.0,0.6666666666666666,2.0,1.5,2.0,0.5],[[\"p\",\"s\"],[\"s\",\"p\"],[\"t\",\"w\"],[\"p\",\"t\"],[\"w\",\"u\"],[\"q\",\"q\"]]]",
+      "expected": "[1.3333333333333333,0.75,1.5,-1.0,1.0,1.0]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"p\",\"q\"],[\"p\",\"r\"],[\"p\",\"s\"],[\"s\",\"t\"],[\"t\",\"u\"],[\"u\",\"v\"],[\"v\",\"w\"]],[0.25,1.0,0.5,0.6666666666666666,1.5,2.0,0.3333333333333333],[[\"p\",\"t\"],[\"p\",\"u\"],[\"p\",\"v\"],[\"p\",\"w\"],[\"q\",\"t\"],[\"q\",\"u\"],[\"q\",\"v\"],[\"q\",\"w\"],[\"r\",\"t\"],[\"r\",\"u\"],[\"r\",\"v\"],[\"r\",\"w\"],[\"s\",\"t\"],[\"s\",\"u\"],[\"s\",\"v\"],[\"s\",\"w\"]]]",
+      "expected": "[0.3333333333333333,0.5,1.0,0.3333333333333333,1.3333333333333333,2.0,4.0,1.3333333333333333,0.3333333333333333,0.5,1.0,0.3333333333333333,0.6666666666666666,1.0,2.0,0.6666666666666666]",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"ab\",\"cd\"]],[20.0],[[\"cd\",\"ab\"],[\"ab\",\"zz\"]]]",
+      "expected": "[0.05,-1.0]",
+      "hidden": true
+    }
+  ],
+  "compare": "FLOAT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public double[] calcEquation(List<List<String>> equations, double[] values, List<List<String>> queries) {\n        Map<String, Map<String, Double>> graph = new HashMap<>();\n        for (int i = 0; i < values.length; i++) {\n            String a = equations.get(i).get(0), b = equations.get(i).get(1);\n            graph.computeIfAbsent(a, k -> new HashMap<>()).put(b, values[i]);\n            graph.computeIfAbsent(b, k -> new HashMap<>()).put(a, 1 / values[i]);\n        }\n        double[] answers = new double[queries.size()];\n        for (int i = 0; i < answers.length; i++) {\n            String from = queries.get(i).get(0), to = queries.get(i).get(1);\n            answers[i] = graph.containsKey(from) && graph.containsKey(to) ? walk(graph, from, to, new HashSet<>()) : -1.0;\n        }\n        return answers;\n    }\n\n    private double walk(Map<String, Map<String, Double>> graph, String node, String target, Set<String> seen) {\n        if (node.equals(target)) return 1.0;\n        seen.add(node);\n        for (Map.Entry<String, Double> edge : graph.get(node).entrySet()) {\n            if (seen.contains(edge.getKey())) continue;\n            double rest = walk(graph, edge.getKey(), target, seen);\n            if (rest >= 0) return edge.getValue() * rest;\n        }\n        return -1.0;\n    }\n}"
+}

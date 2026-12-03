@@ -1,0 +1,100 @@
+{
+  "topic": "Coordinates, then a sort",
+  "title": "Vertical Order Traversal of a Binary Tree",
+  "spokenPrompt": "You're given a binary tree laid out on a grid, and I'd like its values read column by column, from top to bottom, with ties at the same spot broken by value. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given the `root` of a binary tree. Place the root at row `0`, column `0`; a node at `(row, col)` has its left child at `(row + 1, col - 1)` and its right child at `(row + 1, col + 1)`.\n\nReturn the vertical order traversal: one list per column, from the leftmost column to the rightmost, each listing that column's values from top to bottom. Nodes in the same row and column are listed in ascending order of value.",
+  "examples": [
+    {
+      "input": "root = [3,9,20,null,null,15,7]",
+      "output": "[[9],[3,15],[20],[7]]",
+      "explanation": "Columns -1 to 2 hold [9], [3,15], [20] and [7].",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[3,9,20,null,null,15,7],\"labels\":[[0,\"col 0\"],[1,\"col -1\"],[2,\"col 1\"],[5,\"col 0\"],[6,\"col 2\"]]}"
+      }
+    },
+    {
+      "input": "root = [1,2,3,4,6,5,7]",
+      "output": "[[4],[2],[1,5,6],[3],[7]]",
+      "explanation": "6 and 5 share row 2, column 0, so they are listed by value.",
+      "diagram": {
+        "kind": "BINARY_TREE",
+        "data": "{\"values\":[1,2,3,4,6,5,7],\"labels\":[[0,\"col 0\"],[1,\"col -1\"],[2,\"col 1\"],[3,\"col -2\"],[4,\"col 0\"],[5,\"col 0\"],[6,\"col 2\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "The number of nodes is in the range [1, 1000]",
+    "0 <= Node.val <= 1000"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "verticalTraversal",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "TREE_NODE"
+          }
+        ],
+        "returnType": "INT_LIST_LIST"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[3,9,20,null,null,15,7]]",
+      "expected": "[[9],[3,15],[20],[7]]",
+      "hidden": false
+    },
+    {
+      "input": "[[1,2,3,4,6,5,7]]",
+      "expected": "[[4],[2],[1,5,6],[3],[7]]",
+      "hidden": false
+    },
+    {
+      "input": "[[5]]",
+      "expected": "[[5]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2]]",
+      "expected": "[[2],[1]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,null,2]]",
+      "expected": "[[1],[2]]",
+      "hidden": true
+    },
+    {
+      "input": "[[1,2,3,4,5,6,7]]",
+      "expected": "[[4],[2],[1,5,6],[3],[7]]",
+      "hidden": true
+    },
+    {
+      "input": "[[2,1,1,null,null,7,6,8,3,8,null,2,8,null,0,null,null,null,null,null,4,5,4,5]]",
+      "expected": "[[2],[1,8],[2,7,8,5],[1,3,8,4,5],[6,0],[4]]",
+      "hidden": true
+    },
+    {
+      "input": "[[607,397,205,239,950,null,null,292,865,666,600,151,167,531,824,594,68,null,null,399,89,null,null,311,838,107,626,115,567,null,null,863,180,null,null,717,721,519,476,null,563,null,130,null,null,null,null,null,580,null,549,null,null,null,null,572,712,null,756,null,null,399,null,null,null,null,null,null,null,null,null,647,null,null,644,672]]",
+      "expected": "[[863],[399,580],[151,180,717],[292,89,115,311,549,572],[239,167,531,594,519,721],[397,666,865,107,567,838,712,672],[607,950,68,824,476,563,647],[205,600,626,399,756],[130,644]]",
+      "hidden": true
+    },
+    {
+      "input": "[[0,4,2,1,0,3,2,2,5,1,4,5,4,null,5,4,0,5,2,4,2,4,0,2,null,null,null,0,5,4,2,null,2,0,null,5,null,1,4,0,2,4,4,4,2,5,3,5,1,5,2,null,4,null,3,null,null,null,3,3,null,null,null,1,2,null,2,null,3,3,1,3,1,1,2,0,1,null,null,1,null,null,null,null,2,0,null,1,null,null,null,null,null,null,3,1,null,null,null,4,4,null,null,null,null,null,0,3,5,null,0,null,0,null,3,2,null,1,5,1,null,null,0,3,null,null,null,null,null,null,null,null,null,null,null,1,null,5,null,2,null,null,null,4,5,0,null,3,null,null,null,null,2,4,3,2,2,null,null,1,null,null,null,null,null,null,null,null,3,null,3,null,null,null,2,null,null,null,5,null,2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,5,null,null,3]]",
+      "expected": "[[4],[4,4],[2,0,1,2,5,1],[1,0,2,4,5,1,1,3,3,3,3,2,5],[4,1,5,5,0,2,3,4,4,5,0,0,3,3,4],[0,0,3,2,2,4,1,1,2,2,3,1,3,4],[2,4,4,2,4,4,5,0,1,2,3,4,5,2,3],[2,0,0,0,0,1,2,3,0,1,2,2,4,5],[5,1,2,5,0,1,3,5,3,5],[5,1,1,2,2,3,5],[2,2,3]]",
+      "hidden": true
+    },
+    {
+      "input": "[[3,1,4,0,2,2]]",
+      "expected": "[[0],[1],[3,2,2],[4]]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public List<List<Integer>> verticalTraversal(TreeNode root) {\n        List<int[]> cells = new ArrayList<>();\n        collect(root, 0, 0, cells);\n        cells.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0])\n                : a[1] != b[1] ? Integer.compare(a[1], b[1]) : Integer.compare(a[2], b[2]));\n        List<List<Integer>> result = new ArrayList<>();\n        Integer column = null;\n        for (int[] cell : cells) {\n            if (column == null || cell[0] != column) {\n                result.add(new ArrayList<>());\n                column = cell[0];\n            }\n            result.get(result.size() - 1).add(cell[2]);\n        }\n        return result;\n    }\n\n    private void collect(TreeNode node, int row, int col, List<int[]> cells) {\n        if (node == null) return;\n        cells.add(new int[] {col, row, node.val});\n        collect(node.left, row + 1, col - 1, cells);\n        collect(node.right, row + 1, col + 1, cells);\n    }\n}"
+}

@@ -1,0 +1,131 @@
+{
+  "topic": "Per-index history with binary search",
+  "title": "Snapshot Array",
+  "spokenPrompt": "I'd like you to design an array that can take snapshots, so that you can later read any element's value as it was at any earlier snapshot, without copying the whole array each time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Design a class `SnapshotArray`:\n\n`SnapshotArray(length)` creates an array of the given length with every element `0`. `set(index, val)` sets the element at `index` to `val`. `snap()` takes a snapshot of the array and returns its id, which is the number of earlier calls to `snap()` (so the first id is `0`). `get(index, snapId)` returns the value at `index` at the moment snapshot `snapId` was taken.\n\nA snapshot should not copy the whole array.",
+  "examples": [
+    {
+      "input": "SnapshotArray(3), set(0, 5), snap(), set(0, 6), get(0, 0)",
+      "output": "[null,null,0,null,5]",
+      "explanation": "Snapshot 0 was taken while index 0 held 5; the later change to 6 does not affect it.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "SnapshotArray(2), snap(), snap(), set(1, 4), snap(), get(1, 1), get(1, 2)",
+      "output": "[null,0,1,null,2,0,4]",
+      "explanation": "Index 1 was still 0 at snapshot 1 and was 4 at snapshot 2.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= length <= 5 * 10^4",
+    "0 <= index < length",
+    "0 <= val <= 10^9",
+    "0 <= snapId < the number of snaps taken so far",
+    "At most 5 * 10^4 calls are made"
+  ],
+  "signature": {
+    "className": "SnapshotArray",
+    "methods": [
+      {
+        "name": "SnapshotArray",
+        "parameters": [
+          {
+            "name": "length",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "set",
+        "parameters": [
+          {
+            "name": "index",
+            "type": "INT"
+          },
+          {
+            "name": "val",
+            "type": "INT"
+          }
+        ],
+        "returnType": "VOID"
+      },
+      {
+        "name": "snap",
+        "parameters": [],
+        "returnType": "INT"
+      },
+      {
+        "name": "get",
+        "parameters": [
+          {
+            "name": "index",
+            "type": "INT"
+          },
+          {
+            "name": "snapId",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"SnapshotArray\",[3]],[\"set\",[0,5]],[\"snap\",[]],[\"set\",[0,6]],[\"get\",[0,0]]]",
+      "expected": "[null,null,0,null,5]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"SnapshotArray\",[2]],[\"snap\",[]],[\"snap\",[]],[\"set\",[1,4]],[\"snap\",[]],[\"get\",[1,1]],[\"get\",[1,2]]]",
+      "expected": "[null,0,1,null,2,0,4]",
+      "hidden": false
+    },
+    {
+      "input": "[[\"SnapshotArray\",[1]],[\"snap\",[]],[\"get\",[0,0]]]",
+      "expected": "[null,0,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SnapshotArray\",[1]],[\"set\",[0,1]],[\"set\",[0,2]],[\"snap\",[]],[\"set\",[0,3]],[\"snap\",[]],[\"get\",[0,0]],[\"get\",[0,1]]]",
+      "expected": "[null,null,null,0,null,1,2,3]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SnapshotArray\",[4]],[\"set\",[3,1000000000]],[\"snap\",[]],[\"snap\",[]],[\"snap\",[]],[\"get\",[3,2]],[\"get\",[2,0]]]",
+      "expected": "[null,null,0,1,2,1000000000,0]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SnapshotArray\",[3]],[\"set\",[1,145]],[\"set\",[0,801]],[\"snap\",[]],[\"snap\",[]],[\"snap\",[]],[\"set\",[2,47]],[\"set\",[2,857]],[\"get\",[1,2]],[\"get\",[0,1]],[\"set\",[1,897]],[\"snap\",[]],[\"get\",[1,1]],[\"get\",[1,2]],[\"set\",[2,634]],[\"set\",[0,571]],[\"get\",[2,2]],[\"set\",[1,779]],[\"get\",[0,0]],[\"set\",[2,117]],[\"set\",[0,937]],[\"snap\",[]],[\"get\",[2,3]],[\"set\",[1,695]],[\"get\",[2,4]],[\"set\",[2,116]],[\"set\",[0,790]],[\"get\",[1,1]],[\"get\",[2,3]],[\"snap\",[]],[\"set\",[0,535]],[\"get\",[1,0]],[\"get\",[1,1]],[\"get\",[1,1]],[\"set\",[1,587]],[\"set\",[1,246]],[\"get\",[2,1]],[\"snap\",[]],[\"get\",[2,5]],[\"snap\",[]],[\"set\",[2,369]]]",
+      "expected": "[null,null,null,0,1,2,null,null,145,801,null,3,145,145,null,null,0,null,801,null,null,4,857,null,117,null,null,145,857,5,null,145,145,145,null,null,0,6,116,7,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SnapshotArray\",[8]],[\"set\",[5,947]],[\"set\",[6,522]],[\"set\",[2,766]],[\"snap\",[]],[\"snap\",[]],[\"get\",[7,1]],[\"set\",[6,563]],[\"get\",[4,0]],[\"get\",[3,0]],[\"get\",[5,1]],[\"set\",[6,160]],[\"set\",[4,163]],[\"set\",[5,456]],[\"set\",[4,755]],[\"set\",[0,429]],[\"set\",[7,786]],[\"set\",[4,986]],[\"get\",[2,1]],[\"get\",[6,1]],[\"get\",[7,0]],[\"get\",[2,1]],[\"set\",[4,62]],[\"get\",[6,1]],[\"set\",[0,742]],[\"set\",[1,44]],[\"get\",[6,1]],[\"snap\",[]],[\"get\",[3,2]],[\"get\",[1,2]],[\"set\",[5,583]],[\"get\",[6,2]],[\"get\",[5,2]],[\"set\",[6,806]],[\"get\",[0,2]],[\"set\",[1,131]],[\"set\",[0,773]],[\"get\",[2,2]],[\"get\",[2,2]],[\"snap\",[]],[\"snap\",[]],[\"snap\",[]],[\"set\",[4,980]],[\"get\",[2,1]],[\"get\",[5,3]],[\"get\",[2,4]],[\"set\",[6,860]],[\"set\",[0,937]],[\"get\",[3,1]],[\"set\",[4,541]],[\"get\",[4,4]],[\"get\",[3,0]],[\"set\",[6,217]],[\"set\",[1,605]],[\"set\",[1,805]],[\"set\",[0,576]],[\"set\",[0,488]],[\"get\",[0,0]],[\"get\",[1,0]],[\"set\",[3,602]],[\"set\",[2,886]]]",
+      "expected": "[null,null,null,null,0,1,0,null,0,0,947,null,null,null,null,null,null,null,766,522,0,766,null,522,null,null,522,2,0,44,null,160,456,null,742,null,null,766,766,3,4,5,null,766,583,766,null,null,0,null,62,0,null,null,null,null,null,0,0,null,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SnapshotArray\",[1]],[\"snap\",[]],[\"get\",[0,0]],[\"snap\",[]],[\"get\",[0,1]],[\"snap\",[]],[\"set\",[0,734]],[\"set\",[0,942]],[\"set\",[0,946]],[\"set\",[0,800]],[\"get\",[0,0]],[\"get\",[0,1]],[\"set\",[0,254]],[\"set\",[0,558]],[\"snap\",[]],[\"get\",[0,1]],[\"snap\",[]],[\"get\",[0,0]],[\"get\",[0,1]],[\"set\",[0,358]],[\"snap\",[]],[\"get\",[0,5]],[\"set\",[0,570]],[\"get\",[0,3]],[\"snap\",[]],[\"get\",[0,4]],[\"set\",[0,657]],[\"get\",[0,1]],[\"get\",[0,5]],[\"get\",[0,1]],[\"set\",[0,766]]]",
+      "expected": "[null,0,0,1,0,2,null,null,null,null,0,0,null,null,3,0,4,0,0,null,5,358,null,558,6,558,null,0,358,0,null]",
+      "hidden": true
+    },
+    {
+      "input": "[[\"SnapshotArray\",[50000]],[\"snap\",[]],[\"set\",[36400,648]],[\"get\",[48853,0]],[\"get\",[4315,0]],[\"set\",[29681,722]],[\"set\",[31608,860]],[\"set\",[48631,504]],[\"get\",[9215,0]],[\"set\",[2260,989]],[\"get\",[39824,0]],[\"set\",[8347,659]],[\"snap\",[]],[\"get\",[21342,1]],[\"set\",[49794,46]],[\"get\",[7591,1]],[\"get\",[12392,0]],[\"set\",[6322,577]],[\"get\",[16314,1]],[\"set\",[40564,753]],[\"get\",[36323,0]],[\"snap\",[]],[\"set\",[19295,364]],[\"set\",[35328,861]],[\"snap\",[]],[\"get\",[4859,1]]]",
+      "expected": "[null,0,null,0,0,null,null,null,0,null,0,null,1,0,null,0,0,null,0,null,0,2,null,null,3,0]",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass SnapshotArray {\n    private final List<TreeMap<Integer, Integer>> history = new ArrayList<>();\n    private int snaps;\n\n    public SnapshotArray(int length) {\n        for (int i = 0; i < length; i++) {\n            TreeMap<Integer, Integer> h = new TreeMap<>();\n            h.put(0, 0);\n            history.add(h);\n        }\n    }\n\n    public void set(int index, int val) {\n        history.get(index).put(snaps, val);\n    }\n\n    public int snap() {\n        return snaps++;\n    }\n\n    public int get(int index, int snapId) {\n        return history.get(index).floorEntry(snapId).getValue();\n    }\n}"
+}

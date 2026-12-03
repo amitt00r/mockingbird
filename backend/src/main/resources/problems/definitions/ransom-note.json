@@ -1,0 +1,99 @@
+{
+  "topic": "Letter counts",
+  "title": "Ransom Note",
+  "spokenPrompt": "You're given a note and a magazine, and I'd like to know whether the note can be built from the magazine's letters, using each letter of the magazine at most once. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given two strings `ransomNote` and `magazine`, return `true` if `ransomNote` can be constructed by using the letters from `magazine`, and `false` otherwise. Each letter in `magazine` can only be used once.",
+  "examples": [
+    {
+      "input": "ransomNote = \"meet\", magazine = \"temper\"",
+      "output": "true",
+      "explanation": "\"temper\" has the m, both e's and the t that \"meet\" needs.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "ransomNote = \"noon\", magazine = \"none\"",
+      "output": "false",
+      "explanation": "The note needs two o's, but the magazine has only one.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= ransomNote.length, magazine.length <= 10^5",
+    "Both consist of lowercase English letters"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "canConstruct",
+        "parameters": [
+          {
+            "name": "ransomNote",
+            "type": "STRING"
+          },
+          {
+            "name": "magazine",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"meet\",\"temper\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"noon\",\"none\"]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\",\"b\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"a\",\"a\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa\",\"ab\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"aab\",\"baa\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"cbaaccbbacacacabacbacbabccacaa\",\"bbcacacbaaabcbabaacccaabbcacbcbcacbacaababacbbaaabbacacbbaac\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"aabaabbbaaaabbabbabbabbaabbbababbbaabbabbabaabbbbabbababbaabbbabbbaaabbabababbbaaaabbabbaaabbbbbabbaaaabbaaaaaaabaabbbaabaaabbbbbbaabaabaabbababababbbbabbbaaaababbaaaaaaabaaabaaabbabbbbbbaabaababaabbaababbbbabababbbaabbababbbabbbaabbbbbaaabbbbbabbabbaaabbaabbabbbbbbaabbabaaaababababababbbabbabbabbbabaaaaaabbababbbbbabbababaabaaabaaaaabbababbbaabaabaaaababbaabbaaaabbaaaabbbbaaababbaabaabbaaabbbabbbaababbbbbbbbababbbabbabaabbabaabbaaabaababaabbabbbbabbbbbbbbaabaabbbababbbaaabababababaabaaaaaaababaabaaaababbbabbabbabbabaabaaaaabbaabbabbbabbaaaababaabaaaabbbbbabbabbaaabababaabbbbabbaabbbbbbababbabbbabbbabaabbbbaaabaaaabbbbabaaaaaaabbbaaabbaaabaababbbbbbaabaaababaaaababbabababbbbbbaaaaabababbaaabbabbbabaabaabaabbabaababbbababbbabaaaabbbbaaababbbaabaabbaababbbaaabbaababbbbbbbababbaaaaabaabaabbabaabbaabaabbaaaaabaabbbbbaabaaababbaabbabaaabaaabaaaaaaaabaababbbababaabbbaaaaaabbabaaaabbbaabaaabaabbaabbabaabaaabbababbbbabbabbbbaaabaaabaabbbabbbbaaaaabbbbaaaababbaaaaabbaaaabaabbbbbabaaaabbabaaabaa\",\"babaaaabbaabaabababbbbbbbabbbbababbaabaaaaabbabbbababbabbaabaaabbbbbaabababaaabbaabbbabbbabbabaabaaaaabaabbaaaaaaaaabbbabababaabbabaabbababaabbbaabababbbabbababbaaabbabaaaabbababbbbaaaaabbbbbabaababaaabbbabbbbaababbaaaababbbaabababbbbabaaabbaababbababbaabbbbbbabbaabaaabbbaaaaabbbbabaaabaaaaabbaaabbabaaaaabaaaaaabaaabbbabbbbababbbbbbabbabbbaaabbaaabbbababaabababbaaabbaaabaababbaaababaaababbabaabaaaabbababbbaaabbaabbabbbbbbaaaaababbaabbaabaabaaaabbaaabaababbbbabbaabababbabbabaaabbaabaabbababbbbaabbaaabbaabababbabbabbaabaaaabaaabbabbbaababaababbabaaaabaabbbaabbaaaabbaaaabaaabbaabbabababbbaaabbabaabaaabaaababaabaababbababbbabababbbbbbbabbbabbbaaaaaaaaabbabbbaaaaaaabaabaaabaaababbabaaabbbabbabababbabbbabaabbabaabaaabaaabbbbbaaaaababbbbbabbababaaabbbbbabbabbbbbbaabaaaaabbaaaaaaabbabaaaaababbbabbaaaababbaaababbabaababbbbaaababbbbaababbaabbbbbabaabbbbbbaabbabbaaabbbababaaabbbbbbaabbaabaaababbabbbbaababbbbbaaaababaaaaaabbbaababbaabbabbabbbbbababaaababbbbbbaaaabaabbaaaababbbbbaababaaaabaaaaaaaab\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"zzzzzzzzzz\",\"zzzzzzzzzy\"]",
+      "expected": "false",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean canConstruct(String ransomNote, String magazine) {\n        int[] counts = new int[26];\n        for (char c : magazine.toCharArray()) counts[c - 'a']++;\n        for (char c : ransomNote.toCharArray()) if (--counts[c - 'a'] < 0) return false;\n        return true;\n    }\n}"
+}

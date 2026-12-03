@@ -1,0 +1,134 @@
+{
+  "topic": "Greedy range of open counts",
+  "title": "Valid Parenthesis String",
+  "spokenPrompt": "You're given a string of parentheses and stars, where each star can stand for an opening bracket, a closing bracket or nothing. I'd like to know whether it can be made balanced. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a string `s` of the characters `'('`, `')'` and `'*'`. Return `true` if `s` can be valid, otherwise `false`.\n\nEach `'*'` may be treated as `'('`, as `')'` or as an empty string, independently. The string is valid when every `'('` has a matching `')'` after it and every `')'` has a matching `'('` before it; the empty string is valid.",
+  "examples": [
+    {
+      "input": "s = \"()\"",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"(*)\"",
+      "output": "true",
+      "explanation": "The star can be empty.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "s = \"(*))\"",
+      "output": "true",
+      "explanation": "The star can be '(' to match the extra ')'.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 100",
+    "s consists of '(', ')' and '*'"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "checkValidString",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"()\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"(*)\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"(*))\"]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[\"*\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\")\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"(\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"*)\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"(*\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\")*\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"((*)\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"(((******))\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"(()*)(()\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"**((*\"]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[\"****)))*(***()((******()()*)*)\"]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[\"((((((((((((((((((((********************\"]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean checkValidString(String s) {\n        int low = 0, high = 0;\n        for (char c : s.toCharArray()) {\n            if (c == '(') { low++; high++; }\n            else if (c == ')') { low--; high--; }\n            else { low--; high++; }\n            if (high < 0) return false;\n            low = Math.max(low, 0);\n        }\n        return low == 0;\n    }\n}"
+}

@@ -204,6 +204,137 @@ class CodeRunnerTest
     }
 
     @Test
+    void aRoundTripPassesAnyEncodingThatDecodesBack()
+    {
+        CodingProblem codec = new CodingProblem("Strings", "Codec", "", "", List.of(), List.of(),
+                new CodeSignature("Codec", List.of(
+                        new CodeMethod("encode", List.of(new CodeParameter("strs", ValueType.STRING_LIST)), ValueType.STRING),
+                        new CodeMethod("decode", List.of(new CodeParameter("s", ValueType.STRING)), ValueType.STRING_LIST))),
+                ProblemLanguage.JAVA,
+                List.of(new ProblemTest("[[\"a#b\",\"\",\"c\"]]", "[\"a#b\",\"\",\"c\"]", false),
+                        new ProblemTest("[[]]", "[]", true)),
+                CompareMode.ROUND_TRIP, null);
+        String java = """
+                import java.util.*;
+
+                class Codec {
+                    public String encode(List<String> strs) {
+                        StringBuilder sb = new StringBuilder();
+                        for (String s : strs) sb.append(s.length()).append('/').append(s);
+                        return sb.toString();
+                    }
+
+                    public List<String> decode(String s) {
+                        List<String> out = new ArrayList<>();
+                        for (int i = 0; i < s.length(); ) {
+                            int slash = s.indexOf('/', i), n = Integer.parseInt(s.substring(i, slash));
+                            out.add(s.substring(slash + 1, slash + 1 + n));
+                            i = slash + 1 + n;
+                        }
+                        return out;
+                    }
+                }
+                """;
+        RunResult r = LOCAL.run(codec, CodeLanguage.JAVA, java, true);
+        assertThat(r.status()).as(r.message() + r.cases()).isEqualTo(RunStatus.PASSED);
+        assertThat(r.cases().getFirst().input()).isEqualTo("strs = [\"a#b\",\"\",\"c\"]");
+
+        String lossy = java.replace("return out;", "return new ArrayList<>();");
+        assertThat(LOCAL.run(codec, CodeLanguage.JAVA, lossy, true).cases()).extracting(CodeResults.CaseResult::status)
+                .as("a value that doesn't survive the trip fails").containsExactly(CaseStatus.WRONG_ANSWER, CaseStatus.PASSED);
+
+        assumeTrue(new CodeSandbox(new CodeRunnerProperties(null, null, null, null, null, null, null, null))
+                .localPythonAvailable());
+        String python = """
+                class Codec:
+                    def encode(self, strs: List[str]) -> str:
+                        return "".join("%d/%s" % (len(s), s) for s in strs)
+
+                    def decode(self, s: str) -> List[str]:
+                        out, i = [], 0
+                        while i < len(s):
+                            slash = s.index("/", i)
+                            n = int(s[i:slash])
+                            out.append(s[slash + 1:slash + 1 + n])
+                            i = slash + 1 + n
+                        return out
+                """;
+        RunResult py = LOCAL.run(codec, CodeLanguage.PYTHON, python, true);
+        assertThat(py.status()).as(py.message() + py.cases()).isEqualTo(RunStatus.PASSED);
+        RunResult cheat = LOCAL.run(codec, CodeLanguage.PYTHON, """
+                class Codec:
+                    saved = None
+
+                    def encode(self, strs: List[str]) -> str:
+                        self.saved = strs
+                        return ""
+
+                    def decode(self, s: str) -> List[str]:
+                        return self.saved or []
+                """, true);
+        assertThat(cheat.cases().getFirst().status()).as("decode runs on a new instance").isEqualTo(CaseStatus.WRONG_ANSWER);
+    }
+
+    @Test
+    void newNodesFailsAResultThatReusesTheInput()
+    {
+        CodingProblem clone = new CodingProblem("Graphs", "Clone Graph", "", "", List.of(), List.of(),
+                new CodeSignature("Solution", List.of(new CodeMethod("cloneGraph",
+                        List.of(new CodeParameter("node", ValueType.GRAPH_NODE)), ValueType.GRAPH_NODE))),
+                ProblemLanguage.JAVA,
+                List.of(new ProblemTest("[[[2,3],[1,3],[1,2]]]", "[[2,3],[1,3],[1,2]]", false),
+                        new ProblemTest("[[]]", "null", true)),
+                CompareMode.NEW_NODES, null);
+        String java = """
+                import java.util.*;
+
+                class Solution {
+                    private final Map<Node, Node> copies = new HashMap<>();
+
+                    public Node cloneGraph(Node node) {
+                        if (node == null) return null;
+                        Node copy = copies.get(node);
+                        if (copy != null) return copy;
+                        copy = new Node(node.val);
+                        copies.put(node, copy);
+                        for (Node n : node.neighbors) copy.neighbors.add(cloneGraph(n));
+                        return copy;
+                    }
+                }
+                """;
+        RunResult r = LOCAL.run(clone, CodeLanguage.JAVA, java, true);
+        assertThat(r.status()).as(r.message() + r.cases()).isEqualTo(RunStatus.PASSED);
+
+        RunResult same = LOCAL.run(clone, CodeLanguage.JAVA,
+                "class Solution { public Node cloneGraph(Node node) { return node; } }", true);
+        assertThat(same.cases().getFirst().status()).isEqualTo(CaseStatus.ERROR);
+        assertThat(same.cases().getFirst().error()).isEqualTo("The result reuses nodes of the input. Build new nodes (a deep copy).");
+        assertThat(same.cases().get(1).status()).as("an empty graph has no nodes to reuse").isEqualTo(CaseStatus.PASSED);
+
+        assumeTrue(new CodeSandbox(new CodeRunnerProperties(null, null, null, null, null, null, null, null))
+                .localPythonAvailable());
+        RunResult py = LOCAL.run(clone, CodeLanguage.PYTHON, """
+                class Solution:
+                    def cloneGraph(self, node):
+                        copies = {}
+
+                        def copy(n):
+                            if n not in copies:
+                                copies[n] = Node(n.val)
+                                copies[n].neighbors = [copy(m) for m in n.neighbors]
+                            return copies[n]
+                        return copy(node) if node else None
+                """, true);
+        assertThat(py.status()).as(py.message() + py.cases()).isEqualTo(RunStatus.PASSED);
+        RunResult pySame = LOCAL.run(clone, CodeLanguage.PYTHON, """
+                class Solution:
+                    def cloneGraph(self, node):
+                        return node
+                """, true);
+        assertThat(pySame.cases().getFirst().error()).isEqualTo("The result reuses nodes of the input. Build new nodes (a deep copy).");
+    }
+
+    @Test
     void theReferenceSolutionCorrectsHiddenExpectedOutputs()
     {
         CodingProblem wrongHidden = twoSum(ProblemLanguage.JAVA).withTests(List.of(

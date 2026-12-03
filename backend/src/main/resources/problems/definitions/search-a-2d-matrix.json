@@ -1,0 +1,121 @@
+{
+  "topic": "Binary search over a flattened matrix",
+  "title": "Search a 2D Matrix",
+  "spokenPrompt": "You're given a grid of integers where each row is sorted and each row starts after the previous one ends. I'd like to know whether a target value is in it, in logarithmic time. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an `m x n` integer `matrix` with two properties: each row is sorted in non-decreasing order, and the first integer of each row is greater than the last integer of the previous row. You are also given an integer `target`.\n\nReturn `true` if `target` is in `matrix`, otherwise `false`, in `O(log(m * n))` time.",
+  "examples": [
+    {
+      "input": "matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3",
+      "output": "true",
+      "explanation": "",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"3\",\"5\",\"7\"],[\"10\",\"11\",\"16\",\"20\"],[\"23\",\"30\",\"34\",\"60\"]],\"highlight\":[[0,1]]}"
+      }
+    },
+    {
+      "input": "matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 13",
+      "output": "false",
+      "explanation": "13 would sit between 11 and 16 but is not there.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"1\",\"3\",\"5\",\"7\"],[\"10\",\"11\",\"16\",\"20\"],[\"23\",\"30\",\"34\",\"60\"]]}"
+      }
+    }
+  ],
+  "constraints": [
+    "m == matrix.length",
+    "n == matrix[i].length",
+    "1 <= m, n <= 100",
+    "-10^4 <= matrix[i][j], target <= 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "searchMatrix",
+        "parameters": [
+          {
+            "name": "matrix",
+            "type": "INT_MATRIX"
+          },
+          {
+            "name": "target",
+            "type": "INT"
+          }
+        ],
+        "returnType": "BOOLEAN"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[1,3,5,7],[10,11,16,20],[23,30,34,60]],3]",
+      "expected": "true",
+      "hidden": false
+    },
+    {
+      "input": "[[[1,3,5,7],[10,11,16,20],[23,30,34,60]],13]",
+      "expected": "false",
+      "hidden": false
+    },
+    {
+      "input": "[[[5]],5]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[5]],-5]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,3]],3]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[1],[3]],2]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,3,5,7],[10,11,16,20],[23,30,34,60]],1]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,3,5,7],[10,11,16,20],[23,30,34,60]],60]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,3,5,7],[10,11,16,20],[23,30,34,60]],61]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[1,3,5,7],[10,11,16,20],[23,30,34,60]],0]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,4,8,12,16,20,24,28],[40,44,48,52,56,60,64,68],[80,84,88,92,96,100,104,108],[120,124,128,132,136,140,144,148],[160,164,168,172,176,180,184,188],[200,204,208,212,216,220,224,228]],132]",
+      "expected": "true",
+      "hidden": true
+    },
+    {
+      "input": "[[[0,4,8,12,16,20,24,28],[40,44,48,52,56,60,64,68],[80,84,88,92,96,100,104,108],[120,124,128,132,136,140,144,148],[160,164,168,172,176,180,184,188],[200,204,208,212,216,220,224,228]],134]",
+      "expected": "false",
+      "hidden": true
+    },
+    {
+      "input": "[[[-10000,-9999],[9999,10000]],10000]",
+      "expected": "true",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public boolean searchMatrix(int[][] matrix, int target) {\n        int m = matrix.length, n = matrix[0].length;\n        int low = 0, high = m * n - 1;\n        while (low <= high) {\n            int mid = (low + high) >>> 1;\n            int value = matrix[mid / n][mid % n];\n            if (value == target) return true;\n            if (value < target) low = mid + 1; else high = mid - 1;\n        }\n        return false;\n    }\n}"
+}

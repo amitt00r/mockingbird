@@ -1,0 +1,121 @@
+{
+  "topic": "BFS over lock states",
+  "title": "Open the Lock",
+  "spokenPrompt": "A lock has four wheels of digits, all starting at zero, and some combinations jam it. I'd like the fewest wheel turns to reach the target combination without ever passing through a jamming one. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You have a lock with four circular wheels, each showing a digit from `0` to `9`. Each move turns one wheel by one step in either direction, and the wheels wrap around: `9` turns to `0` and `0` to `9`. The lock starts at `\"0000\"`.\n\nYou are given a list of `deadends`: if the lock ever shows one of them, it jams and cannot be turned again. Return the minimum number of moves needed to reach `target`, or `-1` if it is impossible.",
+  "examples": [
+    {
+      "input": "deadends = [\"0201\",\"0101\",\"0102\",\"1212\",\"2002\"], target = \"0202\"",
+      "output": "6",
+      "explanation": "One shortest route is 0000 -> 1000 -> 1100 -> 1200 -> 1201 -> 1202 -> 0202; 0000 -> 0001 -> 0002 -> 0102 -> 0202 would pass through the dead end 0102.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "deadends = [\"8888\"], target = \"0009\"",
+      "output": "1",
+      "explanation": "Turn the last wheel down once: 0 wraps around to 9.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "deadends = [\"8887\",\"8889\",\"8878\",\"8898\",\"8788\",\"8988\",\"7888\",\"9888\"], target = \"8888\"",
+      "output": "-1",
+      "explanation": "Every neighbour of 8888 is a dead end.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= deadends.length <= 500",
+    "deadends[i].length == 4",
+    "target.length == 4",
+    "target is not in deadends",
+    "target and deadends[i] consist of digits only"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "openLock",
+        "parameters": [
+          {
+            "name": "deadends",
+            "type": "STRING_ARRAY"
+          },
+          {
+            "name": "target",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"0201\",\"0101\",\"0102\",\"1212\",\"2002\"],\"0202\"]",
+      "expected": "6",
+      "hidden": false
+    },
+    {
+      "input": "[[\"8888\"],\"0009\"]",
+      "expected": "1",
+      "hidden": false
+    },
+    {
+      "input": "[[\"8887\",\"8889\",\"8878\",\"8898\",\"8788\",\"8988\",\"7888\",\"9888\"],\"8888\"]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[[\"1111\"],\"0000\"]",
+      "expected": "0",
+      "hidden": true
+    },
+    {
+      "input": "[[\"0000\"],\"8888\"]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"1234\"],\"0001\"]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"0001\",\"0010\",\"0100\",\"1000\"],\"1111\"]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[[\"0009\",\"0090\",\"0900\",\"9000\",\"0001\",\"0010\",\"0100\",\"1000\"],\"5555\"]",
+      "expected": "-1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"5555\"],\"5554\"]",
+      "expected": "19",
+      "hidden": true
+    },
+    {
+      "input": "[[\"0361\",\"0018\",\"0999\",\"0433\",\"1349\",\"4383\",\"5251\",\"7760\",\"5219\",\"3740\",\"1069\",\"8153\",\"3017\",\"7504\",\"1802\",\"1988\",\"9073\",\"0033\",\"4659\",\"8344\",\"7302\",\"7073\",\"6203\",\"7929\",\"2398\",\"3138\",\"6594\",\"8762\",\"8677\",\"0569\",\"7184\",\"1505\",\"6117\",\"6512\",\"4784\",\"7762\",\"8417\",\"3278\",\"1797\",\"5669\"],\"7317\"]",
+      "expected": "10",
+      "hidden": true
+    },
+    {
+      "input": "[[\"2110\",\"0000\"],\"0101\"]",
+      "expected": "-1",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int openLock(String[] deadends, String target) {\n        Set<String> blocked = new HashSet<>(Arrays.asList(deadends));\n        if (blocked.contains(\"0000\")) return -1;\n        ArrayDeque<String> queue = new ArrayDeque<>();\n        queue.offer(\"0000\");\n        blocked.add(\"0000\");\n        for (int moves = 0; !queue.isEmpty(); moves++) {\n            for (int size = queue.size(); size > 0; size--) {\n                String state = queue.poll();\n                if (state.equals(target)) return moves;\n                char[] wheels = state.toCharArray();\n                for (int i = 0; i < 4; i++) {\n                    char original = wheels[i];\n                    for (int step : new int[] {1, 9}) {\n                        wheels[i] = (char) ('0' + (original - '0' + step) % 10);\n                        String next = new String(wheels);\n                        if (blocked.add(next)) queue.offer(next);\n                    }\n                    wheels[i] = original;\n                }\n            }\n        }\n        return -1;\n    }\n}"
+}
