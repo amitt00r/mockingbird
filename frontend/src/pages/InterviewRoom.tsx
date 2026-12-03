@@ -99,6 +99,9 @@ export default function InterviewRoom({ interview, onUpdate }: {
   const mainIndex = interview.turns.findLastIndex((t) => !t.followUp);
   const questionTurns = mainIndex < 0 ? [] : interview.turns.slice(mainIndex);
   const questionTurnId = questionTurns[0]?.id ?? null;
+  // "This question" covers the main question and all its follow-ups: the time already spent on its answered turns,
+  // plus the live clock on the one waiting now.
+  const questionBaseSeconds = questionTurns.reduce((sum, t) => sum + (t.responseSeconds ?? 0), 0);
 
   // Code editor: likewise one buffer per main question, carried through its follow-ups; `codeRef` mirrors it for
   // submit and the silence clock.
@@ -544,7 +547,8 @@ export default function InterviewRoom({ interview, onUpdate }: {
     <Stack gap={6}>
       <Clocks>
         <Clock label="This question" icon={<IconHourglassHigh size={16} />} since={questionSince}
-          frozen={frozenSeconds} />
+          base={questionBaseSeconds} frozen={frozenSeconds}
+          title="Time on this question so far, its follow-ups included" />
         <Clock label="Interview" icon={<IconClock size={16} />} since={questionSince}
           base={interview.answeringSeconds} frozen={frozenSeconds} limitMinutes={interview.plannedMinutes}
           title={`Your total time on questions so far, out of the ${interview.plannedMinutes} minutes planned`} />
