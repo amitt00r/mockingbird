@@ -9,7 +9,7 @@ export function InterviewUsageCard({ usage }: { usage: InterviewUsageDetail }) {
   return (
     <Card>
       <Group justify="space-between" mb="xs">
-        <Title order={4}>AI usage</Title>
+        <Title order={4}>Token usage</Title>
         <Text size="sm" c="dimmed">
           <Text span fw={700} c="var(--mantine-color-text)" className="tabular">
             {formatTokens(usage.totals.totalTokens)}

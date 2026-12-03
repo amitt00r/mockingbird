@@ -2,7 +2,7 @@ import { ActionIcon, Alert, Avatar, Badge, Button, Card, Center, Divider, Group,
 import { IconCircleCheck, IconClock, IconPlayerPlay, IconPlus, IconRefresh, IconSearch, IconSparkles, IconTrash } from '@tabler/icons-react';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, formatDate, formatDuration, modeLabel, scoreColor } from '../api';
+import { api, formatDate, formatDuration, modeLabel, roundTypeLabel, scoreColor } from '../api';
 import { avatarFor } from '../avatar';
 import { CompanyLogo } from '../components/CompanyLogo';
 import StartInterviewModal from '../components/StartInterviewModal';
@@ -156,7 +156,7 @@ export default function PastInterviewsPage({ starting = false }: { starting?: bo
                       {i.attempt > 1 && <Badge variant="light" size="sm">Attempt {i.attempt}</Badge>}
                     </Group>
                     <Text size="sm" c="dimmed">
-                      {modeLabel(i.mode)} · started {formatDate(i.startedAt)} · {i.attemptedQuestions}/{i.plannedQuestions}{' '}
+                      {roundTypeLabel(i.roundType)} · {modeLabel(i.mode)} · started {formatDate(i.startedAt)} · {i.attemptedQuestions}/{i.plannedQuestions}{' '}
                       questions attempted
                     </Text>
                   </Stack>
@@ -215,7 +215,7 @@ function InterviewCard({ group }: { group: Group }) {
             {group.attempts.length > 1 && <Badge size="xs" variant="light">{group.attempts.length} attempts</Badge>}
           </Group>
           <Text size="sm" c="dimmed" truncate>
-            {i.roundName && `${i.roundName} · `}{i.candidateName}{i.targetRole && ` · ${i.targetRole}`} · {modeLabel(i.mode)}
+            {roundTypeLabel(i.roundType)} · {i.candidateName}
           </Text>
         </Stack>
         {i.status === 'COMPLETED' ? (

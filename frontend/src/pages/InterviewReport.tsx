@@ -1,4 +1,4 @@
-import { Accordion, Anchor, Avatar, Badge, Box, Button, Card, Group, Image, List, Paper, RingProgress, SimpleGrid, Stack, Table, Text, ThemeIcon, Title, Tooltip } from '@mantine/core';
+import { Accordion, Anchor, Avatar, Badge, Box, Button, Card, Group, Image, List, Paper, RingProgress, SimpleGrid, Stack, Table, Tabs, Text, ThemeIcon, Title, Tooltip } from '@mantine/core';
 import { IconArrowLeft, IconArrowUpRight, IconCheck, IconFileText, IconMessageCircle, IconRefresh, IconTrash } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -186,182 +186,205 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
         </Card>
       )}
 
-      {usage.data && <InterviewUsageCard usage={usage.data} />}
+      <Tabs defaultValue="summary" className="page-tabs">
+        <Tabs.List mb="md">
+          <Tabs.Tab value="summary" fz="lg" fw={600}>Summary</Tabs.Tab>
+          <Tabs.Tab value="report" fz="lg" fw={600}>Full Report</Tabs.Tab>
+          <Tabs.Tab value="topics" fz="lg" fw={600}>Scores By Topic</Tabs.Tab>
+          <Tabs.Tab value="usage" fz="lg" fw={600}>Token Usage</Tabs.Tab>
+        </Tabs.List>
 
-      {interview.jobDescription && (
-        <Accordion variant="separated">
-          <Accordion.Item value="jd">
-            <Accordion.Control icon={<IconFileText size={18} />}>Job description</Accordion.Control>
-            <Accordion.Panel><Text size="sm" className="pre-wrap">{interview.jobDescription}</Text></Accordion.Panel>
-          </Accordion.Item>
-        </Accordion>
-      )}
+        <Tabs.Panel value="summary">
+          <Stack gap="lg">
+            {interview.summary && (
+              <Card>
+                <Title order={3} mb="xs">Summary</Title>
+                <Text>{interview.summary}</Text>
+                <SimpleGrid cols={{ base: 1, sm: 2 }} mt="lg" spacing="xl">
+                  <div>
+                    <Title order={5} mb="xs" c="teal">Strengths</Title>
+                    <List spacing="xs" icon={<ThemeIcon color="teal" size={20} radius="xl"><IconCheck size={13} /></ThemeIcon>}>
+                      {interview.strengths.map((s, i) => <List.Item key={i}>{s}</List.Item>)}
+                    </List>
+                  </div>
+                  <div>
+                    <Title order={5} mb="xs" c="orange">To improve</Title>
+                    <List spacing="xs" icon={<ThemeIcon color="orange" size={20} radius="xl"><IconArrowUpRight size={13} /></ThemeIcon>}>
+                      {interview.improvements.map((s, i) => <List.Item key={i}>{s}</List.Item>)}
+                    </List>
+                  </div>
+                </SimpleGrid>
+              </Card>
+            )}
 
-      {interview.summary && (
-        <Card>
-          <Title order={3} mb="xs">Summary</Title>
-          <Text>{interview.summary}</Text>
-          <SimpleGrid cols={{ base: 1, sm: 2 }} mt="lg" spacing="xl">
-            <div>
-              <Title order={5} mb="xs" c="teal">Strengths</Title>
-              <List spacing="xs" icon={<ThemeIcon color="teal" size={20} radius="xl"><IconCheck size={13} /></ThemeIcon>}>
-                {interview.strengths.map((s, i) => <List.Item key={i}>{s}</List.Item>)}
-              </List>
-            </div>
-            <div>
-              <Title order={5} mb="xs" c="orange">To improve</Title>
-              <List spacing="xs" icon={<ThemeIcon color="orange" size={20} radius="xl"><IconArrowUpRight size={13} /></ThemeIcon>}>
-                {interview.improvements.map((s, i) => <List.Item key={i}>{s}</List.Item>)}
-              </List>
-            </div>
-          </SimpleGrid>
-        </Card>
-      )}
+            {interview.designReview && <DesignReviewCard review={interview.designReview} phaseLabel={phaseLabel} />}
 
-      {interview.designReview && <DesignReviewCard review={interview.designReview} phaseLabel={phaseLabel} />}
-
-      {interview.topicResults.length > 0 && (
-        <Card>
-          <Title order={3} mb="sm">By topic</Title>
-          <Table.ScrollContainer minWidth={520}>
-            <Table verticalSpacing="sm" highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Topic</Table.Th><Table.Th>Questions</Table.Th><Table.Th>Answered</Table.Th>
-                  <Table.Th>Skipped</Table.Th><Table.Th>Min</Table.Th><Table.Th>Max</Table.Th>
-                  <Table.Th>Last score</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {interview.topicResults.map((t) => {
-                  const was = previous ? previousTopicScore(t.topic) : null;
-                  return (
-                    <Table.Tr key={t.topic}>
-                      <Table.Td fw={600}>{t.topic}</Table.Td>
-                      <Table.Td>{t.questions}</Table.Td>
-                      <Table.Td>{t.answered}</Table.Td>
-                      <Table.Td>{t.skipped}</Table.Td>
-                      <Table.Td>{topicScore(t.minScore)}</Table.Td>
-                      <Table.Td>{topicScore(t.maxScore)}</Table.Td>
-                      <Table.Td>
-                        <Group gap="xs">
-                          {topicScore(t.lastScore)}
-                          {was !== null && (
-                            <Tooltip label={`Last score in attempt ${previous!.attempt}`}>
-                              <Text size="xs" c="dimmed">was {was}</Text>
-                            </Tooltip>
-                          )}
-                        </Group>
-                      </Table.Td>
-                    </Table.Tr>
-                  );
-                })}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
-          <Text size="xs" c="dimmed" mt="xs">Scores include follow-ups; skipped questions count as 0. Last score is the most recent one on the topic.</Text>
-        </Card>
-      )}
-
-      <Title order={3} mt="sm">Questions</Title>
-      <Stack gap="md">
-        {interview.questions.map((q) => (
-          <Card key={q.id} className={q.status === 'NOT_ATTEMPTED' ? 'not-attempted' : undefined}>
-            <Group justify="space-between" wrap="nowrap" align="center" mb="sm">
-              <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-                <Badge variant="filled" size="lg">Q{q.position}</Badge>
-                <Avatar src={avatarFor(q.askedBy)} size={28} radius="xl" />
-                <Text fw={600} size="sm">{q.askedBy.name}</Text>
-                {q.topic && <Badge variant="light" color="gray">{q.topic}</Badge>}
-              </Group>
-              <Group gap="sm" wrap="nowrap">
-                {previous && previousScore(q.position) !== null && (
-                  <Tooltip label={`Overall score in attempt ${previous.attempt}`}>
-                    <Text size="xs" c="dimmed">was {previousScore(q.position)}/10</Text>
-                  </Tooltip>
-                )}
-                <TokenBadge tokens={tokensOf('questionTokens', q.id)} size="lg"
-                  label="AI tokens for this question (scoring its answer and follow-ups, and Ask Nikolai)" />
-                {q.overallScore !== null && (
-                  <Tooltip label={q.position === 1 && interview.introduction
-                    ? 'The whole discussion, follow-ups included (the introduction is not part of the total)'
-                    : 'The whole discussion, follow-ups included; the total is the average of these'}>
-                    <Badge color={scoreColor(q.overallScore, 10)} variant="filled" size="lg" className="tabular">
-                      Overall {q.overallScore}/10
-                    </Badge>
-                  </Tooltip>
-                )}
-              </Group>
-            </Group>
-            {q.problem && (
-              <Accordion variant="contained" mb="sm" chevronPosition="left">
-                <Accordion.Item value="problem">
-                  <Accordion.Control>
-                    <Text size="sm" fw={600}>Problem: {q.problem.title}</Text>
-                  </Accordion.Control>
-                  <Accordion.Panel><ProblemPanel problem={q.problem} scroll={false} /></Accordion.Panel>
+            {interview.jobDescription && (
+              <Accordion variant="separated">
+                <Accordion.Item value="jd">
+                  <Accordion.Control icon={<IconFileText size={18} />}>Job description</Accordion.Control>
+                  <Accordion.Panel><Text size="sm" className="pre-wrap">{interview.jobDescription}</Text></Accordion.Panel>
                 </Accordion.Item>
               </Accordion>
             )}
-            {q.design && q.design.scale.length > 0 && (
-              <Accordion variant="contained" mb="sm" chevronPosition="left">
-                <Accordion.Item value="brief">
-                  <Accordion.Control>
-                    <Text size="sm" fw={600}>Design brief: {q.design.title}</Text>
-                  </Accordion.Control>
-                  <Accordion.Panel><DesignBrief design={q.design} /></Accordion.Panel>
-                </Accordion.Item>
-              </Accordion>
-            )}
-            <QA question={q.question} answer={q.status === 'ANSWERED' ? q.answer : null}
-              placeholder={q.status === 'SKIPPED' ? 'You skipped this question.'
-                : q.status === 'NOT_ATTEMPTED' ? 'Not attempted in this attempt.' : null}
-              feedback={q.feedback} whiteboardUrl={q.status === 'ANSWERED' ? q.whiteboardUrl : null}
-              code={q.status === 'ANSWERED' ? q.code : null}
-              time={q.responseSeconds !== null
-                ? `${q.status === 'SKIPPED' ? 'Skipped after' : 'Answered in'} ${formatDuration(q.responseSeconds)}` : null}
-              tokens={tokensOf('turnTokens', q.mainTurnId)}
-              score={<ScoreBadge status={q.status} score={q.score} />}
-              askAi={<AskAi label={`Q${q.position}`} question={q.question} initial={q.studyGuide}
-                answer={q.status === 'ANSWERED' && q.answer ? { text: q.answer, given: true }
-                  : { text: q.status === 'SKIPPED' ? 'You skipped this question.' : 'You did not reach this question.', given: false }}
-                code={q.status === 'ANSWERED' ? q.code : null} score={q.score}
-                load={() => api.interviews.studyGuide(interview.id, q.id).finally(() => setUsageVersion((v) => v + 1))} />} />
 
-            {q.followUps.map((f, n) => (
-              <Box key={f.id} className="follow-up" mt="md">
-                <Group justify="space-between" wrap="nowrap" mb="xs">
-                  <Group gap="xs" wrap="nowrap">
-                    <Avatar src={avatarFor(f.askedBy)} size={24} radius="xl" />
-                    <Text fw={600} size="sm">{f.askedBy.name}</Text>
-                    <Badge variant="light" size="sm" leftSection={<IconMessageCircle size={12} />}>
-                      Follow-up {n + 1}
-                    </Badge>
-                    {f.phase && <Badge variant="outline" color="gray" size="sm" tt="none">{phaseLabel(f.phase)}</Badge>}
+            {!interview.summary && !interview.designReview && !interview.jobDescription && (
+              <Text c="dimmed">No summary: the interview ended before it was scored.</Text>
+            )}
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="report">
+          <Stack gap="md">
+            {interview.questions.map((q) => (
+              <Card key={q.id} className={q.status === 'NOT_ATTEMPTED' ? 'not-attempted' : undefined}>
+                <Group justify="space-between" wrap="nowrap" align="center" mb="sm">
+                  <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+                    <Badge variant="filled" size="lg">Q{q.position}</Badge>
+                    <Avatar src={avatarFor(q.askedBy)} size={28} radius="xl" />
+                    <Text fw={600} size="sm">{q.askedBy.name}</Text>
+                    {q.topic && <Badge variant="light" color="gray">{q.topic}</Badge>}
                   </Group>
-                  {!f.answer && !f.skipped && <ScoreBadge status="CURRENT" score={null} />}
+                  <Group gap="sm" wrap="nowrap">
+                    {previous && previousScore(q.position) !== null && (
+                      <Tooltip label={`Overall score in attempt ${previous.attempt}`}>
+                        <Text size="xs" c="dimmed">was {previousScore(q.position)}/10</Text>
+                      </Tooltip>
+                    )}
+                    <TokenBadge tokens={tokensOf('questionTokens', q.id)} size="lg"
+                      label="AI tokens for this question (scoring its answer and follow-ups, and Ask Nikolai)" />
+                    {q.overallScore !== null && (
+                      <Tooltip label={q.position === 1 && interview.introduction
+                        ? 'The whole discussion, follow-ups included (the introduction is not part of the total)'
+                        : 'The whole discussion, follow-ups included; the total is the average of these'}>
+                        <Badge color={scoreColor(q.overallScore, 10)} variant="filled" size="lg" className="tabular">
+                          Overall {q.overallScore}/10
+                        </Badge>
+                      </Tooltip>
+                    )}
+                  </Group>
                 </Group>
-                <QA question={f.question} answer={f.answer} placeholder={f.skipped ? 'You skipped this follow-up.' : null}
-                  feedback={f.skipped ? null : f.feedback} whiteboardUrl={f.whiteboardUrl} code={f.code}
-                  time={null} tokens={tokensOf('turnTokens', f.id)}
-                  score={<ScoreBadge status={f.skipped ? 'SKIPPED' : 'ANSWERED'} score={f.score} />}
-                  askAi={(f.answer || f.skipped) && (
-                    <AskAi label={`Q${q.position} · Follow-up ${n + 1}`} question={f.question}
-                      answer={f.answer ? { text: f.answer, given: true } : { text: 'You skipped this follow-up.', given: false }}
-                      code={f.code} score={f.score}
-                      initial={f.studyGuide} load={() => api.interviews.followUpStudyGuide(interview.id, f.id)
-                        .finally(() => setUsageVersion((v) => v + 1))} />
-                  )} />
-              </Box>
+                {q.problem && (
+                  <Accordion variant="contained" mb="sm" chevronPosition="left">
+                    <Accordion.Item value="problem">
+                      <Accordion.Control>
+                        <Text size="sm" fw={600}>Problem: {q.problem.title}</Text>
+                      </Accordion.Control>
+                      <Accordion.Panel><ProblemPanel problem={q.problem} scroll={false} /></Accordion.Panel>
+                    </Accordion.Item>
+                  </Accordion>
+                )}
+                {q.design && q.design.scale.length > 0 && (
+                  <Accordion variant="contained" mb="sm" chevronPosition="left">
+                    <Accordion.Item value="brief">
+                      <Accordion.Control>
+                        <Text size="sm" fw={600}>Design brief: {q.design.title}</Text>
+                      </Accordion.Control>
+                      <Accordion.Panel><DesignBrief design={q.design} /></Accordion.Panel>
+                    </Accordion.Item>
+                  </Accordion>
+                )}
+                <QA question={q.question} answer={q.status === 'ANSWERED' ? q.answer : null}
+                  placeholder={q.status === 'SKIPPED' ? 'You skipped this question.'
+                    : q.status === 'NOT_ATTEMPTED' ? 'Not attempted in this attempt.' : null}
+                  feedback={q.feedback} whiteboardUrl={q.status === 'ANSWERED' ? q.whiteboardUrl : null}
+                  code={q.status === 'ANSWERED' ? q.code : null}
+                  time={q.responseSeconds !== null
+                    ? `${q.status === 'SKIPPED' ? 'Skipped after' : 'Answered in'} ${formatDuration(q.responseSeconds)}` : null}
+                  tokens={tokensOf('turnTokens', q.mainTurnId)}
+                  score={<ScoreBadge status={q.status} score={q.score} />}
+                  askAi={<AskAi label={`Q${q.position}`} question={q.question} initial={q.studyGuide}
+                    answer={q.status === 'ANSWERED' && q.answer ? { text: q.answer, given: true }
+                      : { text: q.status === 'SKIPPED' ? 'You skipped this question.' : 'You did not reach this question.', given: false }}
+                    code={q.status === 'ANSWERED' ? q.code : null} score={q.score}
+                    load={() => api.interviews.studyGuide(interview.id, q.id).finally(() => setUsageVersion((v) => v + 1))} />} />
+
+                {q.followUps.map((f, n) => (
+                  <Box key={f.id} className="follow-up" mt="md">
+                    <Group justify="space-between" wrap="nowrap" mb="xs">
+                      <Group gap="xs" wrap="nowrap">
+                        <Avatar src={avatarFor(f.askedBy)} size={24} radius="xl" />
+                        <Text fw={600} size="sm">{f.askedBy.name}</Text>
+                        <Badge variant="light" size="sm" leftSection={<IconMessageCircle size={12} />}>
+                          Follow-up {n + 1}
+                        </Badge>
+                        {f.phase && <Badge variant="outline" color="gray" size="sm" tt="none">{phaseLabel(f.phase)}</Badge>}
+                      </Group>
+                      {!f.answer && !f.skipped && <ScoreBadge status="CURRENT" score={null} />}
+                    </Group>
+                    <QA question={f.question} answer={f.answer} placeholder={f.skipped ? 'You skipped this follow-up.' : null}
+                      feedback={f.skipped ? null : f.feedback} whiteboardUrl={f.whiteboardUrl} code={f.code}
+                      time={null} tokens={tokensOf('turnTokens', f.id)}
+                      score={<ScoreBadge status={f.skipped ? 'SKIPPED' : 'ANSWERED'} score={f.score} />}
+                      askAi={(f.answer || f.skipped) && (
+                        <AskAi label={`Q${q.position} · Follow-up ${n + 1}`} question={f.question}
+                          answer={f.answer ? { text: f.answer, given: true } : { text: 'You skipped this follow-up.', given: false }}
+                          code={f.code} score={f.score}
+                          initial={f.studyGuide} load={() => api.interviews.followUpStudyGuide(interview.id, f.id)
+                            .finally(() => setUsageVersion((v) => v + 1))} />
+                      )} />
+                  </Box>
+                ))}
+                {q.overallFeedback && (
+                  <Paper withBorder p="sm" mt="md">
+                    <Text size="sm"><Text span fw={600}>Overall: </Text>{q.overallFeedback}</Text>
+                  </Paper>
+                )}
+              </Card>
             ))}
-            {q.overallFeedback && (
-              <Paper withBorder p="sm" mt="md">
-                <Text size="sm"><Text span fw={600}>Overall: </Text>{q.overallFeedback}</Text>
-              </Paper>
-            )}
-          </Card>
-        ))}
-      </Stack>
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="topics">
+          {interview.topicResults.length > 0 && (
+            <Card>
+              <Title order={3} mb="sm">By topic</Title>
+              <Table.ScrollContainer minWidth={520}>
+                <Table verticalSpacing="sm" highlightOnHover>
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>Topic</Table.Th><Table.Th>Questions</Table.Th><Table.Th>Answered</Table.Th>
+                      <Table.Th>Skipped</Table.Th><Table.Th>Min</Table.Th><Table.Th>Max</Table.Th>
+                      <Table.Th>Last score</Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {interview.topicResults.map((t) => {
+                      const was = previous ? previousTopicScore(t.topic) : null;
+                      return (
+                        <Table.Tr key={t.topic}>
+                          <Table.Td fw={600}>{t.topic}</Table.Td>
+                          <Table.Td>{t.questions}</Table.Td>
+                          <Table.Td>{t.answered}</Table.Td>
+                          <Table.Td>{t.skipped}</Table.Td>
+                          <Table.Td>{topicScore(t.minScore)}</Table.Td>
+                          <Table.Td>{topicScore(t.maxScore)}</Table.Td>
+                          <Table.Td>
+                            <Group gap="xs">
+                              {topicScore(t.lastScore)}
+                              {was !== null && (
+                                <Tooltip label={`Last score in attempt ${previous!.attempt}`}>
+                                  <Text size="xs" c="dimmed">was {was}</Text>
+                                </Tooltip>
+                              )}
+                            </Group>
+                          </Table.Td>
+                        </Table.Tr>
+                      );
+                    })}
+                  </Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
+              <Text size="xs" c="dimmed" mt="xs">Scores include follow-ups; skipped questions count as 0. Last score is the most recent one on the topic.</Text>
+            </Card>
+          )}
+          {interview.topicResults.length === 0 && <Text c="dimmed">No topic scores for this interview.</Text>}
+        </Tabs.Panel>
+
+        <Tabs.Panel value="usage">
+          {usage.data ? <InterviewUsageCard usage={usage.data} /> : <Text c="dimmed">Loading token usage…</Text>}
+        </Tabs.Panel>
+      </Tabs>
     </Stack>
   );
 }

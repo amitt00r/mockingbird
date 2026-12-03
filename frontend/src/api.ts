@@ -199,6 +199,9 @@ export const api = {
 
 export const modeLabel = (m: InterviewMode) => (m === 'PANEL' ? 'Panel' : 'One-on-one');
 
+const ROUND_TYPE_LABELS: Record<RoundType, string> = { STANDARD: 'Standard', CODING: 'Coding', SYSTEM_DESIGN: 'System Design' };
+export const roundTypeLabel = (t: RoundType) => ROUND_TYPE_LABELS[t];
+
 export const formatDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 
