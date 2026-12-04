@@ -421,6 +421,21 @@ public class ProblemService
      * The catalog in file order, each with its concepts (main one first), a summary when it has been written up and,
      * when {@code candidateId} is given, their most recent attempt that reached it and whether any attempt solved it.
      */
+    /** Each catalog problem's main concept, by problem id (problems without one are left out). */
+    @Transactional(readOnly = true)
+    public Map<Long, Concept> mainConcepts(Collection<Long> problemIds)
+    {
+        Map<Long, Concept> found = new HashMap<>();
+        problems.findAllById(problemIds).forEach(p ->
+        {
+            if (p.getMainConcept() != null)
+            {
+                found.put(p.getId(), p.getMainConcept());
+            }
+        });
+        return found;
+    }
+
     @Transactional(readOnly = true)
     public List<CatalogItem> catalogItems(Long candidateId)
     {

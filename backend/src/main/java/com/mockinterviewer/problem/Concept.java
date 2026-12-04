@@ -3,6 +3,7 @@ package com.mockinterviewer.problem;
 import com.mockinterviewer.topic.TopicCatalog;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -96,6 +97,20 @@ public enum Concept
             Map.entry("Bit Manipulation", EnumSet.of(BIT_MANIPULATION)),
             Map.entry("Math", EnumSet.of(MATH)),
             Map.entry("Data Structure Design", EnumSet.of(DESIGN)));
+
+    /**
+     * The topics a coding round suggests as focus topics: the catalog's Data Structures & Algorithms topics that
+     * narrow the problems, in catalog order (not the umbrella "Data Structures & Algorithms" itself, nor
+     * "Complexity Analysis", which pick from any concept).
+     */
+    public static List<String> focusTopics()
+    {
+        return TopicCatalog.CATEGORIES.stream()
+                .flatMap(c -> c.topics().stream())
+                .filter(BY_TOPIC::containsKey)
+                .distinct()
+                .toList();
+    }
 
     /**
      * The concepts a focus topic covers: a catalog topic's own set, else concepts whose name or label matches what

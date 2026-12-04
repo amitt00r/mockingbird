@@ -328,15 +328,15 @@ class InterviewFlowTest
         assertThat(interviews.findById(originalId).orElseThrow().getOverallScore()).as("earlier totals stay")
                 .isEqualTo(55);
 
-        // The progress dashboard counts every attempt: introductions and unreached questions left out, skips as 0.
+        // The progress dashboard counts the three attempts as one interview at its best: the best total (65) and
+        // each main question's best score (9 from the original, 4 from the second attempt), so no skip is left.
         RoundProgress standard = progress.dashboard(alex.getId()).rounds().stream()
                 .filter(r -> r.roundType() == RoundType.STANDARD).findFirst().orElseThrow();
-        assertThat(standard.interviews()).isEqualTo(3);
-        assertThat(standard.averageScore()).isEqualTo(62);
-        assertThat(standard.questions()).isEqualTo(5);
-        assertThat(standard.topics().stream().mapToInt(TopicProgress::questions).sum()).isEqualTo(5);
-        assertThat(standard.topics()).extracting(TopicProgress::skipped).containsOnly(0, 1)
-                .filteredOn(n -> n == 1).hasSize(1);
+        assertThat(standard.interviews()).isEqualTo(1);
+        assertThat(standard.averageScore()).isEqualTo(65);
+        assertThat(standard.questions()).isEqualTo(2);
+        assertThat(standard.topics().stream().mapToInt(TopicProgress::questions).sum()).isEqualTo(2);
+        assertThat(standard.topics()).extracting(TopicProgress::skipped).containsOnly(0);
     }
 
     @Test
@@ -660,6 +660,74 @@ class InterviewFlowTest
     }
 
     /** Starts a one-problem coding round for {@code name}, answers it in 60 s and ends it with {@code score}. */
+    @Test
+    void anInterviewInProgressSaysWhereItStands() throws Exception
+    {
+        Interview started = start(InterviewMode.ONE_ON_ONE);
+        Long id = started.getId();
+        mvc.perform(get("/api/interviews").param("status", "IN_PROGRESS"))
+                .andExpect(jsonPath("$[0].currentQuestion.number").value(0))
+                .andExpect(jsonPath("$[0].currentQuestion.title").doesNotExist());
+
+        // The introduction answered, then the first main question with a follow-up on it.
+        decide(NextAction.NEXT_QUESTION, 6, "");
+        service.answer(id, AnswerCommand.of("Hi, I'm Alex.", 20));
+        decide(NextAction.FOLLOW_UP, 7, "Why that design?");
+        service.answer(id, AnswerCommand.of("A hash map and a list.", 40));
+
+        mvc.perform(get("/api/interviews").param("status", "IN_PROGRESS"))
+                .andExpect(jsonPath("$[0].mainQuestions").value(started.mainQuestions()))
+                .andExpect(jsonPath("$[0].answeredMainQuestions").value(1))
+                .andExpect(jsonPath("$[0].plannedMinutes").value(started.plannedMinutes()))
+                .andExpect(jsonPath("$[0].answeringSeconds").value(60))
+                .andExpect(jsonPath("$[0].currentQuestion.number").value(1))
+                // A standard question has no title, only its text.
+                .andExpect(jsonPath("$[0].currentQuestion.title").doesNotExist())
+                .andExpect(jsonPath("$[0].currentQuestion.followUps").value(1))
+                // The main question, not the follow-up being answered.
+                .andExpect(jsonPath("$[0].currentQuestion.question").value(started.getPlan().get(1).getText()));
+
+        service.end(id);
+        mvc.perform(get("/api/interviews"))
+                .andExpect(jsonPath("$[0].currentQuestion").doesNotExist());
+    }
+
+    @Test
+    void aCodingRoundDropsFocusTopicsThatNarrowNothing()
+    {
+        // "DSA" covers every coding problem, so only Graphs is kept and shown in the report.
+        Interview started = service.start(new StartCommand(alex.getId(), null, null, company.getId(),
+                InterviewMode.ONE_ON_ONE, new RoundRequest(null, null, List.of("DSA", "Graphs")),
+                new FormatRequest(RoundType.CODING, 1, null), null));
+        assertThat(started.getFocusTopics()).containsExactly("Graphs");
+        assertThat(started.getPlan().getFirst().getProblem().title()).isEqualTo("Beta Graphs");
+    }
+
+    @Test
+    void aCodingRoundWithoutFocusTopicsScoresItsProblemUnderItsTopicInTheReport() throws Exception
+    {
+        // No focus topics: the report still shows Alpha Trees under its main concept's topic, as the dashboard does,
+        // with the problem's overall score (9), not the first explanation's 7.
+        Long id = service.start(new StartCommand(alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.CODING, 1, null), null)).getId();
+        decide(NextAction.FOLLOW_UP, 7, "Can you code it?");
+        service.answer(id, AnswerCommand.of("I'd recurse on both subtrees.", 60));
+        decide(NextAction.END, 9, "");
+        when(ai.finalEvaluation(any())).thenReturn(new FinalEvaluation(
+                List.of(new QuestionScore(1, 9, "Solid.")), "ok", List.of("a"), List.of("b")));
+        Interview done = service.answer(id, AnswerCommand.of("Here it is.", 60));
+        assertThat(done.getFocusTopics()).isEmpty();
+
+        mvc.perform(get("/api/interviews/" + id))
+                .andExpect(jsonPath("$.topicResults.length()").value(1))
+                .andExpect(jsonPath("$.topicResults[0].topic").value(com.mockinterviewer.problem.Concept.TREE.topic()))
+                .andExpect(jsonPath("$.topicResults[0].questions").value(1))
+                .andExpect(jsonPath("$.topicResults[0].answered").value(1))
+                .andExpect(jsonPath("$.topicResults[0].averageScore").value(9.0))
+                .andExpect(jsonPath("$.topicResults[0].minScore").value(9))
+                .andExpect(jsonPath("$.topicResults[0].maxScore").value(9));
+    }
+
     private Interview playOneProblem(Long candidateId, int score)
     {
         Long id = service.start(new StartCommand(
@@ -862,13 +930,14 @@ class InterviewFlowTest
                 .andExpect(jsonPath("$.focusTopics.length()").value(2))
                 .andExpect(jsonPath("$.topicResults[0].topic").value("Data Structures & Algorithms"))
                 .andExpect(jsonPath("$.topicResults[0].answered").value(1))
-                // The main answer scored 8, then the follow-up was skipped (0).
-                .andExpect(jsonPath("$.topicResults[0].minScore").value(0))
+                // One score per question, not per turn: not yet given an overall score, it is the main answer's 8
+                // (the skipped follow-up doesn't pull it to 0).
+                .andExpect(jsonPath("$.topicResults[0].averageScore").value(8.0))
+                .andExpect(jsonPath("$.topicResults[0].minScore").value(8))
                 .andExpect(jsonPath("$.topicResults[0].maxScore").value(8))
-                .andExpect(jsonPath("$.topicResults[0].lastScore").value(0))
+                .andExpect(jsonPath("$.topicResults[1].averageScore").doesNotExist())
                 .andExpect(jsonPath("$.topicResults[1].minScore").doesNotExist())
-                .andExpect(jsonPath("$.topicResults[1].maxScore").doesNotExist())
-                .andExpect(jsonPath("$.topicResults[1].lastScore").doesNotExist());
+                .andExpect(jsonPath("$.topicResults[1].maxScore").doesNotExist());
 
         // Reattempts practise the same round.
         service.end(started.getId());

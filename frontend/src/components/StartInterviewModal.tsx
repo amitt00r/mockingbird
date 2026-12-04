@@ -64,11 +64,23 @@ function capitalise(s: string): string {
 const STAGES = ['Checking your details…', 'Planning your interview…', 'Writing your questions…',
   'Briefing your interviewers…'];
 
+/** Values the form opens with, e.g. a catalog round with one problem already chosen ("Practice in interview"). */
+export interface StartPreset {
+  roundType: RoundType;
+  /** Catalog slugs, chosen in "Choose from the catalog". */
+  problems: string[];
+}
+
 /**
  * The start-interview form in a large modal: details about the candidate on the left, interview settings (company,
- * format, round, focus topics) on the right. Opened by the /interviews/new route over the dashboard.
+ * format, round, focus topics) on the right. Opened by the /interviews/new route over the dashboard, and by the
+ * Problems page with a `preset` (applied each time it opens).
  */
-export default function StartInterviewModal({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+export default function StartInterviewModal({ opened, onClose, preset }: {
+  opened: boolean;
+  onClose: () => void;
+  preset?: StartPreset | null;
+}) {
   const navigate = useNavigate();
   const { data: companies } = useAsync(api.companies.list);
   const { data: topicCatalog } = useAsync(api.topics.catalog);
@@ -98,6 +110,20 @@ export default function StartInterviewModal({ opened, onClose }: { opened: boole
     const standard = roundTypes?.find((t) => t.type === 'STANDARD');
     if (standard) setQuestionCount(standard.defaultQuestions);
   }, [roundTypes]);
+  // Opening with a preset: its round type, with its problems chosen from the catalog (after the default count above).
+  useEffect(() => {
+    if (!opened || !preset || !roundTypes) return;
+    const next = roundTypes.find((t) => t.type === preset.roundType);
+    if (!next) return;
+    setRoundType(next.type);
+    setChoice(preset.problems.length > 0 ? 'choose' : 'auto');
+    setChosen(preset.problems.slice(0, next.maxQuestions));
+    setQuestionCount(preset.problems.length > 0
+      ? Math.min(Math.max(preset.problems.length, next.minQuestions), next.maxQuestions) : next.defaultQuestions);
+    setDesignTopic(null);
+    setTopics([]);
+    setErrors({});
+  }, [opened, preset, roundTypes]);
   const maxQuestions = type.maxQuestions;
   // Some types have a fixed number of main questions (system design: one problem), so there's nothing to choose.
   const fixedCount = type.minQuestions === type.maxQuestions;

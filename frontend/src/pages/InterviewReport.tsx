@@ -50,7 +50,7 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
   };
   // Reattempts copy the round, so topics line up by name.
   const previousTopicScore = (topic: string) =>
-    previousDetail.data?.topicResults.find((t) => t.topic === topic)?.lastScore ?? null;
+    previousDetail.data?.topicResults.find((t) => t.topic === topic)?.averageScore ?? null;
 
   const topicScore = (score: number | null) => score === null ? <Text c="dimmed">—</Text> : (
     <Badge color={scoreColor(score, 10)} variant="light">{score}/10</Badge>
@@ -344,8 +344,8 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
                   <Table.Thead>
                     <Table.Tr>
                       <Table.Th>Topic</Table.Th><Table.Th>Questions</Table.Th><Table.Th>Answered</Table.Th>
-                      <Table.Th>Skipped</Table.Th><Table.Th>Min</Table.Th><Table.Th>Max</Table.Th>
-                      <Table.Th>Last score</Table.Th>
+                      <Table.Th>Skipped</Table.Th><Table.Th>Average</Table.Th><Table.Th>Min</Table.Th>
+                      <Table.Th>Max</Table.Th>
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
@@ -357,25 +357,25 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
                           <Table.Td>{t.questions}</Table.Td>
                           <Table.Td>{t.answered}</Table.Td>
                           <Table.Td>{t.skipped}</Table.Td>
-                          <Table.Td>{topicScore(t.minScore)}</Table.Td>
-                          <Table.Td>{topicScore(t.maxScore)}</Table.Td>
                           <Table.Td>
                             <Group gap="xs">
-                              {topicScore(t.lastScore)}
+                              {topicScore(t.averageScore)}
                               {was !== null && (
-                                <Tooltip label={`Last score in attempt ${previous!.attempt}`}>
+                                <Tooltip label={`Average in attempt ${previous!.attempt}`}>
                                   <Text size="xs" c="dimmed">was {was}</Text>
                                 </Tooltip>
                               )}
                             </Group>
                           </Table.Td>
+                          <Table.Td>{topicScore(t.minScore)}</Table.Td>
+                          <Table.Td>{topicScore(t.maxScore)}</Table.Td>
                         </Table.Tr>
                       );
                     })}
                   </Table.Tbody>
                 </Table>
               </Table.ScrollContainer>
-              <Text size="xs" c="dimmed" mt="xs">Scores include follow-ups; skipped questions count as 0. Last score is the most recent one on the topic.</Text>
+              <Text size="xs" c="dimmed" mt="xs">Each question counts once, with its overall score for the whole discussion (follow-ups included, not each answer on its own); skipped questions count as 0.</Text>
             </Card>
           )}
           {interview.topicResults.length === 0 && <Text c="dimmed">No topic scores for this interview.</Text>}

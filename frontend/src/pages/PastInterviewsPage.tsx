@@ -1,8 +1,8 @@
-import { ActionIcon, Alert, Avatar, Badge, Button, Card, Center, Divider, Group, Loader, RingProgress, SegmentedControl, Select, SimpleGrid, Stack, Tabs, Text, TextInput, ThemeIcon, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Avatar, Badge, Button, Card, Center, Divider, Group, Loader, Progress, RingProgress, SegmentedControl, Select, SimpleGrid, Stack, Tabs, Text, TextInput, ThemeIcon, Title, Tooltip } from '@mantine/core';
 import { IconCircleCheck, IconClock, IconPlayerPlay, IconPlus, IconRefresh, IconSearch, IconSparkles, IconTrash, IconUserPlus } from '@tabler/icons-react';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, formatDate, formatDuration, modeLabel, roundTypeLabel, scoreColor } from '../api';
+import { api, formatDate, formatDuration, roundTypeLabel, scoreColor } from '../api';
 import { avatarFor } from '../avatar';
 import { useCandidates } from '../candidates';
 import { CompanyLogo } from '../components/CompanyLogo';
@@ -176,38 +176,113 @@ export default function PastInterviewsPage({ starting = false }: { starting?: bo
             {active.loading && <Loader />}
             {active.error && <Alert color="red">{active.error}</Alert>}
             {active.data?.length === 0 && <Text c="dimmed">No interview in progress.</Text>}
-            {active.data?.map((i) => (
-              <Card key={i.id} padding="md">
-                <Group wrap="nowrap">
-                  <CompanyLogo company={{ name: i.companyName, logoUrl: i.companyLogoUrl }} size={44} />
-                  <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
-                    <Group gap="xs">
-                      <Text fw={600}>{i.companyName}</Text>
-                      {i.attempt > 1 && <Badge variant="light" size="sm">Attempt {i.attempt}</Badge>}
-                    </Group>
-                    <Text size="sm" c="dimmed">
-                      {roundTypeLabel(i.roundType)} · {modeLabel(i.mode)} · started {formatDate(i.startedAt)} · {i.attemptedQuestions}/{i.plannedQuestions}{' '}
-                      questions attempted
-                    </Text>
-                  </Stack>
-                  <Button component={Link} to={`/interviews/${i.id}`} leftSection={<IconPlayerPlay size={16} />}>
-                    Resume
-                  </Button>
-                  {/* Only originals: deleting is per interview, and a reattempt's history belongs to its original. */}
-                  {i.retakeOfId === null && (
-                    <Tooltip label="Delete">
-                      <ActionIcon variant="subtle" color="red" size="lg" onClick={() => remove(i)} aria-label="Delete">
-                        <IconTrash size={18} />
-                      </ActionIcon>
-                    </Tooltip>
-                  )}
-                </Group>
-              </Card>
-            ))}
+            <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+              {active.data?.map((i) => <ActiveInterviewCard key={i.id} interview={i} onDelete={() => remove(i)} />)}
+            </SimpleGrid>
           </Stack>
         </Tabs.Panel>
       </Tabs>
     </Stack>
+  );
+}
+
+/**
+ * An interview still in progress: a ring of time spent against the planned length (like a past card's score ring)
+ * at the top right, the main question being discussed (never a follow-up) on the left: which one, its title in
+ * bold, then what it asks, the panel and start date at the bottom left (as on past interview cards), Delete and Resume at the bottom
+ * right, and questions answered as a bar along the bottom edge.
+ */
+function ActiveInterviewCard({ interview: i, onDelete }: { interview: InterviewSummary; onDelete: () => void }) {
+  const current = i.currentQuestion;
+  const plannedSeconds = i.plannedMinutes * 60;
+  const over = plannedSeconds > 0 && i.answeringSeconds > plannedSeconds;
+  const unit = i.roundType === 'STANDARD' ? 'Question' : 'Problem';
+  return (
+    // A column, so the footer sits at the bottom when cards in a row differ in height.
+    <Card padding="md" h="100%" style={{ display: 'flex', flexDirection: 'column' }}>
+      {/* Two columns: the company and the question on the left, the time dial on the right, so the question starts
+          right under the company instead of below the taller dial. */}
+      <Group wrap="nowrap" align="flex-start">
+        <Stack gap="sm" style={{ flex: 1, minWidth: 0 }}>
+          <Group wrap="nowrap">
+            <CompanyLogo company={{ name: i.companyName, logoUrl: i.companyLogoUrl }} size={44} />
+            <Stack gap={2} style={{ minWidth: 0 }}>
+              <Group gap="xs">
+                <Text fw={600}>{i.companyName}</Text>
+                {i.attempt > 1 && <Badge variant="light" size="sm">Attempt {i.attempt}</Badge>}
+              </Group>
+              <Text size="sm" c="dimmed" truncate>
+                {roundTypeLabel(i.roundType)}{i.targetRole ? ` · ${i.targetRole}` : ''}
+              </Text>
+            </Stack>
+          </Group>
+
+          {/* The main question being discussed (never a follow-up): which one, then a problem's title and prompt, or a
+              standard question's text. */}
+          <Stack gap={2}>
+            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
+              {!current ? 'Not started' : current.number === 0 ? 'Introduction' : `${unit} ${current.number} of ${i.mainQuestions}`}
+            </Text>
+            {/* A problem has a title, then its prompt; a standard question has only its text, which leads instead. */}
+            {current?.title ? (
+              <>
+                <Text fz="lg" fw={700} truncate>{current.title}</Text>
+                <Text c="dimmed" lineClamp={2}>{current.question}</Text>
+              </>
+            ) : (
+              <Text fw={600} lineClamp={3}>{current ? current.question : 'No question asked yet. Resume to begin.'}</Text>
+            )}
+          </Stack>
+        </Stack>
+
+        {/* Time spent against the planned length, shown like a past card's score ring. */}
+        <Tooltip label={`${formatDuration(i.answeringSeconds)} spent answering of about ${i.plannedMinutes} min planned. `
+          + 'Time away from the room is not counted.'} multiline w={260}>
+          <Stack gap={2} align="center">
+            <RingProgress size={58} thickness={5} roundCaps
+              sections={[{ value: plannedSeconds ? Math.min(100, (i.answeringSeconds / plannedSeconds) * 100) : 0,
+                color: over ? 'orange' : 'accent' }]}
+              label={<Center c={over ? 'orange' : 'dimmed'}><IconClock size={20} /></Center>}
+              aria-label={`${formatDuration(i.answeringSeconds)} of about ${i.plannedMinutes} minutes`} />
+            <Text size="xs" fw={600} className="tabular" c={over ? 'orange' : undefined}>
+              {formatDuration(i.answeringSeconds)} / {i.plannedMinutes}m
+            </Text>
+          </Stack>
+        </Tooltip>
+      </Group>
+
+      <Group justify="space-between" wrap="nowrap" mt="auto" pt="sm" mb="sm">
+        {/* The panel and when it started, as on the past interview cards. */}
+        <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+          <Tooltip label={i.interviewers.map((p) => p.name).join(', ')}>
+            <Avatar.Group spacing="sm">
+              {i.interviewers.map((p) => <Avatar key={p.id} src={avatarFor(p)} size={28} radius="xl" />)}
+            </Avatar.Group>
+          </Tooltip>
+          <Text size="xs" c="dimmed" truncate>{formatDate(i.startedAt)}</Text>
+        </Group>
+        <Group gap="xs" wrap="nowrap">
+          {/* Only originals: deleting is per interview, and a reattempt's history belongs to its original. */}
+          {i.retakeOfId === null && (
+            <Tooltip label="Delete">
+              <ActionIcon variant="subtle" color="red" size="lg" onClick={onDelete} aria-label="Delete">
+                <IconTrash size={18} />
+              </ActionIcon>
+            </Tooltip>
+          )}
+          <Button component={Link} to={`/interviews/${i.id}`} leftSection={<IconPlayerPlay size={16} />}>
+            Resume
+          </Button>
+        </Group>
+      </Group>
+
+      {/* Main questions answered out of those planned, as a bar along the card's bottom edge (time is the ring). */}
+      <Card.Section>
+        <Progress size={6} radius={0}
+          value={i.mainQuestions ? (i.answeredMainQuestions / i.mainQuestions) * 100 : 0}
+          aria-label={`${i.answeredMainQuestions} of ${i.mainQuestions} answered`} />
+      </Card.Section>
+    </Card>
   );
 }
 

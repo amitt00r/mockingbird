@@ -1,10 +1,8 @@
 package com.mockinterviewer.progress;
 
-import com.mockinterviewer.design.DesignService;
 import com.mockinterviewer.interview.DesignPhase;
 import com.mockinterviewer.interview.DesignReview;
 import com.mockinterviewer.interview.RoundType;
-import com.mockinterviewer.problem.Concept;
 import com.mockinterviewer.progress.ProgressDtos.PhaseProgress;
 import com.mockinterviewer.progress.ProgressDtos.ProgressDashboard;
 import com.mockinterviewer.progress.ProgressDtos.RoundProgress;
@@ -24,7 +22,7 @@ import lombok.experimental.UtilityClass;
 
 /**
  * Builds the progress dashboard from plain rows (pure, so it is tested without the database). Each question counts
- * under every one of its categories ({@code ProgressService} decides them per round type), grouped by
+ * under every one of its categories ({@link com.mockinterviewer.interview.QuestionTopics}), grouped by
  * {@link TopicCatalog#canonical} so "dynamic programming" and "Dynamic Programming" are one row.
  */
 @UtilityClass
@@ -33,17 +31,27 @@ public class ProgressCalculator
 
     public static final String NO_TOPIC = "Other";
 
-    /** A completed interview: its type, total (0-100), design review (or null) and scored main questions. */
-    public record ScoredInterview(RoundType roundType, Integer overallScore, Instant completedAt,
+    /**
+     * A completed interview: its type, total (0-100), design review (or null) and scored main questions.
+     * {@code family} is the original interview's id, shared by its reattempts (null = an interview on its own).
+     */
+    public record ScoredInterview(Long family, RoundType roundType, Integer overallScore, Instant completedAt,
             DesignReview designReview, List<ScoredQuestion> questions)
     {
+
+        public ScoredInterview(RoundType roundType, Integer overallScore, Instant completedAt,
+                DesignReview designReview, List<ScoredQuestion> questions)
+        {
+            this(null, roundType, overallScore, completedAt, designReview, questions);
+        }
     }
 
     /**
      * A main question with an overall score (0 when skipped); unreached ones are left out by the caller. It counts
-     * under each of its {@code categories} (empty or blank = {@link #NO_TOPIC}).
+     * under each of its {@code categories} (empty or blank = {@link #NO_TOPIC}). {@code number} is its main-question
+     * number (1-based), which matches the same question across attempts of one interview (null = unmatched).
      */
-    public record ScoredQuestion(List<String> categories, boolean skipped, int score)
+    public record ScoredQuestion(Integer number, List<String> categories, boolean skipped, int score)
     {
 
         public ScoredQuestion
@@ -51,62 +59,62 @@ public class ProgressCalculator
             categories = categories == null ? List.of()
                     : categories.stream().filter(c -> c != null && !c.isBlank()).toList();
         }
+
+        public ScoredQuestion(List<String> categories, boolean skipped, int score)
+        {
+            this(null, categories, skipped, score);
+        }
     }
 
     public static ProgressDashboard build(List<ScoredInterview> interviews)
     {
+        List<ScoredInterview> best = bestAttempts(interviews);
         return new ProgressDashboard(Arrays.stream(RoundType.values())
-                .map(type -> round(type, interviews.stream().filter(i -> i.roundType() == type).toList()))
+                .map(type -> round(type, best.stream().filter(i -> i.roundType() == type).toList()))
                 .toList());
     }
 
     /**
-     * What decides a question's categories: its stored topic label, its stored categories (standard rounds), the
-     * catalog problem's main concept (coding), the design problem's catalog topics (system design) and the round's
-     * focus topics.
+     * One entry per interview, its reattempts folded in: the total and design review of its best attempt (highest
+     * total, latest on a tie), each question's best score over all attempts (matched by number, latest on a tie),
+     * and the latest attempt's completion time.
      */
-    public record QuestionFacts(String topic, List<String> categories, Concept mainConcept, List<String> designTopics,
-            List<String> focusTopics)
+    public static List<ScoredInterview> bestAttempts(List<ScoredInterview> interviews)
     {
+        Map<Object, List<ScoredInterview>> families = new LinkedHashMap<>();
+        for (ScoredInterview i : interviews)
+        {
+            families.computeIfAbsent(i.family() != null ? i.family() : new Object(), k -> new ArrayList<>()).add(i);
+        }
+        return families.values().stream().map(ProgressCalculator::best).toList();
     }
 
-    /**
-     * The fixed-list topics a question counts under, so the same problem lands in the same rows however the round
-     * was set up. Coding: the catalog problem's main concept's topic, one per question (older rows without a
-     * catalog problem map a stored concept label, else keep their topic). System design: every catalog topic of the
-     * problem except the one all problems share. Standard: the categories chosen when it was planned; questions
-     * from before them keep a topic that is a focus topic or catalog topic, else count as {@link #NO_TOPIC}.
-     */
-    public static List<String> categories(RoundType type, QuestionFacts q)
+    private static ScoredInterview best(List<ScoredInterview> attempts)
     {
-        String topic = q.topic() == null || q.topic().isBlank() ? null : q.topic();
-        List<String> stored = topic == null ? List.of() : List.of(topic);
-        return switch (type)
+        if (attempts.size() == 1)
         {
-            case CODING ->
+            return attempts.getFirst();
+        }
+        Comparator<Instant> byTime = Comparator.nullsFirst(Comparator.naturalOrder());
+        List<ScoredInterview> oldestFirst = attempts.stream()
+                .sorted(Comparator.comparing(ScoredInterview::completedAt, byTime)).toList();
+        ScoredInterview top = oldestFirst.getFirst();
+        Map<Object, ScoredQuestion> questions = new LinkedHashMap<>();
+        for (ScoredInterview attempt : oldestFirst)
+        {
+            if (Objects.requireNonNullElse(attempt.overallScore(), -1)
+                    >= Objects.requireNonNullElse(top.overallScore(), -1))
             {
-                Concept main = q.mainConcept() != null ? q.mainConcept() : Concept.byLabel(topic).orElse(null);
-                yield main != null ? List.of(main.topic()) : stored;
+                top = attempt;
             }
-            case SYSTEM_DESIGN ->
+            for (ScoredQuestion q : attempt.questions())
             {
-                List<String> tags = q.designTopics() == null ? List.of() : q.designTopics().stream()
-                        .filter(t -> !t.equals(DesignService.EVERY_PROBLEM_TOPIC))
-                        .toList();
-                yield tags.isEmpty() ? stored : tags;
+                questions.merge(q.number() != null ? q.number() : new Object(), q,
+                        (kept, later) -> later.score() >= kept.score() ? later : kept);
             }
-            case STANDARD ->
-            {
-                if (q.categories() != null && !q.categories().isEmpty())
-                {
-                    yield q.categories();
-                }
-                boolean focus = topic != null && q.focusTopics() != null && q.focusTopics().stream()
-                        .anyMatch(f -> TopicCatalog.key(TopicCatalog.canonical(f))
-                                .equals(TopicCatalog.key(TopicCatalog.canonical(topic))));
-                yield focus || TopicCatalog.isCatalogTopic(topic) ? stored : List.of();
-            }
-        };
+        }
+        return new ScoredInterview(top.family(), top.roundType(), top.overallScore(),
+                oldestFirst.getLast().completedAt(), top.designReview(), List.copyOf(questions.values()));
     }
 
     private static RoundProgress round(RoundType type, List<ScoredInterview> interviews)

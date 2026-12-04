@@ -336,7 +336,7 @@ public class AssistantTools
         {
             return ToolResult.error(id == null ? "There are no interviews yet." : "No interview with id " + id + ".");
         }
-        InterviewDetail d = InterviewDetail.from(found.get());
+        InterviewDetail d = interviews.detail(found.get());
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("id", d.id());
         out.put("url", "/interviews/" + d.id());

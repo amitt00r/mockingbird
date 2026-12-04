@@ -24,6 +24,8 @@ import com.mockinterviewer.design.DesignProblem;
 import com.mockinterviewer.design.DesignService;
 import com.mockinterviewer.interviewer.Interviewer;
 import com.mockinterviewer.interviewer.InterviewerService;
+import com.mockinterviewer.interview.InterviewDtos.InterviewDetail;
+import com.mockinterviewer.problem.Concept;
 import com.mockinterviewer.problem.ProblemService;
 import com.mockinterviewer.topic.TopicCatalog;
 import java.nio.charset.StandardCharsets;
@@ -34,8 +36,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
@@ -200,7 +204,7 @@ public class InterviewService
             errors.put("roundDescription", "Round description must be " + MAX_ROUND_DESCRIPTION_CHARS
                     + " characters or fewer.");
         }
-        List<String> topics = focusTopics(round.topics(), questionCount, errors);
+        List<String> topics = focusTopics(roundType, round.topics(), questionCount, errors);
         if (mode == null)
         {
             errors.put("mode", "Choose one-on-one or panel.");
@@ -368,6 +372,20 @@ public class InterviewService
     public Interview get(Long id)
     {
         return initialised(find(id));
+    }
+
+    /**
+     * The interview as its report shows it; its scores by topic use the same topics as the dashboard
+     * ({@link QuestionTopics}), which for coding questions needs the catalog problems' main concepts.
+     */
+    public InterviewDetail detail(Interview interview)
+    {
+        Set<Long> problemIds = interview.mainPlan().stream()
+                .map(InterviewQuestion::getCatalogProblemId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, Concept> mainConcepts = problemIds.isEmpty() ? Map.of() : problems.mainConcepts(problemIds);
+        return InterviewDetail.from(interview, q -> QuestionTopics.categories(interview, q, mainConcepts));
     }
 
     /** Interviews with these statuses, newest first: one candidate's, or everyone's when {@code candidateId} is null. */
@@ -798,9 +816,12 @@ public class InterviewService
 
     /**
      * Normalises the requested focus topics into {@code errors}: catalog names where they match, blanks and
-     * duplicates dropped, order kept (it is the priority order).
+     * duplicates dropped, order kept (it is the priority order). A coding round also drops topics that narrow
+     * nothing ("Data Structures & Algorithms": every coding problem is one), which would only repeat "any problem"
+     * as their own row in the report.
      */
-    private List<String> focusTopics(List<String> requested, int questionCount, Map<String, String> errors)
+    private List<String> focusTopics(RoundType roundType, List<String> requested, int questionCount,
+            Map<String, String> errors)
     {
         if (requested == null)
         {
@@ -821,6 +842,10 @@ public class InterviewService
                 return List.of();
             }
             String canonical = TopicCatalog.canonical(t);
+            if (roundType == RoundType.CODING && Concept.forTopic(canonical).isEmpty())
+            {
+                continue;
+            }
             if (seen.add(TopicCatalog.key(canonical)))
             {
                 topics.add(canonical);

@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithMantine } from '../test/render';
 import { api } from '../api';
-import type { CodingCatalogItem, DesignProblemSummary } from '../types';
+import type { CodingCatalogItem, DesignProblemSummary, RoundTypeInfo } from '../types';
 import ProblemsPage from './ProblemsPage';
 
 const coding = (id: number, title: string, difficulty: CodingCatalogItem['difficulty'], solved: boolean): CodingCatalogItem => ({
@@ -21,6 +21,16 @@ const DESIGN: DesignProblemSummary[] = [
     lastAttempt: { at: new Date().toISOString(), status: 'ANSWERED', score: 7 } },
 ];
 
+const base = { summary: 'How it runs.', openEndedFollowUps: false, topicCategories: [], topics: [], phases: [] };
+const TYPES: RoundTypeInfo[] = [
+  { ...base, type: 'STANDARD', label: 'Standard', unit: 'question', units: 'questions', minQuestions: 1, maxQuestions: 10,
+    defaultQuestions: 5, minutesPerQuestion: 12, planning: 'AI' },
+  { ...base, type: 'CODING', label: 'Coding (DSA)', unit: 'problem', units: 'problems', minQuestions: 1, maxQuestions: 2,
+    defaultQuestions: 2, minutesPerQuestion: 30, planning: 'CATALOG' },
+  { ...base, type: 'SYSTEM_DESIGN', label: 'System Design', unit: 'problem', units: 'problems', minQuestions: 1,
+    maxQuestions: 1, defaultQuestions: 1, minutesPerQuestion: 60, planning: 'CATALOG', topics: ['Caching'] },
+];
+
 const rows = () => screen.getAllByRole('row').slice(1);
 const solvedTitles = (mark = 'Solved') => rows().filter((r) => within(r).queryByRole('img', { name: mark }))
   .map((r) => within(r).getByRole('button').textContent);
@@ -32,7 +42,20 @@ describe('ProblemsPage', () => {
     vi.spyOn(api.candidates, 'list').mockResolvedValue([]);
     vi.spyOn(api.problems, 'list').mockResolvedValue([coding(1, 'Two Sum', 'EASY', true), coding(2, 'LRU Cache', 'MEDIUM', false)]);
     vi.spyOn(api.designProblems, 'list').mockResolvedValue(DESIGN);
+    vi.spyOn(api.companies, 'list').mockResolvedValue([]);
+    vi.spyOn(api.topics, 'catalog').mockResolvedValue({ maxTopics: 8, maxTopicChars: 60, categories: [], aliases: {} });
+    vi.spyOn(api.roundTypes, 'list').mockResolvedValue(TYPES);
+    vi.spyOn(api.problems, 'statement').mockResolvedValue(null as never);
+    // jsdom has no font loading API; Mantine's autosizing Textarea listens to it.
+    Object.defineProperty(document, 'fonts', { configurable: true,
+      value: { addEventListener: () => {}, removeEventListener: () => {}, ready: Promise.resolve() } });
   });
+
+  /** The start form's round type and the problem card chosen in it. */
+  const startForm = async () => {
+    const form = (await screen.findByText(/Let's set up your next mock interview/)).closest('.mantine-Modal-content') as HTMLElement;
+    return within(form);
+  };
 
   const open = (url = '/problems') => renderWithMantine(<MemoryRouter initialEntries={[url]}><ProblemsPage /></MemoryRouter>);
 
@@ -78,5 +101,28 @@ describe('ProblemsPage', () => {
     expect(screen.queryByRole('columnheader', { name: 'Difficulty' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'URL Shortener' }));
     expect(await screen.findByText(/Design a URL shortener\./)).toBeTruthy();
+  });
+
+  it('opens the start form for a coding problem, set to a coding round with it chosen', async () => {
+    open();
+    await userEvent.click(await screen.findByRole('button', { name: 'LRU Cache' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Practice in interview' }));
+
+    const form = await startForm();
+    expect((await form.findByRole('radio', { name: 'Coding (DSA)' }) as HTMLInputElement).checked).toBe(true);
+    expect((form.getByRole('radio', { name: /Choose from the catalog/ }) as HTMLInputElement).checked).toBe(true);
+    expect(await form.findByRole('button', { name: 'Remove LRU Cache' })).toBeTruthy();
+    expect((form.getByRole('textbox', { name: 'Problems' }) as HTMLInputElement).value).toBe('1');
+  });
+
+  it('opens the start form for a system design problem, set to a design round with it chosen', async () => {
+    open('/problems?tab=design');
+    await userEvent.click(await screen.findByRole('button', { name: 'URL Shortener' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Practice in interview' }));
+
+    const form = await startForm();
+    expect((await form.findByRole('radio', { name: 'System Design' }) as HTMLInputElement).checked).toBe(true);
+    expect(await form.findByRole('button', { name: 'Remove URL Shortener' })).toBeTruthy();
+    expect(screen.queryByText(/Design a URL shortener\./)).toBeNull();
   });
 });

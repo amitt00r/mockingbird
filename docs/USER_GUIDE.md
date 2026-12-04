@@ -328,8 +328,10 @@ The **Full Report** tab has every question:
   interviewer answered from, and what a strong design covers. Each system design follow-up shows which step it was
   asked in.
 
-**Scores By Topic** has, when the round had focus topics, the questions, answered, skipped and the min, max and last
-score per topic, follow-ups included (skips count as 0). **Token Usage** shows the AI tokens the attempt used (see
+**Scores By Topic** has the questions, answered, skipped and the average, lowest and highest score per topic. Each
+question counts once with its overall score for the whole discussion (follow-ups included, skips count as 0), as on
+the Dashboard: the round's focus topics first, then the topics its questions count under on the
+Dashboard (a coding problem's technique, a design problem's catalog topics). **Token Usage** shows the AI tokens the attempt used (see
 [Billing](#12-billing)).
 
 Scores are calibrated like a demanding but fair interviewer: 3 is weak, 5 adequate, 7 strong, 9 to 10 exceptional.
@@ -369,7 +371,11 @@ The **Interviews** page (the landing page) lists them:
 
 - **Past interviews**: search by name, role, company or topic, filter by company or status, and sort. Each card shows the
   round type (Standard, Coding or System Design), the candidate, the score, questions attempted, duration and the
-  panel. **In progress** lists interviews you haven't finished, also with their round type.
+  panel. **In progress** lists interviews you haven't finished, also with their round type,
+  each showing the main question you were on (never a follow-up): which one, then a problem's name in bold
+  and its prompt, or a standard question's own text in bold, a ring of time
+  spent out of the planned length at the top right, your interviewers and the start date at the bottom left,
+  a bar along the bottom edge for questions answered, and **Resume** at the bottom right.
 - **Delete** (on the report) removes an interview together with all its reattempts.
 
 **Dashboard** in the gear menu shows how you score by topic. At the top are your totals: completed interviews,
@@ -381,7 +387,8 @@ Sort it weakest first (the default), strongest first, by most practised or by na
 topics from the built-in list that they test (a round's focus topic always comes first). Coding problems count under their main technique's
 topic (e.g. every BFS, topological sort or union-find problem under Graphs), and system design problems under each
 of the catalog topics they cover, such as Caching and Distributed Systems, so one design can appear under several
-topics. Reattempts count as separate practice. System design adds your average score in each phase (scope, high-level design, deep dive, wrap-up).
+topics. An interview and its reattempts count once, at your best: each question's best score over all attempts
+goes into the topics, and the attempt with the highest total into the interview figures and phases. System design adds your average score in each phase (scope, high-level design, deep dive, wrap-up).
 
 ![Dashboard](screenshots/dashboard.jpg)
 
@@ -392,7 +399,8 @@ test), **Done well** for system design (scored 6/10 or more; its column is calle
 the top show how many are solved in all and per difficulty. Search by name and filter to problems you have or haven't attempted on the row; **Filters** beside them
 holds difficulty (coding) and the concepts or topics, with **Clear filters**, and click a problem to read it: a coding problem as the interview shows it (written up first if
 no round has used it yet), a system design problem with what it is, how the interviewer poses it and the topics it
-covers.
+covers. **Practice in interview** at the bottom of a problem opens the start form set up for it: a coding or system
+design round with that problem already chosen from the catalog, so you only pick the company and press **Start interview**.
 
 ## 10. Nikolai, your coach
 

@@ -243,6 +243,10 @@ class SystemDesignFlowTest
                 .andExpect(jsonPath("$[2].phases.length()").value(4))
                 .andExpect(jsonPath("$[2].phases[0].budgetMinutes").value(7))
                 .andExpect(jsonPath("$[0].phases").isEmpty())
+                // Coding suggests only topics that narrow the problems: not the umbrella DSA topic.
+                .andExpect(jsonPath("$[1].topics[?(@ == 'Graphs')]").exists())
+                .andExpect(jsonPath("$[1].topics[?(@ == 'Data Structures & Algorithms')]").doesNotExist())
+                .andExpect(jsonPath("$[1].topics[?(@ == 'Complexity Analysis')]").doesNotExist())
                 // Only topics the design catalog covers well, not High-Level System Design or low-level design.
                 .andExpect(jsonPath("$[2].topics").isNotEmpty())
                 .andExpect(jsonPath("$[2].topics[?(@ == 'Caching')]").exists())

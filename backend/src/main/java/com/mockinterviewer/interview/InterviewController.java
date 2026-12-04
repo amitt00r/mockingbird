@@ -54,7 +54,7 @@ public class InterviewController
     @GetMapping("/{id}")
     public InterviewDetail get(@PathVariable Long id)
     {
-        return InterviewDetail.from(service.get(id));
+        return service.detail(service.get(id));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -82,7 +82,7 @@ public class InterviewController
         List<String> problems = problemValues == null ? List.of() : List.of(problemValues);
         RoundRequest round = new RoundRequest(roundName, roundDescription, topics);
         FormatRequest format = new FormatRequest(roundType, questionCount, includeIntroduction, problems);
-        return InterviewDetail.from(service.start(new InterviewService.StartCommand(
+        return service.detail(service.start(new InterviewService.StartCommand(
                 candidateId, targetRole, jobDescription, companyId, mode, round,
                 format, answerPauseSeconds)));
     }
@@ -94,7 +94,7 @@ public class InterviewController
                 req.whiteboard().png(), req.whiteboard().scene(), req.whiteboard().outline());
         var code = req.code() == null ? null
                 : new InterviewService.CodeUpload(req.code().language(), req.code().source());
-        return InterviewDetail.from(service.answer(id, new InterviewService.AnswerCommand(req.turnId(), req.answer(),
+        return service.detail(service.answer(id, new InterviewService.AnswerCommand(req.turnId(), req.answer(),
                 req.responseSeconds(), board, code)));
     }
 
@@ -120,14 +120,14 @@ public class InterviewController
     @ResponseStatus(HttpStatus.CREATED)
     public InterviewDetail reattempt(@PathVariable Long id)
     {
-        return InterviewDetail.from(service.reattempt(id));
+        return service.detail(service.reattempt(id));
     }
 
     /** Older coding rounds: writes the full problem for each question, on the original and every attempt. */
     @PostMapping("/{id}/coding-problems")
     public InterviewDetail addCodingProblems(@PathVariable Long id)
     {
-        return InterviewDetail.from(service.addCodingProblems(id));
+        return service.detail(service.addCodingProblems(id));
     }
 
     @GetMapping("/{id}/attempts")
@@ -147,7 +147,7 @@ public class InterviewController
     @PostMapping("/{id}/skip")
     public InterviewDetail skip(@PathVariable Long id, @Valid @RequestBody(required = false) SkipRequest req)
     {
-        return InterviewDetail.from(req == null ? service.skip(id, null, null)
+        return service.detail(req == null ? service.skip(id, null, null)
                 : service.skip(id, req.turnId(), req.responseSeconds()));
     }
 
@@ -168,7 +168,7 @@ public class InterviewController
     @PostMapping("/{id}/end")
     public InterviewDetail end(@PathVariable Long id)
     {
-        return InterviewDetail.from(service.end(id));
+        return service.detail(service.end(id));
     }
 
     @GetMapping("/{id}/resume")

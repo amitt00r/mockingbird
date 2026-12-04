@@ -9,9 +9,17 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import com.mockinterviewer.topic.TopicCatalog;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
 
 public final class InterviewDtos
 {
@@ -192,37 +200,63 @@ public final class InterviewDtos
     }
 
     /**
-     * How the candidate did on one focus topic in this attempt. {@code minScore}, {@code maxScore} and
-     * {@code lastScore} (0-10) cover every resolved turn on the topic's questions, follow-ups included and skips
-     * counting as 0, so depth under probing shows; "last" is the most recently resolved one. All null until
-     * something on the topic is answered or skipped.
+     * How the candidate did on one topic in this attempt: the round's focus topics first (as typed, even before any
+     * question on them is reached), then every other topic its main questions count under ({@link QuestionTopics},
+     * the same as the dashboard's), so a round without focus topics still has scores by topic. Scores (0-10) are
+     * each reached question's overall score for its whole discussion ({@link Interview#questionScore}: main answer
+     * and follow-ups together, skipped = 0), as on the dashboard; the average has one decimal. All null until a
+     * question on the topic is scored.
      */
     public record TopicResult(String topic, int questions, int answered, int skipped,
-                              Integer minScore, Integer maxScore, Integer lastScore)
+                              Double averageScore, Integer minScore, Integer maxScore)
     {
 
-        static List<TopicResult> from(Interview i)
+        /** {@code categoriesOf} gives a main question's catalog topics ({@code InterviewService.detail}). */
+        static List<TopicResult> from(Interview i, Function<InterviewQuestion, List<String>> categoriesOf)
         {
-            return i.getFocusTopics().stream().map(topic ->
+            Map<String, String> names = new LinkedHashMap<>();
+            Map<String, List<InterviewQuestion>> byTopic = new LinkedHashMap<>();
+            for (String focus : i.getFocusTopics())
             {
-                List<InterviewQuestion> questions = i.getPlan().stream()
-                        .filter(q -> topic.equals(q.getTopic())).toList();
-                List<InterviewTurn> mains = i.getTurns().stream()
-                        .filter(t -> !t.isFollowUp() && t.getPlannedQuestion() != null
-                                && topic.equals(t.getPlannedQuestion().getTopic()))
-                        .toList();
-                // Turns are ordered by sequence, so the last score is the most recent one on the topic.
-                List<Integer> scores = i.getTurns().stream()
-                        .filter(t -> t.isResolved() && t.getScore() != null && t.getPlannedQuestion() != null
-                                && topic.equals(t.getPlannedQuestion().getTopic()))
-                        .map(InterviewTurn::getScore).toList();
-                return new TopicResult(topic, questions.size(),
-                        (int) mains.stream().filter(InterviewTurn::isAnswered).count(),
-                        (int) mains.stream().filter(InterviewTurn::isSkipped).count(),
-                        scores.stream().min(Integer::compare).orElse(null),
-                        scores.stream().max(Integer::compare).orElse(null),
-                        scores.isEmpty() ? null : scores.getLast());
-            }).toList();
+                String key = TopicCatalog.key(TopicCatalog.canonical(focus));
+                names.putIfAbsent(key, focus);
+                byTopic.computeIfAbsent(key, k -> new ArrayList<>());
+            }
+            for (InterviewQuestion q : i.mainPlan())
+            {
+                List<String> topics = new ArrayList<>();
+                if (q.getTopic() != null && i.getFocusTopics().contains(q.getTopic()))
+                {
+                    topics.add(q.getTopic());
+                }
+                topics.addAll(categoriesOf.apply(q));
+                Set<String> counted = new HashSet<>();
+                for (String topic : topics)
+                {
+                    String name = TopicCatalog.canonical(topic);
+                    String key = TopicCatalog.key(name);
+                    if (counted.add(key))
+                    {
+                        names.putIfAbsent(key, name);
+                        byTopic.computeIfAbsent(key, k -> new ArrayList<>()).add(q);
+                    }
+                }
+            }
+            return byTopic.entrySet().stream().map(e -> of(i, names.get(e.getKey()), e.getValue())).toList();
+        }
+
+        private static TopicResult of(Interview i, String topic, List<InterviewQuestion> questions)
+        {
+            List<Integer> scores = questions.stream().map(i::questionScore).filter(Objects::nonNull).toList();
+            int skipped = (int) questions.stream().filter(i::questionSkipped).count();
+            int answered = (int) questions.stream()
+                    .filter(q -> i.getTurns().stream().anyMatch(t -> t.getPlannedQuestion() == q && t.isAnswered()))
+                    .count();
+            Double average = scores.isEmpty() ? null
+                    : Math.round(scores.stream().mapToInt(Integer::intValue).average().orElse(0) * 10) / 10.0;
+            return new TopicResult(topic, questions.size(), answered, skipped, average,
+                    scores.stream().min(Integer::compare).orElse(null),
+                    scores.stream().max(Integer::compare).orElse(null));
         }
     }
 
@@ -233,7 +267,8 @@ public final class InterviewDtos
             Instant completedAt, Long retakeOfId, int attempt, String companyLogoUrl, int attemptedQuestions,
             int skippedQuestions, int plannedQuestions, int answeringSeconds, Long durationSeconds,
             boolean reattemptable, String roundName, List<String> focusTopics, RoundType roundType,
-            boolean introduction)
+            boolean introduction, int mainQuestions, int answeredMainQuestions, int plannedMinutes,
+            CurrentQuestion currentQuestion)
     {
 
         static InterviewSummary from(Interview i)
@@ -244,7 +279,37 @@ public final class InterviewDtos
                     i.getCompletedAt(), originalIdOf(i), i.getAttempt(), i.getCompany().getLogoUrl(),
                     i.attemptedQuestions(), i.skippedQuestions(), i.getPlannedQuestions(), i.answeringSeconds(),
                     i.durationSeconds(), i.canBeReattempted(), i.getRoundName(), List.copyOf(i.getFocusTopics()),
-                    i.getRoundType(), i.hasIntroduction());
+                    i.getRoundType(), i.hasIntroduction(), i.mainQuestions(), i.answeredMainQuestions(),
+                    i.plannedMinutes(), CurrentQuestion.of(i));
+        }
+    }
+
+    /**
+     * Where an interview in progress stands: the main question being discussed, never a follow-up ({@code number}
+     * 1-based among the main questions, 0 = the introduction), its title (coding and system design problems only;
+     * null for standard questions, which have none), its text (a problem's own prompt, without the scripted lines around it; else the question as asked)
+     * and the follow-ups asked on it so far. Null when the interview has ended or nothing has been asked yet.
+     */
+    public record CurrentQuestion(int number, String title, String question, int followUps)
+    {
+
+        static CurrentQuestion of(Interview i)
+        {
+            if (i.getStatus() != InterviewStatus.IN_PROGRESS)
+            {
+                return null;
+            }
+            return i.currentQuestion().map(q ->
+            {
+                int number = q.getPosition() - (i.hasIntroduction() ? 1 : 0);
+                // Only problems have a title; a standard question's topic is a label, not a heading.
+                String title = q.getProblem() != null ? q.getProblem().title()
+                        : q.getDesign() != null ? q.getDesign().title() : null;
+                String question = q.getProblem() != null && q.getProblem().spokenPrompt() != null
+                        ? q.getProblem().spokenPrompt()
+                        : q.getDesign() != null && q.getDesign().prompt() != null ? q.getDesign().prompt() : q.getText();
+                return new CurrentQuestion(number, title, question, i.followUpsOnCurrentQuestion());
+            }).orElse(null);
         }
     }
 
@@ -273,7 +338,8 @@ public final class InterviewDtos
             int plannedMinutes)
     {
 
-        public static InterviewDetail from(Interview i)
+        /** {@code categoriesOf}: see {@link TopicResult#from}; build it through {@code InterviewService.detail}. */
+        static InterviewDetail from(Interview i, Function<InterviewQuestion, List<String>> categoriesOf)
         {
             return new InterviewDetail(i.getId(), i.getCandidateId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
                     i.getCompany().getName(), i.getMode(), i.getStatus(), i.getJobDescription(),
@@ -284,7 +350,7 @@ public final class InterviewDtos
                     i.getStartedAt(), i.getCompletedAt(), originalIdOf(i), i.getAttempt(), i.answeringSeconds(),
                     i.durationSeconds(), i.attemptedQuestions(), i.skippedQuestions(), i.getPlannedQuestions(),
                     i.canBeReattempted(), QuestionResult.from(i), i.getRoundName(), i.getRoundDescription(),
-                    List.copyOf(i.getFocusTopics()), TopicResult.from(i), i.getAnswerPauseSeconds(), i.getRoundType(),
+                    List.copyOf(i.getFocusTopics()), TopicResult.from(i, categoriesOf), i.getAnswerPauseSeconds(), i.getRoundType(),
                     i.hasIntroduction(), i.getDesignReview(), i.plannedMinutes());
         }
 

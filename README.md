@@ -138,7 +138,8 @@ questions attempted and time spent, with interviews still in progress on their o
 with the same questions and compare scores with your previous attempt, question by question. The **Dashboard** (gear menu)
 shows your average score on every topic as a bar chart, one tab per round type (standard, coding, system design;
 system design also by phase), weakest first. **Problems** (gear menu) lists the coding and system design catalogs
-on two tabs, with a green tick on every problem you have solved and how many you have solved per difficulty.
+on two tabs, with a green tick on every problem you have solved and how many you have solved per difficulty; open
+one and **Practice in interview** sets up a round with it.
 
 ![Interviews](docs/screenshots/interviews.jpg)
 

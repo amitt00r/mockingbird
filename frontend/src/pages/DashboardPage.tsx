@@ -11,7 +11,7 @@ import { useAsync } from '../useAsync';
 
 /**
  * The active candidate's dashboard (header → Dashboard): the overall tiles, then a tab per round type with the average
- * score on each topic as bars, over their completed interviews (reattempts included), from GET /api/progress.
+ * score on each topic as bars, over their completed interviews (an interview and its reattempts counted once, at their best), from GET /api/progress.
  */
 export default function DashboardPage() {
   // Loaded once the candidates are, for the one chosen in the header.

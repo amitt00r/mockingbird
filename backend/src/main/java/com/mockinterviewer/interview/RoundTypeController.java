@@ -2,6 +2,7 @@ package com.mockinterviewer.interview;
 
 import com.mockinterviewer.config.AiProperties;
 import com.mockinterviewer.design.DesignService;
+import com.mockinterviewer.problem.Concept;
 import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +45,8 @@ public class RoundTypeController
     {
         return switch (type)
         {
-            case STANDARD, CODING -> List.of();
+            case STANDARD -> List.of();
+            case CODING -> Concept.focusTopics();
             case SYSTEM_DESIGN -> designs.suggestedTopics();
         };
     }

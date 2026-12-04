@@ -1,5 +1,5 @@
 import { Alert, Anchor, Badge, Button, Chip, Group, Loader, Modal, Paper, Popover, Progress, ScrollArea, SegmentedControl, SimpleGrid, Stack, Table, Tabs, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
-import { IconFilter, IconSearch, IconX } from '@tabler/icons-react';
+import { IconFilter, IconPlayerPlay, IconSearch, IconX } from '@tabler/icons-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
@@ -8,7 +8,8 @@ import { attemptLabel, codingEntries, designEntries, filterCatalog, NO_FILTER, s
 import { useCandidates } from '../candidates';
 import { DIFFICULTY_COLOR, DIFFICULTY_LABEL, DifficultyBadge, FilterPill, OUTCOME, SolvedMark, type Outcome } from '../components/CatalogBrowser';
 import CodingStatement from '../components/CodingStatement';
-import type { DesignProblemSummary, Difficulty } from '../types';
+import StartInterviewModal, { type StartPreset } from '../components/StartInterviewModal';
+import type { DesignProblemSummary, Difficulty, RoundType } from '../types';
 import { useAsync } from '../useAsync';
 
 /** Topic badges shown in a row before "+n". */
@@ -41,15 +42,18 @@ function TabCount({ entries }: { entries: CatalogEntry[] | null }) {
 /**
  * One catalog: solved tiles (in all, and per difficulty when it has them), filters (name, difficulty, solved,
  * topic) and every problem in a table with a green tick in the last column when solved (`outcome` words it:
- * "Solved" for coding, "Done well" for system design). Clicking a row opens `renderProblem`.
+ * "Solved" for coding, "Done well" for system design). Clicking a row opens `renderProblem`, whose window has
+ * **Practice in interview** (`onPractice`).
  */
-function ProblemList({ entries, error, topicLabel, outcome, renderProblem }: {
+function ProblemList({ entries, error, topicLabel, outcome, renderProblem, onPractice }: {
   entries: CatalogEntry[] | null;
   error: string | null;
   /** What the topic filter and column are called, e.g. "Concepts". */
   topicLabel: string;
   outcome: Outcome;
   renderProblem: (entry: CatalogEntry) => ReactNode;
+  /** Opens the start form with this problem chosen. */
+  onPractice: (entry: CatalogEntry) => void;
 }) {
   const [filter, setFilter] = useState<CatalogFilter>(NO_FILTER);
   const [viewing, setViewing] = useState<CatalogEntry | null>(null);
@@ -211,6 +215,10 @@ function ProblemList({ entries, error, topicLabel, outcome, renderProblem }: {
             </ScrollArea>
             <Group justify="flex-end" pt="md">
               <Button variant="default" onClick={() => setViewing(null)}>Close</Button>
+              <Button leftSection={<IconPlayerPlay size={16} />}
+                onClick={() => { const entry = viewing; setViewing(null); onPractice(entry); }}>
+                Practice in interview
+              </Button>
             </Group>
           </Stack>
         )}
@@ -240,7 +248,8 @@ function DesignSummary({ problem }: { problem: DesignProblemSummary | undefined 
 /**
  * Both problem catalogs on a page of their own, as tabs (Coding, System design; `?tab=design` opens the second):
  * how many the candidate chosen in the header has solved, then every problem with a green tick when solved.
- * Coding problems open as a round shows them (written up first if they never were).
+ * Coding problems open as a round shows them (written up first if they never were). A problem's **Practice in
+ * interview** opens the start form here, set to its round type with the problem chosen.
  */
 export default function ProblemsPage() {
   const { candidates, active } = useCandidates();
@@ -254,6 +263,8 @@ export default function ProblemsPage() {
   const codingList = useMemo(() => (coding.data ? codingEntries(coding.data) : null), [coding.data]);
   const designList = useMemo(() => (design.data ? designEntries(design.data) : null), [design.data]);
   const designBySlug = useMemo(() => new Map((design.data ?? []).map((p) => [p.slug, p])), [design.data]);
+  const [practice, setPractice] = useState<StartPreset | null>(null);
+  const practise = (roundType: RoundType) => (e: CatalogEntry) => setPractice({ roundType, problems: [e.key] });
 
   return (
     <Stack gap="lg">
@@ -265,15 +276,19 @@ export default function ProblemsPage() {
         </Tabs.List>
         <Tabs.Panel value="coding">
           <ProblemList entries={codingList} error={coding.error} topicLabel="Concepts" outcome={OUTCOME.coding}
+            onPractice={practise('CODING')}
             renderProblem={(e) => e.problemId !== undefined && (
               <CodingStatement problemId={e.problemId} written={!!e.written} onWritten={coding.reload} />
             )} />
         </Tabs.Panel>
         <Tabs.Panel value="design">
           <ProblemList entries={designList} error={design.error} topicLabel="Topics" outcome={OUTCOME.design}
+            onPractice={practise('SYSTEM_DESIGN')}
             renderProblem={(e) => <DesignSummary problem={designBySlug.get(e.key)} />} />
         </Tabs.Panel>
       </Tabs>
+      {/* Mounted only when asked for, so the page doesn't load the form's companies and round types. */}
+      {practice && <StartInterviewModal opened preset={practice} onClose={() => setPractice(null)} />}
     </Stack>
   );
 }

@@ -338,8 +338,26 @@ interface InterviewBase {
   introduction: boolean;
 }
 
+/** Where an interview in progress stands (null once it has ended or before anything is asked). */
+export interface CurrentQuestion {
+  /** 1-based among the main questions; 0 = the introduction. */
+  number: number;
+  /** A coding or system design problem's title; null for standard questions, which have none. */
+  title: string | null;
+  /** The main question's text (a problem's own prompt), never a follow-up's. */
+  question: string;
+  followUps: number;
+}
+
 export interface InterviewSummary extends InterviewBase {
   companyLogoUrl: string | null;
+  /** Main questions planned, the introduction left out. */
+  mainQuestions: number;
+  /** Main questions answered, the introduction left out. */
+  answeredMainQuestions: number;
+  /** How long the interview is meant to take. */
+  plannedMinutes: number;
+  currentQuestion: CurrentQuestion | null;
 }
 
 export interface AttemptSummary {
@@ -411,9 +429,10 @@ export interface TopicResult {
   questions: number;
   answered: number;
   skipped: number;
+  /** The topic's questions' overall scores (0-10, whole discussion, skipped = 0): mean (one decimal), lowest, highest. */
+  averageScore: number | null;
   minScore: number | null;
   maxScore: number | null;
-  lastScore: number | null;
 }
 
 export interface TopicCategory {

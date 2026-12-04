@@ -4,9 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.mockinterviewer.interview.DesignPhase;
 import com.mockinterviewer.interview.DesignReview;
+import com.mockinterviewer.interview.QuestionTopics;
+import com.mockinterviewer.interview.QuestionTopics.QuestionFacts;
 import com.mockinterviewer.interview.RoundType;
 import com.mockinterviewer.problem.Concept;
-import com.mockinterviewer.progress.ProgressCalculator.QuestionFacts;
 import com.mockinterviewer.progress.ProgressCalculator.ScoredInterview;
 import com.mockinterviewer.progress.ProgressCalculator.ScoredQuestion;
 import com.mockinterviewer.progress.ProgressDtos.ProgressDashboard;
@@ -75,6 +76,39 @@ class ProgressCalculatorTest
     }
 
     @Test
+    void countsAnInterviewAndItsReattemptsOnceAtTheirBest()
+    {
+        Instant day3 = Instant.parse("2026-11-03T10:00:00Z");
+        ProgressDashboard dashboard = ProgressCalculator.build(List.of(
+                new ScoredInterview(1L, RoundType.STANDARD, 50, DAY1, null, List.of(
+                        new ScoredQuestion(1, List.of("Spring Boot"), false, 8),
+                        new ScoredQuestion(2, List.of("Dynamic Programming"), true, 0))),
+                new ScoredInterview(1L, RoundType.STANDARD, 70, DAY2, null, List.of(
+                        new ScoredQuestion(1, List.of("Spring Boot"), false, 4),
+                        new ScoredQuestion(2, List.of("Dynamic Programming"), false, 6))),
+                new ScoredInterview(1L, RoundType.STANDARD, 60, day3, null, List.of(
+                        new ScoredQuestion(1, List.of("Spring Boot"), false, 5))),
+                new ScoredInterview(2L, RoundType.STANDARD, 30, DAY1, null, List.of(
+                        new ScoredQuestion(1, List.of("Spring Boot"), false, 3)))));
+
+        RoundProgress standard = round(dashboard, RoundType.STANDARD);
+        assertThat(standard.interviews()).isEqualTo(2);
+        assertThat(standard.averageScore()).isEqualTo(50);
+        assertThat(standard.bestScore()).isEqualTo(70);
+        assertThat(standard.questions()).isEqualTo(3);
+
+        TopicProgress dp = standard.topics().getFirst();
+        assertThat(dp.topic()).isEqualTo("Dynamic Programming");
+        assertThat(dp.averageScore()).as("the reattempt's 6, not the original's skip").isEqualTo(6.0);
+        assertThat(dp.skipped()).isZero();
+
+        TopicProgress spring = standard.topics().get(1);
+        assertThat(spring.questions()).as("one question per interview").isEqualTo(2);
+        assertThat(spring.averageScore()).as("best of 8, 4, 5 → 8, and 3").isEqualTo(5.5);
+        assertThat(spring.lastPractised()).isEqualTo(day3);
+    }
+
+    @Test
     void averagesDesignPhasesOverInterviewsThatReachedThem()
     {
         DesignReview first = new DesignReview(List.of(new DesignReview.PhaseReview(DesignPhase.SCOPE, 8, ""),
@@ -120,34 +154,34 @@ class ProgressCalculatorTest
     void codingCountsUnderTheMainConceptsTopicWithOrWithoutFocusTopics()
     {
         // A focus-topic round stored "Graphs", a free round the concept label; both land in Graphs.
-        assertThat(ProgressCalculator.categories(RoundType.CODING, facts("Graphs", Concept.TOPOLOGICAL_SORT, null)))
+        assertThat(QuestionTopics.categories(RoundType.CODING, facts("Graphs", Concept.TOPOLOGICAL_SORT, null)))
                 .containsExactly("Graphs");
-        assertThat(ProgressCalculator.categories(RoundType.CODING, facts("Topological sort", Concept.TOPOLOGICAL_SORT, null)))
+        assertThat(QuestionTopics.categories(RoundType.CODING, facts("Topological sort", Concept.TOPOLOGICAL_SORT, null)))
                 .containsExactly("Graphs");
         // Older rows without a catalog problem: a stored concept label still maps, anything else stays.
-        assertThat(ProgressCalculator.categories(RoundType.CODING, facts("Graphs: BFS", null, null)))
+        assertThat(QuestionTopics.categories(RoundType.CODING, facts("Graphs: BFS", null, null)))
                 .containsExactly("Graphs");
-        assertThat(ProgressCalculator.categories(RoundType.CODING, facts("Heaps", null, null)))
+        assertThat(QuestionTopics.categories(RoundType.CODING, facts("Heaps", null, null)))
                 .containsExactly("Heaps & Priority Queues");
-        assertThat(ProgressCalculator.categories(RoundType.CODING, facts("Matrix rotation", null, null)))
+        assertThat(QuestionTopics.categories(RoundType.CODING, facts("Matrix rotation", null, null)))
                 .containsExactly("Matrix rotation");
-        assertThat(ProgressCalculator.categories(RoundType.CODING, facts(null, null, null))).isEmpty();
+        assertThat(QuestionTopics.categories(RoundType.CODING, facts(null, null, null))).isEmpty();
     }
 
     @Test
     void standardUsesPlannedCategoriesElseAFocusOrCatalogTopicElseOther()
     {
-        assertThat(ProgressCalculator.categories(RoundType.STANDARD, new QuestionFacts("Kafka consumer lag",
+        assertThat(QuestionTopics.categories(RoundType.STANDARD, new QuestionFacts("Kafka consumer lag",
                 List.of("Apache Kafka", "Delivery Guarantees & Idempotency"), null, null, List.of())))
                 .containsExactly("Apache Kafka", "Delivery Guarantees & Idempotency");
         // Older questions, planned before categories: a catalog or focus topic stays, a free label is Other.
-        assertThat(ProgressCalculator.categories(RoundType.STANDARD,
+        assertThat(QuestionTopics.categories(RoundType.STANDARD,
                 new QuestionFacts("spring boot", List.of(), null, null, List.of())))
                 .containsExactly("spring boot");
-        assertThat(ProgressCalculator.categories(RoundType.STANDARD,
+        assertThat(QuestionTopics.categories(RoundType.STANDARD,
                 new QuestionFacts("Our billing platform", List.of(), null, null, List.of("Our Billing Platform"))))
                 .containsExactly("Our billing platform");
-        assertThat(ProgressCalculator.categories(RoundType.STANDARD,
+        assertThat(QuestionTopics.categories(RoundType.STANDARD,
                 new QuestionFacts("System design: rate limiter", List.of(), null, null, List.of())))
                 .isEmpty();
     }
@@ -155,12 +189,12 @@ class ProgressCalculatorTest
     @Test
     void systemDesignCountsUnderTheProblemsTagsExceptTheSharedOne()
     {
-        assertThat(ProgressCalculator.categories(RoundType.SYSTEM_DESIGN, facts("Caching", null,
+        assertThat(QuestionTopics.categories(RoundType.SYSTEM_DESIGN, facts("Caching", null,
                 List.of("High-Level System Design", "Caching", "Distributed Systems"))))
                 .containsExactly("Caching", "Distributed Systems");
-        assertThat(ProgressCalculator.categories(RoundType.SYSTEM_DESIGN, facts("High-Level System Design", null, null)))
+        assertThat(QuestionTopics.categories(RoundType.SYSTEM_DESIGN, facts("High-Level System Design", null, null)))
                 .containsExactly("High-Level System Design");
-        assertThat(ProgressCalculator.categories(RoundType.STANDARD, facts("Spring Boot", null, null)))
+        assertThat(QuestionTopics.categories(RoundType.STANDARD, facts("Spring Boot", null, null)))
                 .containsExactly("Spring Boot");
     }
 

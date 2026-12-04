@@ -423,6 +423,15 @@ public class Interview
         return (int) turns.stream().filter(t -> !t.isFollowUp() && t.isAnswered()).count();
     }
 
+    /** Main questions answered, the introduction left out (follow-ups and skips never count). */
+    public int answeredMainQuestions()
+    {
+        InterviewQuestion intro = hasIntroduction() && !plan.isEmpty() ? plan.getFirst() : null;
+        return (int) turns.stream()
+                .filter(t -> !t.isFollowUp() && t.isAnswered() && (intro == null || t.getPlannedQuestion() != intro))
+                .count();
+    }
+
     public int skippedQuestions()
     {
         return (int) turns.stream().filter(t -> !t.isFollowUp() && t.isSkipped()).count();
@@ -455,6 +464,33 @@ public class Interview
     public boolean hasAnsweredTurns()
     {
         return turns.stream().anyMatch(InterviewTurn::isAnswered);
+    }
+
+    /**
+     * A question's score for its whole discussion (0-10): its overall score; interviews scored before overall scores
+     * existed fall back to the main answer's score (0 when skipped). Null when the question was never reached.
+     * The dashboard and the report's scores by topic both use it.
+     */
+    public Integer questionScore(InterviewQuestion q)
+    {
+        if (q.getOverallScore() != null)
+        {
+            return q.getOverallScore();
+        }
+        return turns.stream()
+                .filter(t -> !t.isFollowUp() && t.getPlannedQuestion() == q && t.isResolved())
+                .map(t -> t.isSkipped() ? Integer.valueOf(0) : t.getScore())
+                .filter(Objects::nonNull)
+                .reduce((first, last) -> last)
+                .orElse(null);
+    }
+
+    /** Whether a question was skipped without ever being answered. */
+    public boolean questionSkipped(InterviewQuestion q)
+    {
+        boolean answered = turns.stream().anyMatch(t -> t.getPlannedQuestion() == q && t.isAnswered());
+        return !answered && turns.stream().anyMatch(t -> !t.isFollowUp() && t.getPlannedQuestion() == q
+                && t.isSkipped());
     }
 
     /** The plan's main questions: every planned question after the introduction. */
