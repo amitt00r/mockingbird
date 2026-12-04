@@ -1,7 +1,8 @@
 import { Avatar, Button, Menu, Text } from '@mantine/core';
-import { IconCheck, IconChevronDown, IconUserPlus, IconUsers } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown, IconUsers } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { setActiveCandidate, useCandidates } from '../candidates';
+import AddCandidateButton from './AddCandidateButton';
 
 /** Header button with the active candidate: switch to another, or manage candidates. Everything follows the choice. */
 export function CandidateSwitcher() {
@@ -9,9 +10,7 @@ export function CandidateSwitcher() {
   if (!candidates) return null;
   if (!active) {
     return (
-      <Button component={Link} to="/candidates" variant="default" leftSection={<IconUserPlus size={16} />}>
-        Add candidate
-      </Button>
+      <AddCandidateButton variant="default" />
     );
   }
   return (

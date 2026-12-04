@@ -6,6 +6,7 @@ import { api, formatDate, formatDuration, roundTypeLabel, scoreColor } from '../
 import { avatarFor } from '../avatar';
 import { useCandidates } from '../candidates';
 import { CompanyLogo } from '../components/CompanyLogo';
+import AddCandidateButton from '../components/AddCandidateButton';
 import StartInterviewModal from '../components/StartInterviewModal';
 import { confirmAction, notifyError } from '../feedback';
 import type { InterviewSummary } from '../types';
@@ -96,9 +97,7 @@ export default function PastInterviewsPage({ starting = false }: { starting?: bo
           <Text c="dimmed" size="lg">
             Add yourself with your resume. It is read once, and every interview is planned from it.
           </Text>
-          <Button component={Link} to="/candidates" size="lg" leftSection={<IconUserPlus size={20} />}>
-            Add candidate
-          </Button>
+          <AddCandidateButton size="lg" iconSize={20} />
         </Stack>
       </Center>
       </>
