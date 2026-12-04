@@ -31,8 +31,11 @@ candidate or replaces their resume (read again; interviews already taken keep th
 **Delete** removes the candidate together with all their interviews; companies, interviewers and the problem
 catalogs stay.
 
+![Candidates](screenshots/candidates.jpg)
+
 The candidate button in the header shows who is practising. Switching it switches everything: the interview lists,
-the Dashboard, who the start form starts an interview for, and whose interviews Nikolai talks about.
+the Dashboard, the Problems page, who the start form starts an interview for, and whose interviews Nikolai talks
+about.
 
 ## 2. Set up a company and its interviewers
 
@@ -97,7 +100,7 @@ and system design rounds), the round name and description (standard rounds only)
   open with "tell me about yourself". Nikolai also skips it unless you ask him for an introduction.
 - **Round type**: **Standard** asks questions of any kind (some may still ask for a code snippet, a SQL query or a
   diagram). **Coding (DSA)** is a data structures and algorithms round: every question is a problem that you solve in the code editor in Java or Python.
-  Problems come from a built-in catalog of about 400 classic interview problems (see [The coding problem catalog](#the-coding-problem-catalog) below). Under **Problems**, **Pick for me** (optionally on focus topics) prefers ones the chosen company is known to ask; **Choose from the catalog** lets you choose them yourself. You won't get a problem you scored 6/10 or more on, or passed every test of, in the last 3 months, nor one you were asked in the last week (matched by your name). The first problem is medium, later ones medium or hard.
+  Problems come from a built-in catalog of about 400 classic interview problems (see [The coding problem catalog](#the-coding-problem-catalog) below). Under **Problems**, **Pick for me** (optionally on focus topics) prefers ones the chosen company is known to ask; **Choose from the catalog** lets you choose them yourself. You won't get a problem you scored 6/10 or more on, or passed every test of, in the last 3 months, nor one you were asked in the last week (counted per candidate). The first problem is medium, later ones medium or hard.
   The interviewer only gives you the gist out loud; the full problem (statement, worked examples with diagrams of
   trees, lists, graphs, grids, arrays, intervals, points or tries, marking what each example is about, and constraints) is on screen beside the editor, as on a coding platform. There's no fixed number of
   follow-ups: the interviewer keeps going as long as your answer calls for (hints when you're stuck, edge cases,
@@ -119,13 +122,12 @@ and system design rounds), the round name and description (standard rounds only)
   monitoring, 10x scale). The interviewer answers your questions from a brief you don't see, so the numbers stay
   consistent. They move you on when a step is done or runs out of time, and won't hand you the design.
 - **The catalog browser** (coding and system design rounds, **Choose from the catalog**): the whole catalog in one
-  window, one card per problem with its **name** (and difficulty, and how you did last time once you've typed your
-  name), its **description** and the **topics covered**. Search by name, description or topic ("tinyurl" and
+  window, one card per problem with its **name** (and difficulty, and how the candidate did last time), its
+  **description** and the **topics covered**. Search by name, description or topic ("tinyurl" and
   "WhatsApp" work for design problems), and press **Filters** to filter by topic (design) or concept
   (coding) with how many problems each has, by difficulty (coding), and to hide the ones you've done; the filters
   in use show under the search, each with an × to remove it. For a coding problem, **Show problem** opens its full
-  statement and examples; one that hasn't been used yet is written up first (it takes up to half a minute), then
-  shown, and its description appears in the list. **Select** picks a system design problem and closes the catalog;
+  statement and examples. **Select** picks a system design problem and closes the catalog;
   **Choose** adds a coding problem, up to 2 (the round then has as many problems as you chose). **Start interview**
   stays disabled until you've chosen a problem.
 - **Questions** / **Problems**, beside the round type: how many main questions, not counting the introduction: 1-10 (5
@@ -146,17 +148,17 @@ and system design rounds), the round name and description (standard rounds only)
 ### The coding problem catalog
 
 The catalog lists each problem by name, difficulty and the concepts it covers; no problem text is copied from
-anywhere. A problem's full write-up (the statement, worked examples with diagrams, constraints, the class and method
-to implement, visible and hidden tests and a reference solution) is written by the AI the first time the problem is
-used, then checked by running the reference solution against its own tests, and stored. After that, every interview
-that uses the problem, every retake and every **Show problem** reuses the stored write-up: no AI call, no tokens.
+anywhere. Every one of its 414 problems ships with its full write-up (the statement, worked examples with diagrams,
+constraints, the class and method to implement, visible and hidden tests and a reference solution), already checked
+by running the reference solution against its own tests. Choosing problems, by hand or with **Pick for me**, costs
+nothing to plan the round, and every retake and **Show problem** reuses the same write-up.
 
-Some write-ups ship with the app, already written and checked (34 so far; more will be added over time). Choosing one
-of those costs nothing to plan the round. A problem that hasn't been written up yet says so in the catalog browser
-("Not written up yet"), and the first round that uses it (or **Show problem**) spends one AI call writing it (a few
-thousand tokens; Two Sum took about 6k). **Pick
-for me** may choose such problems, so starting that round can take up to half a minute longer the first time. The
-[Billing](#12-billing) page shows these calls as **Problem write-ups**.
+If you add problems to the catalog yourself (`app.problems.catalog`), the first round that uses one (or **Show
+problem**) spends one AI call writing it up (a few thousand tokens), checks it the same way and stores it; until then
+the catalog browser marks it "Not written up yet". The [Billing](#12-billing) page shows these calls as **Problem
+write-ups**.
+
+![Show problem](screenshots/problem-detail.jpg)
 
 Press **Start interview**. It takes a few seconds while the AI:
 
@@ -314,6 +316,8 @@ On the **Summary** tab:
 - **By phase** (system design rounds): a score out of 10 and feedback for each of the four steps, and any red flags
   the interviewers saw (designing before understanding the requirements, over-engineering, ignoring trade-offs,
   stubbornness).
+
+  ![System design report](screenshots/report-design.jpg)
 - **Job description**, if you gave one, to open.
 
 The **Full Report** tab has every question:
@@ -328,11 +332,15 @@ The **Full Report** tab has every question:
   interviewer answered from, and what a strong design covers. Each system design follow-up shows which step it was
   asked in.
 
+![Scores by topic](screenshots/report-topics.jpg)
+
 **Scores By Topic** has the questions, answered, skipped and the average, lowest and highest score per topic. Each
 question counts once with its overall score for the whole discussion (follow-ups included, skips count as 0), as on
 the Dashboard: the round's focus topics first, then the topics its questions count under on the
 Dashboard (a coding problem's technique, a design problem's catalog topics). **Token Usage** shows the AI tokens the attempt used (see
 [Billing](#12-billing)).
+
+![Token usage](screenshots/report-usage.jpg)
 
 Scores are calibrated like a demanding but fair interviewer: 3 is weak, 5 adequate, 7 strong, 9 to 10 exceptional.
 In coding rounds the interviewers don't hand you the approach: they answer clarifying questions, ask you to code the
@@ -376,6 +384,7 @@ The **Interviews** page (the landing page) lists them:
   and its prompt, or a standard question's own text in bold, a ring of time
   spent out of the planned length at the top right, your interviewers and the start date at the bottom left,
   a bar along the bottom edge for questions answered, and **Resume** at the bottom right.
+  ![Interviews in progress](screenshots/interviews-in-progress.jpg)
 - **Delete** (on the report) removes an interview together with all its reattempts.
 
 **Dashboard** in the gear menu shows how you score by topic. At the top are your totals: completed interviews,
@@ -392,6 +401,10 @@ goes into the topics, and the attempt with the highest total into the interview 
 
 ![Dashboard](screenshots/dashboard.jpg)
 
+![Dashboard, coding tab](screenshots/dashboard-coding.jpg)
+
+![Dashboard, system design tab](screenshots/dashboard-design.jpg)
+
 **Problems** in the gear menu lists both problem catalogs, with a tab each for **Coding** and **System design**
 (the tab shows how many you have solved, e.g. 12/414). A green tick in the last column marks the problems the
 candidate chosen in the header has done: **Solved** for coding (scored 6/10 or more in any attempt, or passed every
@@ -401,6 +414,10 @@ holds difficulty (coding) and the concepts or topics, with **Clear filters**, an
 no round has used it yet), a system design problem with what it is, how the interviewer poses it and the topics it
 covers. **Practice in interview** at the bottom of a problem opens the start form set up for it: a coding or system
 design round with that problem already chosen from the catalog, so you only pick the company and press **Start interview**.
+
+![Problems, coding](screenshots/problems-coding.jpg)
+
+![Problems, system design](screenshots/problems-design.jpg)
 
 ## 10. Nikolai, your coach
 
@@ -431,10 +448,12 @@ Open the gear menu and choose **Preferences**. Settings are saved in this browse
 
 ![Preferences](screenshots/preferences.jpg)
 
-- **Theme**: light, dark, or follow your system.
+- **Theme**: light, dark, or follow your system. Dark mode uses the logo's orange as its accent.
 - **Nikolai's voice**, with a sample button for each, and his hands-free **pause before sending**.
 - **Interviews**: the default pause preselected when you start an interview.
 - **Code editor**: turn code suggestions (autocomplete) on or off.
+
+![Dark mode](screenshots/dark-mode.jpg)
 
 ## 12. Billing
 

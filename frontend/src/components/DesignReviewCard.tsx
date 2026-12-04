@@ -21,9 +21,12 @@ export default function DesignReviewCard({ review, phaseLabel }: {
               {review.phases.map((p, i) => (
                 <Table.Tr key={p.phase}>
                   <Table.Td><Text fw={600} size="sm" style={{ whiteSpace: 'nowrap' }}>{i + 1}. {phaseLabel(p.phase)}</Text></Table.Td>
-                  <Table.Td>
+                  {/* nowrap + max-content: the long feedback column would otherwise squeeze the badge to "7/…" */}
+                  <Table.Td style={{ whiteSpace: 'nowrap' }}>
                     {p.score === null ? <Text c="dimmed" size="sm">Not reached</Text>
-                      : <Badge color={scoreColor(p.score, 10)} variant="light">{p.score}/10</Badge>}
+                      : <Badge color={scoreColor(p.score, 10)} variant="light" style={{ minWidth: 'max-content' }}>
+                          {p.score}/10
+                        </Badge>}
                   </Table.Td>
                   <Table.Td><Text size="sm">{p.feedback}</Text></Table.Td>
                 </Table.Tr>

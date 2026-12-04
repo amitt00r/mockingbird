@@ -40,10 +40,18 @@ and the app isn't affiliated with any of these companies. Edit or delete them li
 
 ![Company page](docs/screenshots/company.jpg)
 
+### Candidates
+
+Enrol up to three candidates, each with their own resume (read into text once, when uploaded), interviews,
+dashboard and solved problems. The candidate switcher in the header changes everything at once: the interview
+lists, the Dashboard, the Problems page, who the start form starts an interview for, and whose interviews Nikolai
+talks about.
+
+![Candidates](docs/screenshots/candidates.jpg)
+
 ### Rounds and focus topics
 
-Enrol up to three candidates, each with their own resume (read into text once, when uploaded), interviews and
-dashboard; the header switches between them. Pick the company and format, choose a standard round, a system design round (one system to design: browse the built-in catalog of 40 classic problems by topic and choose one, ask Nikolai for one by name, e.g. "URL shortener" or "WhatsApp", or let the app pick one, on a topic if you like and run in four timed steps: clarify the requirements, high-level design on the whiteboard, deep dive, wrap-up; the interviewer answers your questions from a hidden brief with consistent numbers, and the report scores each step and names any red flags) or a coding (DSA) round (2 algorithm
+Pick the company and format, choose a standard round, a system design round (one system to design: browse the built-in catalog of 40 classic problems by topic and choose one, ask Nikolai for one by name, e.g. "URL shortener" or "WhatsApp", or let the app pick one, on a topic if you like and run in four timed steps: clarify the requirements, high-level design on the whiteboard, deep dive, wrap-up; the interviewer answers your questions from a hidden brief with consistent numbers, and the report scores each step and names any red flags) or a coding (DSA) round (2 algorithm
 problems by default: each shown in full beside the code editor, with worked examples, Excalidraw-style diagrams and
 constraints, the class and method already written out, a **Run** button that runs your code against the examples, and
 hidden tests run on submit so the interviewer knows whether it works; you can browse the built-in catalog of about 400 classic problems by concept and difficulty and choose them, or let the app pick them, never one you scored 6/10 or more on (or passed every test of) in the last 3 months, nor one you were asked in the last week), how many questions and whether to start with an introduction (off by default), name
@@ -104,12 +112,11 @@ them all is correct, and a failing case is named, not guessed.
 
 About 400 classic interview problems, listed by name, difficulty and concept (no problem text is copied from
 anywhere). Each problem's full write-up (statement, examples with diagrams, constraints, method signature, visible
-and hidden tests and a reference solution) is written by the AI the first time the problem is used, checked by
-running the reference solution against its own tests, and stored, so every later interview, retake or **Show
-problem** reuses it without another AI call. Some write-ups ship with the app already written and checked
-(currently 34, with more to come), so choosing one of those costs no tokens at all to plan the round; the catalog
-browser marks problems that haven't been written up yet. Pick them yourself by concept and difficulty, or let the app
-pick ones the company is known to ask that you haven't solved well recently.
+and hidden tests and a reference solution) ships with the app, already written and checked by running the reference
+solution against its own tests, for every one of the 414 problems in the catalog. Planning a coding round therefore
+costs no tokens at all. Problems you add to the catalog yourself are written up by the AI the first time they're
+used, checked the same way and stored, so later interviews reuse them for free. Pick them yourself by concept and
+difficulty, or let the app pick ones the company is known to ask that you haven't solved well recently.
 
 ![Catalog browser](docs/screenshots/catalog-browser.jpg)
 
@@ -124,6 +131,8 @@ overall score for the whole discussion of the question), **Scores By Topic** (pe
 
 ![Report](docs/screenshots/report-summary.jpg)
 
+![Full report](docs/screenshots/report-topics-questions.jpg)
+
 ### Ask Nikolai study guides
 
 On any question, see your answer next to a first-person model answer built from your resume, plus a prioritised
@@ -134,7 +143,8 @@ reading list tied to the gaps in your answer.
 ### Interviews, dashboard and reattempts
 
 The landing page lists every past interview with its round type (Standard, Coding or System Design), score,
-questions attempted and time spent, with interviews still in progress on their own tab. Retake any interview
+questions attempted and time spent. Interviews still in progress have their own tab, each showing the question
+you're on and your time against the planned length, ready to resume. Retake any interview
 with the same questions and compare scores with your previous attempt, question by question. The **Dashboard** (gear menu)
 shows your average score on every topic as a bar chart, one tab per round type (standard, coding, system design;
 system design also by phase), weakest first. **Problems** (gear menu) lists the coding and system design catalogs
@@ -143,7 +153,11 @@ one and **Practice in interview** sets up a round with it.
 
 ![Interviews](docs/screenshots/interviews.jpg)
 
+![Interviews in progress](docs/screenshots/interviews-in-progress.jpg)
+
 ![Dashboard](docs/screenshots/dashboard.jpg)
+
+![Problems](docs/screenshots/problems-coding.jpg)
 
 ### Nikolai, your coach
 
@@ -156,9 +170,12 @@ an interview for you, by chat or voice.
 
 ### Preferences
 
-Light or dark theme, Nikolai's voice, the hands-free pauses and code suggestions, saved in your browser.
+Light or dark theme (dark mode uses the logo's orange as its accent), Nikolai's voice, the hands-free pauses and code
+suggestions, saved in your browser.
 
 ![Preferences](docs/screenshots/preferences.jpg)
+
+![Dark mode](docs/screenshots/dark-mode.jpg)
 
 ### Billing
 
