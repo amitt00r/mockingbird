@@ -1,8 +1,11 @@
 import { ActionIcon, Card, Group, Radio, SegmentedControl, Stack, Switch, Text, ThemeIcon, Title, Tooltip, useMantineColorScheme, type MantineColorScheme } from '@mantine/core';
-import { IconCode, IconDeviceDesktop, IconMessageCircle, IconMoon, IconPalette, IconPlayerPlay, IconSun, IconVideo } from '@tabler/icons-react';
+import { IconCode, IconDeviceDesktop, IconMessageCircle, IconMicrophone, IconMoon, IconPalette, IconPlayerPlay, IconSun, IconVideo } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { NIKOLAI_VOICES, setNikolaiVoice, useNikolaiVoice } from '../nikolai';
-import { CHAT_PAUSE, CODE_SUGGESTIONS, INTERVIEW_PAUSE, setFlag, setPref, useFlag, usePref } from '../preferences';
+import {
+  CHAT_PAUSE, CODE_SUGGESTIONS, INTERVIEW_PAUSE, setFlag, setPref, setSpeechToText, useFlag, usePref, useSpeechToText,
+  type SpeechToTextProvider,
+} from '../preferences';
 import { checkSpeech, speak, stopSpeaking } from '../speech';
 import { useAsync } from '../useAsync';
 
@@ -18,7 +21,14 @@ export default function PreferencesPage() {
   const chatPause = usePref(CHAT_PAUSE);
   const interviewPause = usePref(INTERVIEW_PAUSE);
   const codeSuggestions = useFlag(CODE_SUGGESTIONS);
-  const speech = useAsync(checkSpeech);
+  const chosenSpeechToText = useSpeechToText();
+  // An inline loader: useAsync reloads when the function changes, and checkSpeech itself never does.
+  const speech = useAsync(() => checkSpeech(), [chosenSpeechToText]);
+  const dictation = speech.data?.dictation;
+  const speechToText = chosenSpeechToText ?? dictation?.provider ?? null;
+  // Right after switching, the last check is still about the other service.
+  const dictationChecked = !!dictation && !speech.loading && (!speechToText || dictation.provider === speechToText
+    || !dictation.provider);
 
   const preview = (id: string) => {
     stopSpeaking();
@@ -64,6 +74,17 @@ export default function PreferencesPage() {
         <Setting label="Pause before sending"
           description="In hands-free chat, what you said is sent after this much silence (or press Enter).">
           <PauseControl value={chatPause} options={CHAT_PAUSE.options} onChange={(n) => setPref(CHAT_PAUSE, n)} />
+        </Setting>
+      </Section>
+
+      <Section icon={<IconMicrophone size={18} />} title="Dictation">
+        <Setting label="Speech to text"
+          description="What turns your voice into text, in interviews and Nikolai's chat. Azure shows words as you speak; Whisper runs on your own server and shows each phrase after you pause. Voices always use Azure.">
+          <SegmentedControl value={speechToText ?? ''} onChange={(v) => setSpeechToText(v as SpeechToTextProvider)}
+            data={[{ value: 'AZURE', label: 'Azure' }, { value: 'WHISPER', label: 'Whisper' }]} />
+          <Text size="sm" mt="xs" role="status" c={!dictationChecked ? 'dimmed' : dictation.enabled ? 'teal' : 'red'}>
+            {!dictationChecked ? 'Checking…' : dictation.enabled ? 'Ready to use' : dictation.reason}
+          </Text>
         </Setting>
       </Section>
 

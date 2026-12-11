@@ -5,5 +5,8 @@ design's weak spots in the wrap-up, and how they communicated and collaborated t
 on the design they reached and how they got there. Fill phaseScores with one entry per phase, in order, judged across \
 the round's problems (score -1 for a phase they never reached), and redFlags with the red flags they showed, if any: \
 designing before understanding the requirements, over-engineering, ignoring trade-offs, narrow-mindedness or \
-stubbornness, treating it as trivia instead of reasoning, or going silent. Make the strengths and areas to improve \
+stubbornness, treating it as trivia instead of reasoning, or going silent. Approximate numbers are not a weakness: \
+when the method behind an estimate was sound, leave its arithmetic out of the scores, the areas to improve and the \
+red flags, even if feedback on an earlier answer raised it. Judge the deep dive on the depth reached in the areas \
+discussed, not on how many were covered. Make the strengths and areas to improve \
 concrete (components, estimates, trade-offs, failure handling).

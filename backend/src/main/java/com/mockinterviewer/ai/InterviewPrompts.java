@@ -199,7 +199,8 @@ final class InterviewPrompts
                 sb.append("(Phase: ").append(DesignPhase.SCOPE.label()).append(".)\n")
                         .append(designBrief(t.getPlannedQuestion().getDesign())).append('\n');
             }
-            if (t.isWhiteboardRequested())
+            // In a design problem's phases the board opens by itself; nobody asked for a drawing.
+            if (t.isWhiteboardRequested() && t.getPhase() == null)
             {
                 sb.append("(The interviewer asked the candidate to use the whiteboard.)\n");
             }

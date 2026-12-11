@@ -89,6 +89,26 @@ describe('diagramSkeletons', () => {
     expect(loop.filter((e) => e.type === 'arrow')).toHaveLength(2); // a self-loop is drawn too
   });
 
+  it('keeps reciprocal graph edges apart and bends edges round nodes in their way', () => {
+    type Arrow = Shape & { points?: number[][] };
+    const middle = (a: Arrow) => { const p = a.points![1]; return [a.x! + p[0], a.y! + p[1]]; };
+    const pair = (diagramSkeletons({ kind: 'GRAPH', data: '{"nodes":["0","1"],"edges":[["0","1"],["1","0"]],"directed":true}' }) as Arrow[])
+      .filter((e) => e.type === 'arrow');
+    expect(pair.map((a) => a.points!.length)).toEqual([3, 3]); // both curved
+    const [m1, m2] = pair.map(middle);
+    expect(Math.hypot(m1[0] - m2[0], m1[1] - m2[1])).toBeGreaterThan(20); // to opposite sides, so both show
+    const oneWay = (diagramSkeletons({ kind: 'GRAPH', data: '{"nodes":["0","1"],"edges":[["0","1"]],"directed":true}' }) as Arrow[])
+      .filter((e) => e.type === 'arrow');
+    expect(oneWay[0].points).toHaveLength(2); // straight when nothing is in the way
+
+    // Five nodes on a line: the LAYERS layout of a chain with a long edge 0 → 4 that would cross 1, 2 and 3.
+    const chain = (diagramSkeletons({ kind: 'GRAPH', data: '{"nodes":["0","1","2","3","4"],'
+      + '"edges":[["0","1"],["1","2"],["2","3"],["3","4"],["0","4"]],"directed":true,"layout":"LAYERS"}' }) as Arrow[]);
+    const long = chain.filter((e) => e.type === 'arrow')[4];
+    expect(long.points).toHaveLength(3);
+    expect(Math.abs(middle(long)[1] - 22)).toBeGreaterThan(22 + 20); // swings clear of the nodes' centre line
+  });
+
   it('draws intervals, points, triangles and n-ary trees', () => {
     type El = Shape & { text?: string; width?: number; y?: number };
     const iv = diagramSkeletons({ kind: 'INTERVALS', data: '{"intervals":[[1,3],[2,6],[4,8]],"highlight":[1]}' }) as El[];

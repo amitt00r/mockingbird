@@ -9,7 +9,7 @@ import { firstName, NIKOLAI, nikolaiGreeting, useNikolaiHidden, useNikolaiVoice 
 import { cancelListening, checkSpeech, listen, ListenCancelled, speak, stopSpeaking, type Listener } from '../speech';
 import type { NikolaiLink } from '../types';
 import { DATA_CHANGED } from '../useAsync';
-import { CHAT_PAUSE, usePref } from '../preferences';
+import { CHAT_PAUSE, usePref, useSpeechToText } from '../preferences';
 import { useSilenceSubmit } from '../useSilenceSubmit';
 import { SilenceCountdown } from './SilenceCountdown';
 
@@ -48,6 +48,7 @@ export function NikolaiWidget() {
   const [resume, setResume] = useState<File | null>(null);
   const [sending, setSending] = useState(false);
   const [voiceReady, setVoiceReady] = useState(false);
+  const [micReady, setMicReady] = useState(false);
   // Hands-free (default on): he speaks his replies, the mic opens when he finishes, and silence sends.
   // Off: quiet text chat; the mic only listens when clicked.
   const [handsFree, setHandsFree] = useState(true);
@@ -64,6 +65,7 @@ export function NikolaiWidget() {
   }, [userName]);
   const listener = useRef<Listener | null>(null);
   const starting = useRef(false); // listen() still connecting
+  const micFailed = useRef(false); // the last dictation broke off, so some of what was said may be missing
   const inputRef = useRef('');
   const viewport = useRef<HTMLDivElement>(null);
 
@@ -86,30 +88,47 @@ export function NikolaiWidget() {
     return () => clearInterval(timer);
   }, [mic]);
 
-  // While dictating, Enter sends straight away, wherever the focus is (Shift+Enter still types a new line).
+  // While dictating, Enter sends straight away, wherever the focus is (Shift+Enter still types a new line), and
+  // in hands-free Esc calls off the auto-send until he hears more.
+  const autoSending = mic === 'on' && !sending && handsFree;
+  const cancelAutoSend = silence.cancel;
   useEffect(() => {
     if (mic !== 'on' || !open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.defaultPrevented) return;
-      // Leave Enter alone in other fields on the page (e.g. a search box).
+      if (e.isComposing || e.defaultPrevented) return;
+      const isEnter = e.key === 'Enter' && !e.shiftKey;
+      const isEsc = e.key === 'Escape' && autoSending;
+      if (!isEnter && !isEsc) return;
+      // Leave these keys alone in other fields on the page (e.g. a search box).
       const target = e.target as HTMLElement | null;
       const editable = target?.closest('input, textarea, select, [contenteditable="true"]');
       if (editable && !editable.closest('.nikolai-panel')) return;
       e.preventDefault();
-      void stopMic();
+      if (isEsc) cancelAutoSend();
+      else void stopMic();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mic, open]);
+  }, [mic, open, autoSending, cancelAutoSend]);
 
   const updateInput = (text: string) => {
     inputRef.current = text;
     setInput(text);
   };
 
+  // Checked again when the dictation service is changed on the Preferences page, since he stays mounted.
+  const speechToText = useSpeechToText();
   useEffect(() => {
-    checkSpeech().then((s) => setVoiceReady(s.enabled));
-  }, []);
+    let stale = false;
+    checkSpeech().then((s) => {
+      if (stale) return;
+      setVoiceReady(s.enabled);
+      setMicReady(s.dictation.enabled);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [speechToText]);
 
   useEffect(() => {
     viewport.current?.scrollTo({ top: viewport.current.scrollHeight, behavior: 'smooth' });
@@ -119,7 +138,7 @@ export function NikolaiWidget() {
   useEffect(() => {
     if (open && !hidden) return;
     hush();
-    void (listener.current ? listener.current.stop() : starting.current && cancelListening());
+    void (listener.current ? listener.current.stop({ discard: true }) : starting.current && cancelListening());
     listener.current = null;
     setMic('off');
     setPartial('');
@@ -158,7 +177,7 @@ export function NikolaiWidget() {
     if (!greeted.current) {
       greeted.current = true;
       void say(messages[0].text);
-    } else if (handsFree && voiceReady && !sending) {
+    } else if (handsFree && micReady && !sending) {
       void startMic();
     }
   };
@@ -200,10 +219,11 @@ export function NikolaiWidget() {
   };
 
   const startMic = async () => {
-    if (listener.current || starting.current || !voiceReady) return;
+    if (listener.current || starting.current || !micReady) return;
     stopSpeaking();
     setMic('starting');
     starting.current = true;
+    micFailed.current = false;
     try {
       listener.current = await listen({
         onPartial: (t) => {
@@ -219,6 +239,7 @@ export function NikolaiWidget() {
           updateInput(inputRef.current ? `${inputRef.current} ${t}` : t);
         },
         onError: (msg) => {
+          micFailed.current = true;
           setMessages((m) => [...m, { from: 'nikolai', text: `Microphone: ${msg}`, error: true }]);
           void stopMic(false);
         },
@@ -239,10 +260,10 @@ export function NikolaiWidget() {
     const l = listener.current;
     listener.current = null;
     setMic('off');
-    if (l) await l.stop();
+    if (l) await l.stop({ discard: !andSend });
     else if (starting.current) await cancelListening(); // still connecting: don't let it open afterwards
     setPartial('');
-    if (andSend && inputRef.current.trim()) void send();
+    if (andSend && !micFailed.current && inputRef.current.trim()) void send();
   };
 
   /** Turning hands-free off silences him and closes an open mic (without sending); on, it starts listening. */
@@ -313,7 +334,7 @@ export function NikolaiWidget() {
                     <IconMessagePlus size={18} />
                   </ActionIcon>
                 </Tooltip>
-                {voiceReady && (
+                {(voiceReady || micReady) && (
                   <Tooltip multiline w={240} label={handsFree
                     ? 'Hands-free is on: Nikolai speaks, then listens; a 5 s pause sends. Click for a quiet text chat.'
                     : 'Hands-free is off: Nikolai stays quiet and the mic only listens when you click it.'}>
@@ -358,7 +379,11 @@ export function NikolaiWidget() {
 
             <Stack gap={6} p="sm" className="nikolai-composer">
               <SilenceCountdown remainingMs={silence.remainingMs} action="Sending" timing={chatSilence}
-                hint="Keep talking, or press Enter to send now" />
+                hint="Enter sends now · Esc cancels" />
+              {silence.cancelled && autoSending && (
+                <Text size="xs" c="dimmed">Auto-send cancelled. Keep talking to turn it back on, or press
+                  Enter to send.</Text>
+              )}
               {partial && <Text size="xs" c="dimmed" fs="italic">{partial}…</Text>}
               {resume && (
                 <Group gap={4}>
@@ -381,7 +406,7 @@ export function NikolaiWidget() {
                 <Textarea style={{ flex: 1 }} autosize minRows={1} maxRows={5} value={input}
                   onChange={(e) => { speechTurn.current++; updateInput(e.currentTarget.value); }} onKeyDown={onKeyDown}
                   placeholder={mic === 'on' ? (handsFree ? 'Listening… pause or press Enter to send' : 'Listening… press Enter to send') : 'Type or speak to Nikolai…'} />
-                {voiceReady && (
+                {micReady && (
                   <Tooltip label={mic === 'on' ? 'Stop and send (Enter)' : 'Speak'}>
                     <ActionIcon size="lg" variant={mic === 'on' ? 'filled' : 'light'}
                       color={mic === 'on' ? 'red' : undefined} loading={mic === 'starting'} disabled={sending}

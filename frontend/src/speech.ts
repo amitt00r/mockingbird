@@ -1,9 +1,12 @@
 import * as sdk from 'microsoft-cognitiveservices-speech-sdk';
 import { availableDeviceId } from './mediaDevices';
+import { getSpeechToText, type SpeechToTextProvider } from './preferences';
+import { listenWithWhisper } from './whisper';
 
 /**
  * Azure AI Speech in the browser. The backend exchanges its key for 10-minute tokens (/api/speech/token);
- * the key itself never reaches the client.
+ * the key itself never reaches the client. Dictation goes to Azure too, or to the backend's Whisper server
+ * (`whisper.ts`), as chosen on the Preferences page, else as the backend is configured (/api/speech/speech-to-text).
  */
 
 interface Credentials {
@@ -35,13 +38,41 @@ async function credentials(): Promise<Credentials> {
 const isConnectionError = (e: unknown) =>
   /1006|unable to contact server|401|unauthori[sz]ed|authenticat/i.test((e as Error)?.message ?? String(e));
 
-export async function checkSpeech(): Promise<{ enabled: boolean; reason: string | null }> {
-  try {
-    await credentials();
-    return { enabled: true, reason: null };
-  } catch (e) {
-    return { enabled: false, reason: (e as Error).message };
-  }
+export interface Availability {
+  enabled: boolean;
+  reason: string | null;
+}
+
+/** Whether voices can speak, and whether the microphone can be transcribed (`dictation`). */
+export interface SpeechStatus extends Availability {
+  dictation: Availability & { provider: SpeechToTextProvider | null };
+}
+
+/** Mirrors the backend's `SpeechController.SpeechToText`. */
+interface SpeechToText {
+  provider: SpeechToTextProvider;
+  available: boolean;
+  reason: string | null;
+}
+
+async function speechToText(): Promise<SpeechToText> {
+  const chosen = getSpeechToText();
+  const res = await fetch(`/api/speech/speech-to-text${chosen ? `?provider=${chosen}` : ''}`);
+  if (!res.ok) throw new Error('Dictation is unavailable: the server did not answer.');
+  return res.json();
+}
+
+const availability = (check: Promise<unknown>): Promise<Availability> =>
+  check.then(() => ({ enabled: true, reason: null }), (e: Error) => ({ enabled: false, reason: e.message }));
+
+export async function checkSpeech(): Promise<SpeechStatus> {
+  const [voice, stt] = await Promise.all([
+    availability(credentials()),
+    speechToText().catch((e: Error) => ({ provider: null, available: false, reason: e.message })),
+  ]);
+  // Azure dictation uses the same token as the voices, so it works exactly when they do.
+  const dictation = stt.provider === 'AZURE' ? voice : { enabled: stt.available, reason: stt.reason };
+  return { ...voice, dictation: { ...dictation, provider: stt.provider } };
 }
 
 // --- Text to speech -------------------------------------------------------------------------------------
@@ -129,7 +160,18 @@ async function speakOnce(text: string, voice: string, mine: number, onStart?: ()
 // --- Speech to text -------------------------------------------------------------------------------------
 
 export interface Listener {
-  stop: () => Promise<void>;
+  /**
+   * Closes the microphone; resolves once everything said has been passed to `onFinal`. With `discard`, speech still
+   * being transcribed by Whisper is dropped instead (Azure has at most the last phrase left, and still delivers it).
+   */
+  stop: (options?: { discard?: boolean }) => Promise<void>;
+}
+
+export interface ListenHandlers {
+  /** The phrase in progress (Azure), or what is happening to it (Whisper); '' when there is none. */
+  onPartial: (text: string) => void;
+  onFinal: (text: string) => void;
+  onError: (message: string) => void;
 }
 
 /** Thrown by listen() when cancelListening() or a newer listen() supersedes it while it is still connecting. */
@@ -157,13 +199,15 @@ export function cancelListening(): Promise<void> {
  * Continuous dictation from the microphone chosen in the lobby (`mediaDevices.ts`), else the default one. `onPartial` streams the in-progress phrase. Closes any
  * recognizer already open first; rejects with ListenCancelled if superseded before it is listening.
  */
-export async function listen(handlers: {
-  onPartial: (text: string) => void;
-  onFinal: (text: string) => void;
-  onError: (message: string) => void;
-}): Promise<Listener> {
+export async function listen(handlers: ListenHandlers): Promise<Listener> {
   await cancelListening();
   const mine = micGeneration;
+  const stt = await speechToText();
+  if (mine !== micGeneration) throw new ListenCancelled();
+  if (stt.provider === 'WHISPER') {
+    if (!stt.available) throw new Error(stt.reason ?? 'The Whisper server is unavailable.');
+    return openWhisper(handlers, mine);
+  }
   try {
     return await listenOnce(handlers, mine);
   } catch (e) {
@@ -175,6 +219,24 @@ export async function listen(handlers: {
   }
 }
 
+async function openWhisper(handlers: ListenHandlers, mine: number): Promise<Listener> {
+  const whisper = await listenWithWhisper(handlers).catch((e) => {
+    throw mine === micGeneration ? e : new ListenCancelled();
+  });
+  if (mine !== micGeneration) {
+    await whisper.stop({ discard: true });
+    throw new ListenCancelled();
+  }
+  const listener: Listener = {
+    stop: (options) => {
+      if (active === listener) active = null;
+      return whisper.stop(options);
+    },
+  };
+  active = listener;
+  return listener;
+}
+
 /**
  * Azure sometimes refuses a recognition with "Quota exceeded" (websocket 1007) even well within the resource's
  * limits; a few percent of connections, at random, at the start or mid-session. A dropped connection (1006) is
@@ -184,11 +246,7 @@ const isTransientSttError = (details: string) => /1007|quota exceeded|1006|unabl
 /** Reconnects in a row before giving up; the count resets whenever a phrase is recognised. */
 const MAX_RECONNECTS = 5;
 
-async function listenOnce(handlers: {
-  onPartial: (text: string) => void;
-  onFinal: (text: string) => void;
-  onError: (message: string) => void;
-}, mine: number): Promise<Listener> {
+async function listenOnce(handlers: ListenHandlers, mine: number): Promise<Listener> {
   let recognizer: sdk.SpeechRecognizer | null = null;
   let stopped = false;
   let stopping: Promise<void> | null = null;

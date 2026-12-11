@@ -17,11 +17,15 @@ import WhiteboardPage from './pages/WhiteboardPage';
 
 export default function App() {
   return (
-    <Routes>
-      {/* Full page: the board takes the whole window, without the app header or Nikolai. */}
-      <Route path="/whiteboard" element={<WhiteboardPage />} />
-      <Route path="*" element={<Shell />} />
-    </Routes>
+    <>
+      <Routes>
+        {/* Full page: the board takes the whole window, without the app header. */}
+        <Route path="/whiteboard" element={<WhiteboardPage />} />
+        <Route path="*" element={<Shell />} />
+      </Routes>
+      {/* Outside the routes, so his chat carries on when the whiteboard opens or closes. */}
+      <NikolaiWidget />
+    </>
   );
 }
 
@@ -66,7 +70,6 @@ function Shell() {
           </Routes>
         </Container>
       </AppShell.Main>
-      <NikolaiWidget />
     </AppShell>
   );
 }

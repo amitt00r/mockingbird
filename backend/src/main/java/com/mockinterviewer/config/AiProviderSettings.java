@@ -94,7 +94,7 @@ public sealed interface AiProviderSettings
             implements AiProviderSettings
     {
 
-        public static final String DEFAULT_MAIN_MODEL = "claude-sonnet-5-5";
+        public static final String DEFAULT_MAIN_MODEL = "claude-opus-5-5";
         public static final String DEFAULT_EFFICIENCY_MODEL = "claude-haiku-5-5";
         public static final String KEY_VARIABLE = "ANTHROPIC_API_KEY";
 

@@ -28,5 +28,8 @@ class TopicCatalogTest
         assertThat(TopicCatalog.isCatalogTopic("DSA")).isTrue();
         assertThat(TopicCatalog.isCatalogTopic("System design: rate limiter")).isFalse();
         assertThat(TopicCatalog.isCatalogTopic(" ")).isFalse();
+        assertThat(TopicCatalog.canonical("RAG")).isEqualTo("RAG Architecture");
+        assertThat(TopicCatalog.canonical("langgraph")).isEqualTo("AI Agent Frameworks (LangChain, LangGraph)");
+        assertThat(TopicCatalog.isCatalogTopic("Agentic AI & Multi-Agent Systems")).isTrue();
     }
 }

@@ -11,10 +11,11 @@ function savedSplit(): number {
 }
 
 /**
- * Two panes side by side (the coding problem and the code editor) with a draggable divider; the left pane's share
+ * Two panes side by side (the coding problem and the code editor or whiteboard) with a draggable divider; the left pane's share
  * (25-70%) is remembered per browser. Arrow keys move the divider when it has focus.
  */
-export default function CodeSplit({ left, right }: { left: ReactNode; right: ReactNode }) {
+export default function CodeSplit({ left, right, label = 'Resize problem and code' }:
+  { left: ReactNode; right: ReactNode; label?: string }) {
   const [split, setSplit] = useState(savedSplit);
   const box = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -47,7 +48,7 @@ export default function CodeSplit({ left, right }: { left: ReactNode; right: Rea
   return (
     <div className="code-split" ref={box} style={{ gridTemplateColumns: `${split}% 8px minmax(0, 1fr)` }}>
       <div className="split-pane">{left}</div>
-      <div className="split-handle" role="separator" aria-orientation="vertical" aria-label="Resize problem and code"
+      <div className="split-handle" role="separator" aria-orientation="vertical" aria-label={label}
         aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={Math.round(split)} tabIndex={0}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onKeyDown={onKeyDown} />
       <div className="split-pane">{right}</div>

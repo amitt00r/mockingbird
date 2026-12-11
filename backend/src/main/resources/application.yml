@@ -32,7 +32,7 @@ app:
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
       base-url: ${ANTHROPIC_BASE_URL:}             # blank = https://api.anthropic.com
-      main-model: ${ANTHROPIC_MAIN_MODEL:claude-sonnet-5-5}                  # questions, scoring, evaluation, study guides, coding problems
+      main-model: ${ANTHROPIC_MAIN_MODEL:claude-opus-5-5}                  # questions, scoring, evaluation, study guides, coding problems
       efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-haiku-5-5}       # routine calls: choosing the panel, Nikolai
       quick-timeout-seconds: 90                             # one attempt of a quick call
       thorough-timeout-seconds: 300                         # one attempt of a thorough call
@@ -62,5 +62,10 @@ app:
     memory-mb: 512
     work-dir: ./data/code-runs           # each run's files, deleted after; must be shared with Docker
   speech:
-    key: ${AZURE_SPEECH_KEY:}
+    key: ${AZURE_SPEECH_KEY:}            # Azure AI Speech: the interviewers' voices, and dictation when it is the provider
     region: ${AZURE_SPEECH_REGION:}
+    speech-to-text-provider: ${SPEECH_TO_TEXT_PROVIDER:azure}   # azure | whisper: the default; each browser can change it on the Preferences page
+    whisper:                             # used when whisper is the default above or chosen in Preferences
+      url: ${WHISPER_URL:tcp://localhost:10300}   # a Wyoming-protocol server (wyoming-mlx-whisper, wyoming-faster-whisper)
+      language: ${WHISPER_LANGUAGE:en}   # blank = the server's own setting
+      timeout-seconds: 60                # wait for one phrase's transcript

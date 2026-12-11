@@ -9,7 +9,7 @@ import DashboardPage from './DashboardPage';
 const info = (type: RoundTypeInfo['type'], label: string): RoundTypeInfo => ({
   type, label, summary: '', unit: 'question', units: 'questions', minQuestions: 1, maxQuestions: 1,
   defaultQuestions: 1, minutesPerQuestion: 10, openEndedFollowUps: false, planning: 'AI', topicCategories: [],
-  topics: [], phases: type === 'SYSTEM_DESIGN' ? [{ phase: 'SCOPE', label: 'Scope', budgetMinutes: 7 }] : [],
+  topics: [], phases: type === 'SYSTEM_DESIGN' ? [{ phase: 'SCOPE', label: 'Scope', budgetMinutes: 9 }] : [],
 });
 
 const dashboard: ProgressDashboard = {

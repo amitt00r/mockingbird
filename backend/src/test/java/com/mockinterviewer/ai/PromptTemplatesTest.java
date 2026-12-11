@@ -43,7 +43,7 @@ class PromptTemplatesTest
         {
             assertThat(RoundPrompts.of(type).unit()).as(type.name()).isNotBlank();
         }
-        assertThat(RoundPrompts.of(RoundType.SYSTEM_DESIGN).guidance()).contains("1. Scope (about 7 minutes)")
+        assertThat(RoundPrompts.of(RoundType.SYSTEM_DESIGN).guidance()).contains("1. Scope (about 9 minutes)")
                 .doesNotEndWith("\n");
     }
 

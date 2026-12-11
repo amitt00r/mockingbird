@@ -67,6 +67,12 @@ public final class TopicCatalog
             new Category("Data & AI", List.of(
                     "Machine Learning Fundamentals", "LLMs & Generative AI", "Data Engineering & ETL",
                     "Apache Spark", "Data Modelling & Warehousing")),
+            new Category("Generative & Agentic AI", List.of(
+                    "Agentic AI & Multi-Agent Systems", "AI Agent Frameworks (LangChain, LangGraph)",
+                    "Agent Memory & Context Management", "Tool Calling & MCP", "RAG Architecture",
+                    "Vector Databases & Embeddings", "Prompt Engineering", "LLM Evaluation & Guardrails",
+                    "LLM Observability & LLMOps", "Enterprise LLM Integration", "Spring AI",
+                    "AI Security & Governance")),
             new Category("Behavioural & Leadership", List.of(
                     "Behavioural (STAR)", "Project Deep Dive", "Ownership & Impact", "Conflict Resolution",
                     "Leadership & Mentoring", "Stakeholder Management", "Product Sense", "Agile & Delivery")));
@@ -125,6 +131,24 @@ public final class TopicCatalog
             Map.entry("genai", "LLMs & Generative AI"),
             Map.entry("llm", "LLMs & Generative AI"),
             Map.entry("spark", "Apache Spark"),
+            Map.entry("agenticai", "Agentic AI & Multi-Agent Systems"),
+            Map.entry("agents", "Agentic AI & Multi-Agent Systems"),
+            Map.entry("aiagents", "Agentic AI & Multi-Agent Systems"),
+            Map.entry("multiagent", "Agentic AI & Multi-Agent Systems"),
+            Map.entry("langchain", "AI Agent Frameworks (LangChain, LangGraph)"),
+            Map.entry("langgraph", "AI Agent Frameworks (LangChain, LangGraph)"),
+            Map.entry("crewai", "AI Agent Frameworks (LangChain, LangGraph)"),
+            Map.entry("autogen", "AI Agent Frameworks (LangChain, LangGraph)"),
+            Map.entry("toolcalling", "Tool Calling & MCP"),
+            Map.entry("mcp", "Tool Calling & MCP"),
+            Map.entry("rag", "RAG Architecture"),
+            Map.entry("vectordb", "Vector Databases & Embeddings"),
+            Map.entry("vectorsearch", "Vector Databases & Embeddings"),
+            Map.entry("embeddings", "Vector Databases & Embeddings"),
+            Map.entry("prompting", "Prompt Engineering"),
+            Map.entry("evals", "LLM Evaluation & Guardrails"),
+            Map.entry("guardrails", "LLM Evaluation & Guardrails"),
+            Map.entry("llmops", "LLM Observability & LLMOps"),
             Map.entry("behavioural", "Behavioural (STAR)"),
             Map.entry("behavioral", "Behavioural (STAR)"));
     /** Most categories a question counts under on the progress dashboard. */

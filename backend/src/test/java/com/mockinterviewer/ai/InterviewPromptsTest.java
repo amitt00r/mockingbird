@@ -212,9 +212,10 @@ class InterviewPromptsTest
         interview.defineFormat(RoundType.SYSTEM_DESIGN, 1, false);
         String setup = InterviewPrompts.setup(interview, interview.mainQuestions(), 3);
         assertThat(setup).contains("system design round, no introduction: 1 design problem, each run through four phases")
-                .contains("1. Scope (about 7 minutes)").contains("2. High-level design (about 13 minutes)")
-                .contains("3. Deep dive (about 20 minutes)").contains("4. Wrap-up (about 5 minutes)")
-                .contains("<design_brief>").contains("the candidate never sees it");
+                .contains("1. Scope (about 9 minutes)").contains("2. High-level design (about 17 minutes)")
+                .contains("3. Deep dive (about 27 minutes)").contains("4. Wrap-up (about 7 minutes)")
+                .contains("<design_brief>").contains("the candidate never sees it")
+                .contains("Back-of-the-envelope estimates are approximations").contains("use the time left");
 
         DesignProblem design = new DesignProblem("url-shortener", "URL Shortener", List.of("tinyurl"), "Short links.", "Let's design a URL shortener.",
                 List.of("Caching"), List.of("google"), List.of("Create short links"), List.of("Analytics"),
@@ -232,19 +233,22 @@ class InterviewPromptsTest
                 .contains("<design_brief title=\"URL Shortener\">")
                 .contains("Scale (give these numbers when asked):\n- 100 million new links per day")
                 .contains("Worth a deep dive:\n- Code generation: base62")
-                .contains("Follow-up to question 1 (phase: High-level design)");
+                .contains("Follow-up to question 1 (phase: High-level design)")
+                .doesNotContain("asked the candidate to use the whiteboard");
         assertThat(InterviewPrompts.questionText(q)).contains("Common mistakes:\n- No collision handling");
 
         String onTime = InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN,
                 new InterviewAi.PhaseStatus(DesignPhase.SCOPE, 240));
-        assertThat(onTime).contains("phase 1 of 4, Scope").contains("about 4 minutes of its 7-minute share")
+        assertThat(onTime).contains("phase 1 of 4, Scope").contains("about 4 minutes of its 9-minute share")
                 .contains("set advancePhase to true once it has done its job")
-                .contains("never hand over the design").contains("Never set code.");
+                .contains("never on exact arithmetic").contains("never hand over the design").contains("Never set code.")
+                .contains("the candidate drives, and you follow").contains("Give a hint only when they are stuck")
+                .doesNotContain("sketch it on the whiteboard");
         assertThat(InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN,
-                new InterviewAi.PhaseStatus(DesignPhase.HIGH_LEVEL, 15 * 60)))
+                new InterviewAi.PhaseStatus(DesignPhase.HIGH_LEVEL, 18 * 60)))
                 .contains("This phase is over its time: set advancePhase to true and move on to Deep dive now");
         assertThat(InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN,
-                new InterviewAi.PhaseStatus(DesignPhase.WRAP_UP, 6 * 60))).contains("Time is up: finish the problem now");
+                new InterviewAi.PhaseStatus(DesignPhase.WRAP_UP, 8 * 60))).contains("Time is up: finish the problem now");
 
         assertThat(InterviewPrompts.finalTask(interview)).contains("Fill phaseScores with one entry per phase")
                 .contains("redFlags");

@@ -16,18 +16,19 @@ final class DesignScript
             "Before we get to the design problem, could you walk me through your background and what you're working on now?",
             "Let's start with a quick introduction: what's your background, and what kind of systems have you built?",
             "First, tell me a bit about yourself and the largest system you've worked on.");
+    /** The lines that open a phase are invitations: the candidate decides what to draw and where to go deep. */
     public static final List<String> TO_HIGH_LEVEL = List.of(
-            "Okay, let's move on to the design. Sketch a high-level design on the whiteboard that covers what we've agreed, and talk me through it.",
-            "Good, I think we've got enough on the requirements. Could you draw the main components on the whiteboard and walk me through how a request flows through them?",
-            "Let's leave the requirements there. Put a high-level design on the whiteboard and talk me through the main pieces.");
+            "Okay, let's move on to the design. How would you approach it? The whiteboard is yours.",
+            "Good, I think we've got enough on the requirements. Go ahead with your high-level design, starting wherever you like.",
+            "Let's leave the requirements there. Over to you: take me through how you'd design this.");
     public static final List<String> TO_DEEP_DIVE = List.of(
-            "Let's go deeper. Which part of this design do you think is the most critical or the hardest to get right? Pick one and walk me through it in detail.",
-            "Okay, I'd like to dig into one area. Which component would you worry about most at this scale? Take me through how you'd build it.",
-            "That gives us the big picture. Now pick the part of the design you think matters most and go into the details: data model, scaling and what can go wrong.");
+            "Let's go deeper. Which part of this design would you like to dig into first?",
+            "Okay, that gives us the big picture. Where do you think we should spend our time now?",
+            "Let's get into the details. Pick the part you think matters most and take it from there.");
     public static final List<String> TO_WRAP_UP = List.of(
-            "We're getting close to time. If you were taking this to production, where are the bottlenecks, and what would you improve?",
-            "Let's wrap up. What could fail in this design, how would you notice, and how would it recover?",
-            "Before we finish: what would change in your design at ten times this scale, and what would you monitor?");
+            "We're getting close to time. Looking back at your design, what do you think of it?",
+            "Let's wrap up. If you had more time on this design, what would you look at next?",
+            "Before we finish, step back and look at the whole design. What would you change or improve?");
 
     private DesignScript()
     {

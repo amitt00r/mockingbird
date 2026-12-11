@@ -12,7 +12,7 @@ import { useSilenceSubmit } from '../useSilenceSubmit';
 import { CandidateTile, InterviewerTile, type TileState } from '../components/Tiles';
 import { useCamera } from '../components/useCamera';
 import DeviceCheck from '../components/DeviceCheck';
-import { cancelListening, checkSpeech, listen, ListenCancelled, speak, stopSpeaking, type Listener } from '../speech';
+import { cancelListening, checkSpeech, listen, ListenCancelled, speak, stopSpeaking, type Listener, type SpeechStatus } from '../speech';
 import type { InterviewDetail, InterviewerRef } from '../types';
 import { voiceFor } from '../voices';
 import { setHeaderHidden } from '../chrome';
@@ -35,7 +35,7 @@ const CodeEditor = lazy(() => import('../components/CodeEditor'));
 /** What takes the stage besides the video call: the whiteboard or the code editor (one at a time). */
 type Workspace = 'none' | 'board' | 'code';
 
-type Speech = { enabled: boolean; reason: string | null } | null;
+type Speech = SpeechStatus | null;
 
 /**
  * Video-call style room. Interviewers speak each new question through Azure TTS; the candidate can dictate
@@ -63,6 +63,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
   const camera = useCamera(cameraOn);
   const listenerRef = useRef<Listener | null>(null);
   const startingRef = useRef(false); // listen() still connecting
+  const micFailedRef = useRef(false); // the last dictation broke off, so some of what was said may be missing
   // Set synchronously when an answer, skip or end starts: `busy` is state, so two calls in the same tick (hands-free
   // auto-submit and a click) would both still see it unset.
   const inFlightRef = useRef(false);
@@ -72,6 +73,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
 
   const pending = interview.turns.find((t) => t.id === interview.pendingTurnId) ?? null;
   const voiceReady = !!speech?.enabled;
+  const micReady = !!speech?.dictation.enabled;
 
   // Whiteboard: one board per main question, carried through its follow-ups. `sceneRef` is the live drawing;
   // `board.initial` is what the editor opens with (refreshed when it closes, since closing unmounts it).
@@ -127,6 +129,10 @@ export default function InterviewRoom({ interview, onUpdate }: {
   const questionPosition = interview.turns.slice(0, mainIndex + 1).filter((t) => !t.followUp).length;
   // Coding rounds: the problem shown beside the editor; the code then starts with its class and methods.
   const currentProblem = interview.questions[questionPosition - 1]?.problem ?? null;
+  // Shown beside the code editor and the whiteboard alike, so the problem stays in view whichever is open.
+  const problemPanel = currentProblem && (
+    <ProblemPanel problem={currentProblem} heading={`Question ${questionPosition} · ${questionTurns[0]?.askedBy.name ?? ''}`} />
+  );
   const questionTitle = [`Question ${questionPosition}`,
     currentProblem?.title || interview.questions[questionPosition - 1]?.design?.title
       || interview.questions[questionPosition - 1]?.topic,
@@ -174,7 +180,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
     checkSpeech().then(setSpeech);
     return () => {
       stopSpeaking();
-      void (listenerRef.current ? listenerRef.current.stop() : startingRef.current && cancelListening());
+      void (listenerRef.current ? listenerRef.current.stop({ discard: true }) : startingRef.current && cancelListening());
     };
   }, []);
 
@@ -315,22 +321,24 @@ export default function InterviewRoom({ interview, onUpdate }: {
     onUpdate(updated);
   };
 
-  const stopListening = useCallback(async () => {
+  /** Closes the mic, waiting for the last words; `discard` when they are no longer needed. */
+  const stopListening = useCallback(async (discard = false) => {
     const l = listenerRef.current;
     listenerRef.current = null;
     setMic('off');
     setPartial('');
-    if (l) await l.stop();
+    if (l) await l.stop({ discard });
     else if (startingRef.current) await cancelListening(); // still connecting: don't let it open afterwards
   }, []);
 
   const startListening = useCallback(async () => {
-    if (listenerRef.current || startingRef.current || !voiceReady) return;
+    if (listenerRef.current || startingRef.current || !micReady) return;
     stopSpeaking();
     setSpeakingId(null);
     setMic('starting');
     setError(null);
     startingRef.current = true;
+    micFailedRef.current = false;
     try {
       listenerRef.current = await listen({
         onPartial: (text) => {
@@ -342,6 +350,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
           updateAnswer(answerRef.current ? `${answerRef.current} ${text}` : text);
         },
         onError: (msg) => {
+          micFailedRef.current = true;
           setError(`Microphone: ${msg}`);
           stopListening();
         },
@@ -353,7 +362,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
     } finally {
       startingRef.current = false;
     }
-  }, [voiceReady, stopListening, heard]);
+  }, [micReady, stopListening, heard]);
 
   // Speak each new question once, then (hands-free) open the mic for the answer.
   const sayQuestion = useCallback(async (turnId: number, text: string, by: InterviewerRef, force = false) => {
@@ -430,7 +439,10 @@ export default function InterviewRoom({ interview, onUpdate }: {
   };
 
   const submitAnswer = async (turnId: number) => {
+    const dictating = listenerRef.current !== null;
     await stopListening();
+    // The last words were lost: show the error and let the candidate complete the answer rather than send it cut off.
+    if (dictating && micFailedRef.current) return;
     const text = answerRef.current.trim();
     // The board goes with the answer when it has changed since it was last sent.
     const scene = sceneRef.current;
@@ -479,7 +491,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
     if (busy || inFlightRef.current || !pending) return;
     inFlightRef.current = true;
     try {
-      await stopListening();
+      await stopListening(true);
       stopSpeaking();
       const seconds = elapsedSeconds();
       setFrozenSeconds(seconds);
@@ -505,7 +517,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
     if (inFlightRef.current) return;
     inFlightRef.current = true;
     try {
-      await stopListening();
+      await stopListening(true);
       stopSpeaking();
       setBusy('end');
       setError(null);
@@ -521,8 +533,34 @@ export default function InterviewRoom({ interview, onUpdate }: {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit();
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      void submit();
+    }
   };
+
+  // Hands-free listening: Enter submits straight away, wherever the focus is (Shift+Enter still types a new line),
+  // and Esc calls off the auto-send until more is heard.
+  const keySubmitRef = useRef(submit);
+  keySubmitRef.current = submit;
+  const cancelAutoSend = silence.cancel;
+  useEffect(() => {
+    if (!listeningHandsFree) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.isComposing || e.defaultPrevented) return;
+      const isEnter = e.key === 'Enter' && !e.shiftKey;
+      if (!isEnter && e.key !== 'Escape') return;
+      // Leave these keys alone in other fields on the page; only the answer box shares them.
+      const target = e.target as HTMLElement | null;
+      const editable = target?.closest('input, textarea, select, [contenteditable="true"]');
+      if (editable && !editable.closest('.composer')) return;
+      e.preventDefault();
+      if (isEnter) void keySubmitRef.current();
+      else cancelAutoSend();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [listeningHandsFree, cancelAutoSend]);
 
   const tileState = (i: InterviewerRef): TileState => {
     if (speakingId === i.id) return 'speaking';
@@ -587,7 +625,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
             )}
           </div>
           <Group gap="sm" wrap="nowrap">
-            {speech && !speech.enabled && (
+            {speech && !voiceReady && !micReady && (
               <Tooltip label={speech.reason ?? ''}><Badge color="gray" variant="outline">Text-only mode</Badge></Tooltip>
             )}
             <Tooltip label="Skip this question. It scores 0, and you can retry it later with Re-attempt.">
@@ -614,8 +652,14 @@ export default function InterviewRoom({ interview, onUpdate }: {
               <Paper withBorder className="whiteboard">
                 <div className="whiteboard-canvas">
                   <Suspense fallback={<Center h="100%"><Loader /></Center>}>
-                    {boardOpen && (board ? <Whiteboard key={board.key} initial={board.initial} onChange={onBoardChange} />
-                      : <Center h="100%"><Loader /></Center>)}
+                    {boardOpen && (() => {
+                      const canvas = board ? <Whiteboard key={board.key} initial={board.initial} onChange={onBoardChange} />
+                        : <Center h="100%"><Loader /></Center>;
+                      // Coding rounds: the problem stays on the left with the board on the right.
+                      return currentProblem ? (
+                        <CodeSplit label="Resize problem and whiteboard" left={problemPanel} right={canvas} />
+                      ) : canvas;
+                    })()}
                     {codeOpen && code && (() => {
                       const editor = (
                         <CodeEditor key={questionTurnId ?? 0} language={code.language} source={code.source}
@@ -625,7 +669,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
                       );
                       // Coding rounds: the problem on the left, the code with its test console on the right.
                       return currentProblem ? (
-                        <CodeSplit left={<ProblemPanel problem={currentProblem} heading={`Question ${questionPosition} · ${questionTurns[0]?.askedBy.name ?? ''}`} />}
+                        <CodeSplit left={problemPanel}
                           right={(
                             <div className="code-with-console">
                               {editor}
@@ -679,10 +723,10 @@ export default function InterviewRoom({ interview, onUpdate }: {
           )}
 
           <Group justify="center" gap="sm" wrap="wrap">
-            <Tooltip label={voiceReady ? (listening ? 'Stop dictation' : 'Answer by voice') : speech?.reason ?? ''}>
+            <Tooltip label={micReady ? (listening ? 'Stop dictation' : 'Answer by voice') : speech?.dictation.reason ?? ''}>
               <Button color={listening ? 'teal' : undefined} variant={listening ? 'filled' : 'default'}
-                onClick={listening ? stopListening : startListening} loading={mic === 'starting'}
-                disabled={!voiceReady || !!busy || !pending}
+                onClick={() => void (listening ? stopListening() : startListening())} loading={mic === 'starting'}
+                disabled={!micReady || !!busy || !pending}
                 leftSection={listening ? <IconMicrophone size={18} /> : <IconMicrophoneOff size={18} />}>
                 {listening ? 'Listening' : 'Speak'}
               </Button>
@@ -715,7 +759,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
               ? `Auto-send is paused while the ${boardOpen ? 'whiteboard' : 'code editor'} is open: press Submit when you are done`
               : `Open the mic after each question, and submit after ${interview.answerPauseSeconds} seconds of silence`}>
               <Paper withBorder px="md" py={7}>
-                <Switch size="sm" label="Hands-free" checked={handsFree} disabled={!voiceReady}
+                <Switch size="sm" label="Hands-free" checked={handsFree} disabled={!micReady}
                   onChange={(e) => setHandsFree(e.currentTarget.checked)} />
               </Paper>
             </Tooltip>
@@ -826,7 +870,12 @@ export default function InterviewRoom({ interview, onUpdate }: {
 
           <Stack gap="xs" p="sm" className="composer">
             {error && <Alert color="red" p="xs">{error}</Alert>}
-            <SilenceCountdown remainingMs={silence.remainingMs} timing={silenceTiming} />
+            <SilenceCountdown remainingMs={silence.remainingMs} timing={silenceTiming}
+              hint="Enter submits now · Esc cancels" />
+            {silence.cancelled && listeningHandsFree && (
+              <Text size="xs" c="dimmed">Auto-send cancelled. Keep talking to turn it back on, or press Enter to
+                submit.</Text>
+            )}
             <Textarea autosize minRows={3} maxRows={8} value={answer} onChange={(e) => updateAnswer(e.currentTarget.value)}
               onKeyDown={onKeyDown} disabled={!!busy || !pending}
               placeholder={listening ? 'Listening… your words appear here'
@@ -840,13 +889,15 @@ export default function InterviewRoom({ interview, onUpdate }: {
               <Text size="xs" c="dimmed"><IconCode size={12} className="inline-icon" /> Your code changes will be sent
                 with this answer.</Text>
             )}
-            {workspace !== 'none' && handsFree && voiceReady && (
+            {workspace !== 'none' && handsFree && micReady && (
               <Text size="xs" c="dimmed">Auto-send is paused while the {boardOpen ? 'whiteboard' : 'code editor'} is
                 open. Press <b>Submit</b> when you're done.</Text>
             )}
             {partial && <Text size="sm" c="dimmed" fs="italic">{partial}…</Text>}
             <Group justify="space-between">
-              <Text size="xs" c="dimmed"><Kbd size="xs">Ctrl</Kbd> + <Kbd size="xs">Enter</Kbd></Text>
+              {listeningHandsFree
+                ? <Text size="xs" c="dimmed"><Kbd size="xs">Enter</Kbd> submit · <Kbd size="xs">Esc</Kbd> cancel auto-send</Text>
+                : <Text size="xs" c="dimmed"><Kbd size="xs">Ctrl</Kbd> + <Kbd size="xs">Enter</Kbd></Text>}
               <Group gap="xs">
                 <Button onClick={submit} disabled={!!busy || !pending || (!answer.trim() && !listening && !boardDirty && !codeDirty)}
                   loading={busy === 'answer'} leftSection={<IconSend size={16} />}>
@@ -900,7 +951,12 @@ export default function InterviewRoom({ interview, onUpdate }: {
               type. For design questions, open the <b>Whiteboard</b> and sketch; for coding questions, open <b>Code</b>{' '}
               and write Java, Python or SQL: your drawing or code goes to the interviewers with your answer. Your camera stays on this device and is never recorded.</Text>
           )}
-          {speech && !speech.enabled && <Alert color="yellow">{speech.reason} You can still type answers.</Alert>}
+          {speech && !voiceReady && (
+            <Alert color="yellow">{speech.reason} You can still {micReady ? 'read the questions and answer by voice' : 'type answers'}.</Alert>
+          )}
+          {speech && voiceReady && !micReady && (
+            <Alert color="yellow">{speech.dictation.reason} You can still type answers.</Alert>
+          )}
           <Group>
             <Button size="md" onClick={() => setJoined(true)} disabled={speech === null}>
               Join interview{interview.plannedMinutes > 0 && ` · ~${interview.plannedMinutes} min`}

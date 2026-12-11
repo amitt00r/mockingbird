@@ -170,8 +170,8 @@ an interview for you, by chat or voice.
 
 ### Preferences
 
-Light or dark theme (dark mode uses the logo's orange as its accent), Nikolai's voice, the hands-free pauses and code
-suggestions, saved in your browser.
+Light or dark theme (dark mode uses the logo's orange as its accent), Nikolai's voice, dictation through Azure or
+Whisper, the hands-free pauses and code suggestions, saved in your browser.
 
 ![Preferences](docs/screenshots/preferences.jpg)
 
@@ -272,7 +272,7 @@ app:
     provider: anthropic        # anthropic | openai
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
-      main-model: ${ANTHROPIC_MAIN_MODEL:claude-sonnet-5-5}
+      main-model: ${ANTHROPIC_MAIN_MODEL:claude-opus-5-5}
       efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-haiku-5-5}
     openai:
       api-key: ${OPENAI_API_KEY:}
@@ -293,7 +293,7 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 | `app.ai.<provider>.api-key` | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | API key of the selected provider (required) |
 | `app.ai.<provider>.base-url` | provider's public API | A proxy, or any OpenAI-compatible server (`ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`); its models must accept `reasoning_effort`, which every request sends |
 | `app.ai.openai.organization` | none | OpenAI organization (`OPENAI_ORG_ID`) |
-| `app.ai.<provider>.main-model` | `claude-sonnet-5-5` / `gpt-5.1` | Model for everything the interview's quality depends on: planning, scoring answers, the final evaluation, study guides and coding problem write-ups (`ANTHROPIC_MAIN_MODEL` / `OPENAI_MAIN_MODEL`) |
+| `app.ai.<provider>.main-model` | `claude-opus-5-5` / `gpt-5.1` | Model for everything the interview's quality depends on: planning, scoring answers, the final evaluation, study guides and coding problem write-ups (`ANTHROPIC_MAIN_MODEL` / `OPENAI_MAIN_MODEL`) |
 | `app.ai.<provider>.efficiency-model` | `claude-haiku-5-5` / `main-model` | Smaller, cheaper model for routine calls: choosing the panel and Nikolai (`ANTHROPIC_EFFICIENCY_MODEL` / `OPENAI_EFFICIENCY_MODEL`) |
 | `app.ai.<provider>.quick-timeout-seconds` / `thorough-timeout-seconds` | `90` / `300` | Time limit for one attempt of a quick call (choosing the panel, scoring each answer, Nikolai) / a thorough one (planning, the final evaluation, study guides, coding problem write-ups) |
 | `app.ai.<provider>.max-retries` | `2` | Retries of a failed request (rate limits, server errors, timeouts) before the error is shown |
@@ -308,10 +308,10 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 | `app.code-runner.memory-mb` | `512` | Container memory limit |
 | `app.code-runner.work-dir` | `./data/code-runs` | Where each run's files are written (deleted after); must be a folder Docker can mount |
 
-The prompts are written for Claude; other models work but may phrase and score differently. Claude Sonnet 5.5 is the
-default for cost and speed; `ANTHROPIC_MAIN_MODEL=claude-opus-5-5` costs about twice as much per token (input included,
-which dominates here since every call resends the resume and transcript, though mostly from the prompt cache) and may
-score and plan more carefully.
+The prompts are written for Claude; other models work but may phrase and score differently. Claude Opus 5.5 is the
+default, for the most careful planning and scoring; `ANTHROPIC_MAIN_MODEL=claude-sonnet-5-5` costs about half as much per
+token (input included, which dominates here since every call resends the resume and transcript, though mostly from the
+prompt cache) and is faster.
 The app logs each AI call's token usage (uncached input, cache reads and writes, output) and each interview's
 totals when it ends, so you can compare an interview on each.
 
@@ -330,6 +330,39 @@ subscription. Copy its key and region from **Keys and Endpoint**:
 | `AZURE_SPEECH_REGION` | The Speech resource's region, e.g. `eastus` |
 
 The key stays on the backend; the browser only receives short-lived tokens from `GET /api/speech/token`.
+
+#### Dictation with Whisper
+
+Your speech can be transcribed by your own [Whisper](https://github.com/openai/whisper) server instead of Azure. It must
+speak the [Wyoming protocol](https://github.com/OHF-Voice/wyoming), as `wyoming-mlx-whisper` (Apple silicon) and
+`wyoming-faster-whisper` do; for example:
+
+```bash
+uvx --python 3.12 wyoming-mlx-whisper --uri tcp://127.0.0.1:10300 --model mlx-community/whisper-large-v3-turbo --language en
+```
+
+Then choose **Whisper** under **Dictation** on the Preferences page; it takes effect the next time the mic opens, without
+a restart. The server's URL, and the default for browsers that haven't chosen, are set in
+`backend/src/main/resources/application.yml` or with the variables:
+
+```yaml
+app:
+  speech:
+    speech-to-text-provider: whisper     # azure (default) | whisper
+    whisper:
+      url: tcp://localhost:10300
+```
+
+| Property | Variable | Default | Meaning |
+|---|---|---|---|
+| `app.speech.speech-to-text-provider` | `SPEECH_TO_TEXT_PROVIDER` | `azure` | What transcribes your microphone until you choose in Preferences: `azure` or `whisper` |
+| `app.speech.whisper.url` | `WHISPER_URL` | `tcp://localhost:10300` | The Whisper server (with Docker: `tcp://host.docker.internal:10300`, which must listen on more than loopback on Linux) |
+| `app.speech.whisper.language` | `WHISPER_LANGUAGE` | `en` | Language you speak; blank leaves it to the server |
+| `app.speech.whisper.timeout-seconds` | | `60` | How long to wait for one phrase |
+
+Whisper only listens: the interviewers' and Nikolai's voices still need the Azure key. Without one, you read the
+questions and can still answer by voice. Whisper transcribes a phrase once you pause, so the text appears phrase by
+phrase rather than word by word.
 
 ### Data and storage
 

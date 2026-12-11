@@ -14,7 +14,8 @@ export interface SilenceTiming {
  * Hands-free submit for dictation: while `active`, submits after `timing.submitMs` without speech, as long as
  * `canSubmit()` (there is something to send); with nothing to send it just keeps listening. Call `heard()` from
  * the recogniser's callbacks whenever speech arrives. `remainingMs` is set once silent for `timing.warningMs`, so the
- * UI can show a countdown, and null otherwise.
+ * UI can show a countdown, and null otherwise. `cancel()` (Esc) calls off the pending auto-send: nothing is submitted
+ * until speech is heard again, which arms it afresh; `cancelled` says it is called off, for a hint.
  */
 export function useSilenceSubmit(active: boolean, canSubmit: () => boolean, submit: () => void,
   timing: SilenceTiming = ROOM_SILENCE) {
@@ -25,14 +26,21 @@ export function useSilenceSubmit(active: boolean, canSubmit: () => boolean, subm
   canSubmitRef.current = canSubmit;
   submitRef.current = submit;
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
+  const cancelledRef = useRef(false);
+  const [cancelled, setCancelled] = useState(false);
+  const setHeld = useCallback((held: boolean) => {
+    cancelledRef.current = held;
+    setCancelled(held);
+  }, []);
 
   useEffect(() => {
     setRemainingMs(null);
+    setHeld(false);
     if (!active) return;
     lastSpeech.current = Date.now();
     const timer = setInterval(() => {
-      if (!canSubmitRef.current()) {
-        // Nothing to send yet: keep listening, and start the silence clock over.
+      if (cancelledRef.current || !canSubmitRef.current()) {
+        // Called off, or nothing to send yet: keep listening, and start the silence clock over.
         lastSpeech.current = Date.now();
         setRemainingMs(null);
         return;
@@ -47,12 +55,19 @@ export function useSilenceSubmit(active: boolean, canSubmit: () => boolean, subm
       }
     }, 200);
     return () => clearInterval(timer);
-  }, [active, submitMs, warningMs]);
+  }, [active, submitMs, warningMs, setHeld]);
 
   const heard = useCallback(() => {
     lastSpeech.current = Date.now();
     setRemainingMs(null);
-  }, []);
+    if (cancelledRef.current) setHeld(false);
+  }, [setHeld]);
 
-  return { heard, remainingMs };
+  const cancel = useCallback(() => {
+    lastSpeech.current = Date.now();
+    setRemainingMs(null);
+    setHeld(true);
+  }, [setHeld]);
+
+  return { heard, cancel, cancelled, remainingMs };
 }

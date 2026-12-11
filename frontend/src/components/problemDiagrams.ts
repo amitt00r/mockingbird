@@ -106,6 +106,63 @@ function edge(ax: number, ay: number, bx: number, by: number, head: boolean, tag
 }
 
 /** A loop over the top of a node centred at (cx, cy), for an edge from a node to itself. */
+/**
+ * Like `edge`, but curved through a midpoint pushed `bend` px to the left of the a → b direction (negative: right), so
+ * the two edges of a reciprocal pair separate and an edge can swing round a node in its way. 0 = straight.
+ */
+function bentEdge(ax: number, ay: number, bx: number, by: number, bend: number, head: boolean, tag?: string,
+  strokeColor?: string, aw = NODE / 2, bw = NODE / 2): Skeleton {
+  if (!bend) return edge(ax, ay, bx, by, head, tag, strokeColor, aw, bw);
+  const len = Math.hypot(bx - ax, by - ay) || 1;
+  const mx = (ax + bx) / 2 + ((by - ay) / len) * bend;
+  const my = (ay + by) / 2 - ((bx - ax) / len) * bend;
+  // Trim each end along its own leg, towards the midpoint, so the curve leaves and enters the nodes at their rims.
+  const trim = (px: number, py: number, w: number) => {
+    const dx = mx - px;
+    const dy = my - py;
+    const d = Math.hypot(dx, dy) || 1;
+    const r = reach(w, dx, dy);
+    return [px + (dx / d) * r, py + (dy / d) * r];
+  };
+  const [sx, sy] = trim(ax, ay, aw);
+  const [ex, ey] = trim(bx, by, bw);
+  const xs = [sx, mx, ex];
+  const ys = [sy, my, ey];
+  return {
+    type: 'arrow', x: sx, y: sy, width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys),
+    points: [[0, 0], [mx - sx, my - sy], [ex - sx, ey - sy]], roundness: { type: 2 },
+    endArrowhead: head ? 'arrow' : null, startArrowhead: null,
+    ...(strokeColor ? { strokeColor, strokeWidth: 3 } : {}),
+    ...(tag ? { label: { text: tag, fontSize: 14 } } : {}),
+  };
+}
+
+/** Reciprocal edges bow this far apart (each to its own left), so both stay visible. */
+const RECIPROCAL_BEND = 14;
+/** Room an edge keeps from a node it passes, beyond the node's radius. */
+const EDGE_CLEARANCE = 20;
+
+/**
+ * How far an edge between centres a and b must bend (`bentEdge`'s sign) to clear every other node by
+ * EDGE_CLEARANCE: 0 when none is in the way. The curve is treated as a parabola through the pushed midpoint.
+ */
+function avoidNodes(a: { x: number; y: number }, b: { x: number; y: number }, others: { x: number; y: number; r: number }[]): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  let bend = 0;
+  for (const c of others) {
+    const t = ((c.x - a.x) * dx + (c.y - a.y) * dy) / (len * len);
+    if (t <= 0.1 || t >= 0.9) continue;
+    const side = ((c.x - a.x) * dy - (c.y - a.y) * dx) / len; // > 0: c lies to the left (bentEdge's positive side)
+    const need = c.r + EDGE_CLEARANCE - Math.abs(side);
+    if (need <= 0) continue;
+    const push = (need / (4 * t * (1 - t))) * (side > 0 ? -1 : 1);
+    if (Math.abs(push) > Math.abs(bend)) bend = push;
+  }
+  return bend;
+}
+
 function selfLoop(cx: number, cy: number, directed: boolean, tag?: string, strokeColor?: string): Skeleton {
   const top = cy - NODE / 2;
   return {
@@ -352,7 +409,7 @@ export function graph(nodes: Value[], edges: Value[][], directed = false, marks:
       y: index[k] * (NODE + 34) + ((tallest - rows.get(layered[k])!) * (NODE + 34)) / 2,
     });
   } else {
-    const radius = Math.max(70, (n * (widest + 24)) / (2 * Math.PI));
+    const radius = Math.max(70, (n * (widest + 56)) / (2 * Math.PI));
     position = (k) => {
       const angle = -Math.PI / 2 + (2 * Math.PI * k) / Math.max(n, 1);
       return { x: radius + radius * Math.cos(angle), y: radius + radius * Math.sin(angle) };
@@ -363,17 +420,23 @@ export function graph(nodes: Value[], edges: Value[][], directed = false, marks:
   const marked = new Set((marks.highlight ?? []).map(label));
   const colors = marks.colors ?? {};
   const out: Skeleton[] = [];
+  const centre = (k: number) => { const p = position(k); return { x: p.x + NODE / 2, y: p.y + NODE / 2 }; };
+  const pairsDrawn = new Set(ends.filter(([a, b]) => a >= 0 && b >= 0 && a !== b).map(([a, b]) => `${a}|${b}`));
   edges.forEach((e, k) => {
     const [a, b] = ends[k];
     if (a < 0 || b < 0) return;
-    const pa = position(a);
-    const pb = position(b);
+    const pa = centre(a);
+    const pb = centre(b);
     const tag = e.length > 2 && e[2] !== null ? label(e[2]) : undefined;
     const red = isHot(names[a], names[b]) ? MARK : undefined;
-    out.push(a === b
-      ? selfLoop(pa.x + NODE / 2, pa.y + NODE / 2, directed, tag, red)
-      : edge(pa.x + NODE / 2, pa.y + NODE / 2, pb.x + NODE / 2, pb.y + NODE / 2, directed, tag, red,
-        nodeWidth(names[a]) / 2, nodeWidth(names[b]) / 2));
+    if (a === b) {
+      out.push(selfLoop(pa.x, pa.y, directed, tag, red));
+      return;
+    }
+    const others = names.flatMap((name, c) => (c === a || c === b ? [] : [{ ...centre(c), r: nodeWidth(name) / 2 }]));
+    const reciprocal = directed && pairsDrawn.has(`${b}|${a}`) ? RECIPROCAL_BEND : 0;
+    out.push(bentEdge(pa.x, pa.y, pb.x, pb.y, reciprocal + avoidNodes(pa, pb, others), directed, tag, red,
+      nodeWidth(names[a]) / 2, nodeWidth(names[b]) / 2));
   });
   names.forEach((name, k) => {
     const p = position(k);

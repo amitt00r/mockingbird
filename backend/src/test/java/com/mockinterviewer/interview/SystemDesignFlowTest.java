@@ -241,7 +241,7 @@ class SystemDesignFlowTest
                 .andExpect(jsonPath("$[2].defaultQuestions").value(1))
                 .andExpect(jsonPath("$[2].maxQuestions").value(1))
                 .andExpect(jsonPath("$[2].phases.length()").value(4))
-                .andExpect(jsonPath("$[2].phases[0].budgetMinutes").value(7))
+                .andExpect(jsonPath("$[2].phases[0].budgetMinutes").value(9))
                 .andExpect(jsonPath("$[0].phases").isEmpty())
                 // Coding suggests only topics that narrow the problems: not the umbrella DSA topic.
                 .andExpect(jsonPath("$[1].topics[?(@ == 'Graphs')]").exists())

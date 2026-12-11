@@ -7,7 +7,9 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withUnauthorizedRequest;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockinterviewer.config.SpeechProperties;
+import com.mockinterviewer.config.SpeechProperties.SpeechToTextProvider;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,8 +31,7 @@ class SpeechTokenServiceTest
     @Test
     void reportsDisabledWhenNotConfigured()
     {
-        SpeechController controller = new SpeechController(
-                new SpeechTokenService(new SpeechProperties("", ""), builder, Clock.systemUTC()));
+        SpeechController controller = controller(azure("", ""));
 
         SpeechController.SpeechToken result = controller.token();
 
@@ -43,7 +44,7 @@ class SpeechTokenServiceTest
     void cachesTokenUntilReuseWindowExpires()
     {
         MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
-        SpeechTokenService service = new SpeechTokenService(new SpeechProperties("secret", "eastus"), builder, clock);
+        SpeechTokenService service = new SpeechTokenService(azure("secret", "eastus"), builder, clock);
         azure.expect(requestTo(ISSUE_URL)).andExpect(method(HttpMethod.POST))
                 .andExpect(header("Ocp-Apim-Subscription-Key", "secret"))
                 .andRespond(withSuccess("token-1", MediaType.TEXT_PLAIN));
@@ -61,7 +62,7 @@ class SpeechTokenServiceTest
     void reportsHowLongTheReusedTokenStaysValid()
     {
         MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
-        SpeechTokenService service = new SpeechTokenService(new SpeechProperties("secret", "eastus"), builder, clock);
+        SpeechTokenService service = new SpeechTokenService(azure("secret", "eastus"), builder, clock);
         azure.expect(requestTo(ISSUE_URL)).andRespond(withSuccess("token-1", MediaType.TEXT_PLAIN));
         azure.expect(requestTo(ISSUE_URL)).andRespond(withSuccess("token-2", MediaType.TEXT_PLAIN));
 
@@ -77,14 +78,24 @@ class SpeechTokenServiceTest
     @Test
     void azureRejectionDisablesVoiceInsteadOfFailing()
     {
-        SpeechController controller = new SpeechController(
-                new SpeechTokenService(new SpeechProperties("bad", "eastus"), builder, Clock.systemUTC()));
+        SpeechController controller = controller(azure("bad", "eastus"));
         azure.expect(requestTo(ISSUE_URL)).andRespond(withUnauthorizedRequest());
 
         SpeechController.SpeechToken result = controller.token();
 
         assertThat(result.enabled()).isFalse();
         assertThat(result.reason()).contains("rejected");
+    }
+
+    private static SpeechProperties azure(String key, String region)
+    {
+        return new SpeechProperties(key, region, SpeechToTextProvider.AZURE, null);
+    }
+
+    private SpeechController controller(SpeechProperties props)
+    {
+        return new SpeechController(new SpeechTokenService(props, builder, Clock.systemUTC()), props,
+                new WhisperClient(props, new ObjectMapper()));
     }
 
     private static final class MutableClock extends Clock

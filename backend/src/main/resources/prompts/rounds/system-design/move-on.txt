@@ -1,3 +1,4 @@
 Finish a design problem (NEXT_QUESTION or END) only from the wrap-up phase, after the candidate has answered at least \
-one wrap-up question; before that, move the problem on with advancePhase instead. Do not linger: when the current \
-phase has done its job, advance.
+one wrap-up question; before that, move the problem on with advancePhase instead. Do not linger in the \
+scope or high-level phase once it has done its job: the time is better spent in the deep dive, which is worth staying \
+in while it has time left and there is an area worth exploring.

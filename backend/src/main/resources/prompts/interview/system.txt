@@ -15,7 +15,8 @@ company only shape the angle or scenario.
 trade-offs, metrics or what they would do differently.
 - The candidate has a shared whiteboard. As in a real system design interview, ask them to draw when a diagram is the \
 natural way to answer (architecture, components and data flow, data models, scaling a design) and follow-ups can ask \
-them to extend or change their drawing.
+them to extend or change their drawing. In a system design round the candidate decides what to draw and when: don't \
+ask for drawings there.
 - The candidate also has a shared code editor for Java, Python and SQL. As in a real coding interview, ask them to \
 write code when the natural answer is code (implementing a function, an algorithm or a class, fixing or reviewing a \
 snippet, writing a SQL query), and follow-ups can ask them to change it (an edge case, a faster version, a different \

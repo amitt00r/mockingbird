@@ -305,6 +305,8 @@ html:root[data-mantine-color-scheme='dark'] {
 
 /* Standalone whiteboard page: the board fills the window (no app header) */
 .whiteboard-page { position: fixed; inset: 0; }
+/* Excalidraw's help button (bottom right) moves left to clear Nikolai's button. */
+.whiteboard-page .excalidraw .layer-ui__wrapper__footer-right { margin-right: 80px; }
 
 /*
  * Whiteboard (room and /whiteboard page): the Library sidebar docks on the left and the shape settings panel sits

@@ -18,7 +18,7 @@ services:
       # ---- AI provider: Claude (default) ------------------------------------------------------------------------
       APP_AI_PROVIDER: anthropic
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?Set ANTHROPIC_API_KEY (in your shell or in .env)}
-      ANTHROPIC_MAIN_MODEL: ${ANTHROPIC_MAIN_MODEL:-claude-sonnet-5-5}
+      ANTHROPIC_MAIN_MODEL: ${ANTHROPIC_MAIN_MODEL:-claude-opus-5-5}
       ANTHROPIC_EFFICIENCY_MODEL: ${ANTHROPIC_EFFICIENCY_MODEL:-claude-haiku-5-5}
 
       # ---- AI provider: OpenAI (or any OpenAI-compatible server) ------------------------------------------------
@@ -32,12 +32,18 @@ services:
       # ---- Voice (Azure AI Speech) -----------------------------------------------------------------------------
       AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}
       AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-eastus}   # your Speech resource's region
+      # Default dictation (changeable in Preferences): azure, or whisper for a Wyoming Whisper server (the default URL is one running on this machine).
+      SPEECH_TO_TEXT_PROVIDER: ${SPEECH_TO_TEXT_PROVIDER:-azure}
+      WHISPER_URL: ${WHISPER_URL:-tcp://host.docker.internal:10300}
+      WHISPER_LANGUAGE: ${WHISPER_LANGUAGE-en}
 
       # ---- Running candidates' code ------------------------------------------------------------------------------
       # Each run is a locked-down throwaway container started on the host's Docker (the socket below). The run
       # folder is handed to Docker by path, so it is mounted at the same path inside this container and on the host.
       CODE_RUNNER_MODE: ${CODE_RUNNER_MODE:-docker}   # local = run inside this container instead (no socket needed)
       APP_CODERUNNER_WORKDIR: /tmp/mock-interviewer-code-runs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Linux: lets WHISPER_URL reach the host
     volumes:
       - data:/app/data
       - /var/run/docker.sock:/var/run/docker.sock

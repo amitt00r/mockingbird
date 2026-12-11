@@ -1,9 +1,16 @@
 package com.mockinterviewer.speech;
 
+import com.mockinterviewer.common.BadRequestException;
+import com.mockinterviewer.config.SpeechProperties;
+import com.mockinterviewer.config.SpeechProperties.SpeechToTextProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClientException;
 
@@ -14,7 +21,14 @@ import org.springframework.web.client.RestClientException;
 public class SpeechController
 {
 
+    /** Longest phrase accepted; the browser cuts them shorter than Whisper's 30-second window. */
+    public static final int MAX_PHRASE_SECONDS = 60;
+    public static final int MAX_PHRASE_BYTES =
+            MAX_PHRASE_SECONDS * WhisperClient.SAMPLE_RATE * WhisperClient.BYTES_PER_SAMPLE;
+
     private final SpeechTokenService tokens;
+    private final SpeechProperties props;
+    private final WhisperClient whisper;
 
     /**
      * @param enabled false when speech isn't configured or Azure rejected the key; the UI then runs text-only
@@ -44,5 +58,57 @@ public class SpeechController
             return new SpeechToken(false, null, null,
                     "Voice is unavailable: Azure Speech rejected the token request. Check the key and region.", null);
         }
+    }
+
+    /**
+     * @param provider  what transcribes the microphone: AZURE (the browser connects with a token) or WHISPER (the
+     *                  browser posts each phrase to {@code /transcribe})
+     * @param available whether it can be used now; for AZURE only whether it is configured
+     * @param reason    why it is unavailable, for display
+     */
+    public record SpeechToText(SpeechToTextProvider provider, boolean available, String reason)
+    {
+    }
+
+    /** @param provider the one chosen in the browser; absent = the configured default */
+    @GetMapping("/speech-to-text")
+    public SpeechToText speechToText(@RequestParam(required = false) SpeechToTextProvider provider)
+    {
+        return switch (provider == null ? props.speechToTextProvider() : provider)
+        {
+            case AZURE -> new SpeechToText(SpeechToTextProvider.AZURE, tokens.enabled(), tokens.enabled() ? null
+                    : "Dictation is off: set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION for the backend.");
+            case WHISPER ->
+            {
+                if (!props.whisper().configured())
+                {
+                    yield new SpeechToText(SpeechToTextProvider.WHISPER, false,
+                            "Whisper is not set up: set WHISPER_URL for the backend, such as tcp://localhost:10300.");
+                }
+                boolean reachable = whisper.reachable();
+                yield new SpeechToText(SpeechToTextProvider.WHISPER, reachable, reachable ? null
+                        : "Dictation is unavailable: no Whisper server answers at " + whisper.url() + ".");
+            }
+        };
+    }
+
+    public record Transcript(String text)
+    {
+    }
+
+    /** Transcribes one phrase with Whisper: 16 kHz mono signed 16-bit little-endian samples, without a header. */
+    @PostMapping(path = "/transcribe", consumes = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public Transcript transcribe(@RequestBody byte[] pcm)
+    {
+        if (!props.whisper().configured())
+        {
+            throw new BadRequestException("Whisper is not set up: set WHISPER_URL for the backend.");
+        }
+        if (pcm.length % WhisperClient.BYTES_PER_SAMPLE != 0 || pcm.length > MAX_PHRASE_BYTES)
+        {
+            throw new BadRequestException(
+                    "Send 16-bit audio samples, at most " + MAX_PHRASE_SECONDS + " seconds of them.");
+        }
+        return new Transcript(whisper.transcribe(pcm));
     }
 }

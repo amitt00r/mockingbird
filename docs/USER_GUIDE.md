@@ -116,11 +116,15 @@ and system design rounds), the round name and description (standard rounds only)
     you've done before.
 
   You can also ask Nikolai ("set up a system design interview on a URL shortener"). The problem runs through four
-  steps (the interview is booked for 60 minutes; the steps take about 45): **Scope** (about 7 minutes: ask about features, users, scale and constraints before
-  designing), **High-level design** (about 13: draw the main components on the whiteboard, with rough estimates),
-  **Deep dive** (about 20: go deep on the parts that matter most) and **Wrap-up** (about 5: bottlenecks, failures,
+  steps that fill its 60 minutes: **Scope** (about 9 minutes: ask about features, users, scale and constraints before
+  designing), **High-level design** (about 17: draw the main components on the whiteboard, with rough estimates),
+  **Deep dive** (about 27: go deep on the parts that matter most) and **Wrap-up** (about 7: bottlenecks, failures,
   monitoring, 10x scale). The interviewer answers your questions from a brief you don't see, so the numbers stay
   consistent. They move you on when a step is done or runs out of time, and won't hand you the design.
+  You drive: you decide how to start each step, what to draw and where to go deep. The interviewer hints only when
+  you're stuck, ask for help or are heading in a direction that can't work.
+  Expect plenty of back and forth: the interviewer asks as many follow-ups as the discussion needs (up to 30), and if time allows the interviewer opens
+  another area or goes further into one. Estimates only need a sound method and the right order of magnitude.
 - **The catalog browser** (coding and system design rounds, **Choose from the catalog**): the whole catalog in one
   window, one card per problem with its **name** (and difficulty, and how the candidate did last time), its
   **description** and the **topics covered**. Search by name, description or topic ("tinyurl" and
@@ -216,8 +220,9 @@ opens as soon as it's ready.
 
 ## 5. Draw on the whiteboard
 
-For design questions the interviewer will ask you to draw, and the whiteboard opens automatically (in a system design
-round, when you move from scoping to the high-level design). In a system design round the header also shows the four
+When a question in a standard round needs a diagram, the interviewer asks you to draw and the whiteboard opens
+automatically. In a system design round it opens when you move from scoping to the high-level design, and what you
+draw is up to you. In a system design round the header also shows the four
 steps, with the current one's time against its share; it turns orange when you're over. You can also press
 **Whiteboard** at any time. The room widens and the interviewers shrink to a strip at the top.
 
@@ -450,6 +455,8 @@ Open the gear menu and choose **Preferences**. Settings are saved in this browse
 
 - **Theme**: light, dark, or follow your system. Dark mode uses the logo's orange as its accent.
 - **Nikolai's voice**, with a sample button for each, and his hands-free **pause before sending**.
+- **Dictation**: turn your voice into text with Azure or your own Whisper server. The line below says whether it is
+  ready; the server's address is set on the backend (`WHISPER_URL`).
 - **Interviews**: the default pause preselected when you start an interview.
 - **Code editor**: turn code suggestions (autocomplete) on or off.
 
@@ -488,7 +495,8 @@ shows the tokens for each answer and follow-up under it.
 |---|---|
 | Backend won't start: "needs an API key" | Set `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY` with `app.ai.provider: openai`) |
 | "AI service rejected the credentials" | The key is set but invalid or out of credit; check it in your provider's console |
-| No voices, or no mic | Set `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`, and allow microphone access in the browser. Without them the room is text-only |
+| No voices, or no mic | Set `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`, and allow microphone access in the browser. Without them the room is text-only, unless dictation uses Whisper |
+| "No Whisper server answers at …" | Dictation is set to Whisper: start the Whisper server or correct `WHISPER_URL` (`tcp://host:port`, Wyoming protocol), then reload the page; or switch to Azure in **Preferences** |
 | Voice stopped working mid-month | The free (F0) Speech tier's monthly limit was reached; it resets next month. Typing still works |
 | A company is missing from the start dialog | It has no interviewers yet. A panel needs at least two |
 | Starting an interview takes a while | Choosing the panel and planning the questions are two AI calls; expect several seconds |

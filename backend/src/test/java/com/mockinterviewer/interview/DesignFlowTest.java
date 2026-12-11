@@ -55,13 +55,13 @@ class DesignFlowTest
     @Test
     void aPhaseFarOverItsTimeIsMovedOnByCode()
     {
-        // Scope's share is 7 minutes; 11 is past one and a half times that.
+        // Scope's share is 9 minutes; 14 is past one and a half times that.
         Step step = resolve(TurnDecision.design(6, "", NextAction.FOLLOW_UP, false, "And the read ratio?"),
-                in(DesignPhase.SCOPE, 11));
+                in(DesignPhase.SCOPE, 14));
         assertThat(step.phase()).isEqualTo(DesignPhase.HIGH_LEVEL);
         assertThat(step.question()).isNotEqualTo("And the read ratio?").isNotBlank();
         // Just over budget is left to the AI (the prompt tells it to move on).
-        assertThat(resolve(TurnDecision.design(6, "", NextAction.FOLLOW_UP, false, "Q"), in(DesignPhase.SCOPE, 8))
+        assertThat(resolve(TurnDecision.design(6, "", NextAction.FOLLOW_UP, false, "Q"), in(DesignPhase.SCOPE, 10))
                 .phase()).isEqualTo(DesignPhase.SCOPE);
     }
 
@@ -73,7 +73,7 @@ class DesignFlowTest
         assertThat(DesignFlow.resolve(TurnDecision.design(8, "", NextAction.NEXT_QUESTION, false, ""),
                 in(DesignPhase.WRAP_UP, 2), true, true, RANDOM).action()).isEqualTo(NextAction.NEXT_QUESTION);
         // A wrap-up that runs long ends even if the AI asks more.
-        assertThat(resolve(TurnDecision.design(8, "", NextAction.FOLLOW_UP, false, "More?"), in(DesignPhase.WRAP_UP, 9))
+        assertThat(resolve(TurnDecision.design(8, "", NextAction.FOLLOW_UP, false, "More?"), in(DesignPhase.WRAP_UP, 11))
                 .action()).isEqualTo(NextAction.END);
     }
 
@@ -86,14 +86,14 @@ class DesignFlowTest
     }
 
     @Test
-    void phasesHaveA45MinuteBudget()
+    void phasesFillTheRoundsPlannedLength()
     {
         int total = 0;
         for (DesignPhase p : DesignPhase.values())
         {
             total += p.budgetMinutes();
         }
-        assertThat(total).isEqualTo(45);
+        assertThat(total).isEqualTo(RoundType.SYSTEM_DESIGN.format().minutesPerQuestion());
         assertThat(DesignPhase.WRAP_UP.next()).isEqualTo(DesignPhase.WRAP_UP);
     }
 }

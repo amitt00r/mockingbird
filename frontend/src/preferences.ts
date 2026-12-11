@@ -26,6 +26,10 @@ interface Flag {
 /** Autocomplete suggestions in the interview room's code editor (off feels more like a real interview). */
 export const CODE_SUGGESTIONS: Flag = { key: 'pref-code-suggestions', fallback: true };
 
+export type SpeechToTextProvider = 'AZURE' | 'WHISPER';
+
+const SPEECH_TO_TEXT_KEY = 'pref-speech-to-text';
+
 const listeners = new Set<() => void>();
 
 const subscribe = (l: () => void) => {
@@ -60,5 +64,20 @@ export function useFlag(flag: Flag): boolean {
 
 export function setFlag(flag: Flag, value: boolean) {
   localStorage.setItem(flag.key, String(value));
+  listeners.forEach((l) => l());
+}
+
+/** What transcribes the microphone; null until chosen here = the backend's default. */
+export function getSpeechToText(): SpeechToTextProvider | null {
+  const raw = localStorage.getItem(SPEECH_TO_TEXT_KEY);
+  return raw === 'AZURE' || raw === 'WHISPER' ? raw : null;
+}
+
+export function useSpeechToText(): SpeechToTextProvider | null {
+  return useSyncExternalStore(subscribe, getSpeechToText);
+}
+
+export function setSpeechToText(provider: SpeechToTextProvider) {
+  localStorage.setItem(SPEECH_TO_TEXT_KEY, provider);
   listeners.forEach((l) => l());
 }
