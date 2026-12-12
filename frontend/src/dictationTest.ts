@@ -83,6 +83,9 @@ export function normaliseWords(text: string): string[] {
     // Complexity as written or said: "O(n²)", "O(n^2)" and "O of n squared" all read the same.
     .replace(/\bo\s*\(/g, 'o of ')
     .replace(/(\^\s*2|²)/g, ' squared ')
+    .replace(/ⁿ/g, ' to the n ')
+    .replace(/\+/g, ' plus ')
+    .replace(/·/g, ' times ')
     .replace(/%/g, ' percent ')
     .replace(/(\d+)\.(\d+)/g, (_, whole: string, part: string) =>
       `${whole} point ${[...part].map((d) => ONES[Number(d)]).join(' ')}`)

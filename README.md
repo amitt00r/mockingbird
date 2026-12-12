@@ -374,6 +374,9 @@ in the app), and the names from your resume (the companies you worked at, projec
 per resume the first time you dictate. This needs a server that reads Wyoming's `initial_prompt` per request, as
 `wyoming-mlx-whisper` does; others still work, just without it.
 
+Whatever the service, complexity said aloud is then written as you would type it ("Big O of n squared" becomes
+O(n²)); nothing else you say is changed.
+
 ### Data and storage
 
 | What | Where |

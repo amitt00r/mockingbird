@@ -67,7 +67,7 @@ describe('dictation with Whisper', () => {
     pause();
     say();
     await listener.stop();
-    expect(h.onFinal.mock.calls).toEqual([['First.'], ['Second.']]);
+    expect(h.onFinal.mock.calls.map(([text]) => text)).toEqual(['First.', 'Second.']);
     expect(h.onPartial).toHaveBeenLastCalledWith('');
     expect(media.live('audio')).toHaveLength(0);
   });

@@ -46,6 +46,17 @@ it('scores each sentence once it is read, then moves to the next by itself', asy
   expect(context.roundType).toBeUndefined();
 });
 
+it('shows what dictation corrected', async () => {
+  renderWithMantine(<DictationTestModal opened onClose={() => {}} provider="WHISPER" />);
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Start dictation' })); });
+  act(() => handlers!.onFinal('I would use a hash map', [{ heard: 'hashmap', written: 'hash map' }]));
+  const corrections = screen.getByTestId('corrections');
+  expect(corrections.textContent).toContain('hashmap → hash map');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+  expect(screen.queryByTestId('corrections')).toBeNull();
+});
+
 it('has no Skip, and Start over (only while dictating) goes back to the first step', async () => {
   renderWithMantine(<DictationTestModal opened onClose={() => {}} provider="AZURE" />);
   expect(screen.queryByRole('button', { name: /skip/i })).toBeNull();

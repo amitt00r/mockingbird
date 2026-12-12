@@ -2,6 +2,7 @@ import * as sdk from 'microsoft-cognitiveservices-speech-sdk';
 import { availableDeviceId } from './mediaDevices';
 import { getSpeechToText, type SpeechToTextProvider } from './preferences';
 import { listenWithWhisper } from './whisper';
+import { correctDictation, type Correction } from './dictationFixes';
 import type { RoundType } from './types';
 import { voiceRate } from './voices';
 
@@ -169,7 +170,8 @@ export interface Listener {
 export interface ListenHandlers {
   /** The phrase in progress (Azure), or what is happening to it (Whisper); '' when there is none. */
   onPartial: (text: string) => void;
-  onFinal: (text: string) => void;
+  /** A finished phrase, already corrected (`dictationFixes.ts`); `corrections` lists what was changed. */
+  onFinal: (text: string, corrections?: Correction[]) => void;
   onError: (message: string) => void;
 }
 
@@ -181,7 +183,10 @@ export interface ListenHandlers {
 export interface DictationContext {
   interviewId?: number;
   candidateId?: number | null;
-  /** Outside an interview, the kind of talk to expect: CODING tells Whisper coding-interview words. */
+  /**
+   * Outside an interview, the kind of talk to expect: CODING or SYSTEM_DESIGN tells Whisper that kind's words (in an
+   * interview the backend reads the interview's own).
+   */
   roundType?: RoundType;
 }
 
@@ -210,7 +215,15 @@ export function cancelListening(): Promise<void> {
  * Continuous dictation from the microphone chosen in the lobby (`mediaDevices.ts`), else the default one. `onPartial` streams the in-progress phrase. Closes any
  * recognizer already open first; rejects with ListenCancelled if superseded before it is listening.
  */
-export async function listen(handlers: ListenHandlers, context?: DictationContext): Promise<Listener> {
+export async function listen(given: ListenHandlers, context?: DictationContext): Promise<Listener> {
+  // Each finished phrase is corrected (`dictationFixes.ts`: complexity written as notation).
+  const handlers: ListenHandlers = {
+    ...given,
+    onFinal: (text) => {
+      const corrected = correctDictation(text);
+      given.onFinal(corrected.text, corrected.corrections);
+    },
+  };
   await cancelListening();
   const mine = micGeneration;
   const stt = await speechToText();

@@ -6,6 +6,7 @@ import {
   percent, scoreStep, spokenStepDone, summarise, TEST_STEPS, type Alignment, type StepScore,
 } from '../dictationTest';
 import type { SpeechToTextProvider } from '../preferences';
+import type { Correction } from '../dictationFixes';
 import { cancelListening, listen, ListenCancelled, type DictationContext, type Listener } from '../speech';
 
 /** How often the step's clock is checked. */
@@ -42,6 +43,8 @@ function DictationTest({ provider }: { provider: SpeechToTextProvider }) {
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [transcripts, setTranscripts] = useState<(string | undefined)[]>(() => TEST_STEPS.map(() => undefined));
+  /** What dictation's corrections changed in each step (`dictationFixes.ts`). */
+  const [fixes, setFixes] = useState<Correction[][]>(() => TEST_STEPS.map(() => []));
   const [partial, setPartial] = useState('');
   const [finishing, setFinishing] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -100,12 +103,13 @@ function DictationTest({ provider }: { provider: SpeechToTextProvider }) {
           setPartial(text);
           if (text) lastHeard.current = Date.now();
         },
-        onFinal: (text) => {
+        onFinal: (text, corrections) => {
           lastHeard.current = Date.now();
           const i = indexRef.current;
           if (i >= TEST_STEPS.length) return;
           const before = transcriptsRef.current[i] ?? '';
           setStepText(i, before ? `${before} ${text}` : text);
+          if (corrections?.length) setFixes((all) => all.map((f, k) => (k === i ? [...f, ...corrections] : f)));
         },
         onError: (message) => {
           setError(message);
@@ -156,6 +160,7 @@ function DictationTest({ provider }: { provider: SpeechToTextProvider }) {
   const restart = () => {
     transcriptsRef.current = TEST_STEPS.map(() => undefined);
     setTranscripts(transcriptsRef.current);
+    setFixes(TEST_STEPS.map(() => []));
     startStep(0);
   };
 
@@ -227,6 +232,18 @@ function DictationTest({ provider }: { provider: SpeechToTextProvider }) {
                 <Text span inherit c="dimmed">{step.text ? 'Your words appear here.' : 'Nothing, if all goes well.'}</Text>
               )}
             </Text>
+            {fixes[index]?.length > 0 && (
+              <Group gap={6} mt="sm" data-testid="corrections">
+                <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Corrected</Text>
+                {fixes[index].map((fix, k) => (
+                  <Tooltip key={k} label={`Dictation heard "${fix.heard}"`}>
+                    <Badge variant="light" color="teal" tt="none" fw={500}>
+                      <Text span inherit td="line-through" c="dimmed">{fix.heard}</Text> → {fix.written}
+                    </Badge>
+                  </Tooltip>
+                ))}
+              </Group>
+            )}
           </Box>
         )}
       </Stack>
