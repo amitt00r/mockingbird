@@ -36,6 +36,7 @@ export const ACTION_LABELS: Record<AiAction, string> = {
   WRITE_STUDY_GUIDE: 'Ask Nikolai study guides',
   WRITE_CODING_PROBLEMS: 'Writing problems',
   READ_RESUME: 'Reading resumes',
+  LIST_SPEECH_TERMS: 'Resume terms for dictation',
 };
 
 /** A "nice" axis maximum at or above `max` (1, 2, 2.5 or 5 × a power of ten) and its 4 even steps. */

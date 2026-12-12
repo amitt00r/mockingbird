@@ -1,0 +1,2 @@
+List the companies the candidate worked at, and the other names and terms in the resume above that a speech \
+recogniser would likely get wrong.

@@ -1,6 +1,7 @@
-import { ActionIcon, Card, Group, Radio, SegmentedControl, Stack, Switch, Text, ThemeIcon, Title, Tooltip, useMantineColorScheme, type MantineColorScheme } from '@mantine/core';
-import { IconCode, IconDeviceDesktop, IconMessageCircle, IconMicrophone, IconMoon, IconPalette, IconPlayerPlay, IconSun, IconVideo } from '@tabler/icons-react';
-import type { ReactNode } from 'react';
+import { ActionIcon, Button, Card, Group, Radio, SegmentedControl, Stack, Switch, Text, ThemeIcon, Title, Tooltip, useMantineColorScheme, type MantineColorScheme } from '@mantine/core';
+import { IconCode, IconDeviceDesktop, IconMessageCircle, IconMicrophone, IconMoon, IconPalette, IconPlayerPlay, IconSun, IconTestPipe, IconVideo } from '@tabler/icons-react';
+import { useState, type ReactNode } from 'react';
+import { DictationTestModal } from '../components/DictationTestModal';
 import { NIKOLAI_VOICES, setNikolaiVoice, useNikolaiVoice } from '../nikolai';
 import {
   CHAT_PAUSE, CODE_SUGGESTIONS, INTERVIEW_PAUSE, setFlag, setPref, setSpeechToText, useFlag, usePref, useSpeechToText,
@@ -29,6 +30,8 @@ export default function PreferencesPage() {
   // Right after switching, the last check is still about the other service.
   const dictationChecked = !!dictation && !speech.loading && (!speechToText || dictation.provider === speechToText
     || !dictation.provider);
+
+  const [testing, setTesting] = useState(false);
 
   const preview = (id: string) => {
     stopSpeaking();
@@ -80,13 +83,22 @@ export default function PreferencesPage() {
       <Section icon={<IconMicrophone size={18} />} title="Dictation">
         <Setting label="Speech to text"
           description="What turns your voice into text, in interviews and Nikolai's chat. Azure shows words as you speak; Whisper runs on your own server and shows each phrase after you pause. Voices always use Azure.">
-          <SegmentedControl value={speechToText ?? ''} onChange={(v) => setSpeechToText(v as SpeechToTextProvider)}
-            data={[{ value: 'AZURE', label: 'Azure' }, { value: 'WHISPER', label: 'Whisper' }]} />
+          <Group gap="sm" justify="space-between">
+            <SegmentedControl value={speechToText ?? ''} onChange={(v) => setSpeechToText(v as SpeechToTextProvider)}
+              data={[{ value: 'AZURE', label: 'Azure' }, { value: 'WHISPER', label: 'Whisper' }]} />
+            <Button variant="light" leftSection={<IconTestPipe size={16} />} onClick={() => setTesting(true)}
+              disabled={!dictationChecked || !dictation.enabled || !speechToText}>
+              Test
+            </Button>
+          </Group>
           <Text size="sm" mt="xs" role="status" c={!dictationChecked ? 'dimmed' : dictation.enabled ? 'teal' : 'red'}>
             {!dictationChecked ? 'Checking…' : dictation.enabled ? 'Ready to use' : dictation.reason}
           </Text>
         </Setting>
       </Section>
+      {speechToText && (
+        <DictationTestModal opened={testing} onClose={() => setTesting(false)} provider={speechToText} />
+      )}
 
       <Section icon={<IconVideo size={18} />} title="Interviews">
         <Setting label="Default pause before an answer is sent"

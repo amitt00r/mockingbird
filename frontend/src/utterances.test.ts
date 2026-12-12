@@ -88,3 +88,43 @@ describe('Resampler', () => {
 it('toPcm16 writes clamped little-endian samples', () => {
   expect([...new Uint8Array(toPcm16(Float32Array.from([0, 1, -2])))]).toEqual([0, 0, 0xff, 0x7f, 0x01, 0x80]);
 });
+
+describe('learning what is not speech from the backend', () => {
+  /** Music from another room: loud beats with short dips, which keep the background estimate low. */
+  const music = (d: UtteranceDetector, seconds: number) => Array.from({ length: seconds * 2 })
+    .flatMap(() => [...d.push(tone(400, 0.04)), ...d.push(tone(100, 0.002))]);
+
+  it('ignores sound as loud as a phrase the backend found no speech in, but still hears the candidate', () => {
+    const d = new UtteranceDetector();
+    const first = [...music(d, 3), ...d.push(tone(1200, 0.002))];
+    expect(first.length).toBeGreaterThanOrEqual(1);
+    first.forEach((p) => d.notSpeech(p));
+
+    expect([...music(d, 5), ...d.push(tone(1200, 0.002))]).toEqual([]);
+    expect(d.speaking).toBe(false);
+
+    // The candidate, close to the microphone.
+    expect([...d.push(tone(800, 0.3)), ...d.push(tone(1200, 0.002))]).toHaveLength(1);
+  });
+
+  it('forgets the noise level over time, and never learns one near the candidate\'s own speech', () => {
+    const d = new UtteranceDetector();
+    const speech = [...d.push(tone(800, 0.1)), ...d.push(tone(1200, 0.002))];
+    d.speech(speech[0]);
+    // A long loud rejected phrase (say, a cough fit) only raises the level to a share of the candidate's.
+    d.notSpeech(tone(1500, 0.5));
+    expect([...d.push(tone(800, 0.1)), ...d.push(tone(1200, 0.002))]).toHaveLength(1);
+
+    const later = new UtteranceDetector();
+    later.notSpeech(tone(1500, 0.04));
+    expect([...music(later, 2), ...later.push(tone(1200, 0.002))]).toEqual([]);
+    later.push(tone(90_000, 0)); // a minute and a half of quiet
+    expect([...music(later, 3), ...later.push(tone(1200, 0.002))].length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('learns nothing from a short phrase', () => {
+    const d = new UtteranceDetector();
+    d.notSpeech(tone(500, 0.3));
+    expect([...d.push(tone(800, 0.1)), ...d.push(tone(1200, 0.002))]).toHaveLength(1);
+  });
+});

@@ -19,7 +19,7 @@
         "yearsOfExperience": 8,
         "expertise": "Algorithms, graphs, dynamic programming, Java, search ranking",
         "background": "Warm and encouraging. Asks for the brute force first, then the better idea, then edge cases before you call it done.",
-        "voice": "en-IN-Lavanya:DragonHDLatestNeural"
+        "voice": "en-IN-Meera:DragonHDLatestNeural"
       },
       {
         "name": "Kenji Watanabe",
@@ -43,7 +43,7 @@
         "yearsOfExperience": 5,
         "expertise": "Java, C++, arrays, hashing, binary search, unit testing",
         "background": "Friendly and methodical. Asks you to state the complexity before and after every optimisation.",
-        "voice": "en-IN-AaravNeural"
+        "voice": "en-IN-RehaanNeural"
       },
       {
         "name": "Sophie Clarke",
@@ -83,7 +83,7 @@
         "yearsOfExperience": 20,
         "expertise": "Large-scale data processing, MapReduce-style pipelines, consistency, system design",
         "background": "Calm and exacting. Probes every trade-off and wants to hear what you would monitor.",
-        "voice": "en-IN-Aarti:DragonHDLatestNeural"
+        "voice": "en-IN-Lavanya:DragonHDLatestNeural"
       }
     ]
   },
@@ -131,7 +131,7 @@
         "yearsOfExperience": 9,
         "expertise": "Python, graphs, BFS and DFS, social graph services",
         "background": "Steady and supportive. Gives you room to think, then asks for a dry run on a tricky input.",
-        "voice": "en-IN-PrabhatNeural"
+        "voice": "en-IN-Arjun:DragonHDLatestNeural"
       },
       {
         "name": "Rachel Kim",
@@ -171,7 +171,7 @@
         "yearsOfExperience": 8,
         "expertise": "Machine learning systems, PyTorch, ranking, matrices and dynamic programming",
         "background": "Curious and precise. Asks why your approach works, not just whether it does.",
-        "voice": "en-IN-NeerjaNeural"
+        "voice": "en-IN-Priya:MAI-Voice-2.1"
       }
     ]
   },
@@ -259,7 +259,7 @@
         "yearsOfExperience": 15,
         "expertise": "Ownership, delivering results, hiring, mentoring, project recovery",
         "background": "Friendly but specific. Asks for the time something went wrong on your watch and what you did next.",
-        "voice": "en-IN-Arjun:DragonHDLatestNeural"
+        "voice": "en-IN-ArjunIndicNeural"
       }
     ]
   },
@@ -291,7 +291,7 @@
         "yearsOfExperience": 13,
         "expertise": "C, C++, operating systems, linked lists, bit manipulation, low-level performance",
         "background": "Socratic. Asks you to reason out loud and to explain what the machine is doing with your code.",
-        "voice": "en-IN-KunalNeural"
+        "voice": "en-IN-AaravNeural"
       },
       {
         "name": "Megan Ross",
@@ -307,7 +307,7 @@
         "yearsOfExperience": 6,
         "expertise": "Python, NLP services, strings, tries, testing",
         "background": "Kind and structured. Wants clarifying questions first and a walk-through at the end.",
-        "voice": "en-IN-Priya:MAI-Voice-2.1"
+        "voice": "en-IN-Neerja:DragonHDLatestNeural"
       },
       {
         "name": "Ethan Cole",
@@ -339,7 +339,7 @@
         "yearsOfExperience": 10,
         "expertise": "Payments, security, Swift, Java, transactional system design",
         "background": "Careful and precise. Wants every failure case of a payment flow covered.",
-        "voice": "en-IN-AaravNeural"
+        "voice": "en-IN-KunalNeural"
       },
       {
         "name": "Lucas Bennett",
@@ -371,7 +371,7 @@
         "yearsOfExperience": 9,
         "expertise": "Recommendations, Python, Spark, data pipelines, heaps and sorting",
         "background": "Thoughtful and friendly. Asks how you would measure whether a change actually helped members.",
-        "voice": "en-IN-Meera:DragonHDLatestNeural"
+        "voice": "en-IN-AartiIndicNeural"
       },
       {
         "name": "James Whitaker",
@@ -395,7 +395,7 @@
         "yearsOfExperience": 10,
         "expertise": "Kafka, stream processing, Java, Scala, data modelling",
         "background": "Measured and curious. Asks how your pipeline behaves when an upstream service is late.",
-        "voice": "en-IN-KunalNeural"
+        "voice": "en-IN-Dhruv:MAI-Voice-2.1"
       },
       {
         "name": "Olivia Price",
@@ -435,7 +435,7 @@
         "yearsOfExperience": 13,
         "expertise": "Application security, identity, threat modelling, zero trust",
         "background": "Thoughtful and direct. Asks where your design trusts something it should not.",
-        "voice": "en-IN-PrabhatNeural"
+        "voice": "en-IN-ArjunIndicNeural"
       }
     ]
   }

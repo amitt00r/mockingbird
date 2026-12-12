@@ -31,6 +31,7 @@ import com.mockinterviewer.topic.TopicCatalog;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -385,7 +386,58 @@ public class InterviewService
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
         Map<Long, Concept> mainConcepts = problemIds.isEmpty() ? Map.of() : problems.mainConcepts(problemIds);
-        return InterviewDetail.from(interview, q -> QuestionTopics.categories(interview, q, mainConcepts));
+        return InterviewDetail.from(interview, q -> QuestionTopics.categories(interview, q, mainConcepts),
+                scoreAcrossAttempts(interview));
+    }
+
+    /** The overall score of this interview with its reattempts ({@link Interview#scoreAcrossAttempts}); null for one attempt. */
+    private Integer scoreAcrossAttempts(Interview interview)
+    {
+        if (interview.getId() == null)
+        {
+            return null;
+        }
+        Interview original = interview.isReattempt() ? interviews.findById(interview.getRetakeOf().getId()).orElseThrow()
+                : interviews.findById(interview.getId()).orElseThrow();
+        List<Interview> all = new ArrayList<>();
+        all.add(original);
+        all.addAll(interviews.findByRetakeOfOrderByAttempt(original));
+        return all.size() < 2 ? null : Interview.scoreAcrossAttempts(all);
+    }
+
+    /**
+     * The overall score across attempts for each listed interview that has completed reattempts, keyed by the
+     * original's id, from the listed rows (list completed interviews to get every completed attempt).
+     */
+    public Map<Long, Integer> scoresAcrossAttempts(List<Interview> listed)
+    {
+        Map<Long, List<Interview>> byOriginal = listed.stream().collect(Collectors.groupingBy(
+                i -> i.isReattempt() ? i.getRetakeOf().getId() : i.getId()));
+        Map<Long, Integer> scores = new HashMap<>();
+        byOriginal.forEach((id, attempts) ->
+        {
+            Integer score = Interview.scoreAcrossAttempts(attempts);
+            if (score != null)
+            {
+                scores.put(id, score);
+            }
+        });
+        return scores;
+    }
+
+    /**
+     * Reattempts completed while a reattempt's total took each question's best score over the earlier attempts get
+     * their own total back (each attempt is scored on its own; {@link Interview#scoreAcrossAttempts} combines them).
+     * A no-op once every total is its own.
+     */
+    public void rescoreReattempts()
+    {
+        long fixed = interviews.findAll().stream().filter(Interview::isReattempt)
+                .filter(Interview::rescoreFromQuestions).count();
+        if (fixed > 0)
+        {
+            log.info("Rescored {} reattempt(s) from their own question scores", fixed);
+        }
     }
 
     /** Interviews with these statuses, newest first: one candidate's, or everyone's when {@code candidateId} is null. */
@@ -456,6 +508,11 @@ public class InterviewService
         requireInProgress(interview);
         InterviewTurn current = interview.pendingTurn()
                 .orElseThrow(() -> new BadRequestException("There is no question waiting for an answer."));
+        if (board != null && command.text() != null && text.equals(command.text().strip())
+                && showsNothingNew(interview, current, board))
+        {
+            board = null;
+        }
         current.recordAnswer(text, command.responseSeconds(), board, submitted);
         code.runTestsOnSubmit(current, submitted);
         turns.advance(interview, current);
@@ -933,6 +990,27 @@ public class InterviewService
     private Interview lock(Long id)
     {
         return interviews.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Interview", id));
+    }
+
+    /**
+     * Whether {@code board} shows the same as the last board sent for {@code current}'s question: the same outline
+     * (components, labels, connections and counts of unlabelled shapes and strokes), so only moved or restyled. The
+     * room holds such a board back already; this catches older pages. Each board sent is another image for the AI,
+     * and turn calls keep every one, so a repeat costs tokens on every later turn while saying nothing new. Only
+     * dropped when the answer has words of its own, since a drawing alone is the whole answer.
+     */
+    private static boolean showsNothingNew(Interview interview, InterviewTurn current, TurnWhiteboard board)
+    {
+        if (board.getOutline() == null || board.getOutline().isBlank() || current.getPlannedQuestion() == null)
+        {
+            return false;
+        }
+        return interview.getTurns().stream()
+                .filter(t -> t.getPlannedQuestion() == current.getPlannedQuestion() && t.hasWhiteboard())
+                .reduce((first, second) -> second)
+                .map(t -> board.getOutline().strip().equals(
+                        t.getWhiteboard().getOutline() == null ? null : t.getWhiteboard().getOutline().strip()))
+                .orElse(false);
     }
 
     /**

@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.Instant;
+import java.util.List;
 import lombok.Getter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -39,6 +40,15 @@ public class Candidate
     /** The resume as plain text, transcribed by the AI from the file; what interviews are given. */
     @Column(nullable = false, columnDefinition = "TEXT")
     private String resumeText;
+    /**
+     * Names and terms from the resume that Whisper would mishear, one per line ({@code speech/DictationVocabulary});
+     * null until listed, which happens the first time the candidate dictates after each resume upload.
+     */
+    @Column(columnDefinition = "TEXT")
+    private String speechTerms;
+    /** The companies the resume says they worked at, most recent first, one per line; null until listed, as above. */
+    @Column(columnDefinition = "TEXT")
+    private String speechEmployers;
     private Instant createdAt = Instant.now();
     private Instant resumeUpdatedAt = Instant.now();
 
@@ -63,7 +73,27 @@ public class Candidate
         this.resumeContentType = resume.contentType();
         this.resumeData = resume.data();
         this.resumeText = resumeText;
+        this.speechTerms = null;
+        this.speechEmployers = null;
         this.resumeUpdatedAt = Instant.now();
+    }
+
+    /** @return the resume's terms for Whisper; empty when listed and there are none, or not listed yet */
+    public List<String> speechTermList()
+    {
+        return speechTerms == null || speechTerms.isBlank() ? List.of() : List.of(speechTerms.split("\n"));
+    }
+
+    /** @return the companies they worked at, most recent first; empty when none or not listed yet */
+    public List<String> speechEmployerList()
+    {
+        return speechEmployers == null || speechEmployers.isBlank() ? List.of() : List.of(speechEmployers.split("\n"));
+    }
+
+    public void listSpeechTerms(List<String> employers, List<String> terms)
+    {
+        this.speechEmployers = String.join("\n", employers);
+        this.speechTerms = String.join("\n", terms);
     }
 
     public ResumeUpload resume()

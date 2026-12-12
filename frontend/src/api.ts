@@ -138,14 +138,16 @@ export const api = {
     /**
      * One chat message, optionally with a resume (to enrol a candidate or replace their resume); `viewingInterviewId`
      * is the interview whose page is open, so Nikolai knows which one "this interview" is, and `candidateId` the
-     * candidate chosen in the header, whom his tools use by default.
+     * candidate chosen in the header, whom his tools use by default; `whiteboard` the whiteboard page's outline
+     * while it is open, so he can see the board.
      */
     chat: (conversationId: string | null, message: string, resume: File | null, viewingInterviewId?: number | null,
-      candidateId?: number | null) => {
+      candidateId?: number | null, whiteboard?: string | null) => {
       const form = new FormData();
       if (conversationId) form.append('conversationId', conversationId);
       if (viewingInterviewId) form.append('viewingInterviewId', String(viewingInterviewId));
       if (candidateId) form.append('candidateId', String(candidateId));
+      if (whiteboard != null) form.append('whiteboard', whiteboard);
       form.append('message', message);
       if (resume) form.append('resume', resume);
       return request<NikolaiReply>('/nikolai/chat', { method: 'POST', body: form });

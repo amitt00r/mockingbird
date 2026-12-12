@@ -1,0 +1,60 @@
+# Coding-interview words Whisper mishears or misspells, told to it in coding rounds (and the dictation test), most
+# important first: when the prompt is full the ones at the end are left out. One per line. Measured on spoken coding
+# sentences in three accents: without these, about 73% of such terms came out right; with them, about 85%
+# (Dijkstra, Kahn's, Kadane's, Bellman-Ford, min-heap, deque, trie, heapq).
+Big O
+O(1)
+O(log n)
+O(n)
+O(n log n)
+O(n^2)
+O(2^n)
+hash map
+HashMap
+HashSet
+subarray
+subsequence
+substring
+linked list
+deque
+monotonic stack
+min-heap
+max-heap
+priority queue
+heapq
+binary search
+bisect
+two pointers
+sliding window
+prefix sum
+BST
+inorder
+preorder
+postorder
+trie
+BFS
+DFS
+Dijkstra
+Bellman-Ford
+topological sort
+Kahn's algorithm
+in-degree
+union-find
+path compression
+memoization
+dynamic programming
+DP
+subproblem
+backtracking
+pruning
+greedy
+bitmask
+XOR
+Kadane's algorithm
+defaultdict
+Counter
+enumerate
+Integer.MAX_VALUE
+ArrayList
+null
+edge case

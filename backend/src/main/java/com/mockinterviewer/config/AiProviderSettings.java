@@ -86,7 +86,7 @@ public sealed interface AiProviderSettings
     }
 
     /**
-     * Claude via the Anthropic API. The efficiency model defaults to Claude Haiku;
+     * Claude via the Anthropic API. The efficiency model defaults to Claude Sonnet;
      * set {@code efficiency-model} to the main model to keep everything on one.
      */
     record Anthropic(String apiKey, String baseUrl, String mainModel, String efficiencyModel,
@@ -95,7 +95,7 @@ public sealed interface AiProviderSettings
     {
 
         public static final String DEFAULT_MAIN_MODEL = "claude-opus-5-5";
-        public static final String DEFAULT_EFFICIENCY_MODEL = "claude-haiku-5-5";
+        public static final String DEFAULT_EFFICIENCY_MODEL = "claude-sonnet-5-5";
         public static final String KEY_VARIABLE = "ANTHROPIC_API_KEY";
 
         public Anthropic

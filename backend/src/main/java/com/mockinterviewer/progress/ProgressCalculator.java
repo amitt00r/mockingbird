@@ -68,28 +68,44 @@ public class ProgressCalculator
 
     public static ProgressDashboard build(List<ScoredInterview> interviews)
     {
-        List<ScoredInterview> best = bestAttempts(interviews);
+        return build(interviews, Map.of());
+    }
+
+    /**
+     * {@code scoresAcrossAttempts}: by family, the overall score of an interview with its reattempts (each question at
+     * its best, {@code Interview.scoreAcrossAttempts}), used as that interview's total instead of its best attempt's.
+     */
+    public static ProgressDashboard build(List<ScoredInterview> interviews, Map<Long, Integer> scoresAcrossAttempts)
+    {
+        List<ScoredInterview> best = bestAttempts(interviews, scoresAcrossAttempts);
         return new ProgressDashboard(Arrays.stream(RoundType.values())
                 .map(type -> round(type, best.stream().filter(i -> i.roundType() == type).toList()))
                 .toList());
     }
 
     /**
-     * One entry per interview, its reattempts folded in: the total and design review of its best attempt (highest
-     * total, latest on a tie), each question's best score over all attempts (matched by number, latest on a tie),
-     * and the latest attempt's completion time.
+     * One entry per interview, its reattempts folded in: the design review (and, without an overall score across
+     * attempts, the total) of its best attempt (highest total, latest on a tie), each question's best score over all
+     * attempts (matched by number, latest on a tie), and the latest attempt's completion time.
      */
     public static List<ScoredInterview> bestAttempts(List<ScoredInterview> interviews)
+    {
+        return bestAttempts(interviews, Map.of());
+    }
+
+    /** As {@link #bestAttempts(List)}, with a family's total from {@code scoresAcrossAttempts} when given. */
+    public static List<ScoredInterview> bestAttempts(List<ScoredInterview> interviews,
+            Map<Long, Integer> scoresAcrossAttempts)
     {
         Map<Object, List<ScoredInterview>> families = new LinkedHashMap<>();
         for (ScoredInterview i : interviews)
         {
             families.computeIfAbsent(i.family() != null ? i.family() : new Object(), k -> new ArrayList<>()).add(i);
         }
-        return families.values().stream().map(ProgressCalculator::best).toList();
+        return families.values().stream().map(attempts -> best(attempts, scoresAcrossAttempts)).toList();
     }
 
-    private static ScoredInterview best(List<ScoredInterview> attempts)
+    private static ScoredInterview best(List<ScoredInterview> attempts, Map<Long, Integer> scoresAcrossAttempts)
     {
         if (attempts.size() == 1)
         {
@@ -113,7 +129,9 @@ public class ProgressCalculator
                         (kept, later) -> later.score() >= kept.score() ? later : kept);
             }
         }
-        return new ScoredInterview(top.family(), top.roundType(), top.overallScore(),
+        Integer total = top.family() != null && scoresAcrossAttempts.containsKey(top.family())
+                ? scoresAcrossAttempts.get(top.family()) : top.overallScore();
+        return new ScoredInterview(top.family(), top.roundType(), total,
                 oldestFirst.getLast().completedAt(), top.designReview(), List.copyOf(questions.values()));
     }
 

@@ -1,5 +1,5 @@
 import { ActionIcon, Alert, Avatar, Badge, Button, Card, Center, Divider, Group, Loader, Progress, RingProgress, SegmentedControl, Select, SimpleGrid, Stack, Tabs, Text, TextInput, ThemeIcon, Title, Tooltip } from '@mantine/core';
-import { IconCircleCheck, IconClock, IconPlayerPlay, IconPlus, IconRefresh, IconSearch, IconSparkles, IconTrash, IconUserPlus } from '@tabler/icons-react';
+import { IconCircleCheck, IconClock, IconPlayerPlay, IconPlus, IconRefresh, IconSearch, IconSparkles, IconTrash, IconTrophy, IconUserPlus } from '@tabler/icons-react';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, formatDate, formatDuration, roundTypeLabel, scoreColor } from '../api';
@@ -323,7 +323,7 @@ function InterviewCard({ group }: { group: Group }) {
           </Text>
         </Stack>
         {i.status === 'COMPLETED' ? (
-          <Tooltip label={`${i.overallScore} out of 100`}>
+          <Tooltip label={group.attempts.length > 1 ? `Attempt ${i.attempt}: ${i.overallScore} out of 100` : `${i.overallScore} out of 100`}>
             <RingProgress size={58} thickness={5} roundCaps
               sections={[{ value: i.overallScore ?? 0, color: scoreColor(i.overallScore, 100) }]}
               label={<Text ta="center" fw={700} size="sm">{i.overallScore}</Text>} />
@@ -331,7 +331,7 @@ function InterviewCard({ group }: { group: Group }) {
         ) : <Badge color="gray" variant="outline">Abandoned</Badge>}
       </Group>
 
-      <SimpleGrid cols={2} mt="md">
+      <SimpleGrid cols={i.scoreAcrossAttempts !== null ? 3 : 2} mt="md">
         <Tooltip label="Main questions answered, out of the questions planned. Follow-ups are not counted.">
           <div>
             <Group gap={4} c="dimmed"><IconCircleCheck size={15} /><Text size="xs">Questions</Text></Group>
@@ -347,6 +347,15 @@ function InterviewCard({ group }: { group: Group }) {
             <Text fw={600} className="tabular">{formatDuration(i.durationSeconds)}</Text>
           </div>
         </Tooltip>
+        {i.scoreAcrossAttempts !== null && (
+          <Tooltip multiline w={260}
+            label={`Over all ${group.attempts.length} attempts: each question counts at its best score, out of 100`}>
+            <div>
+              <Group gap={4} c="dimmed"><IconTrophy size={15} /><Text size="xs">Overall</Text></Group>
+              <Text fw={600} className="tabular" c={scoreColor(i.scoreAcrossAttempts, 100)}>{i.scoreAcrossAttempts}</Text>
+            </div>
+          </Tooltip>
+        )}
       </SimpleGrid>
 
       <Divider my="sm" />
@@ -386,6 +395,7 @@ function groupAttempts(rows: InterviewSummary[]): Group[] {
   });
 }
 
-const bestScore = (g: Group) =>
+/** For sorting: the overall score across attempts, else the best attempt's. */
+const bestScore = (g: Group) => g.latest.scoreAcrossAttempts ??
   g.attempts.reduce<number | null>((best, a) =>
     a.overallScore !== null && (best === null || a.overallScore > best) ? a.overallScore : best, null);

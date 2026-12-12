@@ -67,16 +67,19 @@ public class WhisperClient
     }
 
     /**
-     * @param pcm 16 kHz mono signed 16-bit little-endian samples
+     * @param pcm    16 kHz mono signed 16-bit little-endian samples
+     * @param prompt Whisper's initial prompt ({@link WhisperPrompt}): text it reads as coming just before, so names in
+     *               it are recognised; blank for none. Sent as the Wyoming {@code context.initial_prompt}, which
+     *               wyoming-mlx-whisper uses per request; servers that don't read it ignore it
      * @return what was said; empty when Whisper heard nothing
      */
-    public String transcribe(byte[] pcm)
+    public String transcribe(byte[] pcm, String prompt)
     {
         long started = System.nanoTime();
         try (Socket socket = connect())
         {
             socket.setSoTimeout(Math.toIntExact(Duration.ofSeconds(props.whisper().timeoutSeconds()).toMillis()));
-            send(new BufferedOutputStream(socket.getOutputStream()), pcm);
+            send(new BufferedOutputStream(socket.getOutputStream()), pcm, prompt);
             String text = readTranscript(new BufferedInputStream(socket.getInputStream()));
             log.debug("Whisper transcribed {} ms of audio in {} ms",
                     pcm.length * 1000L / (SAMPLE_RATE * BYTES_PER_SAMPLE), (System.nanoTime() - started) / 1_000_000);
@@ -105,12 +108,20 @@ public class WhisperClient
         }
     }
 
-    private void send(OutputStream out, byte[] pcm) throws IOException
+    private void send(OutputStream out, byte[] pcm, String prompt) throws IOException
     {
         String language = props.whisper().language();
         Map<String, Object> format = Map.of("rate", SAMPLE_RATE, "width", BYTES_PER_SAMPLE, "channels", 1);
-        write(out, "transcribe", language == null || language.isBlank() ? Map.of() : Map.of("language", language),
-                new byte[0]);
+        Map<String, Object> transcribe = new LinkedHashMap<>();
+        if (language != null && !language.isBlank())
+        {
+            transcribe.put("language", language);
+        }
+        if (prompt != null && !prompt.isBlank())
+        {
+            transcribe.put("context", Map.of("initial_prompt", prompt));
+        }
+        write(out, "transcribe", transcribe, new byte[0]);
         write(out, "audio-start", format, new byte[0]);
         for (int from = 0; from < pcm.length; from += CHUNK_BYTES)
         {

@@ -29,17 +29,18 @@ export const VOICES = [
   { id: 'en-ZA-LeahNeural', accent: 'South African English', label: 'Leah · South African English · female voice' },
   { id: 'en-IN-Arjun:DragonHDLatestNeural', accent: 'Indian English', label: 'Arjun HD · Indian English · male voice' },
   { id: 'en-IN-Dhruv:MAI-Voice-2.1', accent: 'Indian English', label: 'Dhruv HD · Indian English · male voice' },
-  { id: 'en-IN-PrabhatNeural', accent: 'Indian English', label: 'Prabhat · Indian English · male voice' },
-  { id: 'en-IN-KunalNeural', accent: 'Indian English', label: 'Kunal · Indian English · male voice' },
+  { id: 'en-IN-ArjunIndicNeural', accent: 'Indian English', label: 'Arjun Indic · Indian English · male voice' },
   { id: 'en-IN-AaravNeural', accent: 'Indian English', label: 'Aarav · Indian English · male voice' },
+  { id: 'en-IN-KunalNeural', accent: 'Indian English', label: 'Kunal · Indian English · male voice' },
+  { id: 'en-IN-RehaanNeural', accent: 'Indian English', label: 'Rehaan · Indian English · male voice' },
   { id: 'en-IN-Neerja:DragonHDLatestNeural', accent: 'Indian English', label: 'Neerja HD · Indian English · female voice' },
   { id: 'en-IN-Meera:DragonHDLatestNeural', accent: 'Indian English', label: 'Meera HD · Indian English · female voice' },
   { id: 'en-IN-Lavanya:DragonHDLatestNeural', accent: 'Indian English', label: 'Lavanya HD · Indian English · female voice' },
   { id: 'en-IN-Diya:DragonHDLatestNeural', accent: 'Indian English', label: 'Diya HD · Indian English · female voice' },
-  { id: 'en-IN-Aarti:DragonHDLatestNeural', accent: 'Indian English', label: 'Aarti HD · Indian English · female voice' },
   { id: 'en-IN-Priya:MAI-Voice-2.1', accent: 'Indian English', label: 'Priya HD · Indian English · female voice' },
+  { id: 'en-IN-AartiIndicNeural', accent: 'Indian English', label: 'Aarti Indic · Indian English · female voice' },
+  { id: 'en-IN-AnanyaNeural', accent: 'Indian English', label: 'Ananya · Indian English · female voice' },
   { id: 'en-IN-NeerjaNeural', accent: 'Indian English', label: 'Neerja · Indian English · female voice' },
-  { id: 'en-IN-AartiNeural', accent: 'Indian English', label: 'Aarti · Indian English · female voice' },
   { id: 'en-NG-AbeoNeural', accent: 'Nigerian English', label: 'Abeo · Nigerian English · male voice' },
   { id: 'en-NG-EzinneNeural', accent: 'Nigerian English', label: 'Ezinne · Nigerian English · female voice' },
   { id: 'en-KE-ChilembaNeural', accent: 'Kenyan English', label: 'Chilemba · Kenyan English · male voice' },
@@ -89,6 +90,25 @@ export const VOICES = [
   { id: 'tr-TR-Aydin:MAI-Voice-2.1', accent: 'Turkish-accented English', label: 'Aydin HD · Turkish-accented English · male voice' },
   { id: 'tr-TR-Elif:MAI-Voice-2.1', accent: 'Turkish-accented English', label: 'Elif HD · Turkish-accented English · female voice' },
 ] as const;
+
+/**
+ * Speaking-rate change per voice, in percent (Azure prosody rate), for voices that sound too slow at their normal
+ * pace; any voice not listed speaks at 0% (normal).
+ */
+export const VOICE_RATES: Record<string, number> = {
+  'en-IN-AartiIndicNeural': 15,
+  'en-IN-ArjunIndicNeural': 15,
+  'en-IN-AaravNeural': 20,
+  'en-IN-AnanyaNeural': 5,
+  'en-IN-KunalNeural': 20,
+  'en-IN-RehaanNeural': 20,
+};
+
+/** The prosody rate a voice speaks at, e.g. '+20%' or '0%'. */
+export function voiceRate(id: string): string {
+  const rate = VOICE_RATES[id] ?? 0;
+  return `${rate > 0 ? '+' : ''}${rate}%`;
+}
 
 /** The voice picker's options, grouped by accent. */
 export const VOICE_GROUPS = [...new Set(VOICES.map((v) => v.accent))].map((group) => ({

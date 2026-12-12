@@ -10,6 +10,7 @@ import com.mockinterviewer.ai.AiOutputs.ProblemSet;
 import com.mockinterviewer.ai.AiOutputs.ProblemTestSet;
 import com.mockinterviewer.ai.AiOutputs.ProblemTests;
 import com.mockinterviewer.ai.AiOutputs.ResumeTranscript;
+import com.mockinterviewer.ai.AiOutputs.SpeechTerms;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
 import com.mockinterviewer.ai.AiOutputs.TurnDecision;
 import com.mockinterviewer.common.AiResponseException;
@@ -140,6 +141,18 @@ public class InterviewAi
     }
 
     /**
+     * Lists the names and terms in a resume that a speech recogniser would likely get wrong (project, product and
+     * company names, technologies, acronyms), so Whisper can be told about them when the candidate speaks.
+     */
+    public SpeechTerms listSpeechTerms(String resumeText)
+    {
+        return AiUsageContext.with(AiUsageContext.Tag.resume(), () -> provider.structured(SpeechTerms.class,
+                AiAction.LIST_SPEECH_TERMS, InterviewPrompts.SPEECH_TERMS_SYSTEM,
+                List.of(new AiContent.Text("<resume>\n" + resumeText + "\n</resume>\n\n" + InterviewPrompts.SPEECH_TERMS_TASK)),
+                "SpeechTerms").value());
+    }
+
+    /**
      * Writes up coding problems that an older round posed only as spoken text, keeping each problem as it was.
      * Returns exactly one problem per question, in order, or throws.
      */
@@ -247,7 +260,8 @@ public class InterviewAi
     private <T> T request(Class<T> type, AiAction action, Interview interview, String taskText,
             InterviewQuestion question, InterviewTurn turn)
     {
-        List<AiContent> content = content(interview, interview.maxFollowUps(props.maxFollowUps()), taskText);
+        List<AiContent> content = content(interview, interview.maxFollowUps(props.maxFollowUps()), taskText,
+                ContextUse.of(action));
         String label = type.getSimpleName()
                 + (interview.getId() == null ? " for a new interview" : " for interview " + interview.getId());
         AiResult<T> result = AiUsageContext.with(AiUsageContext.Tag.interview(interview, question, turn),
@@ -270,24 +284,62 @@ public class InterviewAi
         return null;
     }
 
-    /**
-     * The user message: resume, setup (cache breakpoint), the transcript one block per turn with the candidate's
-     * whiteboard images in place (cache breakpoint on the last turn), then the transcript's closing tag and the task.
-     * Prompt caching matches prefixes at block boundaries, so a turn must be the same block in the next request:
-     * that request then reads the resume, setup and every earlier turn from the cache (Anthropic looks back about
-     * 20 blocks for a cached boundary) and pays full price only for what is new. The task always differs, so it
-     * comes after the last breakpoint.
-     */
+    /** How a call uses the interview's context, which decides what is cached and how boards are shown. */
+    enum ContextUse
+    {
+        /**
+         * Deciding a turn, many times per interview: the turn rules join the cached setup, and every board stays with
+         * the answer it came with, so a new board doesn't re-cache the transcript.
+         */
+        TURN,
+        /**
+         * Made once per interview and never read back from the cache (planning, choosing the panel, the final
+         * report): no cache breakpoints, since a cache write costs more than plain input. Latest board only.
+         */
+        ONCE,
+        /** Everything else (study guides, coding problem write-ups): cached, latest board per question. */
+        CACHED;
+
+        static ContextUse of(AiAction action)
+        {
+            return switch (action)
+            {
+                case EVALUATE_ANSWER -> TURN;
+                case PLAN_QUESTIONS, CHOOSE_PANEL, EVALUATE_INTERVIEW -> ONCE;
+                case WRITE_STUDY_GUIDE, WRITE_CODING_PROBLEMS, ASSISTANT_CHAT, READ_RESUME, LIST_SPEECH_TERMS -> CACHED;
+            };
+        }
+    }
+
+    /** A cached call that isn't a turn: see {@link #content(Interview, int, String, ContextUse)}. */
     static List<AiContent> content(Interview interview, int maxFollowUps, String taskText)
     {
+        return content(interview, maxFollowUps, taskText, ContextUse.CACHED);
+    }
+
+    /**
+     * The user message: resume, setup (cache breakpoint; for a turn, followed by the turn rules), the transcript one
+     * block per turn with the candidate's whiteboard images in place (cache breakpoint on the last turn), then the
+     * transcript's closing tag and the task. Prompt caching matches prefixes at block boundaries, so a turn must be
+     * the same block in the next request: that request then reads the resume, setup and every earlier turn from the
+     * cache (Anthropic looks back about 20 blocks for a cached boundary) and pays full price only for what is new. The
+     * task always differs, so it comes after the last breakpoint. A {@link ContextUse#ONCE} call has no breakpoints.
+     */
+    static List<AiContent> content(Interview interview, int maxFollowUps, String taskText, ContextUse use)
+    {
+        boolean cached = use != ContextUse.ONCE;
         List<AiContent> content = new ArrayList<>();
         content.add(resume(interview));
-        content.add(new AiContent.Text(InterviewPrompts.setup(interview, interview.mainQuestions(), maxFollowUps),
-                true));
+        String setup = InterviewPrompts.setup(interview, interview.mainQuestions(), maxFollowUps);
+        if (use == ContextUse.TURN)
+        {
+            setup += "\n\n" + InterviewPrompts.turnRules(interview.getRoundType());
+        }
+        content.add(new AiContent.Text(setup, cached));
         StringBuilder text = new StringBuilder();
         int lastTurnBlock = -1;
         for (InterviewPrompts.Part part : InterviewPrompts.transcriptParts(interview.getTurns(),
-                interview.hasIntroduction()))
+                interview.hasIntroduction(), use == ContextUse.TURN))
         {
             switch (part)
             {
@@ -304,7 +356,7 @@ public class InterviewAi
                 }
             }
         }
-        if (lastTurnBlock >= 0 && content.get(lastTurnBlock) instanceof AiContent.Text(String t, boolean ignored))
+        if (cached && lastTurnBlock >= 0 && content.get(lastTurnBlock) instanceof AiContent.Text(String t, boolean ignored))
         {
             content.set(lastTurnBlock, new AiContent.Text(t, true));
         }

@@ -122,8 +122,8 @@ difficulty, or let the app pick ones the company is known to ask that you haven'
 
 ### Detailed report
 
-An overall score out of 100 (the average of the main questions' overall scores;
-in a reattempt each question counts its best score so far), then four tabs: **Summary** (a hiring-committee style
+An overall score out of 100 (the average of the main questions' overall scores,
+for that attempt alone; once retaken, an **overall across attempts** counts each question at its best), then four tabs: **Summary** (a hiring-committee style
 assessment, strengths, things to improve and, for system design, scores by phase and red flags), **Full Report**
 (every question with your answer (and drawing or code), its score and feedback, each follow-up's score, and an
 overall score for the whole discussion of the question), **Scores By Topic** (per-topic min/max/last scores) and
@@ -164,7 +164,8 @@ one and **Practice in interview** sets up a round with it.
 A friendly in-app assistant (a Russian career coach persona, voiced) who can list and add companies and interviewers,
 read any past interview in full (answers, code, scores and feedback) to coach you on it, add candidates and read or
 replace their resumes, and start
-an interview for you, by chat or voice.
+an interview for you, by chat or voice. Ask him to explain an architecture ("how does a URL shortener work?") and he
+draws it on the whiteboard step by step as he talks; with the whiteboard open he can see your own drawing and review it.
 
 ![Nikolai](docs/screenshots/nikolai.jpg)
 
@@ -273,7 +274,7 @@ app:
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
       main-model: ${ANTHROPIC_MAIN_MODEL:claude-opus-5-5}
-      efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-haiku-5-5}
+      efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-sonnet-5-5}
     openai:
       api-key: ${OPENAI_API_KEY:}
       base-url: ${OPENAI_BASE_URL:}   # e.g. http://localhost:11434/v1 for Ollama
@@ -294,7 +295,7 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 | `app.ai.<provider>.base-url` | provider's public API | A proxy, or any OpenAI-compatible server (`ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`); its models must accept `reasoning_effort`, which every request sends |
 | `app.ai.openai.organization` | none | OpenAI organization (`OPENAI_ORG_ID`) |
 | `app.ai.<provider>.main-model` | `claude-opus-5-5` / `gpt-5.1` | Model for everything the interview's quality depends on: planning, scoring answers, the final evaluation, study guides and coding problem write-ups (`ANTHROPIC_MAIN_MODEL` / `OPENAI_MAIN_MODEL`) |
-| `app.ai.<provider>.efficiency-model` | `claude-haiku-5-5` / `main-model` | Smaller, cheaper model for routine calls: choosing the panel and Nikolai (`ANTHROPIC_EFFICIENCY_MODEL` / `OPENAI_EFFICIENCY_MODEL`) |
+| `app.ai.<provider>.efficiency-model` | `claude-sonnet-5-5` / `main-model` | Cheaper model for routine calls: choosing the panel and Nikolai (`ANTHROPIC_EFFICIENCY_MODEL` / `OPENAI_EFFICIENCY_MODEL`) |
 | `app.ai.<provider>.quick-timeout-seconds` / `thorough-timeout-seconds` | `90` / `300` | Time limit for one attempt of a quick call (choosing the panel, scoring each answer, Nikolai) / a thorough one (planning, the final evaluation, study guides, coding problem write-ups) |
 | `app.ai.<provider>.max-retries` | `2` | Retries of a failed request (rate limits, server errors, timeouts) before the error is shown |
 | `app.ai.max-tokens-per-interview` | `5000000` | Safety limit: once an interview's AI calls have used this many tokens (cached input included), the next answer ends it with the final evaluation. `0` turns it off |
@@ -348,21 +349,30 @@ a restart. The server's URL, and the default for browsers that haven't chosen, a
 ```yaml
 app:
   speech:
-    speech-to-text-provider: whisper     # azure (default) | whisper
+    speech-to-text-provider: whisper     # whisper (default) | azure
     whisper:
       url: tcp://localhost:10300
 ```
 
 | Property | Variable | Default | Meaning |
 |---|---|---|---|
-| `app.speech.speech-to-text-provider` | `SPEECH_TO_TEXT_PROVIDER` | `azure` | What transcribes your microphone until you choose in Preferences: `azure` or `whisper` |
+| `app.speech.speech-to-text-provider` | `SPEECH_TO_TEXT_PROVIDER` | `whisper` (Docker: `azure`) | What transcribes your microphone until you choose in Preferences: `whisper` or `azure` |
 | `app.speech.whisper.url` | `WHISPER_URL` | `tcp://localhost:10300` | The Whisper server (with Docker: `tcp://host.docker.internal:10300`, which must listen on more than loopback on Linux) |
 | `app.speech.whisper.language` | `WHISPER_LANGUAGE` | `en` | Language you speak; blank leaves it to the server |
 | `app.speech.whisper.timeout-seconds` | | `60` | How long to wait for one phrase |
+| `app.speech.whisper.voice-detection` | `WHISPER_VOICE_DETECTION` | `true` | Check each phrase with the bundled [Silero VAD](https://github.com/snakers4/silero-vad) model and send Whisper only the speech in it, since Whisper makes up words ("Thank you.") for silence and noise |
+| `app.speech.whisper.voice-threshold` | `WHISPER_VOICE_THRESHOLD` | `0.65` | How sure the detector must be that a moment is speech (0-1): raise it if noise still gets transcribed, lower it if quiet words are dropped |
+| `app.speech.whisper.voice-above-background` | `WHISPER_VOICE_ABOVE_BACKGROUND` | `4.0` | How many times louder than the rest of the phrase speech must be: you are close to the microphone, a TV or people across the room are not. Raise it if background voices still get transcribed, lower it if you speak softly and words are dropped. `logging.level.com.mockinterviewer.speech.VoiceActivityDetector=DEBUG` logs each phrase's levels to tune it |
 
 Whisper only listens: the interviewers' and Nikolai's voices still need the Azure key. Without one, you read the
 questions and can still answer by voice. Whisper transcribes a phrase once you pause, so the text appears phrase by
-phrase rather than word by word.
+phrase rather than word by word. Before each phrase it is told the words likely to come up: in coding rounds the
+algorithm and data-structure words it tends to mishear (Dijkstra, Kahn's algorithm, deque, memoization, O(n log n)…),
+in system design rounds the design words (idempotent, geohash, quadtree, fan-out on write, write-ahead log…),
+the question you are answering, the interviewers' and company's names (talking to Nikolai: his name and every company
+in the app), and the names from your resume (the companies you worked at, projects, tools), which the AI lists once
+per resume the first time you dictate. This needs a server that reads Wyoming's `initial_prompt` per request, as
+`wyoming-mlx-whisper` does; others still work, just without it.
 
 ### Data and storage
 

@@ -95,7 +95,7 @@ class InterviewPromptsTest
         assertThat(InterviewPrompts.setup(interview, interview.mainQuestions(), 3))
                 .contains("coding round (data structures and algorithms), no introduction: 2 coding problems, with "
                         + "as many follow-up questions per problem as the discussion needs.");
-        assertThat(InterviewPrompts.turnTask(priya, true, true, RoundType.CODING)).contains("no fixed number of follow-ups")
+        assertThat(InterviewPrompts.turnRules(RoundType.CODING)).contains("no fixed number of follow-ups")
                 .contains("time and space complexity").contains("Move on from a problem only once it is done")
                 .contains("never give the solution away").contains("Only when they are stuck")
                 .contains("never for style nitpicks");
@@ -174,6 +174,33 @@ class InterviewPromptsTest
                 .doesNotContain("Boxes: API\n");
     }
 
+    /** Turn calls keep every board where it was sent, so a new one is added at the end instead of moved there. */
+    @Test
+    void transcriptCanKeepEveryBoardWithItsAnswer()
+    {
+        Interview interview = interview();
+        var intro = interview.plan(priya, "Introduction", "Tell me about yourself.");
+        var design = interview.plan(priya, "System design", "Design a URL shortener on the whiteboard.", true);
+        interview.ask(intro).recordAnswer("Hi.", 5, null);
+        TurnWhiteboard v1 = new TurnWhiteboard(new byte[] {1}, null, "Boxes: API");
+        interview.ask(design).recordAnswer("Here is v1.", 60, v1);
+        interview.askFollowUp(priya, "Add a cache?", true);
+        TurnWhiteboard v2 = new TurnWhiteboard(new byte[] {2}, null, "Boxes: API, Cache");
+        interview.getTurns().getLast().recordAnswer("Added Redis.", 30, v2);
+
+        List<InterviewPrompts.Part> parts = InterviewPrompts.transcriptParts(interview.getTurns(), true, true);
+
+        assertThat(parts).filteredOn(p -> p instanceof InterviewPrompts.Image)
+                .containsExactly(new InterviewPrompts.Image(v1), new InterviewPrompts.Image(v2));
+        String text = parts.stream().filter(p -> p instanceof InterviewPrompts.Text)
+                .map(p -> ((InterviewPrompts.Text) p).text()).reduce("", String::concat);
+        assertThat(text).contains("<whiteboard_outline>\nBoxes: API\n</whiteboard_outline>")
+                .contains("<whiteboard_outline>\nBoxes: API, Cache\n</whiteboard_outline>")
+                .doesNotContain("its latest version is shown further on");
+        assertThat(InterviewPrompts.turnRules(RoundType.STANDARD))
+                .contains("the latest one is the current board");
+    }
+
     @Test
     void transcriptShowsOnlyTheLatestCodeOfEachQuestion()
     {
@@ -201,7 +228,7 @@ class InterviewPromptsTest
     @Test
     void aCodingTurnJudgesFromTheTestResultsAlone()
     {
-        assertThat(InterviewPrompts.turnTask(priya, true, true, RoundType.CODING))
+        assertThat(InterviewPrompts.turnRules(RoundType.CODING))
                 .contains("Never tell the candidate their code fails").doesNotContain("checkInputs");
     }
 
@@ -241,8 +268,13 @@ class InterviewPromptsTest
                 new InterviewAi.PhaseStatus(DesignPhase.SCOPE, 240));
         assertThat(onTime).contains("phase 1 of 4, Scope").contains("about 4 minutes of its 9-minute share")
                 .contains("set advancePhase to true once it has done its job")
+                .contains("Allowed now: FOLLOW_UP, asked by Priya").contains("; END.")
+                .doesNotContain("the candidate drives");
+        assertThat(InterviewPrompts.turnRules(RoundType.SYSTEM_DESIGN))
+                .contains("where the design problem stands")
                 .contains("never on exact arithmetic").contains("never hand over the design").contains("Never set code.")
                 .contains("the candidate drives, and you follow").contains("Give a hint only when they are stuck")
+                .contains("Finish a design problem (NEXT_QUESTION or END) only from the wrap-up phase")
                 .doesNotContain("sketch it on the whiteboard");
         assertThat(InterviewPrompts.turnTask(priya, true, false, RoundType.SYSTEM_DESIGN,
                 new InterviewAi.PhaseStatus(DesignPhase.HIGH_LEVEL, 18 * 60)))
@@ -254,6 +286,8 @@ class InterviewPromptsTest
                 .contains("redFlags");
         // Other rounds say nothing about phases.
         assertThat(InterviewPrompts.turnTask(priya, true, true)).doesNotContain("advancePhase");
+        assertThat(InterviewPrompts.turnRules(RoundType.STANDARD)).doesNotContain("advancePhase")
+                .doesNotContain("design problem");
     }
 
     private Interview interview()

@@ -358,6 +358,11 @@ export interface InterviewSummary extends InterviewBase {
   /** How long the interview is meant to take. */
   plannedMinutes: number;
   currentQuestion: CurrentQuestion | null;
+  /**
+   * The interview with its reattempts: each main question's best overall score over the completed attempts,
+   * averaged (0-100). Null unless two or more attempts are completed; `overallScore` is always this attempt's own.
+   */
+  scoreAcrossAttempts: number | null;
 }
 
 export interface AttemptSummary {
@@ -468,6 +473,11 @@ export interface InterviewDetail extends InterviewBase {
   answerPauseSeconds: number;
   /** How long the interview is meant to take (main questions × the round type's minutes per question). */
   plannedMinutes: number;
+  /**
+   * The interview with its reattempts: each main question's best overall score over the completed attempts,
+   * averaged (0-100). Null unless two or more attempts are completed; `overallScore` is always this attempt's own.
+   */
+  scoreAcrossAttempts: number | null;
 }
 
 /** A link Nikolai offers under a reply, e.g. to a company he just added. */
@@ -484,13 +494,50 @@ export interface NikolaiReply {
   /** Set when he started an interview: the app opens its room. */
   navigateTo: string | null;
   toolsUsed: string[];
+  /** A diagram he draws on the whiteboard page while saying each step (backend `WhiteboardDrawing.Drawing`). */
+  drawing: NikolaiDrawing | null;
+}
+
+/** Nikolai's drawing: steps that appear one after another while he says each one. */
+export interface NikolaiDrawing {
+  title: string;
+  steps: NikolaiDrawingStep[];
+}
+
+export interface NikolaiDrawingStep {
+  say: string;
+  nodes: NikolaiNode[] | null;
+  edges: NikolaiEdge[] | null;
+  groups: NikolaiGroup[] | null;
+}
+
+/** A component at a grid cell (columns run left to right); `component` names a Core icon, else it is a box. */
+export interface NikolaiNode {
+  id: string;
+  label: string;
+  component: string | null;
+  col: number;
+  row: number;
+}
+
+export interface NikolaiEdge {
+  from: string;
+  to: string;
+  label: string | null;
+  dashed: boolean | null;
+  both: boolean | null;
+}
+
+export interface NikolaiGroup {
+  label: string;
+  nodes: string[];
 }
 
 // ---- Billing (AI token usage; mirrors billing/BillingDtos) ----
 
 export type UsageSource = 'INTERVIEW' | 'NIKOLAI' | 'PROBLEM_CATALOG' | 'RESUME' | 'OTHER';
 export type AiAction = 'CHOOSE_PANEL' | 'ASSISTANT_CHAT' | 'EVALUATE_ANSWER' | 'PLAN_QUESTIONS'
-  | 'EVALUATE_INTERVIEW' | 'WRITE_STUDY_GUIDE' | 'WRITE_CODING_PROBLEMS' | 'READ_RESUME';
+  | 'EVALUATE_INTERVIEW' | 'WRITE_STUDY_GUIDE' | 'WRITE_CODING_PROBLEMS' | 'READ_RESUME' | 'LIST_SPEECH_TERMS';
 
 /** Summed usage; `totalTokens` is everything sent and received, cached or not. */
 export interface UsageTotals {

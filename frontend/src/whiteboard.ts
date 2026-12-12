@@ -83,6 +83,10 @@ export function outline(scene: Scene): string {
     return component(target) ?? (labels.has(id) ? `"${labels.get(id)}"` : `unlabelled ${target.type}`);
   };
 
+  // Nikolai's drawings (nikolaiBoard.ts) tag each node with an id, so he can connect later drawings to it.
+  const idTag = (e: (typeof elements)[number]) =>
+    (typeof e.customData?.nikolaiId === 'string' ? ` [id: ${e.customData.nikolaiId}]` : '');
+
   const components: string[] = [];
   const shapes: string[] = [];
   let unlabelled = 0;
@@ -96,8 +100,8 @@ export function outline(scene: Scene): string {
       case 'rectangle':
       case 'ellipse':
       case 'diamond':
-        if (component(e)) components.push(component(e)!);
-        else if (labels.has(e.id)) shapes.push(`"${labels.get(e.id)}" (${e.type})`);
+        if (component(e)) components.push(component(e)! + idTag(e));
+        else if (labels.has(e.id)) shapes.push(`"${labels.get(e.id)}" (${e.type})${idTag(e)}`);
         else unlabelled++;
         break;
       case 'arrow':
@@ -136,6 +140,18 @@ export function outline(scene: Scene): string {
   return lines.join('\n');
 }
 
+/**
+ * What the interviewer can read from the board: how many things are on it and its {@link outline} (components,
+ * labels, connections, notes, counts of unlabelled shapes and strokes). A board goes with an answer only when this
+ * changed since it was last sent, so moving, resizing or restyling shapes doesn't send it again: each new board is
+ * another image for the AI to read, at a cost, for a drawing that says nothing new.
+ */
+export const boardContent = (scene: Scene | null) => {
+  if (isEmpty(scene)) return '';
+  const count = liveElements(scene!.elements).filter((e) => !e.customData?.decoration).length;
+  return `${count}\n${outline(scene!)}`;
+};
+
 /** Exports the board on a white background (Claude reads dark-on-light best), at most MAX_IMAGE_EDGE px. */
 export async function snapshot(scene: Scene): Promise<WhiteboardSnapshot> {
   const { exportToBlob } = await import('@excalidraw/excalidraw');
@@ -162,31 +178,37 @@ const base64 = (blob: Blob) => new Promise<string>((resolve, reject) => {
 });
 
 /**
- * Unsent work survives a reload: the board for each main question is saved per browser, with the version last
- * submitted so an unchanged board isn't sent again.
+ * Unsent work survives a reload: the board for each main question is saved per browser, with the content last
+ * submitted ({@link boardContent}) so an unchanged board isn't sent again.
  */
 interface Draft {
   scene: string;
-  submittedVersion: number;
+  submittedContent?: string;
+  /** Drafts saved before submittedContent: the scene version last submitted. */
+  submittedVersion?: number;
 }
 
 const draftKey = (interviewId: number, questionTurnId: number) => `whiteboard:${interviewId}:${questionTurnId}`;
 
-export function loadDraft(interviewId: number, questionTurnId: number): { scene: Scene; submittedVersion: number } | null {
+export function loadDraft(interviewId: number, questionTurnId: number): { scene: Scene; submittedContent: string } | null {
   try {
     const raw = localStorage.getItem(draftKey(interviewId, questionTurnId));
     const draft = raw ? (JSON.parse(raw) as Draft) : null;
     const scene = draft ? parseScene(draft.scene) : null;
-    return scene && draft ? { scene, submittedVersion: draft.submittedVersion } : null;
+    if (!scene || !draft) return null;
+    // An older draft knew only the version sent: unchanged since then means its content is what was sent.
+    const submittedContent = draft.submittedContent
+      ?? (draft.submittedVersion === sceneVersion(scene) ? boardContent(scene) : '');
+    return { scene, submittedContent };
   } catch {
     return null;
   }
 }
 
-export function saveDraft(interviewId: number, questionTurnId: number, scene: Scene, submittedVersion: number) {
+export function saveDraft(interviewId: number, questionTurnId: number, scene: Scene, submittedContent: string) {
   try {
     localStorage.setItem(draftKey(interviewId, questionTurnId),
-      JSON.stringify({ scene: serializeScene(scene), submittedVersion } satisfies Draft));
+      JSON.stringify({ scene: serializeScene(scene), submittedContent } satisfies Draft));
   } catch {
     // Storage full (large pasted images): the board still works, it just won't survive a reload.
   }

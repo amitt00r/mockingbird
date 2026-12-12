@@ -7,10 +7,12 @@ import { nikolaiAvatar } from '../avatar';
 import { useCandidates } from '../candidates';
 import { firstName, NIKOLAI, nikolaiGreeting, useNikolaiHidden, useNikolaiVoice } from '../nikolai';
 import { cancelListening, checkSpeech, listen, ListenCancelled, speak, stopSpeaking, type Listener } from '../speech';
-import type { NikolaiLink } from '../types';
+import { playDrawing } from '../nikolaiBoard';
+import type { NikolaiDrawing, NikolaiLink } from '../types';
 import { DATA_CHANGED } from '../useAsync';
 import { CHAT_PAUSE, usePref, useSpeechToText } from '../preferences';
 import { useSilenceSubmit } from '../useSilenceSubmit';
+import { loadScratch, outline } from '../whiteboard';
 import { SilenceCountdown } from './SilenceCountdown';
 
 interface ChatMessage {
@@ -24,6 +26,14 @@ interface ChatMessage {
 /** An auto-opened mic with nothing said switches off after this long. */
 const IDLE_MIC_MS = 30_000;
 
+/** Where he draws (WhiteboardPage); its outline goes with each message while it is open. */
+const WHITEBOARD = '/whiteboard';
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** How long a step stays when he isn't speaking it: about reading time, 1.5-5 s. */
+const readingMs = (text: string) => Math.min(5000, 1500 + text.length * 25);
+
 /** Tools that change data; after them, open pages reload. */
 const WRITE_TOOLS = new Set(['add_company', 'add_interviewer', 'add_candidate', 'update_candidate_resume',
   'start_interview']);
@@ -32,7 +42,8 @@ const WRITE_TOOLS = new Set(['add_company', 'add_interviewer', 'add_candidate', 
  * Nikolai: a floating button (bottom right) that opens a chat with the in-app assistant. Type or dictate (the mic
  * sends after 5 s of silence, on Enter, or when clicked off), attach a resume for starting interviews, and hear his
  * replies in his Russian-accented voice; when he finishes speaking, the mic opens for your answer. Starting an
- * interview opens its room.
+ * interview opens its room. When he explains an architecture he draws it on the whiteboard page (opening it), step
+ * by step as he says each part (nikolaiBoard.ts); while that page is open he gets its outline with each message.
  */
 export function NikolaiWidget() {
   const hidden = useNikolaiHidden();
@@ -148,6 +159,8 @@ export function NikolaiWidget() {
   const live = useRef({ open, handsFree, sending });
   live.current = { open, handsFree, sending };
   const speechTurn = useRef(0);
+  // Bumped by a new message or New chat, so a drawing still playing stops between steps.
+  const drawTurn = useRef(0);
 
   /** Stops his voice and cancels listening-after-speaking for whatever he was saying. */
   const hush = () => {
@@ -182,10 +195,40 @@ export function NikolaiWidget() {
     }
   };
 
+  /**
+   * Draws his diagram on the whiteboard page, saying each step (in hands-free mode, while the chat is open; else
+   * each step stays for its reading time), then says his closing line, which opens the mic as any reply does.
+   */
+  const drawAndSay = async (drawing: NikolaiDrawing, closing: string) => {
+    const turn = ++drawTurn.current;
+    const cancelled = () => turn !== drawTurn.current;
+    const voiceTurn = ++speechTurn.current;
+    const narrate = async (text: string) => {
+      const { open: stillOpen, handsFree: aloud } = live.current;
+      if (voiceReady && aloud && stillOpen && voiceTurn === speechTurn.current) {
+        try {
+          await speak(text, voice);
+          return;
+        } catch {
+          // voice unavailable: show the step for its reading time instead
+        }
+      }
+      await pause(readingMs(text));
+    };
+    const drew = await playDrawing(drawing, narrate, cancelled);
+    if (cancelled()) return;
+    if (!drew) {
+      setMessages((m) => [...m, { from: 'nikolai', text: 'The whiteboard did not open, so I could not draw it.', error: true }]);
+    }
+    if (closing.trim()) void say(closing);
+    else if (live.current.open && live.current.handsFree && !listener.current) void startMic();
+  };
+
   const send = async (text = inputRef.current) => {
     const message = text.trim();
     if ((!message && !resume) || sending) return;
     hush();
+    drawTurn.current++;
     const attachment = resume;
     setMessages((m) => [...m, { from: 'you', text: message || 'Here is my resume.', attachment: attachment?.name }]);
     updateInput('');
@@ -194,16 +237,23 @@ export function NikolaiWidget() {
     const epoch = chatEpoch.current;
     try {
       const viewing = /^\/interviews\/(\d+)/.exec(location.pathname);
+      const onBoard = location.pathname === WHITEBOARD;
+      const scratch = onBoard ? loadScratch() : null;
       const reply = await api.nikolai.chat(conversationId, message || 'Here is my resume.', attachment,
-        viewing ? Number(viewing[1]) : null, activeCandidateId);
+        viewing ? Number(viewing[1]) : null, activeCandidateId, onBoard ? (scratch ? outline(scratch) : '') : null);
       if (epoch !== chatEpoch.current) {
         api.nikolai.forget(reply.conversationId).catch(() => { /* it expires on its own */ });
         return;
       }
       setConversationId(reply.conversationId);
-      setMessages((m) => [...m, { from: 'nikolai', text: reply.reply, links: reply.links }]);
+      // A drawing's narration is part of what he said, before his closing line.
+      const narration = reply.drawing ? reply.drawing.steps.map((s) => s.say).join(' ') : '';
+      setMessages((m) => [...m, { from: 'nikolai', text: [narration, reply.reply].filter(Boolean).join(' '), links: reply.links }]);
       if (reply.toolsUsed.some((t) => WRITE_TOOLS.has(t))) window.dispatchEvent(new Event(DATA_CHANGED));
-      if (reply.navigateTo) {
+      if (reply.drawing) {
+        if (location.pathname !== WHITEBOARD) navigate(WHITEBOARD);
+        void drawAndSay(reply.drawing, reply.reply);
+      } else if (reply.navigateTo) {
         navigate(reply.navigateTo);
         setOpen(false); // the interview room takes over
       } else {
@@ -243,7 +293,7 @@ export function NikolaiWidget() {
           setMessages((m) => [...m, { from: 'nikolai', text: `Microphone: ${msg}`, error: true }]);
           void stopMic(false);
         },
-      });
+      }, { candidateId: activeCandidateId });
       setMic('on');
     } catch (e) {
       setMic('off');
@@ -283,6 +333,7 @@ export function NikolaiWidget() {
    */
   const newChat = () => {
     chatEpoch.current++;
+    drawTurn.current++;
     hush();
     void stopMic(false);
     if (conversationId) api.nikolai.forget(conversationId).catch(() => { /* it expires on its own */ });

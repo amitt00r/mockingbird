@@ -19,7 +19,7 @@ services:
       APP_AI_PROVIDER: anthropic
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?Set ANTHROPIC_API_KEY (in your shell or in .env)}
       ANTHROPIC_MAIN_MODEL: ${ANTHROPIC_MAIN_MODEL:-claude-opus-5-5}
-      ANTHROPIC_EFFICIENCY_MODEL: ${ANTHROPIC_EFFICIENCY_MODEL:-claude-haiku-5-5}
+      ANTHROPIC_EFFICIENCY_MODEL: ${ANTHROPIC_EFFICIENCY_MODEL:-claude-sonnet-5-5}
 
       # ---- AI provider: OpenAI (or any OpenAI-compatible server) ------------------------------------------------
       # Comment out the four Claude lines above and uncomment these, then set OPENAI_API_KEY instead.

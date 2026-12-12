@@ -28,11 +28,13 @@ const PALETTE = 'components';
  * The palette docks on the left and the shape settings sit on the right (styles.css), so `swapUiOffsets` corrects
  * Excalidraw's idea of where its panels are.
  */
-export default function Whiteboard({ initial, onChange, topRight }: {
+export default function Whiteboard({ initial, onChange, topRight, onReady }: {
   initial: Scene | null;
   onChange: (scene: Scene) => void;
   /** Extra controls in Excalidraw's top-right corner (the standalone page's close button). */
   topRight?: React.ReactNode;
+  /** The mounted editor, once it is ready (the standalone page hands it to Nikolai, who draws on it). */
+  onReady?: (api: ExcalidrawImperativeAPI) => void;
 }) {
   const scheme = useComputedColorScheme('light');
   const lastVersion = useRef(sceneVersion(initial));
@@ -79,6 +81,7 @@ export default function Whiteboard({ initial, onChange, topRight }: {
             const mounted = editors.current.find((e) => e.id === app?.id) ?? editors.current.at(-1)!;
             editors.current = [mounted];
             setApi(mounted);
+            onReady?.(mounted);
             findFooter();
             if (!startEmpty.current) return;
             startEmpty.current = false;

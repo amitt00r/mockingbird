@@ -65,6 +65,12 @@
         </dependency>
         <!-- Reads the text of PDF resumes for the assistant's get_resume tool -->
         <dependency>
+            <!-- Runs the Silero voice detector that keeps silence and noise away from Whisper -->
+            <groupId>com.microsoft.onnxruntime</groupId>
+            <artifactId>onnxruntime</artifactId>
+            <version>1.22.0</version>
+        </dependency>
+        <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>3.0.8</version>

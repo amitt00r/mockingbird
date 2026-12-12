@@ -500,10 +500,9 @@ public class Interview
     }
 
     /**
-     * The interview's total (0-100) from the main questions' overall scores: their average, with skipped and
-     * unreached questions counting as 0. The introduction is scored but left out of the total. A reattempt counts
-     * each main question's best score over this attempt and the earlier ones (by main-question number), so a
-     * question done well before and left alone this time keeps its score.
+     * This attempt's total (0-100) from its own main questions' overall scores: their average, with skipped and
+     * unreached questions counting as 0. The introduction is scored but left out of the total. Earlier attempts never
+     * count here; {@link #scoreAcrossAttempts} combines them.
      */
     public int scoreFromQuestions()
     {
@@ -512,34 +511,63 @@ public class Interview
         {
             return 0;
         }
-        List<List<InterviewQuestion>> earlier = earlierAttempts().stream().map(Interview::mainPlan).toList();
-        int sum = 0;
-        for (int n = 0; n < main.size(); n++)
-        {
-            int best = Objects.requireNonNullElse(main.get(n).getOverallScore(), 0);
-            for (List<InterviewQuestion> other : earlier)
-            {
-                if (n < other.size() && other.get(n).getOverallScore() != null)
-                {
-                    best = Math.max(best, other.get(n).getOverallScore());
-                }
-            }
-            sum += best;
-        }
+        int sum = main.stream().mapToInt(q -> Objects.requireNonNullElse(q.getOverallScore(), 0)).sum();
         return (int) Math.round(sum * 10.0 / main.size());
     }
 
-    /** For a reattempt, the original and the reattempts before it; empty for an original. */
-    private List<Interview> earlierAttempts()
+    /** Whether the final evaluation scored this attempt's questions (older rows keep the AI's own total instead). */
+    public boolean hasQuestionScores()
     {
-        if (retakeOf == null)
+        return mainPlan().stream().anyMatch(q -> q.getOverallScore() != null);
+    }
+
+    /**
+     * The overall score (0-100) of an interview and its reattempts together: each main question's best overall score
+     * over the completed attempts (matched by main-question number; skipped or unreached count as 0), averaged, so a
+     * question done well once keeps its score. Older attempts without question scores count with their own total.
+     * Null unless at least two attempts are completed: one attempt's total is just its own score.
+     */
+    public static Integer scoreAcrossAttempts(List<Interview> attempts)
+    {
+        List<Interview> completed = attempts.stream().filter(a -> a.getStatus() == InterviewStatus.COMPLETED
+                && a.getOverallScore() != null).toList();
+        if (completed.size() < 2)
         {
-            return List.of();
+            return null;
         }
-        List<Interview> earlier = new ArrayList<>();
-        earlier.add(retakeOf);
-        retakeOf.getRetakes().stream().filter(r -> r.getAttempt() < getAttempt()).forEach(earlier::add);
-        return earlier;
+        int legacyBest = completed.stream().filter(a -> !a.hasQuestionScores())
+                .mapToInt(Interview::getOverallScore).max().orElse(0);
+        List<List<InterviewQuestion>> plans = completed.stream().filter(Interview::hasQuestionScores)
+                .map(Interview::mainPlan).toList();
+        int questions = plans.stream().mapToInt(List::size).max().orElse(0);
+        if (questions == 0)
+        {
+            return legacyBest;
+        }
+        int sum = 0;
+        for (int n = 0; n < questions; n++)
+        {
+            int number = n;
+            sum += plans.stream().filter(p -> number < p.size())
+                    .mapToInt(p -> Objects.requireNonNullElse(p.get(number).getOverallScore(), 0)).max().orElse(0);
+        }
+        return Math.max(legacyBest, (int) Math.round(sum * 10.0 / questions));
+    }
+
+    /** Recomputes a completed attempt's stored total from its own question scores; true when it changed. */
+    public boolean rescoreFromQuestions()
+    {
+        if (status != InterviewStatus.COMPLETED || !hasQuestionScores())
+        {
+            return false;
+        }
+        int own = scoreFromQuestions();
+        if (Objects.equals(overallScore, own))
+        {
+            return false;
+        }
+        overallScore = own;
+        return true;
     }
 
     public void complete(int overallScore, String summary, List<String> strengths, List<String> improvements)

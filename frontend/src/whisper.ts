@@ -1,5 +1,5 @@
 import { availableDeviceId } from './mediaDevices';
-import type { ListenHandlers, Listener } from './speech';
+import type { DictationContext, ListenHandlers, Listener } from './speech';
 import { Resampler, toPcm16, UtteranceDetector } from './utterances';
 
 /**
@@ -24,13 +24,23 @@ registerProcessor('recorder', class extends AudioWorkletProcessor {
 /** How often `onPartial` repeats while speaking or transcribing: each call restarts the hands-free silence clock. */
 const STATUS_MS = 250;
 
-async function transcribe(phrase: Float32Array, signal: AbortSignal): Promise<string> {
-  const res = await fetch('/api/speech/transcribe', {
+/** What the backend heard: `heardSpeech` is false when its voice detector found none, so Whisper wasn't asked. */
+interface Transcript {
+  text: string;
+  heardSpeech: boolean;
+}
+
+async function transcribe(phrase: Float32Array, signal: AbortSignal, context?: DictationContext): Promise<Transcript> {
+  const query = new URLSearchParams();
+  if (context?.interviewId) query.set('interviewId', String(context.interviewId));
+  if (context?.candidateId) query.set('candidateId', String(context.candidateId));
+  if (context?.roundType) query.set('roundType', context.roundType);
+  const res = await fetch(`/api/speech/transcribe${query.size ? `?${query}` : ''}`, {
     method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: toPcm16(phrase), signal,
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new Error(body?.detail ?? `Transcription failed (${res.status}).`);
-  return body.text;
+  return { text: body.text, heardSpeech: body.heardSpeech !== false };
 }
 
 async function openMicrophone(): Promise<MediaStream> {
@@ -69,7 +79,7 @@ async function record(stream: MediaStream, onSamples: (samples: Float32Array, ra
   }
 }
 
-export async function listenWithWhisper(handlers: ListenHandlers): Promise<Listener> {
+export async function listenWithWhisper(handlers: ListenHandlers, context?: DictationContext): Promise<Listener> {
   const stream = await openMicrophone();
   const detector = new UtteranceDetector();
   const abort = new AbortController();
@@ -110,7 +120,10 @@ export async function listenWithWhisper(handlers: ListenHandlers): Promise<Liste
     queue = queue.then(async () => {
       if (abort.signal.aborted) return;
       try {
-        const text = await transcribe(phrase, abort.signal);
+        const { text, heardSpeech } = await transcribe(phrase, abort.signal, context);
+        // Learn how loud real speech and the room's noise are, so noise stops counting as speech here.
+        if (heardSpeech) detector.speech(phrase);
+        else detector.notSpeech(phrase);
         if (text && !abort.signal.aborted) handlers.onFinal(text);
       } catch (e) {
         fail((e as Error).message);

@@ -30,7 +30,32 @@ const MAX_BACKGROUND = 0.03;
 /** The background estimate drops to a quieter frame at once and rises slowly (doubling in about 5 s). */
 const BACKGROUND_RISE = 2 ** (FRAME_MS / 5000);
 
+/*
+ * Learning from the backend's voice detector: when it finds no speech in a phrase (music or a TV in another room),
+ * sound up to IGNORE_MARGIN times as loud as that phrase is ignored, so it stops showing as speech and holding up
+ * hands-free sending. The level fades (halving every IGNORE_HALF_LIFE_MS) in case the noise stops, is only learnt
+ * from phrases long enough not to be a cough, and never rises past a share of the candidate's own speech.
+ */
+const IGNORE_MARGIN = 1.5;
+const IGNORE_HALF_LIFE_MS = 20_000;
+const IGNORE_DECAY = 2 ** (-FRAME_MS / IGNORE_HALF_LIFE_MS);
+const MIN_IGNORED_FRAMES = frames(1000);
+const IGNORE_SHARE_OF_SPEECH = 0.4;
+/** A phrase's loudness: this percentile of its frames, so its loud parts count, not its pauses. */
+const PHRASE_LEVEL_PERCENTILE = 0.75;
+
 const rms = (frame: Float32Array) => Math.sqrt(frame.reduce((sum, v) => sum + v * v, 0) / frame.length);
+
+/** How loud a phrase is where it is loud (RMS, 0-1). */
+export function phraseLevel(phrase: Float32Array): number {
+  const levels: number[] = [];
+  for (let at = 0; at + FRAME_SAMPLES <= phrase.length; at += FRAME_SAMPLES) {
+    levels.push(rms(phrase.subarray(at, at + FRAME_SAMPLES)));
+  }
+  if (!levels.length) return 0;
+  levels.sort((a, b) => a - b);
+  return levels[Math.min(levels.length - 1, Math.floor(levels.length * PHRASE_LEVEL_PERCENTILE))];
+}
 
 function concat(parts: Float32Array[]): Float32Array {
   const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
@@ -51,6 +76,10 @@ export class UtteranceDetector {
   private quietRun = 0;
   private voiced = 0;
   private inPhrase = false;
+  /** Sound up to IGNORE_MARGIN times this loud isn't speech (learnt from `notSpeech`); fades over time. */
+  private ignored = 0;
+  /** How loud the candidate's speech was (`speech`); 0 until known. */
+  private speechLevel = 0;
 
   /** Whether a phrase is being spoken (including the pause that may end it). */
   get speaking() {
@@ -70,6 +99,20 @@ export class UtteranceDetector {
     return done;
   }
 
+  /** The backend found speech in `phrase`: remember how loud the candidate speaks. */
+  speech(phrase: Float32Array) {
+    this.speechLevel = phraseLevel(phrase);
+    if (this.ignored > this.speechLevel * IGNORE_SHARE_OF_SPEECH) this.ignored = this.speechLevel * IGNORE_SHARE_OF_SPEECH;
+  }
+
+  /** The backend found no speech in `phrase` (music, a TV): ignore sound about that loud for a while. */
+  notSpeech(phrase: Float32Array) {
+    if (phrase.length < MIN_IGNORED_FRAMES * FRAME_SAMPLES) return;
+    let level = phraseLevel(phrase);
+    if (this.speechLevel) level = Math.min(level, this.speechLevel * IGNORE_SHARE_OF_SPEECH);
+    this.ignored = Math.max(this.ignored, level);
+  }
+
   /** Ends the phrase being spoken, if any, and returns it. */
   flush(): Float32Array | null {
     return this.inPhrase ? this.finish() : null;
@@ -77,7 +120,8 @@ export class UtteranceDetector {
 
   private frame(frame: Float32Array): Float32Array | null {
     const level = rms(frame);
-    const loud = level > Math.max(MIN_LEVEL, this.background * ABOVE_BACKGROUND);
+    const loud = level > Math.max(MIN_LEVEL, this.background * ABOVE_BACKGROUND, this.ignored * IGNORE_MARGIN);
+    this.ignored *= IGNORE_DECAY;
     this.background = Math.min(MAX_BACKGROUND, level, this.background * BACKGROUND_RISE);
     // Digital silence would leave nothing to rise from.
     this.background = Math.max(this.background, MIN_LEVEL / 10);

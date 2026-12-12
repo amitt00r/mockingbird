@@ -95,7 +95,7 @@ class SpeechTokenServiceTest
     private SpeechController controller(SpeechProperties props)
     {
         return new SpeechController(new SpeechTokenService(props, builder, Clock.systemUTC()), props,
-                new WhisperClient(props, new ObjectMapper()));
+                new WhisperClient(props, new ObjectMapper()), new VoiceActivityDetector(), null);
     }
 
     private static final class MutableClock extends Clock

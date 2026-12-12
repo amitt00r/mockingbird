@@ -167,7 +167,19 @@ export default function InterviewReport({ interview }: { interview: InterviewDet
 
       {attempts.data && attempts.data.length > 1 && (
         <Card>
-          <Title order={4} mb="sm">Attempts</Title>
+          <Group justify="space-between" align="baseline" mb="sm">
+            <Title order={4}>Attempts</Title>
+            {interview.scoreAcrossAttempts !== null && (
+              <Tooltip multiline w={280} label="Each question counts at its best score over the completed attempts">
+                <Text size="sm" c="dimmed">
+                  Overall across attempts{' '}
+                  <Text span fw={700} size="lg" c={scoreColor(interview.scoreAcrossAttempts, 100)}>
+                    {interview.scoreAcrossAttempts}
+                  </Text>
+                </Text>
+              </Tooltip>
+            )}
+          </Group>
           <Group gap="sm">
             {attempts.data.map((a) => {
               const current = a.id === interview.id;

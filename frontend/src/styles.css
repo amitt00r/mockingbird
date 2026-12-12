@@ -405,3 +405,25 @@ html:root[data-mantine-color-scheme='dark'] {
 
 /* Page-level tabs (Interviews, Dashboard): no full-width line under the tab row, only the active tab's underline. */
 .page-tabs .mantine-Tabs-list::before { display: none; }
+
+/* Dictation test (components/DictationTestModal): a big round mic that pulses while speech is heard, and each step
+   sliding in from below. */
+.stt-mic {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--mantine-color-white);
+  background: var(--mantine-primary-color-filled);
+  transition: background 150ms ease, transform 150ms ease;
+}
+.stt-mic:hover:not(:disabled) { background: var(--mantine-primary-color-filled-hover); transform: scale(1.03); }
+.stt-mic:disabled { cursor: default; opacity: 0.5; }
+.stt-mic[data-state='on'] { background: var(--mantine-color-red-filled); }
+.stt-mic[data-hearing] { animation: pulse 1.2s ease-in-out infinite; }
+.stt-step { animation: stt-slide-up 350ms ease-out; }
+@keyframes stt-slide-up { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }

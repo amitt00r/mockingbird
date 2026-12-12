@@ -2,6 +2,8 @@ import * as sdk from 'microsoft-cognitiveservices-speech-sdk';
 import { availableDeviceId } from './mediaDevices';
 import { getSpeechToText, type SpeechToTextProvider } from './preferences';
 import { listenWithWhisper } from './whisper';
+import type { RoundType } from './types';
+import { voiceRate } from './voices';
 
 /**
  * Azure AI Speech in the browser. The backend exchanges its key for 10-minute tokens (/api/speech/token);
@@ -77,16 +79,13 @@ export async function checkSpeech(): Promise<SpeechStatus> {
 
 // --- Text to speech -------------------------------------------------------------------------------------
 
-/** Speaking rate for every voice; 0% is the voice's normal pace (e.g. '+10%' to speed up). */
-const SPEAKING_RATE = '0%';
-
 const escapeXml = (s: string) =>
   s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]!);
 
 function ssml(text: string, voice: string) {
   const lang = voice.split('-').slice(0, 2).join('-');
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}">`
-    + `<voice name="${escapeXml(voice)}"><prosody rate="${SPEAKING_RATE}">${escapeXml(text)}</prosody></voice></speak>`;
+    + `<voice name="${escapeXml(voice)}"><prosody rate="${voiceRate(voice)}">${escapeXml(text)}</prosody></voice></speak>`;
 }
 
 let generation = 0;
@@ -174,6 +173,18 @@ export interface ListenHandlers {
   onError: (message: string) => void;
 }
 
+/**
+ * What is being dictated for, so Whisper can be told the words likely to come up (the backend's
+ * `DictationVocabulary`): the interview being answered (its question, panel, company, round type and the candidate's
+ * resume names), else the candidate dictating. Azure ignores it.
+ */
+export interface DictationContext {
+  interviewId?: number;
+  candidateId?: number | null;
+  /** Outside an interview, the kind of talk to expect: CODING tells Whisper coding-interview words. */
+  roundType?: RoundType;
+}
+
 /** Thrown by listen() when cancelListening() or a newer listen() supersedes it while it is still connecting. */
 export class ListenCancelled extends Error {
   constructor() {
@@ -199,14 +210,14 @@ export function cancelListening(): Promise<void> {
  * Continuous dictation from the microphone chosen in the lobby (`mediaDevices.ts`), else the default one. `onPartial` streams the in-progress phrase. Closes any
  * recognizer already open first; rejects with ListenCancelled if superseded before it is listening.
  */
-export async function listen(handlers: ListenHandlers): Promise<Listener> {
+export async function listen(handlers: ListenHandlers, context?: DictationContext): Promise<Listener> {
   await cancelListening();
   const mine = micGeneration;
   const stt = await speechToText();
   if (mine !== micGeneration) throw new ListenCancelled();
   if (stt.provider === 'WHISPER') {
     if (!stt.available) throw new Error(stt.reason ?? 'The Whisper server is unavailable.');
-    return openWhisper(handlers, mine);
+    return openWhisper(handlers, mine, context);
   }
   try {
     return await listenOnce(handlers, mine);
@@ -219,8 +230,8 @@ export async function listen(handlers: ListenHandlers): Promise<Listener> {
   }
 }
 
-async function openWhisper(handlers: ListenHandlers, mine: number): Promise<Listener> {
-  const whisper = await listenWithWhisper(handlers).catch((e) => {
+async function openWhisper(handlers: ListenHandlers, mine: number, context?: DictationContext): Promise<Listener> {
+  const whisper = await listenWithWhisper(handlers, context).catch((e) => {
     throw mine === micGeneration ? e : new ListenCancelled();
   });
   if (mine !== micGeneration) {

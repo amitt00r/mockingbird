@@ -60,12 +60,14 @@ class WhisperClientTest
                 + "{\"type\":\"transcript\",\"data_length\":" + data.length + "}\n"
                 + new String(data, StandardCharsets.UTF_8));
 
-        assertThat(client().transcribe(audio)).isEqualTo("Sí, a hash map.");
+        assertThat(client().transcribe(audio, "Kafka, Redis. How would you shard it?")).isEqualTo("Sí, a hash map.");
 
         Received r = received.get();
         assertThat(r.types()).containsExactly(
                 "transcribe", "audio-start", "audio-chunk", "audio-chunk", "audio-chunk", "audio-stop");
         assertThat(r.transcribe().path("language").asText()).isEqualTo("en");
+        assertThat(r.transcribe().path("context").path("initial_prompt").asText())
+                .isEqualTo("Kafka, Redis. How would you shard it?");
         assertThat(r.audioFormat()).isEqualTo(json.readTree("{\"rate\":16000,\"width\":2,\"channels\":1}"));
         assertThat(r.audio()).isEqualTo(audio);
     }
@@ -75,7 +77,7 @@ class WhisperClientTest
     {
         serve("");
 
-        assertThatThrownBy(() -> client().transcribe(new byte[320]))
+        assertThatThrownBy(() -> client().transcribe(new byte[320], null))
                 .isInstanceOf(WhisperException.class)
                 .hasMessageContaining(url().toString())
                 .hasMessageContaining("without a transcript");
@@ -86,7 +88,7 @@ class WhisperClientTest
     {
         serve("{\"type\":\"error\",\"data\":{\"text\":\"model not loaded\"}}\n");
 
-        assertThatThrownBy(() -> client().transcribe(new byte[320]))
+        assertThatThrownBy(() -> client().transcribe(new byte[320], null))
                 .isInstanceOf(WhisperException.class)
                 .hasMessageContaining("model not loaded");
     }
@@ -122,11 +124,13 @@ class WhisperClientTest
     @Test
     void refusesAudioWhenWhisperIsNotSetUpOrThePhraseIsNotUsable()
     {
-        assertThatThrownBy(() -> controller(props(SpeechToTextProvider.AZURE, URI.create(""))).transcribe(new byte[320]))
+        assertThatThrownBy(() -> controller(props(SpeechToTextProvider.AZURE, URI.create("")))
+                .transcribe(new byte[320], null, null, null))
                 .isInstanceOf(BadRequestException.class);
         SpeechController controller = controller(props(SpeechToTextProvider.WHISPER, url()));
-        assertThatThrownBy(() -> controller.transcribe(new byte[321])).isInstanceOf(BadRequestException.class);
-        assertThatThrownBy(() -> controller.transcribe(new byte[SpeechController.MAX_PHRASE_BYTES + 2]))
+        assertThatThrownBy(() -> controller.transcribe(new byte[321], null, null, null))
+                .isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> controller.transcribe(new byte[SpeechController.MAX_PHRASE_BYTES + 2], null, null, null))
                 .isInstanceOf(BadRequestException.class);
     }
 
@@ -149,7 +153,7 @@ class WhisperClientTest
 
     private static SpeechProperties props(SpeechToTextProvider provider, URI url)
     {
-        return new SpeechProperties("", "", provider, new Whisper(url, "en", 5));
+        return new SpeechProperties("", "", provider, new Whisper(url, "en", 5, false, 0.5, 2.5));
     }
 
     private WhisperClient client()
@@ -159,7 +163,9 @@ class WhisperClientTest
 
     private SpeechController controller(SpeechProperties props)
     {
-        return new SpeechController(new SpeechTokenService(props, null, null), props, new WhisperClient(props, json));
+        // Every request these tests send is refused before the vocabulary is needed.
+        return new SpeechController(new SpeechTokenService(props, null, null), props, new WhisperClient(props, json),
+                new VoiceActivityDetector(), null);
     }
 
     /** Accepts one connection, reads events up to audio-stop, then sends {@code reply} and closes. */

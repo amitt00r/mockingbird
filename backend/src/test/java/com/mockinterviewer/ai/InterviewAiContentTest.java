@@ -84,6 +84,60 @@ class InterviewAiContentTest
         assertThat(((Text) after.get(breakpoint)).cacheBreakpoint()).as("no longer the last turn").isFalse();
     }
 
+    /** A new board on a later answer must not change the blocks before it, or the whole transcript is re-cached. */
+    @Test
+    void aTurnCallKeepsEveryBoardSoANewOneLeavesTheCachedTurnsAlone()
+    {
+        Interview interview = interview("cv.txt", "text/plain", "Alex".getBytes(StandardCharsets.UTF_8));
+        var intro = interview.plan(priya, "Introduction", "Tell me about yourself.");
+        var design = interview.plan(priya, "System design", "Design a URL shortener on the whiteboard.", true);
+        interview.ask(intro).recordAnswer("Hi.", 5, null);
+        interview.ask(design).recordAnswer("Here is v1.", 60, new TurnWhiteboard(new byte[] {1}, null, "Boxes: API"));
+        List<AiContent> before = InterviewAi.content(interview, 2, "TASK ONE", InterviewAi.ContextUse.TURN);
+
+        interview.askFollowUp(priya, "Add a cache?", true);
+        interview.getTurns().getLast().recordAnswer("Added Redis.", 30,
+                new TurnWhiteboard(new byte[] {2}, null, "Boxes: API, Cache"));
+        List<AiContent> after = InterviewAi.content(interview, 2, "TASK TWO", InterviewAi.ContextUse.TURN);
+
+        assertThat(((Text) before.get(1)).text()).contains("<turn_rules>");
+        int breakpoint = before.size() - 2;
+        for (int i = 0; i <= breakpoint; i++)
+        {
+            AiContent a = before.get(i), b = after.get(i);
+            if (a instanceof Text ta && b instanceof Text tb)
+            {
+                assertThat(tb.text()).as("block %d", i).isEqualTo(ta.text());
+            }
+            else
+            {
+                assertThat(b).as("block %d", i).isEqualTo(a);
+            }
+        }
+        assertThat(after).filteredOn(c -> c instanceof Image).hasSize(2);
+        // Other calls show the latest board only and leave the turn rules out.
+        List<AiContent> report = InterviewAi.content(interview, 2, "TASK", InterviewAi.ContextUse.CACHED);
+        assertThat(report).filteredOn(c -> c instanceof Image).hasSize(1);
+        assertThat(((Text) report.get(1)).text()).doesNotContain("<turn_rules>");
+    }
+
+    /** Planning, the panel and the final report are read once: a cache write would cost more than it saves. */
+    @Test
+    void aOneOffCallHasNoCacheBreakpoints()
+    {
+        Interview interview = interview("cv.txt", "text/plain", "Alex".getBytes(StandardCharsets.UTF_8));
+        var intro = interview.plan(priya, "Introduction", "Tell me about yourself.");
+        interview.ask(intro).recordAnswer("Hi.", 5, null);
+
+        List<AiContent> content = InterviewAi.content(interview, 2, "TASK", InterviewAi.ContextUse.ONCE);
+
+        assertThat(content).noneMatch(c -> c instanceof Text t && t.cacheBreakpoint());
+        assertThat(((Text) content.getLast()).text()).endsWith("TASK");
+        assertThat(InterviewAi.ContextUse.of(AiAction.EVALUATE_INTERVIEW)).isEqualTo(InterviewAi.ContextUse.ONCE);
+        assertThat(InterviewAi.ContextUse.of(AiAction.EVALUATE_ANSWER)).isEqualTo(InterviewAi.ContextUse.TURN);
+        assertThat(InterviewAi.ContextUse.of(AiAction.WRITE_STUDY_GUIDE)).isEqualTo(InterviewAi.ContextUse.CACHED);
+    }
+
     @Test
     void withNoTranscriptYetOnlyTheSetupIsABreakpoint()
     {

@@ -1,6 +1,7 @@
 package com.mockinterviewer.assistant;
 
 import com.mockinterviewer.assistant.NikolaiService.ChatReply;
+import com.mockinterviewer.assistant.NikolaiService.ChatRequest;
 import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.candidate.ResumeUpload;
 import java.io.IOException;
@@ -35,7 +36,8 @@ public class NikolaiController
             @RequestParam(required = false) String message,
             @RequestPart(required = false) MultipartFile resume,
             @RequestParam(required = false) Long viewingInterviewId,
-            @RequestParam(required = false) Long candidateId) throws IOException
+            @RequestParam(required = false) Long candidateId,
+            @RequestParam(required = false) String whiteboard) throws IOException
     {
         if ((message == null || message.isBlank()) && resume == null)
         {
@@ -45,8 +47,12 @@ public class NikolaiController
         {
             throw new BadRequestException("That message is too long (max " + MAX_MESSAGE_CHARS + " characters).");
         }
-        return nikolai.chat(conversationId, message, resume == null ? null : upload(resume), viewingInterviewId,
-                candidateId);
+        if (whiteboard != null && whiteboard.length() > NikolaiService.MAX_WHITEBOARD_CHARS)
+        {
+            whiteboard = whiteboard.substring(0, NikolaiService.MAX_WHITEBOARD_CHARS) + "\n(outline cut short)";
+        }
+        return nikolai.chat(new ChatRequest(conversationId, message, resume == null ? null : upload(resume),
+                viewingInterviewId, candidateId, whiteboard));
     }
 
     /** Ends a conversation so a new chat starts fresh. */

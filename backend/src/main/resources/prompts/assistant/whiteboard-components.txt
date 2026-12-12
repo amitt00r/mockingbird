@@ -1,0 +1,15 @@
+Shapes: Box, Note, Decision
+Clients & users: User, Users, Admin, Web Browser, Mobile App, Desktop App, IoT Device, Partner System
+Edge & networking: DNS, CDN, Load Balancer, API Gateway, Reverse Proxy, Firewall / WAF, Rate Limiter, Internet, Service Mesh
+Compute: Service, Service Group, Server / VM, Container, Kubernetes Cluster, Serverless Function, Worker, Worker Group, Scheduler / Cron
+Data stores: Relational DB, Document DB, Key-Value Store, Wide-Column DB, Graph DB, Time-Series DB, Cache, Object Storage, File Storage, Search Index, Vector DB, Data Warehouse, Data Lake
+Messaging & streaming: Message Queue, Pub/Sub Topic, Event Stream, Event Bus, Dead Letter Queue, Webhook
+Processing & analytics: Stream Processor, Batch Job, ETL Pipeline, Analytics, ML Model, Recommendation Engine
+Security & identity: Auth Service, Identity Provider, Secrets Manager, Key Management, Access Control
+Operations: Monitoring, Logging, Tracing, Alerting, Config Service, Service Discovery, Coordination Service, CI/CD Pipeline
+External services: Email Service, SMS Gateway, Push Notifications, Payment Gateway, Maps / Geo, Media Transcoder, Third-party API
+Tools · Databases & search: Redis, Memcached, MySQL, PostgreSQL, MongoDB, Apache Cassandra, Neo4j, ClickHouse, Elasticsearch, Apache Lucene
+Tools · Streaming & processing: Apache Kafka, RabbitMQ, Apache ZooKeeper, Apache Spark, Apache Flink, Apache Hadoop, Apache Storm, Apache Airflow
+Tools · Infrastructure: Nginx, HAProxy, Docker, Kubernetes, Consul, HashiCorp Vault, Cloudflare
+Tools · DevOps & observability: Prometheus, Grafana, Jenkins, GitHub
+Tools · SaaS APIs: Stripe, Twilio

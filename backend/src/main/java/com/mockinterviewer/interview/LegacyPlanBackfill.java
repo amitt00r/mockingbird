@@ -10,7 +10,8 @@ import org.springframework.stereotype.Component;
  * ({@link InterviewService#backfillCandidates()}, first, so attempts recorded below have one), gives pre-planning
  * interviews a plan
  * ({@link InterviewService#backfillLegacyPlans()}) and links earlier coding rounds to the problem catalog
- * ({@link InterviewService#backfillProblemAttempts()}).
+ * ({@link InterviewService#backfillProblemAttempts()}), and gives reattempts their own total back
+ * ({@link InterviewService#rescoreReattempts()}).
  */
 @Component
 @RequiredArgsConstructor
@@ -25,5 +26,6 @@ class LegacyPlanBackfill implements ApplicationRunner
         interviews.backfillCandidates();
         interviews.backfillLegacyPlans();
         interviews.backfillProblemAttempts();
+        interviews.rescoreReattempts();
     }
 }

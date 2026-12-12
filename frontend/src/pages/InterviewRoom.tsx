@@ -16,7 +16,7 @@ import { cancelListening, checkSpeech, listen, ListenCancelled, speak, stopSpeak
 import type { InterviewDetail, InterviewerRef } from '../types';
 import { voiceFor } from '../voices';
 import { setHeaderHidden } from '../chrome';
-import { clearDrafts, isEmpty, loadDraft, parseScene, saveDraft, sceneVersion, snapshot, type Scene } from '../whiteboard';
+import { boardContent, clearDrafts, isEmpty, loadDraft, parseScene, saveDraft, snapshot, type Scene } from '../whiteboard';
 import { clearCodeDrafts, convertComments, isCodeDirty, languageLabel, lastLanguage, loadCodeDraft, MAX_SOURCE_CHARS, problemStarter, questionComment, rememberLanguage, saveCodeDraft, starterSelection, starterSource, type CodeBuffer } from '../codepad';
 import CodeConsole from '../components/CodeConsole';
 import CodeSplit from '../components/CodeSplit';
@@ -95,7 +95,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
   const [board, setBoard] = useState<{ key: number; initial: Scene | null } | null>(null);
   const [boardDirty, setBoardDirty] = useState(false);
   const sceneRef = useRef<Scene | null>(null);
-  const submittedVersionRef = useRef(0);
+  const submittedContentRef = useRef(''); // what was last sent of the board (boardContent)
   const boardDirtyRef = useRef(false);
   const draftTimer = useRef<number | undefined>(undefined);
   const mainIndex = interview.turns.findLastIndex((t) => !t.followUp);
@@ -209,17 +209,17 @@ export default function InterviewRoom({ interview, onUpdate }: {
     (async () => {
       const draft = loadDraft(interview.id, questionTurnId);
       let scene = draft?.scene ?? null;
-      let submitted = draft?.submittedVersion ?? 0;
+      let submitted = draft?.submittedContent ?? '';
       if (!draft) {
         const last = questionTurns.findLast((t) => t.whiteboardUrl);
         const json = last ? await api.interviews.whiteboardScene(interview.id, last.id).catch(() => null) : null;
         scene = json ? parseScene(json) : null;
-        submitted = sceneVersion(scene);
+        submitted = boardContent(scene);
       }
       if (cancelled) return;
       sceneRef.current = scene;
-      submittedVersionRef.current = submitted;
-      markBoardDirty(!isEmpty(scene) && sceneVersion(scene) !== submitted);
+      submittedContentRef.current = submitted;
+      markBoardDirty(!isEmpty(scene) && boardContent(scene) !== submitted);
       setBoard({ key: questionTurnId, initial: scene });
     })();
     return () => {
@@ -303,13 +303,13 @@ export default function InterviewRoom({ interview, onUpdate }: {
   const onBoardChangeRef = useRef<(scene: Scene) => void>(() => {});
   onBoardChangeRef.current = (scene: Scene) => {
     sceneRef.current = scene;
-    markBoardDirty(!isEmpty(scene) && sceneVersion(scene) !== submittedVersionRef.current);
+    markBoardDirty(!isEmpty(scene) && boardContent(scene) !== submittedContentRef.current);
     heard();
     const key = questionTurnId;
     if (key === null) return;
     window.clearTimeout(draftTimer.current);
     draftTimer.current = window.setTimeout(
-      () => saveDraft(interview.id, key, scene, submittedVersionRef.current), 500);
+      () => saveDraft(interview.id, key, scene, submittedContentRef.current), 500);
   };
   const onBoardChange = useCallback((scene: Scene) => onBoardChangeRef.current(scene), []);
 
@@ -354,7 +354,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
           setError(`Microphone: ${msg}`);
           stopListening();
         },
-      });
+      }, { interviewId: interview.id });
       setMic('on');
     } catch (e) {
       setMic('off');
@@ -362,7 +362,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
     } finally {
       startingRef.current = false;
     }
-  }, [micReady, stopListening, heard]);
+  }, [micReady, stopListening, heard, interview.id]);
 
   // Speak each new question once, then (hands-free) open the mic for the answer.
   const sayQuestion = useCallback(async (turnId: number, text: string, by: InterviewerRef, force = false) => {
@@ -444,10 +444,10 @@ export default function InterviewRoom({ interview, onUpdate }: {
     // The last words were lost: show the error and let the candidate complete the answer rather than send it cut off.
     if (dictating && micFailedRef.current) return;
     const text = answerRef.current.trim();
-    // The board goes with the answer when it has changed since it was last sent.
+    // The board goes with the answer when what it shows has changed since it was last sent (boardContent).
     const scene = sceneRef.current;
-    const version = sceneVersion(scene);
-    const sendBoard = scene !== null && !isEmpty(scene) && version !== submittedVersionRef.current;
+    const content = boardContent(scene);
+    const sendBoard = scene !== null && !isEmpty(scene) && content !== submittedContentRef.current;
     // Likewise the code.
     const buffer = codeRef.current;
     const sendCode = isCodeDirty(buffer);
@@ -471,10 +471,10 @@ export default function InterviewRoom({ interview, onUpdate }: {
         setCode({ ...now, submittedSource: sentCode.source });
       }
       if (sendBoard) {
-        submittedVersionRef.current = version;
-        markBoardDirty(sceneVersion(sceneRef.current) !== version);
+        submittedContentRef.current = content;
+        markBoardDirty(boardContent(sceneRef.current) !== content);
         if (questionTurnId !== null && sceneRef.current) {
-          saveDraft(interview.id, questionTurnId, sceneRef.current, version);
+          saveDraft(interview.id, questionTurnId, sceneRef.current, content);
         }
       }
       applyUpdate(updated);

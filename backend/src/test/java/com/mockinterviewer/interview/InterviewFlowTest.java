@@ -298,7 +298,7 @@ class InterviewFlowTest
     }
 
     @Test
-    void aReattemptsTotalKeepsTheBestScoreOfEachQuestionAcrossAttempts() throws Exception
+    void eachAttemptScoresOnItsOwnAndTheOverallScoreTakesEachQuestionsBest() throws Exception
     {
         // Original: introduction 5 (not in the total), first main question 9, second 2 → 55.
         Long originalId = start(InterviewMode.PANEL).getId();
@@ -310,21 +310,36 @@ class InterviewFlowTest
         Interview original = service.answer(originalId, AnswerCommand.of("Not sure.", 30));
         assertThat(original.getOverallScore()).isEqualTo(55);
 
-        // Second attempt: only the second question, now 4. The first keeps its 9: (9 + 4) / 2 → 65.
+        // Second attempt: the first question skipped, the second now 4: its own total is (0 + 4) / 2 → 20.
         Interview second = service.reattempt(originalId);
         service.skip(second.getId(), second.getTurns().getFirst().getId(), 5);
         when(ai.finalEvaluation(any())).thenReturn(new FinalEvaluation(List.of(new QuestionScore(2, 4, "")),
                 "Better.", List.of(), List.of()));
         second = service.answer(second.getId(), AnswerCommand.of("Plan it in phases.", 30));
         assertThat(second.getPlan()).extracting(InterviewQuestion::getOverallScore).containsExactly(0, 4);
-        assertThat(second.getOverallScore()).isEqualTo(65);
+        assertThat(second.getOverallScore()).isEqualTo(20);
+        // Over both attempts each question counts at its best: (9 + 4) / 2 → 65.
+        assertThat(service.detail(second).scoreAcrossAttempts()).isEqualTo(65);
+        assertThat(service.detail(original).scoreAcrossAttempts()).isEqualTo(65);
 
-        // Third attempt: the first question again, worse (3), then ended: the best of all earlier attempts count.
+        // A total stored the old way (best of the earlier attempts) is given back its own score on startup.
+        Interview stored = interviews.findById(second.getId()).orElseThrow();
+        org.springframework.test.util.ReflectionTestUtils.setField(stored, "overallScore", 65);
+        interviews.save(stored);
+        service.rescoreReattempts();
+        assertThat(interviews.findById(second.getId()).orElseThrow().getOverallScore()).isEqualTo(20);
+        assertThat(interviews.findById(originalId).orElseThrow().getOverallScore()).isEqualTo(55);
+
+        // Third attempt: the first question again, worse (3), then ended: (3 + 0) / 2 → 15, the overall stays 65.
         Interview third = service.reattempt(originalId);
         when(ai.finalEvaluation(any())).thenReturn(new FinalEvaluation(List.of(new QuestionScore(1, 3, "")),
                 "Rusty.", List.of(), List.of()));
         service.answer(third.getId(), AnswerCommand.of("A cache.", 30));
-        assertThat(service.end(third.getId()).getOverallScore()).isEqualTo(65);
+        Interview ended = service.end(third.getId());
+        assertThat(ended.getOverallScore()).isEqualTo(15);
+        assertThat(service.detail(ended).scoreAcrossAttempts()).isEqualTo(65);
+        assertThat(service.scoresAcrossAttempts(service.list(List.of(InterviewStatus.COMPLETED), null)))
+                .containsExactly(java.util.Map.entry(originalId, 65));
         assertThat(interviews.findById(originalId).orElseThrow().getOverallScore()).as("earlier totals stay")
                 .isEqualTo(55);
 
@@ -1070,6 +1085,36 @@ class InterviewFlowTest
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.turns[1].answer").value(InterviewService.WHITEBOARD_ONLY_ANSWER))
                 .andExpect(jsonPath("$.turns[1].whiteboardUrl").exists());
+    }
+
+    /** A board only moved around since it was last sent adds nothing for the interviewer and isn't stored again. */
+    @Test
+    void aBoardShowingNothingNewIsNotStoredAgain() throws Exception
+    {
+        Long id = start(InterviewMode.ONE_ON_ONE).getId();
+        when(ai.nextTurn(any(), any(), anyBoolean(), anyBoolean()))
+                .thenReturn(new TurnDecision(6, "ok", NextAction.FOLLOW_UP, "Where does the cache go?", true));
+        String board = java.util.Base64.getEncoder().encodeToString(PNG);
+        String sameDrawing = "\",\"scene\":\"{}\",\"outline\":\"Components: API; DB\"}}";
+
+        mvc.perform(post("/api/interviews/" + id + "/answers").contentType("application/json")
+                        .content("{\"answer\":\"Here is my design.\",\"whiteboard\":{\"png\":\"" + board + sameDrawing))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/interviews/" + id + "/answers").contentType("application/json")
+                        .content("{\"answer\":\"In front of the DB.\",\"whiteboard\":{\"png\":\"" + board + sameDrawing))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.turns[1].whiteboardUrl").doesNotExist());
+        // With no words, the drawing is the answer and stays.
+        mvc.perform(post("/api/interviews/" + id + "/answers").contentType("application/json")
+                        .content("{\"answer\":\"\",\"whiteboard\":{\"png\":\"" + board + sameDrawing))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.turns[2].whiteboardUrl").exists());
+        // Something new on it: stored.
+        mvc.perform(post("/api/interviews/" + id + "/answers").contentType("application/json")
+                        .content("{\"answer\":\"Added a cache.\",\"whiteboard\":{\"png\":\"" + board
+                                + "\",\"scene\":\"{}\",\"outline\":\"Components: API; Cache; DB\"}}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.turns[3].whiteboardUrl").exists());
     }
 
     @Test

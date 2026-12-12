@@ -309,8 +309,10 @@ when you've retaken it) the report is split into four tabs: **Summary**, **Full 
 **Token Usage**.
 
 - **Overall score** out of 100: the average of each main question's overall score (below), with skipped and
-  unreached questions counting as 0 and the introduction left out. In a reattempt each question counts its best score
-  over this attempt and the earlier ones, so you can retake only the questions you missed. With it: the round, topics, panel, date, questions attempted, session length and time
+  unreached questions counting as 0 and the introduction left out. Each attempt is scored on its own. Once you have
+  retaken an interview, the Attempts strip also shows the **overall across attempts**, where each question counts its
+  best score over all completed attempts, so you can retake only the questions you missed (the past interviews card
+  shows it as **Overall**). With it: the round, topics, panel, date, questions attempted, session length and time
   spent answering. **Resume** opens the resume you used.
 
 On the **Summary** tab:
@@ -402,7 +404,8 @@ topics from the built-in list that they test (a round's focus topic always comes
 topic (e.g. every BFS, topological sort or union-find problem under Graphs), and system design problems under each
 of the catalog topics they cover, such as Caching and Distributed Systems, so one design can appear under several
 topics. An interview and its reattempts count once, at your best: each question's best score over all attempts
-goes into the topics, and the attempt with the highest total into the interview figures and phases. System design adds your average score in each phase (scope, high-level design, deep dive, wrap-up).
+goes into the topics and the overall across attempts into the interview figures, and the attempt with the highest
+own total into the phases. System design adds your average score in each phase (scope, high-level design, deep dive, wrap-up).
 
 ![Dashboard](screenshots/dashboard.jpg)
 
@@ -439,6 +442,10 @@ Ask him in plain language, by typing or by voice:
   and the interviewers' feedback. With a report open, "why did I get 4 on question 2?" means that report.
 - "Start a panel interview at Lumora on Kafka and distributed systems." He confirms the details (company, format, round,
   topics and which resume) before starting, then opens the room.
+- "Explain how a URL shortener works." He opens the whiteboard and draws the design step by step while he explains
+  each part (components, arrows, boundaries), next to anything already on the board. "Now add a cache" extends the
+  same diagram. Draw your own design and ask "what's wrong with my design?": with the whiteboard open he sees what is
+  on it. His drawing stays on the board for you to move or change.
 
 He starts interviews for the candidate chosen in the header (or the one you name) with their resume. To add a
 candidate or replace a resume through him, attach the file with the paperclip and ask.
@@ -456,7 +463,10 @@ Open the gear menu and choose **Preferences**. Settings are saved in this browse
 - **Theme**: light, dark, or follow your system. Dark mode uses the logo's orange as its accent.
 - **Nikolai's voice**, with a sample button for each, and his hands-free **pause before sending**.
 - **Dictation**: turn your voice into text with Azure or your own Whisper server. The line below says whether it is
-  ready; the server's address is set on the backend (`WHISPER_URL`).
+  ready; the server's address is set on the backend (`WHISPER_URL`). **Test** beside it checks the chosen service: press
+  the big mic and read each sentence as it appears (coding and system design talk, as you would say it in those
+  rounds, or stay silent when asked); your words show under it, coloured
+  where they differ, and once you finish the next one comes up by itself. The end shows how many words were right.
 - **Interviews**: the default pause preselected when you start an interview.
 - **Code editor**: turn code suggestions (autocomplete) on or off.
 

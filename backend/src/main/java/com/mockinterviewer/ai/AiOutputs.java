@@ -413,4 +413,12 @@ public final class AiOutputs
             String text)
     {
     }
+
+    public record SpeechTerms(
+            @JsonPropertyDescription("The companies the candidate worked at, most recent first, each spelled exactly as in the resume; at most 5.")
+            List<String> employers,
+            @JsonPropertyDescription("The other names and terms, most distinctive first, each spelled exactly as in the resume; at most 40.")
+            List<String> terms)
+    {
+    }
 }

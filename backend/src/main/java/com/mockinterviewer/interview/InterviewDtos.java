@@ -268,10 +268,11 @@ public final class InterviewDtos
             int skippedQuestions, int plannedQuestions, int answeringSeconds, Long durationSeconds,
             boolean reattemptable, String roundName, List<String> focusTopics, RoundType roundType,
             boolean introduction, int mainQuestions, int answeredMainQuestions, int plannedMinutes,
-            CurrentQuestion currentQuestion)
+            CurrentQuestion currentQuestion, Integer scoreAcrossAttempts)
     {
 
-        static InterviewSummary from(Interview i)
+        /** {@code scoreAcrossAttempts}: the interview's with its reattempts, null for a single attempt. */
+        static InterviewSummary from(Interview i, Integer scoreAcrossAttempts)
         {
             return new InterviewSummary(i.getId(), i.getCandidateId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
                     i.getCompany().getName(), i.getMode(), i.getStatus(), i.getOverallScore(),
@@ -280,7 +281,7 @@ public final class InterviewDtos
                     i.attemptedQuestions(), i.skippedQuestions(), i.getPlannedQuestions(), i.answeringSeconds(),
                     i.durationSeconds(), i.canBeReattempted(), i.getRoundName(), List.copyOf(i.getFocusTopics()),
                     i.getRoundType(), i.hasIntroduction(), i.mainQuestions(), i.answeredMainQuestions(),
-                    i.plannedMinutes(), CurrentQuestion.of(i));
+                    i.plannedMinutes(), CurrentQuestion.of(i), scoreAcrossAttempts);
         }
     }
 
@@ -335,11 +336,15 @@ public final class InterviewDtos
             int plannedQuestions, boolean reattemptable, List<QuestionResult> questions, String roundName,
             String roundDescription, List<String> focusTopics, List<TopicResult> topicResults,
             int answerPauseSeconds, RoundType roundType, boolean introduction, DesignReview designReview,
-            int plannedMinutes)
+            int plannedMinutes, Integer scoreAcrossAttempts)
     {
 
-        /** {@code categoriesOf}: see {@link TopicResult#from}; build it through {@code InterviewService.detail}. */
-        static InterviewDetail from(Interview i, Function<InterviewQuestion, List<String>> categoriesOf)
+        /**
+         * {@code categoriesOf}: see {@link TopicResult#from}; {@code scoreAcrossAttempts}: the interview's with its
+         * reattempts, null for a single attempt. Build it through {@code InterviewService.detail}.
+         */
+        static InterviewDetail from(Interview i, Function<InterviewQuestion, List<String>> categoriesOf,
+                Integer scoreAcrossAttempts)
         {
             return new InterviewDetail(i.getId(), i.getCandidateId(), i.getCandidateName(), i.getTargetRole(), i.getCompany().getId(),
                     i.getCompany().getName(), i.getMode(), i.getStatus(), i.getJobDescription(),
@@ -351,7 +356,7 @@ public final class InterviewDtos
                     i.durationSeconds(), i.attemptedQuestions(), i.skippedQuestions(), i.getPlannedQuestions(),
                     i.canBeReattempted(), QuestionResult.from(i), i.getRoundName(), i.getRoundDescription(),
                     List.copyOf(i.getFocusTopics()), TopicResult.from(i, categoriesOf), i.getAnswerPauseSeconds(), i.getRoundType(),
-                    i.hasIntroduction(), i.getDesignReview(), i.plannedMinutes());
+                    i.hasIntroduction(), i.getDesignReview(), i.plannedMinutes(), scoreAcrossAttempts);
         }
 
         private static List<String> lines(String s)

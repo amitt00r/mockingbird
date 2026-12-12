@@ -29,9 +29,18 @@ public record SpeechProperties(String key, String region,
      * @param url            a Whisper server speaking the Wyoming protocol, as {@code tcp://host:port}
      * @param language       language spoken, e.g. "en"; blank leaves it to the server
      * @param timeoutSeconds how long to wait for one phrase's transcript
+     * @param voiceDetection whether the Silero voice detector checks each phrase first, so only speech reaches
+     *                       Whisper (which invents words for silence and noise)
+     * @param voiceThreshold speech probability (0-1) from which the detector counts audio as speech; higher drops
+     *                       more noise, and more quiet speech
+     * @param voiceAboveBackground how many times louder (RMS) than the rest of the phrase speech must be to count:
+     *                       the candidate is near the microphone, background voices and noise are not; higher drops
+     *                       more background, and more quiet speech
      */
     public record Whisper(@DefaultValue("tcp://localhost:10300") URI url, @DefaultValue("en") String language,
-                          @DefaultValue("60") int timeoutSeconds)
+                          @DefaultValue("60") int timeoutSeconds, @DefaultValue("true") boolean voiceDetection,
+                          @DefaultValue("0.65") double voiceThreshold,
+                          @DefaultValue("4.0") double voiceAboveBackground)
     {
 
         /** Whether the URL has the form {@code tcp://host:port}. */

@@ -41,6 +41,10 @@ final class InterviewPrompts
     public static final String RESUME_SYSTEM = PromptTemplates.text("candidate/resume-system");
     public static final String RESUME_TASK = PromptTemplates.text("candidate/resume-task");
 
+    /** Listing a resume's hard-to-recognise names and terms for Whisper: system prompt and task. */
+    public static final String SPEECH_TERMS_SYSTEM = PromptTemplates.text("candidate/speech-terms-system");
+    public static final String SPEECH_TERMS_TASK = PromptTemplates.text("candidate/speech-terms-task");
+
     /**
      * Ways to ask the candidate to introduce themselves, one per line. One is picked at random per interview so the
      * opener doesn't always come out as the stock "tell me about yourself".
@@ -145,6 +149,16 @@ final class InterviewPrompts
     /** As above; {@code introduction} says whether question 1 is the candidate's introduction. */
     static List<Part> transcriptParts(List<InterviewTurn> turns, boolean introduction)
     {
+        return transcriptParts(turns, introduction, false);
+    }
+
+    /**
+     * As above; with {@code everyBoard}, each answer keeps the board it was submitted with instead. Turn calls use it:
+     * a new board is then added at the end rather than moved there, so the turns before it render the same and stay
+     * in the prompt cache, where moving the one image would re-cache the whole transcript.
+     */
+    static List<Part> transcriptParts(List<InterviewTurn> turns, boolean introduction, boolean everyBoard)
+    {
         List<Part> parts = new ArrayList<>();
         if (turns.isEmpty())
         {
@@ -219,7 +233,7 @@ final class InterviewPrompts
                 appendCode(sb, t, latestCode);
                 if (t.hasWhiteboard())
                 {
-                    if (latestDrawing.get(drawingKey(t)) == t)
+                    if (everyBoard || latestDrawing.get(drawingKey(t)) == t)
                     {
                         sb.append("The candidate's whiteboard as submitted with this answer:\n");
                         parts.add(new Text(sb.toString()));
@@ -477,19 +491,32 @@ final class InterviewPrompts
         return turnTask(followUpSpeaker, followUpAllowed, morePlanned, type, null);
     }
 
-    /** As above; {@code phase} is where a system design problem stands (null for other rounds). */
+    /**
+     * As above; {@code phase} is where a system design problem stands (null for other rounds). Only what changes from
+     * turn to turn: the rules it refers to are {@link #turnRules}, which sit in the cached setup.
+     */
     static String turnTask(Interviewer followUpSpeaker, boolean followUpAllowed, boolean morePlanned,
             RoundType type, PhaseStatus phase)
     {
-        RoundPrompts rules = RoundPrompts.of(type);
         return PromptTemplates.render("interview/turn-task", model(
                 "followUpAllowed", followUpAllowed,
                 "speaker", describe(followUpSpeaker),
-                "followUpRules", rules.followUpRules(),
                 "morePlanned", morePlanned,
-                "turnRules", rules.turnRules(),
-                "moveOn", rules.moveOn(),
                 "phase", phase == null ? "" : phaseModel(phase)));
+    }
+
+    /**
+     * How every turn of a round of {@code type} is decided: the same on each turn, so turn calls send it with the
+     * setup, before the first cache breakpoint, and pay full price only for the short {@link #turnTask}.
+     */
+    static String turnRules(RoundType type)
+    {
+        RoundPrompts rules = RoundPrompts.of(type);
+        return PromptTemplates.render("interview/turn-rules", model(
+                "design", type == RoundType.SYSTEM_DESIGN,
+                "followUpRules", rules.followUpRules(),
+                "turnRules", rules.turnRules(),
+                "moveOn", rules.moveOn()));
     }
 
     /** Where the design problem stands, so the interviewer knows what this phase is for and how long it has run. */

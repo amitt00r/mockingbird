@@ -21,7 +21,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * The candidate's progress dashboard, from every completed interview (abandoned ones have no question scores). An
- * interview and its reattempts count once, at their best ({@link ProgressCalculator#bestAttempts}).
+ * interview and its reattempts count once, at their best ({@link ProgressCalculator#bestAttempts}), with the overall
+ * score across their attempts as the total.
  */
 @Service
 @RequiredArgsConstructor
@@ -40,7 +41,8 @@ public class ProgressService
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
         Map<Long, Concept> mainConcepts = problems.mainConcepts(problemIds);
-        return ProgressCalculator.build(completed.stream().map(i -> scored(i, mainConcepts)).toList());
+        return ProgressCalculator.build(completed.stream().map(i -> scored(i, mainConcepts)).toList(),
+                interviews.scoresAcrossAttempts(completed));
     }
 
     private static ScoredInterview scored(Interview i, Map<Long, Concept> mainConcepts)

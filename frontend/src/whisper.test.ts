@@ -72,6 +72,14 @@ describe('dictation with Whisper', () => {
     expect(media.live('audio')).toHaveLength(0);
   });
 
+  it('tells the backend what is being dictated for, so Whisper can be told the words likely to come up', async () => {
+    transcripts = [async () => json({ text: 'Sharded by user ID.' })];
+    const listener = await listen(handlers(), { interviewId: 42 });
+    say();
+    await listener.stop();
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toContain('/api/speech/transcribe?interviewId=42');
+  });
+
   it('drops what is not transcribed yet when discarding', async () => {
     let finish = (_: Response) => {};
     transcripts = [() => new Promise((resolve) => { finish = resolve; })];

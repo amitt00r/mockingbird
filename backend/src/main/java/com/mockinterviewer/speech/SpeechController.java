@@ -3,6 +3,8 @@ package com.mockinterviewer.speech;
 import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.config.SpeechProperties;
 import com.mockinterviewer.config.SpeechProperties.SpeechToTextProvider;
+import com.mockinterviewer.interview.RoundType;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -29,6 +31,8 @@ public class SpeechController
     private final SpeechTokenService tokens;
     private final SpeechProperties props;
     private final WhisperClient whisper;
+    private final VoiceActivityDetector voice;
+    private final DictationVocabulary vocabulary;
 
     /**
      * @param enabled false when speech isn't configured or Azure rejected the key; the UI then runs text-only
@@ -92,13 +96,25 @@ public class SpeechController
         };
     }
 
-    public record Transcript(String text)
+    /**
+     * @param text        what was said; empty when nothing was
+     * @param heardSpeech false when the voice detector found no speech, so Whisper wasn't asked
+     */
+    public record Transcript(String text, boolean heardSpeech)
     {
     }
 
-    /** Transcribes one phrase with Whisper: 16 kHz mono signed 16-bit little-endian samples, without a header. */
+    /**
+     * Transcribes one phrase with Whisper: 16 kHz mono signed 16-bit little-endian samples, without a header.
+     *
+     * @param interviewId the interview being answered, so Whisper is told its question and the candidate's terms
+     * @param candidateId the candidate dictating outside an interview (Nikolai's chat), for their resume's terms
+     * @param roundType   outside an interview, the kind of talk to expect: CODING or SYSTEM_DESIGN adds that kind of
+     *                    interview's words
+     */
     @PostMapping(path = "/transcribe", consumes = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public Transcript transcribe(@RequestBody byte[] pcm)
+    public Transcript transcribe(@RequestBody byte[] pcm, @RequestParam(required = false) Long interviewId,
+            @RequestParam(required = false) Long candidateId, @RequestParam(required = false) RoundType roundType)
     {
         if (!props.whisper().configured())
         {
@@ -109,6 +125,18 @@ public class SpeechController
             throw new BadRequestException(
                     "Send 16-bit audio samples, at most " + MAX_PHRASE_SECONDS + " seconds of them.");
         }
-        return new Transcript(whisper.transcribe(pcm));
+        if (props.whisper().voiceDetection())
+        {
+            Optional<byte[]> speech = voice.speechIn(pcm, props.whisper().voiceThreshold(),
+                    props.whisper().voiceAboveBackground());
+            if (speech.isEmpty())
+            {
+                log.debug("No speech in {} ms of audio; not sent to Whisper",
+                        pcm.length * 1000L / (WhisperClient.SAMPLE_RATE * WhisperClient.BYTES_PER_SAMPLE));
+                return new Transcript("", false);
+            }
+            pcm = speech.get();
+        }
+        return new Transcript(whisper.transcribe(pcm, vocabulary.promptFor(interviewId, candidateId, roundType)), true);
     }
 }

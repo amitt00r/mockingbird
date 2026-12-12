@@ -13,6 +13,7 @@ import com.mockinterviewer.interview.InterviewService.RoundRequest;
 import jakarta.validation.Valid;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
@@ -48,7 +49,10 @@ public class InterviewController
             @RequestParam(defaultValue = "COMPLETED,ABANDONED") List<InterviewStatus> status,
             @RequestParam(required = false) Long candidateId)
     {
-        return service.list(status, candidateId).stream().map(InterviewSummary::from).toList();
+        List<Interview> found = service.list(status, candidateId);
+        Map<Long, Integer> acrossAttempts = service.scoresAcrossAttempts(found);
+        return found.stream().map(i -> InterviewSummary.from(i,
+                acrossAttempts.get(i.isReattempt() ? i.getRetakeOf().getId() : i.getId()))).toList();
     }
 
     @GetMapping("/{id}")
