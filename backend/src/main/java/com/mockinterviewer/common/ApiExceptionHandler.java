@@ -5,7 +5,7 @@ import com.anthropic.errors.NoCredentialsException;
 import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
 import com.mockinterviewer.ai.AiProvider;
-import com.mockinterviewer.speech.WhisperException;
+import com.mockinterviewer.speech.SpeechException;
 import com.openai.errors.OpenAIException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -109,8 +109,8 @@ public class ApiExceptionHandler
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, e.getMessage());
     }
 
-    @ExceptionHandler(WhisperException.class)
-    ProblemDetail whisper(WhisperException e)
+    @ExceptionHandler(SpeechException.class)
+    ProblemDetail speech(SpeechException e)
     {
         log.warn(e.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, e.getMessage());

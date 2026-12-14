@@ -1,0 +1,129 @@
+{
+  "topic": "Strings: expand around centre",
+  "title": "Longest Palindromic Substring",
+  "spokenPrompt": "I'd like you to find the longest stretch of a string that reads the same forwards and backwards. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given a string `s`, return its longest substring that is a palindrome, meaning it reads the same from left to right as from right to left. A substring is a contiguous, non-empty part of `s`.\n\nIf several palindromic substrings share the greatest length, return the one that starts earliest in `s`.",
+  "examples": [
+    {
+      "input": "s = \"tacocats\"",
+      "output": "\"tacocat\"",
+      "explanation": "\"tacocat\" is a palindrome of length 7, and nothing longer is.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"t\",\"a\",\"c\",\"o\",\"c\",\"a\",\"t\",\"s\"],\"ranges\":[[0,6,\"palindrome\"]]}"
+      }
+    },
+    {
+      "input": "s = \"xabbay\"",
+      "output": "\"abba\"",
+      "explanation": "\"abba\" has even length: its centre sits between the two b's.",
+      "diagram": {
+        "kind": "ARRAY",
+        "data": "{\"values\":[\"x\",\"a\",\"b\",\"b\",\"a\",\"y\"],\"ranges\":[[1,4,\"palindrome\"]]}"
+      }
+    },
+    {
+      "input": "s = \"pqrs\"",
+      "output": "\"p\"",
+      "explanation": "Every single character is a palindrome; \"p\" starts earliest.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= s.length <= 1000",
+    "`s` consists of English letters and digits only"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "longestPalindrome",
+        "parameters": [
+          {
+            "name": "s",
+            "type": "STRING"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[\"tacocats\"]",
+      "expected": "\"tacocat\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"xabbay\"]",
+      "expected": "\"abba\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"pqrs\"]",
+      "expected": "\"p\"",
+      "hidden": false
+    },
+    {
+      "input": "[\"a\"]",
+      "expected": "\"a\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"aa\"]",
+      "expected": "\"aa\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"abcba\"]",
+      "expected": "\"abcba\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"abacdfgdcaba\"]",
+      "expected": "\"aba\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"zzzzzz\"]",
+      "expected": "\"zzzzzz\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"forgeeksskeegfor\"]",
+      "expected": "\"geeksskeeg\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"abb\"]",
+      "expected": "\"bb\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"baababbaaaaabbaabbbbaaaaabbaababbbbabaaa\"]",
+      "expected": "\"aababbbbabaa\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"bbaabacabccababaaacabccbcaccaabbcbbaabcccccbcccabbbbbbabbbcbcabccacabcccaabcbcbbcbccabbacbbaababcccaaabaabbbaccbaaabacccabababcabccbbabcbcccababacccaacacacbacccabacbabcbabcaaabcbaabaaacaabacbcbcbaaabb\"]",
+      "expected": "\"cccababaccc\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"yyyyxxyxxxyxxxyyyxyxxxyyxxyyyyxyxyyxxxxyyxxxxyyxyxyxxyxxxyxxyyyxyxyyxxyxxyyxyyxyxyxxxxyxyyxxxyxyyyxyxxxyyyxxxyxxxyxyxyyxyxxyxxxyxxyxyyxxxxyyxyyxyyxxyxyxyyyxxyxxyyyyxyyyyxxyyyyyxyxyyyxyxyxxxyxxyyxxxyxyyxxxyyyyyxyyxyxyyyxyyyyyxyxxyxxyyyxxxyyxyyxxxxxxyyxyyyyyyxxxxyyyxxxxxyyyyyxyxxyxyyxyyxxyyxxyxxyyyxyxyyyyxxxxxxyyyyyxyyyxxxyxxxyxxyxyyyxyyxxxyyxxyxxyyyyyxxyxxyxxyxyyxxxxyyxxyyyyyyxyxxxxyyxxxxxxxyxxxyxyyxxyxyxxxxxyxxxxxxxxxxxxxxyyyxyxxxyxxxxyxyyxyxxyyyxyxyxxxxxyyyxyxxxxyxxyyyxyxxxyqqqabcdedcbazzxxxyxxyxxzxxzzzzxzzzyyyxyyzzxzzxzzyzzzyxzzxxxzxzzxxzzzyyxyxyzxxzzzyyyyxxyyzxyyxxzyxyxzyxyzzzzyxyzzyzzzyxyzxyzxxyxxzyzxxzxxxyxxzxyzyyxyzxxyzyxyxyxxyyzzyxyyxyzyzzxxxzzyyyyzzyyyzxzxxyyyyyzxyyyyzyyyzxyyzxxzyyxxyzxyyzyzzzzxyyyxyzyyzxzxyyzyyyxzxxzyyzzzyzyxzxxyzxyzzxxyzzyyxxxzzzzyyxzzzzzyzyzxzxyxxxyxzyxxzyxxyxzyzyxzyyxxyyzyyzzzyyyxyyyxyyxzzyzxxxyxzzzzyyzyzzyzzyzyxyxxzyyxzxzzzxyxxyzyyzyyyxzzzyzzzxxyxxyxzyyxyzzxyzyxyyxzxxyzzyyyyzxxxxyxzxyzzxzyxzzxzzyxzxzxzxzxzxyxxxxxzxxzxxxyzxxxxxxzyxyxxyyzzzyzyzxzzyzy\"]",
+      "expected": "\"yxyxyyxxxxyyxxxxyyxyxy\"",
+      "hidden": true
+    },
+    {
+      "input": "[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]",
+      "expected": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public String longestPalindrome(String s) {\n        int start = 0, length = 1;\n        for (int centre = 0; centre < s.length(); centre++) {\n            for (int odd = 0; odd < 2; odd++) {\n                int lo = centre, hi = centre + odd;\n                while (lo >= 0 && hi < s.length() && s.charAt(lo) == s.charAt(hi)) {\n                    lo--;\n                    hi++;\n                }\n                if (hi - lo - 1 > length) {\n                    length = hi - lo - 1;\n                    start = lo + 1;\n                }\n            }\n        }\n        return s.substring(start, start + length);\n    }\n}"
+}

@@ -10,10 +10,12 @@ import { CORE_ICONS } from './coreIcons';
 import {
   componentName, iconFile, iconTemplate, iconUrl, instantiate, loadCloudIcons, type Cloud, type CloudIcon,
 } from './boardIcons';
+import { diagramComponents } from './diagramShapes';
 import { coreComponents, type CoreGroup } from './whiteboardLibrary';
 
 /**
- * The whiteboard's component panel (a tab of Excalidraw's sidebar): Core (basic shapes, whiteboardLibrary.ts, then our
+ * The whiteboard's component panel (a tab of Excalidraw's sidebar): Core (basic shapes, whiteboardLibrary.ts; flowchart
+ * and sequence diagram shapes, diagramShapes.ts, drawn as Nikolai draws them; then our
  * own system design and tool icons, coreIcons.ts, in public/whiteboard-core) and the official AWS, Azure and Google
  * Cloud architecture icons, cut down to the most-used services by scripts/import-cloud-icons.py (public/whiteboard-icons,
  * listed in its index.json), each grouped by category, with search. Click places a component in the middle of the
@@ -46,10 +48,11 @@ function libraryGroups(groups: CoreGroup[], prefix: string): Group[] {
   }));
 }
 
-/** Core: the basic shapes, then our icons (generic categories first, tools after). */
+/** Core: the basic shapes, flowchart and sequence diagram shapes, then our icons (generic categories first, tools after). */
 function coreGroups(): Group[] {
   return [
     ...libraryGroups(coreComponents(), 'core'),
+    ...libraryGroups(diagramComponents(), 'core'),
     ...CORE_ICONS.map(({ category, icons }) => ({
       category,
       items: icons.map(([name, file]): Item => {
@@ -114,7 +117,7 @@ function preview(item: Item) {
   let url: Promise<string> | undefined = previews.get(item.key);
   if (!url) {
     const svg: Promise<SVGSVGElement> = exportToSvg({
-      elements: item.elements().filter((e) => !e.customData?.iconLabel), files: null, exportPadding: 4, skipInliningFonts: true,
+      elements: item.elements().filter((e) => !e.customData?.iconLabel && !e.customData?.previewHidden), files: null, exportPadding: 4, skipInliningFonts: true,
       appState: { exportBackground: false, viewBackgroundColor: 'transparent' },
     });
     url = svg.then((el) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(el.outerHTML)}`);

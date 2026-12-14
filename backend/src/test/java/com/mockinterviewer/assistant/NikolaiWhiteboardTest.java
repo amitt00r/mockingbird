@@ -20,7 +20,10 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Nikolai's whiteboard: the draw tool is offered, handled by the chat loop and returned with the reply. */
+/**
+ * Nikolai's whiteboard: the draw and read tools are offered and handled by the chat loop, the drawing is returned with
+ * the reply, and the board's outline reaches him only through read_whiteboard.
+ */
 class NikolaiWhiteboardTest
 {
 
@@ -64,11 +67,17 @@ class NikolaiWhiteboardTest
             {
             }
         };
-    }, tools, mock(CandidateService.class), new WhiteboardDrawing(new ObjectMapper()));
+    }, tools, mock(CandidateService.class), new WhiteboardDrawing(new ObjectMapper()),
+            new SequenceDiagramDrawing(new ObjectMapper()), new FlowchartDrawing(new ObjectMapper()));
 
     private static ChatStep draws(Map<String, Object> arguments)
     {
-        return new ChatStep("", List.of(new ToolCall("t1", "draw_on_whiteboard", arguments)), false, TokenUsage.NONE);
+        return calls("draw_on_whiteboard", arguments);
+    }
+
+    private static ChatStep calls(String tool, Map<String, Object> arguments)
+    {
+        return new ChatStep("", List.of(new ToolCall("t1", tool, arguments)), false, TokenUsage.NONE);
     }
 
     private static ChatStep says(String text)
@@ -76,8 +85,13 @@ class NikolaiWhiteboardTest
         return new ChatStep(text, List.of(), false, TokenUsage.NONE);
     }
 
+    private static ChatStep reads()
+    {
+        return new ChatStep("", List.of(new ToolCall("r1", "read_whiteboard", Map.of())), false, TokenUsage.NONE);
+    }
+
     @Test
-    void drawsWhileExplainingAndSeesTheBoard()
+    void drawsWhileExplaining()
     {
         script.add(draws(Map.of("title", "x", "steps", List.of(Map.of("say", "")))));
         script.add(draws(Map.of("title", "URL shortener", "steps", List.of(
@@ -88,14 +102,18 @@ class NikolaiWhiteboardTest
         ChatReply reply = nikolai.chat(new ChatRequest(null, "explain a url shortener", null, null, null,
                 "Components: Relational DB"));
 
-        assertThat(offered).extracting(ChatTool::name).contains("draw_on_whiteboard");
-        assertThat(userMessages.get(0)).contains("<whiteboard>\nComponents: Relational DB\n</whiteboard>");
+        assertThat(offered).extracting(ChatTool::name).contains("draw_on_whiteboard", "draw_sequence_diagram",
+                "draw_flowchart", "read_whiteboard");
+        assertThat(userMessages.get(0)).contains("[The whiteboard page is open; read_whiteboard shows what is on it.]")
+                .doesNotContain("Relational DB");
         // the broken drawing went back to the model as an error, the fixed one was drawn
         assertThat(toolResults).extracting(ToolOutcome::error).containsExactly(true, false);
         assertThat(toolResults.get(1).text()).startsWith("Drawn: 1 steps.");
         assertThat(reply.reply()).isEqualTo("There you have it.");
-        assertThat(reply.drawing().title()).isEqualTo("URL shortener");
-        assertThat(reply.drawing().steps().get(0).say()).isEqualTo("Clients call the service.");
+        assertThat(reply.drawings()).hasSize(1);
+        var drawing = (WhiteboardDrawing.Drawing) reply.drawings().get(0);
+        assertThat(drawing.title()).isEqualTo("URL shortener");
+        assertThat(drawing.steps().get(0).say()).isEqualTo("Clients call the service.");
         assertThat(reply.toolsUsed()).containsExactly("draw_on_whiteboard", "draw_on_whiteboard");
     }
 
@@ -104,7 +122,45 @@ class NikolaiWhiteboardTest
     {
         script.add(says("Privet."));
         ChatReply reply = nikolai.chat(new ChatRequest(null, "hi", null, null, null, null));
-        assertThat(reply.drawing()).isNull();
+        assertThat(reply.drawings()).isEmpty();
         assertThat(userMessages.get(0)).doesNotContain("whiteboard");
+    }
+
+    @Test
+    void drawsASequenceDiagramAndAFlowchartInOrder() throws Exception
+    {
+        script.add(calls("draw_sequence_diagram", SequenceDiagramDrawingTest.login()));
+        script.add(calls("draw_flowchart", FlowchartDrawingTest.cacheLookup()));
+        script.add(says("Clear?"));
+
+        ChatReply reply = nikolai.chat(new ChatRequest(null, "show me login and the cache check", null, null, null,
+                null));
+
+        assertThat(toolResults).extracting(ToolOutcome::error).containsExactly(false, false);
+        assertThat(reply.drawings()).extracting(BoardDrawing::title).containsExactly("Login", "Cache lookup");
+        // the browser tells them apart by their type
+        String json = new ObjectMapper().writeValueAsString(reply);
+        assertThat(json).contains("\"type\":\"sequence\"", "\"type\":\"flowchart\"", "\"else\":\"wrong password\"");
+    }
+
+    @Test
+    void readsTheBoardOnlyWhenAskedAndIsToldOnceItIsOpen()
+    {
+        script.add(says("Da."));
+        script.add(reads());
+        script.add(says("Your cache sits in the right place."));
+        script.add(reads());
+        script.add(says("Open the whiteboard first."));
+
+        String id = nikolai.chat(new ChatRequest(null, "hi", null, null, null, "Components: Cache")).conversationId();
+        nikolai.chat(new ChatRequest(id, "review my design", null, null, null, "Components: Cache, Relational DB"));
+        nikolai.chat(new ChatRequest(id, "and now?", null, null, null, null));
+
+        // the note goes with the first message only, never the outline itself
+        assertThat(userMessages).hasSize(3);
+        assertThat(userMessages.get(0)).contains("read_whiteboard");
+        assertThat(userMessages.subList(1, 3)).noneMatch(m -> m.contains("whiteboard") || m.contains("Cache"));
+        assertThat(toolResults.get(0).text()).contains("<whiteboard>\nComponents: Cache, Relational DB\n</whiteboard>");
+        assertThat(toolResults.get(1).text()).contains("not open");
     }
 }

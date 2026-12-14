@@ -26,7 +26,8 @@ interface Flag {
 /** Autocomplete suggestions in the interview room's code editor (off feels more like a real interview). */
 export const CODE_SUGGESTIONS: Flag = { key: 'pref-code-suggestions', fallback: true };
 
-export type SpeechToTextProvider = 'AZURE' | 'WHISPER';
+/** A speech-to-text provider's id, as the backend lists them (`/api/speech/status`): the UI knows none in advance. */
+export type SpeechToTextProvider = string;
 
 const SPEECH_TO_TEXT_KEY = 'pref-speech-to-text';
 
@@ -67,10 +68,12 @@ export function setFlag(flag: Flag, value: boolean) {
   listeners.forEach((l) => l());
 }
 
-/** What transcribes the microphone; null until chosen here = the backend's default. */
+/**
+ * What transcribes the microphone; null until chosen here = the backend's default (which it also uses for a choice it
+ * no longer offers).
+ */
 export function getSpeechToText(): SpeechToTextProvider | null {
-  const raw = localStorage.getItem(SPEECH_TO_TEXT_KEY);
-  return raw === 'AZURE' || raw === 'WHISPER' ? raw : null;
+  return localStorage.getItem(SPEECH_TO_TEXT_KEY) || null;
 }
 
 export function useSpeechToText(): SpeechToTextProvider | null {

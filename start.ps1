@@ -5,6 +5,12 @@
 #
 # Set ANTHROPIC_API_KEY first, or OPENAI_API_KEY with app.ai.provider: openai (and optionally AZURE_SPEECH_KEY / AZURE_SPEECH_REGION for voice), e.g.
 #   $env:ANTHROPIC_API_KEY = "sk-ant-..."
+#
+# Dictation uses your own Whisper server by default (WHISPER_URL, default tcp://localhost:10300; the most accurate
+# with technical terms, since it is given the interview's vocabulary). With SPEECH_TO_TEXT_PROVIDER=parakeet this
+# script runs NVIDIA Parakeet in its own Docker container (stopped on exit, kept so its model is fetched once): NVIDIA's
+# NIM with an NVIDIA GPU (nvidia-smi) and NGC_API_KEY (PARAKEET_GPU_IMAGE), else the CPU image (PARAKEET_IMAGE); set
+# PARAKEET_URL instead to use a Parakeet server you run yourself.
 $ErrorActionPreference = 'Stop'
 
 $Root = $PSScriptRoot
@@ -13,6 +19,7 @@ $WaitSeconds = 180
 $LogDir = Join-Path $Root 'logs'
 $Log = Join-Path $LogDir 'backend.log'
 $ErrLog = Join-Path $LogDir 'backend.err.log'
+$ParakeetContainer = 'mock-interviewer-parakeet'
 
 function Test-Backend {
     try {
@@ -38,7 +45,51 @@ if (Test-Backend) {
 
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $backend = $null
+$parakeetStarted = $false
 try {
+    # NVIDIA Parakeet for dictation, in its own container, reused when its image hasn't changed. Never fatal: without
+    # it Preferences says why dictation is unavailable, and typing still works.
+    if ($env:SPEECH_TO_TEXT_PROVIDER -eq 'parakeet' -and -not $env:PARAKEET_URL) {
+        $dockerUp = $false
+        if (Get-Command docker -ErrorAction SilentlyContinue) {
+            & docker info *> $null
+            $dockerUp = $LASTEXITCODE -eq 0
+        }
+        if (-not $dockerUp) {
+            Write-Warning "SPEECH_TO_TEXT_PROVIDER=parakeet runs NVIDIA Parakeet in Docker, but Docker isn't running. Start Docker, or leave SPEECH_TO_TEXT_PROVIDER unset for Whisper. The app still works by typing."
+        } else {
+            $gpu = $false
+            if ((Get-Command nvidia-smi -ErrorAction SilentlyContinue) -and $env:NGC_API_KEY) {
+                & nvidia-smi *> $null
+                $gpu = $LASTEXITCODE -eq 0
+            }
+            if ($gpu) {
+                $image = if ($env:PARAKEET_GPU_IMAGE) { $env:PARAKEET_GPU_IMAGE } else { 'nvcr.io/nim/nvidia/parakeet-0.6b-tdt:latest' }
+                $port = 9000
+                if (-not $env:PARAKEET_LANGUAGE) { $env:PARAKEET_LANGUAGE = 'en-US' }
+                $tags = if ($env:PARAKEET_NIM_TAGS) { $env:PARAKEET_NIM_TAGS } else { 'type=multi' }
+                $runArgs = @('--gpus', 'all', '--shm-size=8g', '-e', 'NGC_API_KEY', '-e', "NIM_TAGS_SELECTOR=$tags",
+                    '-e', 'NIM_HTTP_API_PORT=9000', '-v', 'mock-interviewer-parakeet-cache:/opt/nim/.cache')
+            } else {
+                $image = if ($env:PARAKEET_IMAGE) { $env:PARAKEET_IMAGE } else { 'ghcr.io/achetronic/parakeet:latest' }
+                $port = 5092
+                $runArgs = @()
+            }
+            $env:PARAKEET_URL = "http://localhost:$port"
+            $existing = & docker inspect -f '{{.Config.Image}}' $ParakeetContainer 2>$null
+            if ($LASTEXITCODE -eq 0 -and $existing -eq $image) {
+                Write-Host "Starting Parakeet for dictation ($image)..."
+                & docker start $ParakeetContainer | Out-Null
+            } else {
+                & docker rm -f $ParakeetContainer *> $null
+                Write-Host "Starting Parakeet for dictation ($image; the first run downloads it, which can take a few minutes)..."
+                & docker run -d --name $ParakeetContainer -p "127.0.0.1:${port}:$port" @runArgs $image | Out-Null
+            }
+            if ($LASTEXITCODE -eq 0) { $parakeetStarted = $true }
+            else { Write-Warning "Could not start Parakeet's container; dictation stays unavailable (see docker logs $ParakeetContainer)." }
+        }
+    }
+
     Write-Host 'Starting backend (log: logs\backend.log)...'
     # mvn is a .cmd script on Windows, so run it through cmd.exe.
     $backend = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', 'mvn -q spring-boot:run' `
@@ -95,6 +146,10 @@ try {
         Write-Host ''
         Write-Host 'Stopping backend...'
         & taskkill.exe /PID $backend.Id /T /F | Out-Null
+    }
+    if ($parakeetStarted) {
+        Write-Host "Stopping Parakeet (container $ParakeetContainer, kept for next time)..."
+        & docker stop $ParakeetContainer *> $null
     }
     Set-Location $Root
 }

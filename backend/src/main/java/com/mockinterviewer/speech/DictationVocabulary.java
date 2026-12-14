@@ -34,7 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * What Whisper is told before each phrase ({@link WhisperPrompt}), most important first: in an interview the question
+ * The words likely to come up in a dictation ({@link Vocabulary}: Whisper's prompt, Azure's phrase list), most
+ * important first: in an interview the question
  * being answered, the panel's names, the problem's title and the company; talking to Nikolai his name and every
  * company in the app (users ask him to start interviews at them); then the candidate's recent employers; in coding
  * and system design rounds the words of that kind of interview Whisper mishears ({@link #CODING_TERMS},
@@ -78,7 +79,7 @@ public class DictationVocabulary
      *                    SYSTEM_DESIGN by step); an interview's own round type wins
      */
     @Transactional(readOnly = true)
-    public String promptFor(Long interviewId, Long candidateId, RoundType roundType)
+    public Vocabulary vocabularyFor(Long interviewId, Long candidateId, RoundType roundType)
     {
         Interview interview = interviewId == null ? null : interviews.findById(interviewId).orElse(null);
         Candidate candidate = interview != null ? interview.getCandidate()
@@ -123,7 +124,14 @@ public class DictationVocabulary
         {
             tiers.add(candidate.speechTermList());
         }
-        return WhisperPrompt.build(tiers, question);
+        return new Vocabulary(tiers, question);
+    }
+
+    /** Whisper's prompt for the same dictation ({@link #vocabularyFor}). */
+    @Transactional(readOnly = true)
+    public String promptFor(Long interviewId, Long candidateId, RoundType roundType)
+    {
+        return vocabularyFor(interviewId, candidateId, roundType).whisperPrompt();
     }
 
     private static String title(InterviewQuestion q)

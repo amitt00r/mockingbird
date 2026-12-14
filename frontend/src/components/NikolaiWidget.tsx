@@ -8,7 +8,7 @@ import { useCandidates } from '../candidates';
 import { firstName, NIKOLAI, nikolaiGreeting, useNikolaiHidden, useNikolaiVoice } from '../nikolai';
 import { cancelListening, checkSpeech, listen, ListenCancelled, speak, stopSpeaking, type Listener } from '../speech';
 import { playDrawing } from '../nikolaiBoard';
-import type { NikolaiDrawing, NikolaiLink } from '../types';
+import type { NikolaiBoardDrawing, NikolaiLink } from '../types';
 import { DATA_CHANGED } from '../useAsync';
 import { CHAT_PAUSE, usePref, useSpeechToText } from '../preferences';
 import { useSilenceSubmit } from '../useSilenceSubmit';
@@ -161,6 +161,14 @@ export function NikolaiWidget() {
   const speechTurn = useRef(0);
   // Bumped by a new message or New chat, so a drawing still playing stops between steps.
   const drawTurn = useRef(0);
+  // While he draws and narrates, nothing opens the mic by itself (it would hear him); a click on it still does.
+  const drawing = useRef(false);
+
+  /** Stops a drawing still playing (between steps), so the mic may open again. */
+  const stopDrawing = () => {
+    drawTurn.current++;
+    drawing.current = false;
+  };
 
   /** Stops his voice and cancels listening-after-speaking for whatever he was saying. */
   const hush = () => {
@@ -196,13 +204,16 @@ export function NikolaiWidget() {
   };
 
   /**
-   * Draws his diagram on the whiteboard page, saying each step (in hands-free mode, while the chat is open; else
-   * each step stays for its reading time), then says his closing line, which opens the mic as any reply does.
+   * Draws his diagrams on the whiteboard page one after another, saying each step (in hands-free mode, while the chat
+   * is open; else each step stays for its reading time), then says his closing line, which opens the mic as any reply
+   * does.
    */
-  const drawAndSay = async (drawing: NikolaiDrawing, closing: string) => {
+  const drawAndSay = async (diagrams: NikolaiBoardDrawing[], closing: string) => {
     const turn = ++drawTurn.current;
     const cancelled = () => turn !== drawTurn.current;
     const voiceTurn = ++speechTurn.current;
+    drawing.current = true;
+    if (listener.current || starting.current) void stopMic(false);
     const narrate = async (text: string) => {
       const { open: stillOpen, handsFree: aloud } = live.current;
       if (voiceReady && aloud && stillOpen && voiceTurn === speechTurn.current) {
@@ -215,7 +226,15 @@ export function NikolaiWidget() {
       }
       await pause(readingMs(text));
     };
-    const drew = await playDrawing(drawing, narrate, cancelled);
+    let drew = true;
+    try {
+      for (const diagram of diagrams) {
+        if (cancelled() || !drew) break;
+        drew = await playDrawing(diagram, narrate, cancelled);
+      }
+    } finally {
+      if (!cancelled()) drawing.current = false; // a newer drawing keeps it set; a cancel clears it (stopDrawing)
+    }
     if (cancelled()) return;
     if (!drew) {
       setMessages((m) => [...m, { from: 'nikolai', text: 'The whiteboard did not open, so I could not draw it.', error: true }]);
@@ -228,7 +247,7 @@ export function NikolaiWidget() {
     const message = text.trim();
     if ((!message && !resume) || sending) return;
     hush();
-    drawTurn.current++;
+    stopDrawing();
     const attachment = resume;
     setMessages((m) => [...m, { from: 'you', text: message || 'Here is my resume.', attachment: attachment?.name }]);
     updateInput('');
@@ -247,12 +266,13 @@ export function NikolaiWidget() {
       }
       setConversationId(reply.conversationId);
       // A drawing's narration is part of what he said, before his closing line.
-      const narration = reply.drawing ? reply.drawing.steps.map((s) => s.say).join(' ') : '';
+      const drawings = reply.drawings ?? [];
+      const narration = drawings.flatMap((d) => d.steps.map((s) => s.say)).join(' ');
       setMessages((m) => [...m, { from: 'nikolai', text: [narration, reply.reply].filter(Boolean).join(' '), links: reply.links }]);
       if (reply.toolsUsed.some((t) => WRITE_TOOLS.has(t))) window.dispatchEvent(new Event(DATA_CHANGED));
-      if (reply.drawing) {
+      if (drawings.length) {
         if (location.pathname !== WHITEBOARD) navigate(WHITEBOARD);
-        void drawAndSay(reply.drawing, reply.reply);
+        void drawAndSay(drawings, reply.reply);
       } else if (reply.navigateTo) {
         navigate(reply.navigateTo);
         setOpen(false); // the interview room takes over
@@ -268,8 +288,13 @@ export function NikolaiWidget() {
     }
   };
 
-  const startMic = async () => {
+  /** Opens the mic; `byUser` (the mic button) also while he is drawing, and then his narration goes quiet. */
+  const startMic = async (byUser = false) => {
     if (listener.current || starting.current || !micReady) return;
+    if (drawing.current) {
+      if (!byUser) return;
+      speechTurn.current++; // the remaining steps show for their reading time instead of being spoken
+    }
     stopSpeaking();
     setMic('starting');
     starting.current = true;
@@ -333,7 +358,7 @@ export function NikolaiWidget() {
    */
   const newChat = () => {
     chatEpoch.current++;
-    drawTurn.current++;
+    stopDrawing();
     hush();
     void stopMic(false);
     if (conversationId) api.nikolai.forget(conversationId).catch(() => { /* it expires on its own */ });
@@ -461,7 +486,7 @@ export function NikolaiWidget() {
                   <Tooltip label={mic === 'on' ? 'Stop and send (Enter)' : 'Speak'}>
                     <ActionIcon size="lg" variant={mic === 'on' ? 'filled' : 'light'}
                       color={mic === 'on' ? 'red' : undefined} loading={mic === 'starting'} disabled={sending}
-                      onClick={() => (mic === 'on' ? stopMic() : startMic())} aria-label="Speak to Nikolai">
+                      onClick={() => (mic === 'on' ? stopMic() : startMic(true))} aria-label="Speak to Nikolai">
                       {mic === 'on' ? <IconMicrophone size={18} /> : <IconMicrophoneOff size={18} />}
                     </ActionIcon>
                   </Tooltip>

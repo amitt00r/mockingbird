@@ -5,16 +5,16 @@ import { useCandidates } from '../candidates';
 import {
   percent, scoreStep, spokenStepDone, summarise, TEST_STEPS, type Alignment, type StepScore,
 } from '../dictationTest';
-import type { SpeechToTextProvider } from '../preferences';
 import type { Correction } from '../dictationFixes';
-import { cancelListening, listen, ListenCancelled, type DictationContext, type Listener } from '../speech';
+import {
+  cancelListening, listen, ListenCancelled, type DictationContext, type DictationProvider, type Listener,
+} from '../speech';
 
 /** How often the step's clock is checked. */
 const TICK_MS = 200;
 /** How long a finished step's score shows before the next step slides in. */
 const SHOW_SCORE_MS = 1400;
 
-const PROVIDER_LABELS: Record<SpeechToTextProvider, string> = { AZURE: 'Azure', WHISPER: 'Whisper' };
 
 type MicState = 'off' | 'starting' | 'on';
 
@@ -27,17 +27,18 @@ type MicState = 'off' | 'starting' | 'on';
 export function DictationTestModal({ opened, onClose, provider }: {
   opened: boolean;
   onClose: () => void;
-  provider: SpeechToTextProvider;
+  /** As the backend describes it: its label, and whether its partial text is live or a status. */
+  provider: DictationProvider;
 }) {
   return (
     <Modal opened={opened} onClose={onClose} size={1100} centered padding="xl"
-      title={<Title order={4}>Test dictation · {PROVIDER_LABELS[provider]}</Title>}>
+      title={<Title order={4}>Test dictation · {provider.label}</Title>}>
       {opened && <DictationTest provider={provider} />}
     </Modal>
   );
 }
 
-function DictationTest({ provider }: { provider: SpeechToTextProvider }) {
+function DictationTest({ provider }: { provider: DictationProvider }) {
   const { activeId } = useCandidates();
   const [mic, setMic] = useState<MicState>('off');
   const [error, setError] = useState<string | null>(null);
@@ -190,7 +191,7 @@ function DictationTest({ provider }: { provider: SpeechToTextProvider }) {
         <Text size="sm" c="dimmed" ta="center" role="status">
           {finished ? 'All done'
             : mic === 'starting' ? 'Opening the microphone…'
-              : mic === 'on' ? (hearing ? (provider === 'WHISPER' ? partial : 'Hearing you') : 'Listening')
+              : mic === 'on' ? (hearing ? (!provider.livePartials ? partial : 'Hearing you') : 'Listening')
                 : index === 0 && !transcript ? 'Press the mic and read the sentence' : 'Paused: press to go on'}
         </Text>
         {error && <Text size="sm" c="red" ta="center">{error}</Text>}
@@ -227,8 +228,8 @@ function DictationTest({ provider }: { provider: SpeechToTextProvider }) {
             <Text size="xs" c="dimmed" tt="uppercase" fw={600} mt="lg" mb={4}>What dictation wrote</Text>
             <Text size="lg" mih={56}>
               <Written alignment={scoreStep(step, transcript).alignment} />
-              {provider === 'AZURE' && partial && <Text span inherit c="dimmed" fs="italic"> {partial}</Text>}
-              {!transcript && !(provider === 'AZURE' && partial) && (
+              {provider.livePartials && partial && <Text span inherit c="dimmed" fs="italic"> {partial}</Text>}
+              {!transcript && !(provider.livePartials && partial) && (
                 <Text span inherit c="dimmed">{step.text ? 'Your words appear here.' : 'Nothing, if all goes well.'}</Text>
               )}
             </Text>

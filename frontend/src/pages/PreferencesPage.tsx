@@ -5,7 +5,6 @@ import { DictationTestModal } from '../components/DictationTestModal';
 import { NIKOLAI_VOICES, setNikolaiVoice, useNikolaiVoice } from '../nikolai';
 import {
   CHAT_PAUSE, CODE_SUGGESTIONS, INTERVIEW_PAUSE, setFlag, setPref, setSpeechToText, useFlag, usePref, useSpeechToText,
-  type SpeechToTextProvider,
 } from '../preferences';
 import { checkSpeech, speak, stopSpeaking } from '../speech';
 import { useAsync } from '../useAsync';
@@ -26,10 +25,14 @@ export default function PreferencesPage() {
   // An inline loader: useAsync reloads when the function changes, and checkSpeech itself never does.
   const speech = useAsync(() => checkSpeech(), [chosenSpeechToText]);
   const dictation = speech.data?.dictation;
-  const speechToText = chosenSpeechToText ?? dictation?.provider ?? null;
+  // The backend lists the providers; a saved choice it no longer offers falls back to its default.
+  const providers = dictation?.providers ?? [];
+  const offered = providers.find((p) => p.provider === chosenSpeechToText);
+  const speechToText = offered?.provider ?? dictation?.provider?.provider ?? null;
+  const testedProvider = providers.find((p) => p.provider === speechToText) ?? dictation?.provider ?? null;
   // Right after switching, the last check is still about the other service.
-  const dictationChecked = !!dictation && !speech.loading && (!speechToText || dictation.provider === speechToText
-    || !dictation.provider);
+  const dictationChecked = !!dictation && !speech.loading && (!speechToText
+    || dictation.provider?.provider === speechToText || !dictation.provider);
 
   const [testing, setTesting] = useState(false);
 
@@ -82,10 +85,10 @@ export default function PreferencesPage() {
 
       <Section icon={<IconMicrophone size={18} />} title="Dictation">
         <Setting label="Speech to text"
-          description="What turns your voice into text, in interviews and Nikolai's chat. Azure shows words as you speak; Whisper runs on your own server and shows each phrase after you pause. Voices always use Azure.">
+          description="What turns your voice into text, in interviews and Nikolai's chat. Some show words as you speak, others each phrase after you pause. Voices are set on the server, separately.">
           <Group gap="sm" justify="space-between">
-            <SegmentedControl value={speechToText ?? ''} onChange={(v) => setSpeechToText(v as SpeechToTextProvider)}
-              data={[{ value: 'AZURE', label: 'Azure' }, { value: 'WHISPER', label: 'Whisper' }]} />
+            <SegmentedControl value={speechToText ?? ''} onChange={setSpeechToText}
+              data={providers.map((p) => ({ value: p.provider, label: p.label }))} />
             <Button variant="light" leftSection={<IconTestPipe size={16} />} onClick={() => setTesting(true)}
               disabled={!dictationChecked || !dictation.enabled || !speechToText}>
               Test
@@ -96,8 +99,8 @@ export default function PreferencesPage() {
           </Text>
         </Setting>
       </Section>
-      {speechToText && (
-        <DictationTestModal opened={testing} onClose={() => setTesting(false)} provider={speechToText} />
+      {testedProvider && (
+        <DictationTestModal opened={testing} onClose={() => setTesting(false)} provider={testedProvider} />
       )}
 
       <Section icon={<IconVideo size={18} />} title="Interviews">

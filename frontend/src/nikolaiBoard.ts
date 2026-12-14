@@ -1,6 +1,7 @@
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { ExcalidrawImperativeAPI, NormalizedZoomValue } from '@excalidraw/excalidraw/types';
-import type { NikolaiDrawing } from './types';
+import type { SceneElement } from './nikolaiDiagram';
+import type { NikolaiBoardDrawing } from './types';
 
 /**
  * Connects Nikolai's chat (NikolaiWidget, on every page) to the whiteboard page's editor, so he can draw while he
@@ -66,27 +67,46 @@ function showLeftOfChat(api: ExcalidrawImperativeAPI, elements: readonly Excalid
 
 /** After a step's boxes appear, its arrows follow this much later, so the drawing reads in order. */
 const ARROW_DELAY_MS = 450;
+/** A sequence diagram's events appear one after another this far apart while he speaks. */
+const BEAT_MS = 600;
 
 /**
- * Draws `drawing` on the whiteboard page step by step: each step's boxes, then its arrows, while `narrate(step.say)`
- * runs (it resolves when he has finished saying it). Stops between steps once `cancelled()` is true. Resolves false
- * if the board never opened.
+ * Draws `drawing` on the whiteboard page step by step while `narrate(step.say)` runs (it resolves when he has
+ * finished saying it): an architecture diagram or flowchart a step's boxes then its arrows, a sequence diagram its
+ * participants and lifelines first and then each step's events one at a time. Stops between steps once `cancelled()`
+ * is true. Resolves false if the board never opened.
  */
-export async function playDrawing(drawing: NikolaiDrawing, narrate: (text: string) => Promise<void>,
+export async function playDrawing(drawing: NikolaiBoardDrawing, narrate: (text: string) => Promise<void>,
   cancelled: () => boolean): Promise<boolean> {
   const api = await boardReady(15_000);
   if (!api || cancelled()) return false;
   // Leaving the page (or a newer drawing) ends this one.
   const stopped = () => cancelled() || board !== api;
-  const [{ CaptureUpdateAction }, render, { planDrawing, fitView }] = await Promise.all([
-    import('@excalidraw/excalidraw'), import('./nikolaiRender'), import('./nikolaiDiagram'),
+  const [{ CaptureUpdateAction, newElementWith }, render, { planDrawing, fitView, nikolaiDrawnIds }, { planFlowchart }, { planSequence }] = await Promise.all([
+    import('@excalidraw/excalidraw'), import('./nikolaiRender'), import('./nikolaiDiagram'), import('./nikolaiFlowchart'),
+    import('./nikolaiSequence'),
   ]);
-  const scene = api.getSceneElements();
-  const plan = planDrawing(drawing, render.boardNodes(scene), render.contentBounds(scene), render.iconNames());
+  if (drawing.clear) {
+    // He redraws a changed diagram whole: erase his earlier drawings (one undoable step), never the user's shapes.
+    const erase = nikolaiDrawnIds(api.getSceneElements() as readonly SceneElement[]);
+    if (erase.size) {
+      api.updateScene({
+        elements: api.getSceneElementsIncludingDeleted()
+          .map((e) => (erase.has(e.id) ? newElementWith(e, { isDeleted: true }) : e)),
+        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+      });
+    }
+  }
+  const bounds = render.contentBounds(api.getSceneElements());
   const drawn: string[] = [];
 
-  const show = (add: readonly ExcalidrawElement[], below: readonly ExcalidrawElement[] = [],
+  // Everything he adds is tagged, so a later redraw (`clear`) erases exactly his drawings.
+  const tag = (elements: readonly ExcalidrawElement[]) =>
+    elements.map((e) => ({ ...e, customData: { ...e.customData, nikolaiDrawn: true } }) as ExcalidrawElement);
+  const show = (newElements: readonly ExcalidrawElement[], newBelow: readonly ExcalidrawElement[] = [],
     changed: readonly ExcalidrawElement[] = []) => {
+    const add = tag(newElements);
+    const below = tag(newBelow);
     const replace = new Map(changed.map((e) => [e.id, e]));
     const elements = api.getSceneElementsIncludingDeleted().map((e) => replace.get(e.id) ?? e);
     api.updateScene({ elements: [...below, ...elements, ...add], captureUpdate: CaptureUpdateAction.IMMEDIATELY });
@@ -95,10 +115,30 @@ export async function playDrawing(drawing: NikolaiDrawing, narrate: (text: strin
     if (mine.length) showLeftOfChat(api, mine, fitView);
   };
 
+  if (drawing.type === 'sequence') {
+    const plan = planSequence(drawing, bounds);
+    if (plan.title) show(render.titleElements(plan.title));
+    show(render.sequenceElements(plan.frame));
+    for (const step of plan.steps) {
+      if (stopped()) return true;
+      const speaking = narrate(step.say);
+      for (const [i, beat] of step.beats.entries()) {
+        if (i > 0) await pause(BEAT_MS);
+        if (stopped()) return true;
+        show(render.sequenceElements(beat));
+      }
+      await speaking;
+    }
+    return true;
+  }
+
+  const plan = drawing.type === 'flowchart' ? planFlowchart(drawing, bounds)
+    : planDrawing(drawing, bounds, render.iconNames());
   if (plan.title) show(render.titleElements(plan.title));
   for (const step of plan.steps) {
     if (stopped()) return true;
-    const rendered = await render.renderStep(step, api.getSceneElements());
+    // Only this drawing's elements: another diagram on the board may use the same node ids.
+    const rendered = await render.renderStep(step, api.getSceneElements().filter((e) => drawn.includes(e.id)));
     if (rendered.files.length) api.addFiles(rendered.files);
     const speaking = narrate(step.say);
     if (rendered.nodes.length) show(rendered.nodes);

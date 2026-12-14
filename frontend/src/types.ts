@@ -494,14 +494,20 @@ export interface NikolaiReply {
   /** Set when he started an interview: the app opens its room. */
   navigateTo: string | null;
   toolsUsed: string[];
-  /** A diagram he draws on the whiteboard page while saying each step (backend `WhiteboardDrawing.Drawing`). */
-  drawing: NikolaiDrawing | null;
+  /** Diagrams he draws on the whiteboard page, in order, while saying each step (backend `BoardDrawing`). */
+  drawings: NikolaiBoardDrawing[];
 }
 
-/** Nikolai's drawing: steps that appear one after another while he says each one. */
+/** Anything Nikolai draws: an architecture diagram, a sequence diagram or a flowchart, told apart by `type`. */
+export type NikolaiBoardDrawing = NikolaiDrawing | NikolaiSequenceDiagram | NikolaiFlowchart;
+
+/** Nikolai's architecture drawing: steps that appear one after another while he says each one. */
 export interface NikolaiDrawing {
+  type: 'architecture';
   title: string;
   steps: NikolaiDrawingStep[];
+  /** Erase his earlier drawings first (the user's own shapes stay): he changes a diagram by redrawing it whole. */
+  clear?: boolean | null;
 }
 
 export interface NikolaiDrawingStep {
@@ -526,11 +532,78 @@ export interface NikolaiEdge {
   label: string | null;
   dashed: boolean | null;
   both: boolean | null;
+  /** Its number in the flow, shown before the label ("1. GET"); arrows outside the flow have none. */
+  seq?: number | null;
 }
 
 export interface NikolaiGroup {
   label: string;
   nodes: string[];
+}
+
+/** A UML sequence diagram (backend `SequenceDiagramDrawing.SequenceDiagram`). */
+export interface NikolaiSequenceDiagram {
+  type: 'sequence';
+  title: string;
+  /** Left to right. */
+  participants: NikolaiParticipant[];
+  steps: NikolaiSequenceStep[];
+  /** Number the messages 1, 2, 3. */
+  numbered?: boolean | null;
+  clear?: boolean | null;
+}
+
+export type ParticipantKind = 'actor' | 'service' | 'database' | 'queue' | 'external';
+
+export interface NikolaiParticipant {
+  id: string;
+  label: string;
+  /** Null = service. */
+  kind: ParticipantKind | null;
+}
+
+export interface NikolaiSequenceStep {
+  say: string;
+  /** In time order. */
+  events: NikolaiSequenceEvent[];
+}
+
+/** Exactly one field is set: a message, a note, the start of a fragment, the next section of one (`else`) or its end. */
+export interface NikolaiSequenceEvent {
+  message?: NikolaiMessage | null;
+  note?: { text: string; over: string[] } | null;
+  begin?: { kind: FragmentKind; label: string } | null;
+  else?: string | null;
+  end?: boolean | null;
+}
+
+export type MessageStyle = 'call' | 'async' | 'reply';
+export type FragmentKind = 'loop' | 'alt' | 'opt' | 'par' | 'critical' | 'break';
+
+export interface NikolaiMessage {
+  from: string;
+  to: string;
+  label: string;
+  /** Null = call. */
+  style: MessageStyle | null;
+}
+
+/** A flowchart (backend `FlowchartDrawing.Flowchart`), laid out by the browser. */
+export interface NikolaiFlowchart {
+  type: 'flowchart';
+  title: string;
+  /** Which way the main flow runs; null = down. */
+  direction: 'down' | 'right' | null;
+  steps: NikolaiFlowStep[];
+  clear?: boolean | null;
+}
+
+export type FlowShape = 'terminal' | 'process' | 'decision' | 'io' | 'subprocess' | 'data';
+
+export interface NikolaiFlowStep {
+  say: string;
+  nodes: { id: string; label: string; shape: FlowShape | null }[] | null;
+  edges: { from: string; to: string; label: string | null }[] | null;
 }
 
 // ---- Billing (AI token usage; mirrors billing/BillingDtos) ----

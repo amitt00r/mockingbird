@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mockinterviewer.common.BadRequestException;
 import com.mockinterviewer.config.SpeechProperties;
 import com.mockinterviewer.config.SpeechProperties.SpeechToTextProvider;
+import com.mockinterviewer.config.SpeechProperties.TextToSpeechProvider;
 import com.mockinterviewer.config.SpeechProperties.Whisper;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -78,7 +78,7 @@ class WhisperClientTest
         serve("");
 
         assertThatThrownBy(() -> client().transcribe(new byte[320], null))
-                .isInstanceOf(WhisperException.class)
+                .isInstanceOf(SpeechException.class)
                 .hasMessageContaining(url().toString())
                 .hasMessageContaining("without a transcript");
     }
@@ -89,49 +89,8 @@ class WhisperClientTest
         serve("{\"type\":\"error\",\"data\":{\"text\":\"model not loaded\"}}\n");
 
         assertThatThrownBy(() -> client().transcribe(new byte[320], null))
-                .isInstanceOf(WhisperException.class)
+                .isInstanceOf(SpeechException.class)
                 .hasMessageContaining("model not loaded");
-    }
-
-    @Test
-    void saysWhetherTheServerIsThere() throws IOException
-    {
-        SpeechController controller = controller(props(SpeechToTextProvider.WHISPER, url()));
-        assertThat(controller.speechToText(null))
-                .isEqualTo(new SpeechController.SpeechToText(SpeechToTextProvider.WHISPER, true, null));
-
-        server.close();
-
-        SpeechController.SpeechToText down = controller.speechToText(null);
-        assertThat(down.available()).isFalse();
-        assertThat(down.reason()).contains(url().toString());
-    }
-
-    @Test
-    void theBrowsersChoiceOverridesTheDefault()
-    {
-        SpeechController controller = controller(props(SpeechToTextProvider.AZURE, url()));
-
-        assertThat(controller.speechToText(null).provider()).isEqualTo(SpeechToTextProvider.AZURE);
-        assertThat(controller.speechToText(SpeechToTextProvider.WHISPER))
-                .isEqualTo(new SpeechController.SpeechToText(SpeechToTextProvider.WHISPER, true, null));
-
-        SpeechController noUrl = controller(props(SpeechToTextProvider.AZURE, URI.create("")));
-        assertThat(noUrl.speechToText(SpeechToTextProvider.WHISPER).available()).isFalse();
-        assertThat(noUrl.speechToText(SpeechToTextProvider.WHISPER).reason()).contains("WHISPER_URL");
-    }
-
-    @Test
-    void refusesAudioWhenWhisperIsNotSetUpOrThePhraseIsNotUsable()
-    {
-        assertThatThrownBy(() -> controller(props(SpeechToTextProvider.AZURE, URI.create("")))
-                .transcribe(new byte[320], null, null, null))
-                .isInstanceOf(BadRequestException.class);
-        SpeechController controller = controller(props(SpeechToTextProvider.WHISPER, url()));
-        assertThatThrownBy(() -> controller.transcribe(new byte[321], null, null, null))
-                .isInstanceOf(BadRequestException.class);
-        assertThatThrownBy(() -> controller.transcribe(new byte[SpeechController.MAX_PHRASE_BYTES + 2], null, null, null))
-                .isInstanceOf(BadRequestException.class);
     }
 
     @Test
@@ -153,19 +112,12 @@ class WhisperClientTest
 
     private static SpeechProperties props(SpeechToTextProvider provider, URI url)
     {
-        return new SpeechProperties("", "", provider, new Whisper(url, "en", 5, false, 0.5, 2.5));
+        return new SpeechProperties("", "", provider, TextToSpeechProvider.AZURE, new Whisper(url, "en", 5, false, 0.5, 2.5), null);
     }
 
     private WhisperClient client()
     {
         return new WhisperClient(props(SpeechToTextProvider.WHISPER, url()), json);
-    }
-
-    private SpeechController controller(SpeechProperties props)
-    {
-        // Every request these tests send is refused before the vocabulary is needed.
-        return new SpeechController(new SpeechTokenService(props, null, null), props, new WhisperClient(props, json),
-                new VoiceActivityDetector(), null);
     }
 
     /** Accepts one connection, reads events up to audio-stop, then sends {@code reply} and closes. */

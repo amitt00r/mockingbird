@@ -1,0 +1,99 @@
+{
+  "topic": "Hash sets: the city with no way out",
+  "title": "Destination City",
+  "spokenPrompt": "You're given direct routes between cities that together form one line, and I'd like you to find the city at the end of it. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given an array `paths`, where `paths[i] = [cityA, cityB]` means there is a direct route from `cityA` to `cityB`. The routes form a single line with no loops: you could travel from one city through every route in some order.\n\nReturn the destination city: the city with no route leaving it.",
+  "examples": [
+    {
+      "input": "paths = [[\"Oslo\",\"Riga\"],[\"Lima\",\"Oslo\"],[\"Riga\",\"Doha\"]]",
+      "output": "\"Doha\"",
+      "explanation": "Lima -> Oslo -> Riga -> Doha; no route leaves Doha.",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"Lima\",\"Oslo\",\"Riga\",\"Doha\"],\"edges\":[[\"Lima\",\"Oslo\"],[\"Oslo\",\"Riga\"],[\"Riga\",\"Doha\"]],\"directed\":true,\"highlight\":[\"Doha\"]}"
+      }
+    },
+    {
+      "input": "paths = [[\"B\",\"C\"],[\"D\",\"B\"],[\"C\",\"A\"]]",
+      "output": "\"A\"",
+      "explanation": "D -> B -> C -> A.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= paths.length <= 100",
+    "paths[i].length == 2",
+    "1 <= cityA.length, cityB.length <= 10",
+    "cityA != cityB",
+    "City names are made of letters and spaces",
+    "The routes form one line without loops"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "destCity",
+        "parameters": [
+          {
+            "name": "paths",
+            "type": "STRING_LIST_LIST"
+          }
+        ],
+        "returnType": "STRING"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[[\"Oslo\",\"Riga\"],[\"Lima\",\"Oslo\"],[\"Riga\",\"Doha\"]]]",
+      "expected": "\"Doha\"",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"B\",\"C\"],[\"D\",\"B\"],[\"C\",\"A\"]]]",
+      "expected": "\"A\"",
+      "hidden": false
+    },
+    {
+      "input": "[[[\"A\",\"Z\"]]]",
+      "expected": "\"Z\"",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"New York\",\"Lima\"]]]",
+      "expected": "\"Lima\"",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Lyon\",\"Porto\"],[\"Porto\",\"Graz\"]]]",
+      "expected": "\"Graz\"",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Baku\",\"Bonn\"],[\"Nice\",\"Nara\"],[\"Agra\",\"Baku\"],[\"Hanoi\",\"Nice\"],[\"Bonn\",\"Hanoi\"]]]",
+      "expected": "\"Nara\"",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Lima\",\"Graz\"],[\"Nice\",\"Pune\"],[\"Fes\",\"Cork\"],[\"Graz\",\"Nice\"],[\"Baku\",\"Oslo\"],[\"Pune\",\"Fes\"],[\"Cork\",\"Split\"],[\"Nara\",\"Lima\"],[\"Lyon\",\"Baku\"],[\"Oslo\",\"Nara\"],[\"Siena\",\"Lyon\"],[\"Malmo\",\"Siena\"]]]",
+      "expected": "\"Split\"",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"Fes\",\"Malmo\"],[\"Ghent\",\"Delft\"],[\"Rome\",\"Nara\"],[\"Bonn\",\"Pune\"],[\"Lima\",\"Turin\"],[\"Agra\",\"Hanoi\"],[\"Riga\",\"Kyiv\"],[\"Kandy\",\"Kobe\"],[\"Graz\",\"Siena\"],[\"Malmo\",\"Bern\"],[\"Porto\",\"Graz\"],[\"Split\",\"Quito\"],[\"Kobe\",\"Split\"],[\"Kyiv\",\"Rome\"],[\"Quito\",\"Bonn\"],[\"Delft\",\"Lyon\"],[\"Pune\",\"Cork\"],[\"Baku\",\"Oslo\"],[\"Doha\",\"Kandy\"],[\"Perth\",\"Agra\"],[\"Bern\",\"Accra\"],[\"Turin\",\"Ghent\"],[\"Cork\",\"Lima\"],[\"Oslo\",\"Perth\"],[\"Siena\",\"Doha\"],[\"Nara\",\"Porto\"],[\"Nice\",\"Fes\"],[\"Accra\",\"Riga\"],[\"Hanoi\",\"Nice\"]]]",
+      "expected": "\"Lyon\"",
+      "hidden": true
+    },
+    {
+      "input": "[[[\"x99\",\"x100\"],[\"x98\",\"x99\"],[\"x97\",\"x98\"],[\"x96\",\"x97\"],[\"x95\",\"x96\"],[\"x94\",\"x95\"],[\"x93\",\"x94\"],[\"x92\",\"x93\"],[\"x91\",\"x92\"],[\"x90\",\"x91\"],[\"x89\",\"x90\"],[\"x88\",\"x89\"],[\"x87\",\"x88\"],[\"x86\",\"x87\"],[\"x85\",\"x86\"],[\"x84\",\"x85\"],[\"x83\",\"x84\"],[\"x82\",\"x83\"],[\"x81\",\"x82\"],[\"x80\",\"x81\"],[\"x79\",\"x80\"],[\"x78\",\"x79\"],[\"x77\",\"x78\"],[\"x76\",\"x77\"],[\"x75\",\"x76\"],[\"x74\",\"x75\"],[\"x73\",\"x74\"],[\"x72\",\"x73\"],[\"x71\",\"x72\"],[\"x70\",\"x71\"],[\"x69\",\"x70\"],[\"x68\",\"x69\"],[\"x67\",\"x68\"],[\"x66\",\"x67\"],[\"x65\",\"x66\"],[\"x64\",\"x65\"],[\"x63\",\"x64\"],[\"x62\",\"x63\"],[\"x61\",\"x62\"],[\"x60\",\"x61\"],[\"x59\",\"x60\"],[\"x58\",\"x59\"],[\"x57\",\"x58\"],[\"x56\",\"x57\"],[\"x55\",\"x56\"],[\"x54\",\"x55\"],[\"x53\",\"x54\"],[\"x52\",\"x53\"],[\"x51\",\"x52\"],[\"x50\",\"x51\"],[\"x49\",\"x50\"],[\"x48\",\"x49\"],[\"x47\",\"x48\"],[\"x46\",\"x47\"],[\"x45\",\"x46\"],[\"x44\",\"x45\"],[\"x43\",\"x44\"],[\"x42\",\"x43\"],[\"x41\",\"x42\"],[\"x40\",\"x41\"],[\"x39\",\"x40\"],[\"x38\",\"x39\"],[\"x37\",\"x38\"],[\"x36\",\"x37\"],[\"x35\",\"x36\"],[\"x34\",\"x35\"],[\"x33\",\"x34\"],[\"x32\",\"x33\"],[\"x31\",\"x32\"],[\"x30\",\"x31\"],[\"x29\",\"x30\"],[\"x28\",\"x29\"],[\"x27\",\"x28\"],[\"x26\",\"x27\"],[\"x25\",\"x26\"],[\"x24\",\"x25\"],[\"x23\",\"x24\"],[\"x22\",\"x23\"],[\"x21\",\"x22\"],[\"x20\",\"x21\"],[\"x19\",\"x20\"],[\"x18\",\"x19\"],[\"x17\",\"x18\"],[\"x16\",\"x17\"],[\"x15\",\"x16\"],[\"x14\",\"x15\"],[\"x13\",\"x14\"],[\"x12\",\"x13\"],[\"x11\",\"x12\"],[\"x10\",\"x11\"],[\"x9\",\"x10\"],[\"x8\",\"x9\"],[\"x7\",\"x8\"],[\"x6\",\"x7\"],[\"x5\",\"x6\"],[\"x4\",\"x5\"],[\"x3\",\"x4\"],[\"x2\",\"x3\"],[\"x1\",\"x2\"],[\"x0\",\"x1\"]]]",
+      "expected": "\"x100\"",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public String destCity(List<List<String>> paths) {\n        Set<String> leaving = new HashSet<>();\n        for (List<String> p : paths) {\n            leaving.add(p.get(0));\n        }\n        for (List<String> p : paths) {\n            if (!leaving.contains(p.get(1))) {\n                return p.get(1);\n            }\n        }\n        return \"\";\n    }\n}"
+}

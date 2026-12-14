@@ -220,22 +220,24 @@ export function clearDrafts(interviewId: number) {
   Object.keys(localStorage).filter((k) => k.startsWith(prefix)).forEach((k) => localStorage.removeItem(k));
 }
 
-/** The standalone practice board (/whiteboard): one per browser, saved on every change. */
-const SCRATCH_KEY = 'whiteboard:scratch';
+/**
+ * The standalone practice board (/whiteboard): kept in this page's memory only, so each tab has its own board, it
+ * survives moving around the app (Nikolai's chat reads it from any page), and a refresh starts a blank one.
+ */
+let scratch: string | null = null;
 
+// Boards used to be kept per browser; drop that copy so it doesn't linger.
+try {
+  localStorage.removeItem('whiteboard:scratch');
+} catch {
+  // storage unavailable: nothing to drop
+}
+
+// Kept serialised: a copy, since the editor changes its elements in place.
 export function loadScratch(): Scene | null {
-  try {
-    const raw = localStorage.getItem(SCRATCH_KEY);
-    return raw ? parseScene(raw) : null;
-  } catch {
-    return null;
-  }
+  return scratch ? parseScene(scratch) : null;
 }
 
 export function saveScratch(scene: Scene) {
-  try {
-    localStorage.setItem(SCRATCH_KEY, serializeScene(scene));
-  } catch {
-    // Storage full: the board still works, it just won't survive a reload.
-  }
+  scratch = serializeScene(scene);
 }

@@ -1,0 +1,109 @@
+{
+  "topic": "Math: angles from time",
+  "title": "Angle Between Hands of a Clock",
+  "spokenPrompt": "Given a time on an analogue clock, I'd like you to work out the smaller angle between the hour hand and the minute hand. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Given a time as `hour` and `minutes`, return the smaller angle, in degrees, between the hour hand and the minute hand of an analogue clock showing that time.\n\nThe hour hand moves smoothly: at 3:30 it is halfway between the 3 and the 4. Answers within `10^-5` of the true angle are accepted.",
+  "examples": [
+    {
+      "input": "hour = 3, minutes = 30",
+      "output": "75.0",
+      "explanation": "The minute hand points at 180 degrees; the hour hand at 3 x 30 + 15 = 105. The gap is 75.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "hour = 12, minutes = 15",
+      "output": "82.5",
+      "explanation": "The minute hand is at 90 degrees and the hour hand at 7.5.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= hour <= 12",
+    "0 <= minutes <= 59"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "angleClock",
+        "parameters": [
+          {
+            "name": "hour",
+            "type": "INT"
+          },
+          {
+            "name": "minutes",
+            "type": "INT"
+          }
+        ],
+        "returnType": "DOUBLE"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[3,30]",
+      "expected": "75.0",
+      "hidden": false
+    },
+    {
+      "input": "[12,15]",
+      "expected": "82.5",
+      "hidden": false
+    },
+    {
+      "input": "[12,0]",
+      "expected": "0.0",
+      "hidden": true
+    },
+    {
+      "input": "[6,0]",
+      "expected": "180.0",
+      "hidden": true
+    },
+    {
+      "input": "[3,15]",
+      "expected": "7.5",
+      "hidden": true
+    },
+    {
+      "input": "[4,50]",
+      "expected": "155.0",
+      "hidden": true
+    },
+    {
+      "input": "[9,45]",
+      "expected": "22.5",
+      "hidden": true
+    },
+    {
+      "input": "[1,57]",
+      "expected": "76.5",
+      "hidden": true
+    },
+    {
+      "input": "[11,59]",
+      "expected": "5.5",
+      "hidden": true
+    },
+    {
+      "input": "[12,30]",
+      "expected": "165.0",
+      "hidden": true
+    },
+    {
+      "input": "[2,11]",
+      "expected": "0.5",
+      "hidden": true
+    }
+  ],
+  "compare": "FLOAT",
+  "referenceSolution": "class Solution {\n    public double angleClock(int hour, int minutes) {\n        double hourHand = (hour % 12) * 30 + minutes * 0.5;\n        double minuteHand = minutes * 6;\n        double diff = Math.abs(hourHand - minuteHand);\n        return Math.min(diff, 360 - diff);\n    }\n}"
+}

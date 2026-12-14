@@ -1,0 +1,99 @@
+{
+  "topic": "Dynamic programming over the last letter",
+  "title": "Count Vowels Permutation",
+  "spokenPrompt": "I'd like you to count the strings of length n made of vowels, where each vowel may only be followed by certain others. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "Count the strings of length `n` made only of the lowercase vowels `a`, `e`, `i`, `o` and `u` that follow these rules:\n\n`a` may only be followed by `e`. `e` may only be followed by `a` or `i`. `i` may be followed by any vowel except another `i`. `o` may only be followed by `i` or `u`. `u` may only be followed by `a`.\n\nThe count can be very large, so return it modulo `10^9 + 7`.",
+  "examples": [
+    {
+      "input": "n = 1",
+      "output": "5",
+      "explanation": "Each vowel on its own is a valid string.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    },
+    {
+      "input": "n = 2",
+      "output": "10",
+      "explanation": "\"ae\", \"ea\", \"ei\", \"ia\", \"ie\", \"io\", \"iu\", \"oi\", \"ou\" and \"ua\".",
+      "diagram": {
+        "kind": "GRAPH",
+        "data": "{\"nodes\":[\"a\",\"e\",\"i\",\"o\",\"u\"],\"edges\":[[\"a\",\"e\"],[\"e\",\"a\"],[\"e\",\"i\"],[\"i\",\"a\"],[\"i\",\"e\"],[\"i\",\"o\"],[\"i\",\"u\"],[\"o\",\"i\"],[\"o\",\"u\"],[\"u\",\"a\"]],\"directed\":true}"
+      }
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 2 * 10^4"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "countVowelPermutation",
+        "parameters": [
+          {
+            "name": "n",
+            "type": "INT"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[1]",
+      "expected": "5",
+      "hidden": false
+    },
+    {
+      "input": "[2]",
+      "expected": "10",
+      "hidden": false
+    },
+    {
+      "input": "[3]",
+      "expected": "19",
+      "hidden": true
+    },
+    {
+      "input": "[4]",
+      "expected": "35",
+      "hidden": true
+    },
+    {
+      "input": "[5]",
+      "expected": "68",
+      "hidden": true
+    },
+    {
+      "input": "[10]",
+      "expected": "1739",
+      "hidden": true
+    },
+    {
+      "input": "[144]",
+      "expected": "18208803",
+      "hidden": true
+    },
+    {
+      "input": "[1000]",
+      "expected": "89945857",
+      "hidden": true
+    },
+    {
+      "input": "[5000]",
+      "expected": "598627501",
+      "hidden": true
+    },
+    {
+      "input": "[20000]",
+      "expected": "759959057",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "class Solution {\n    public int countVowelPermutation(int n) {\n        final long mod = 1_000_000_007L;\n        long a = 1, e = 1, i = 1, o = 1, u = 1;\n        for (int len = 2; len <= n; len++) {\n            long na = (e + i + u) % mod;\n            long ne = (a + i) % mod;\n            long ni = (e + o) % mod;\n            long no = i % mod;\n            long nu = (i + o) % mod;\n            a = na;\n            e = ne;\n            i = ni;\n            o = no;\n            u = nu;\n        }\n        return (int) ((a + e + i + o + u) % mod);\n    }\n}"
+}

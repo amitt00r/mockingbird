@@ -50,3 +50,13 @@ describe('board content', () => {
     expect(loadDraft(1, 4)?.submittedContent).toBe('');
   });
 });
+
+describe('practice board', () => {
+  it('is kept in memory for this tab, never in storage', async () => {
+    const { loadScratch, saveScratch } = await import('./whiteboard');
+    expect(loadScratch()).toBeNull();
+    saveScratch({ elements: [], files: {} } as never);
+    expect(loadScratch()).not.toBeNull();
+    expect(localStorage.getItem('whiteboard:scratch')).toBeNull();
+  });
+});

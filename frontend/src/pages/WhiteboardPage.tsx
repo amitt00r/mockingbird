@@ -10,8 +10,8 @@ const Whiteboard = lazy(() => import('../components/Whiteboard'));
 
 /**
  * A full-page practice whiteboard (/whiteboard), outside any interview: the same editor and component library as
- * the interview room, with the board kept in this browser (whiteboard.ts `loadScratch` / `saveScratch`). Nikolai
- * draws on it while he explains (nikolaiBoard.ts) and reads its outline.
+ * the interview room, with the board kept in this tab until it is refreshed (whiteboard.ts `loadScratch` /
+ * `saveScratch`). Nikolai draws on it while he explains (nikolaiBoard.ts) and reads its outline.
  */
 export default function WhiteboardPage() {
   const navigate = useNavigate();

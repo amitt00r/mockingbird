@@ -13,7 +13,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': backend,
+      // ws: dictation streams the microphone over a WebSocket (/api/speech/listen).
+      '/api': { target: backend, ws: true },
     },
   },
   test: {

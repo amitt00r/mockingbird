@@ -1,142 +1,77 @@
 package com.mockinterviewer.speech;
 
-import com.mockinterviewer.common.BadRequestException;
-import com.mockinterviewer.config.SpeechProperties;
-import com.mockinterviewer.config.SpeechProperties.SpeechToTextProvider;
-import com.mockinterviewer.interview.RoundType;
-import java.util.Optional;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.io.InputStream;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestClientException;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
+/**
+ * Speech over HTTP: whether it works, and speaking ({@link SpeechService#speak}). Dictation streams both ways, so it
+ * is a WebSocket ({@link DictationSocketHandler}).
+ */
 @RestController
 @RequestMapping("/api/speech")
 @RequiredArgsConstructor
-@Slf4j
 public class SpeechController
 {
 
-    /** Longest phrase accepted; the browser cuts them shorter than Whisper's 30-second window. */
-    public static final int MAX_PHRASE_SECONDS = 60;
-    public static final int MAX_PHRASE_BYTES =
-            MAX_PHRASE_SECONDS * WhisperClient.SAMPLE_RATE * WhisperClient.BYTES_PER_SAMPLE;
+    public static final int MAX_SPEAK_CHARS = 10_000;
+    /** The sample rate of {@code /speak}'s audio. */
+    public static final String SAMPLE_RATE_HEADER = "X-Sample-Rate";
+    public static final int AUDIO_CHUNK_BYTES = 4_800;
 
-    private final SpeechTokenService tokens;
-    private final SpeechProperties props;
-    private final WhisperClient whisper;
-    private final VoiceActivityDetector voice;
-    private final DictationVocabulary vocabulary;
+    private final SpeechService speech;
 
-    /**
-     * @param enabled false when speech isn't configured or Azure rejected the key; the UI then runs text-only
-     * @param reason  why speech is unavailable, for display
-     * @param expiresInSeconds how long the token stays valid; the browser must not reuse it past that
-     */
-    public record SpeechToken(boolean enabled, String token, String region, String reason, Long expiresInSeconds)
+    /** @param provider the dictation service chosen in the browser; absent or unknown = the configured default */
+    @GetMapping("/status")
+    public SpeechService.Status status(@RequestParam(required = false) String provider)
     {
-    }
-
-    @GetMapping("/token")
-    public SpeechToken token()
-    {
-        if (!tokens.enabled())
-        {
-            return new SpeechToken(false, null, null,
-                    "Voice is off: set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION for the backend.", null);
-        }
-        try
-        {
-            SpeechTokenService.IssuedToken issued = tokens.issue();
-            return new SpeechToken(true, issued.token(), tokens.region(), null, issued.expiresInSeconds());
-        }
-        catch (RestClientException e)
-        {
-            log.warn("Azure Speech token request failed", e);
-            return new SpeechToken(false, null, null,
-                    "Voice is unavailable: Azure Speech rejected the token request. Check the key and region.", null);
-        }
+        return speech.status(SpeechService.provider(provider));
     }
 
     /**
-     * @param provider  what transcribes the microphone: AZURE (the browser connects with a token) or WHISPER (the
-     *                  browser posts each phrase to {@code /transcribe})
-     * @param available whether it can be used now; for AZURE only whether it is configured
-     * @param reason    why it is unavailable, for display
+     * @param voice a voice id from {@code interviewer/VoiceCatalog}, such as en-US-AvaNeural
+     * @param rate  how much faster (or, below 0, slower) than the voice's normal pace, in percent; null = normal
      */
-    public record SpeechToText(SpeechToTextProvider provider, boolean available, String reason)
+    public record SpeakRequest(@NotBlank @Size(max = MAX_SPEAK_CHARS) String text,
+                               @NotBlank @Pattern(regexp = "[A-Za-z]{2,3}-[A-Za-z0-9]+-[A-Za-z0-9:._-]+") String voice,
+                               @Min(-50) @Max(100) Integer rate)
     {
     }
 
-    /** @param provider the one chosen in the browser; absent = the configured default */
-    @GetMapping("/speech-to-text")
-    public SpeechToText speechToText(@RequestParam(required = false) SpeechToTextProvider provider)
+    /** Raw mono 16-bit little-endian samples at the rate in {@value #SAMPLE_RATE_HEADER}, streamed as synthesised. */
+    @PostMapping("/speak")
+    public ResponseEntity<StreamingResponseBody> speak(@Valid @RequestBody SpeakRequest request)
     {
-        return switch (provider == null ? props.speechToTextProvider() : provider)
+        InputStream audio = speech.speak(request.text(), request.voice(), request.rate() == null ? 0 : request.rate());
+        StreamingResponseBody body = out ->
         {
-            case AZURE -> new SpeechToText(SpeechToTextProvider.AZURE, tokens.enabled(), tokens.enabled() ? null
-                    : "Dictation is off: set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION for the backend.");
-            case WHISPER ->
+            try (audio)
             {
-                if (!props.whisper().configured())
+                byte[] chunk = new byte[AUDIO_CHUNK_BYTES];
+                for (int n = audio.read(chunk); n >= 0; n = audio.read(chunk))
                 {
-                    yield new SpeechToText(SpeechToTextProvider.WHISPER, false,
-                            "Whisper is not set up: set WHISPER_URL for the backend, such as tcp://localhost:10300.");
+                    out.write(chunk, 0, n);
+                    out.flush(); // the browser plays as it arrives
                 }
-                boolean reachable = whisper.reachable();
-                yield new SpeechToText(SpeechToTextProvider.WHISPER, reachable, reachable ? null
-                        : "Dictation is unavailable: no Whisper server answers at " + whisper.url() + ".");
             }
         };
-    }
-
-    /**
-     * @param text        what was said; empty when nothing was
-     * @param heardSpeech false when the voice detector found no speech, so Whisper wasn't asked
-     */
-    public record Transcript(String text, boolean heardSpeech)
-    {
-    }
-
-    /**
-     * Transcribes one phrase with Whisper: 16 kHz mono signed 16-bit little-endian samples, without a header.
-     *
-     * @param interviewId the interview being answered, so Whisper is told its question and the candidate's terms
-     * @param candidateId the candidate dictating outside an interview (Nikolai's chat), for their resume's terms
-     * @param roundType   outside an interview, the kind of talk to expect: CODING or SYSTEM_DESIGN adds that kind of
-     *                    interview's words
-     */
-    @PostMapping(path = "/transcribe", consumes = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public Transcript transcribe(@RequestBody byte[] pcm, @RequestParam(required = false) Long interviewId,
-            @RequestParam(required = false) Long candidateId, @RequestParam(required = false) RoundType roundType)
-    {
-        if (!props.whisper().configured())
-        {
-            throw new BadRequestException("Whisper is not set up: set WHISPER_URL for the backend.");
-        }
-        if (pcm.length % WhisperClient.BYTES_PER_SAMPLE != 0 || pcm.length > MAX_PHRASE_BYTES)
-        {
-            throw new BadRequestException(
-                    "Send 16-bit audio samples, at most " + MAX_PHRASE_SECONDS + " seconds of them.");
-        }
-        if (props.whisper().voiceDetection())
-        {
-            Optional<byte[]> speech = voice.speechIn(pcm, props.whisper().voiceThreshold(),
-                    props.whisper().voiceAboveBackground());
-            if (speech.isEmpty())
-            {
-                log.debug("No speech in {} ms of audio; not sent to Whisper",
-                        pcm.length * 1000L / (WhisperClient.SAMPLE_RATE * WhisperClient.BYTES_PER_SAMPLE));
-                return new Transcript("", false);
-            }
-            pcm = speech.get();
-        }
-        return new Transcript(whisper.transcribe(pcm, vocabulary.promptFor(interviewId, candidateId, roundType)), true);
+        return ResponseEntity.ok()
+                .header(SAMPLE_RATE_HEADER, String.valueOf(TextToSpeech.SAMPLE_RATE))
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(body);
     }
 }

@@ -1,0 +1,108 @@
+{
+  "topic": "BFS over (cell, keys held) states",
+  "title": "Shortest Path to Get All Keys",
+  "spokenPrompt": "You're in a grid maze with keys and locked doors, and I'd like you to find the fewest steps needed to collect every key. Please read the statement and examples on screen, talk me through your approach, and then code it.",
+  "statement": "You are given a grid as an array of strings `grid`, where each character is one cell:\n\n`'@'` is the starting point (there is exactly one). `'.'` is an empty cell and `'#'` a wall. A lowercase letter is a key, and the matching uppercase letter a lock.\n\nYou start at `'@'` and move one step at a time north, south, east or west, staying inside the grid and never entering a wall. Walking onto a key picks it up. You may only enter a lock's cell once you hold its key.\n\nFor some `1 <= k <= 6`, the grid holds exactly one key and one lock for each of the first `k` letters of the alphabet, and no other letters. Return the fewest steps needed to hold every key, or `-1` if it is impossible.",
+  "examples": [
+    {
+      "input": "grid = [\"@.a..\",\"###.#\",\"b.A.B\"]",
+      "output": "8",
+      "explanation": "Take a (2 steps), then go right and down through the gap, through the lock A, to b: 8 steps in all.",
+      "diagram": {
+        "kind": "GRID",
+        "data": "{\"cells\":[[\"@\",\".\",\"a\",\".\",\".\"],[\"#\",\"#\",\"#\",\".\",\"#\"],[\"b\",\".\",\"A\",\".\",\"B\"]],\"fills\":{\"#\":\"DARK\",\"a\":\"YELLOW\",\"b\":\"YELLOW\",\"A\":\"RED\",\"B\":\"RED\"}}"
+      }
+    },
+    {
+      "input": "grid = [\"@Aa\"]",
+      "output": "-1",
+      "explanation": "The only way to a is through A, which needs a.",
+      "diagram": {
+        "kind": "NONE",
+        "data": ""
+      }
+    }
+  ],
+  "constraints": [
+    "m == grid.length",
+    "n == grid[i].length",
+    "1 <= m, n <= 30",
+    "`grid[i][j]` is '@', '.', '#', a lowercase letter or an uppercase letter",
+    "There is exactly one key and one lock for each of the first `k` letters, 1 <= k <= 6"
+  ],
+  "signature": {
+    "className": "Solution",
+    "methods": [
+      {
+        "name": "shortestPathAllKeys",
+        "parameters": [
+          {
+            "name": "grid",
+            "type": "STRING_ARRAY"
+          }
+        ],
+        "returnType": "INT"
+      }
+    ]
+  },
+  "language": "JAVA",
+  "tests": [
+    {
+      "input": "[[\"@.a..\",\"###.#\",\"b.A.B\"]]",
+      "expected": "8",
+      "hidden": false
+    },
+    {
+      "input": "[[\"@Aa\"]]",
+      "expected": "-1",
+      "hidden": false
+    },
+    {
+      "input": "[[\"@a\"]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a@\"]]",
+      "expected": "1",
+      "hidden": true
+    },
+    {
+      "input": "[[\"@.a.#\",\"###.#\",\"b.A.B\"]]",
+      "expected": "8",
+      "hidden": true
+    },
+    {
+      "input": "[[\"@..aA\",\"..B#.\",\"....b\"]]",
+      "expected": "6",
+      "hidden": true
+    },
+    {
+      "input": "[[\"##a..\",\".A..@\",\".##.#\",\".b#.#\",\"#.B..\"]]",
+      "expected": "9",
+      "hidden": true
+    },
+    {
+      "input": "[[\"#.b......#\",\".........#\",\"....#.#..#\",\"#.a......c\",\".CA.#.#.#.\",\"....#..##.\",\"#.@.#..##.\",\"#.#.....B#\"]]",
+      "expected": "18",
+      "hidden": true
+    },
+    {
+      "input": "[[\".........#...#.\",\".###.....#..#D.\",\"......d.......#\",\"...#.....#...##\",\"....#...#......\",\"......#.......#\",\"..#...#..#.#.#.\",\"..#.#....c....#\",\"....#..A...#..B\",\".........#.....\",\"#.@..a...#...#.\",\"..C.....#....#.\",\"##....#........\",\"#.b.......#....\",\".#.#.#.....#...\"]]",
+      "expected": "26",
+      "hidden": true
+    },
+    {
+      "input": "[[\"...#....#B.##.#..........##..#\",\"......#...#.........#.........\",\"....##..#...#b##.....#........\",\"#......#..#......#........#..#\",\".#...#......#.....#.........##\",\"#....##.....#..##...#.##......\",\"..#....#.E........#...........\",\"....#.#........##.....#.##.#..\",\".....#.......#.#.#.#..#.......\",\"....#.....#....##..#..#.......\",\".#......#.d..........#.....#..\",\"...A....#..##.....#....#......\",\"#..##.........#.#....#......#.\",\"...F##.......#.............#..\",\"......#....#c.....#..#..#....#\",\"#...#....##.##.#.e#...##....#.\",\"#......................#..##..\",\".#.........#.##....#.#D.#.#.##\",\"...#.##.#.#..#...#...#...#.C#.\",\"..................###....#.#..\",\".....#............#.#......#.#\",\".....##...#.#.#.....@#...#....\",\"..#........#..#........###...#\",\"..........#...#....#.###.#....\",\".....##.......f...#.#.#.a.#..#\",\"............#.#....#......#..#\",\"..#.#..........#..#...#.#....#\",\"..#...#...##.##...#........#..\",\"...#....#...#.......#.#.......\",\"....#..#.............#.#......\"]]",
+      "expected": "74",
+      "hidden": true
+    },
+    {
+      "input": "[[\"a..###...#\",\"#..#.##...\",\"#c...#...#\",\"#..###..d.\",\".#C..#.###\",\".##.......\",\".D#...#..E\",\"....e.....\",\"..#.b..@#B\",\"A.....#.#.\"]]",
+      "expected": "-1",
+      "hidden": true
+    }
+  ],
+  "compare": "EXACT",
+  "referenceSolution": "import java.util.*;\n\nclass Solution {\n    public int shortestPathAllKeys(String[] grid) {\n        int rows = grid.length, cols = grid[0].length();\n        int startR = 0, startC = 0, allKeys = 0;\n        for (int r = 0; r < rows; r++) {\n            for (int c = 0; c < cols; c++) {\n                char ch = grid[r].charAt(c);\n                if (ch == '@') {\n                    startR = r;\n                    startC = c;\n                } else if (Character.isLowerCase(ch)) {\n                    allKeys |= 1 << (ch - 'a');\n                }\n            }\n        }\n        boolean[][][] seen = new boolean[rows][cols][64];\n        Deque<int[]> queue = new ArrayDeque<>();\n        queue.add(new int[] {startR, startC, 0});\n        seen[startR][startC][0] = true;\n        int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        for (int dist = 0; !queue.isEmpty(); dist++) {\n            for (int size = queue.size(); size > 0; size--) {\n                int[] s = queue.poll();\n                if (s[2] == allKeys) {\n                    return dist;\n                }\n                for (int[] d : steps) {\n                    int r = s[0] + d[0], c = s[1] + d[1], keys = s[2];\n                    if (r < 0 || r >= rows || c < 0 || c >= cols) {\n                        continue;\n                    }\n                    char ch = grid[r].charAt(c);\n                    if (ch == '#' || (Character.isUpperCase(ch) && (keys >> (ch - 'A') & 1) == 0)) {\n                        continue;\n                    }\n                    if (Character.isLowerCase(ch)) {\n                        keys |= 1 << (ch - 'a');\n                    }\n                    if (!seen[r][c][keys]) {\n                        seen[r][c][keys] = true;\n                        queue.add(new int[] {r, c, keys});\n                    }\n                }\n            }\n        }\n        return -1;\n    }\n}"
+}

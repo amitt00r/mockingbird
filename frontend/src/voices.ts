@@ -104,10 +104,9 @@ export const VOICE_RATES: Record<string, number> = {
   'en-IN-RehaanNeural': 20,
 };
 
-/** The prosody rate a voice speaks at, e.g. '+20%' or '0%'. */
-export function voiceRate(id: string): string {
-  const rate = VOICE_RATES[id] ?? 0;
-  return `${rate > 0 ? '+' : ''}${rate}%`;
+/** How much faster than its normal pace a voice speaks, in percent (0 for voices not listed). */
+export function voiceRate(id: string): number {
+  return VOICE_RATES[id] ?? 0;
 }
 
 /** The voice picker's options, grouped by accent. */

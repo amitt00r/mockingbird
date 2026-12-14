@@ -9,6 +9,12 @@
 # To use OpenAI instead of Claude, comment out the Claude lines under "AI provider" below and uncomment the OpenAI ones.
 #
 # Data (the H2 database and uploaded photos) is kept in the "data" volume; `docker compose down -v` deletes it.
+#
+# Dictation with NVIDIA Parakeet runs the model in its own container (the backend only calls its HTTP API). Pick the
+# image for your hardware with a profile, and set SPEECH_TO_TEXT_PROVIDER=parakeet (or choose it in Preferences):
+#   docker compose --profile parakeet up -d --build       # CPU, any machine (PARAKEET_IMAGE)
+#   docker compose --profile parakeet-gpu up -d --build   # NVIDIA GPU: NVIDIA's NIM (PARAKEET_GPU_IMAGE, NGC_API_KEY,
+#                                                         # and PARAKEET_URL=http://parakeet-gpu:9000)
 
 services:
   backend:
@@ -32,10 +38,17 @@ services:
       # ---- Voice (Azure AI Speech) -----------------------------------------------------------------------------
       AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}
       AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-eastus}   # your Speech resource's region
-      # Default dictation (changeable in Preferences): azure, or whisper for a Wyoming Whisper server (the default URL is one running on this machine).
+      # Voices: azure (the only text-to-speech provider so far); independent of the dictation provider below.
+      TEXT_TO_SPEECH_PROVIDER: ${TEXT_TO_SPEECH_PROVIDER:-azure}
+      # Default dictation (changeable in Preferences): azure, whisper for a Wyoming Whisper server (the default URL is one running on this machine), or parakeet (a profile below).
       SPEECH_TO_TEXT_PROVIDER: ${SPEECH_TO_TEXT_PROVIDER:-azure}
       WHISPER_URL: ${WHISPER_URL:-tcp://host.docker.internal:10300}
       WHISPER_LANGUAGE: ${WHISPER_LANGUAGE-en}
+      # Parakeet's container (see the profiles above): http://parakeet:5092 (CPU) or http://parakeet-gpu:9000 (NIM).
+      PARAKEET_URL: ${PARAKEET_URL:-http://parakeet:5092}
+      PARAKEET_LANGUAGE: ${PARAKEET_LANGUAGE-en}   # en or en-US for English; multi = a NIM's language detection
+      PARAKEET_MODEL: ${PARAKEET_MODEL:-}          # for servers that host several models
+      PARAKEET_API_KEY: ${PARAKEET_API_KEY:-}      # for servers started with one
 
       # ---- Running candidates' code ------------------------------------------------------------------------------
       # Each run is a locked-down throwaway container started on the host's Docker (the socket below). The run
@@ -57,6 +70,41 @@ services:
       retries: 5
       start_period: 120s
 
+  # NVIDIA Parakeet on the CPU (any machine; Apple silicon runs it through Docker's Linux VM, without the GPU).
+  # Any image serving POST /v1/audio/transcriptions works; the default is a community ONNX build of Parakeet TDT
+  # 0.6B v3 (github.com/achetronic/parakeet). Its model is CC-BY-4.0 (NVIDIA).
+  parakeet:
+    image: ${PARAKEET_IMAGE:-ghcr.io/achetronic/parakeet:latest}
+    profiles: [parakeet]
+    restart: unless-stopped
+    expose:
+      - "5092"
+
+  # NVIDIA Parakeet on an NVIDIA GPU with NVIDIA's own Speech NIM: the most accurate way to run it. Needs the NVIDIA
+  # Container Toolkit and an NGC API key (ngc.nvidia.com). The default image is Parakeet TDT 0.6B; set
+  # PARAKEET_GPU_IMAGE to another Parakeet NIM (for example nvcr.io/nim/nvidia/parakeet-1-1b-ctc-en-us:1.6.3) and
+  # PARAKEET_NIM_TAGS to the profile its documentation names.
+  parakeet-gpu:
+    image: ${PARAKEET_GPU_IMAGE:-nvcr.io/nim/nvidia/parakeet-0.6b-tdt:latest}
+    profiles: [parakeet-gpu]
+    restart: unless-stopped
+    shm_size: 8gb
+    environment:
+      NGC_API_KEY: ${NGC_API_KEY:-}
+      NIM_TAGS_SELECTOR: ${PARAKEET_NIM_TAGS:-type=multi}
+      NIM_HTTP_API_PORT: 9000
+    volumes:
+      - parakeet-cache:/opt/nim/.cache   # downloaded models, kept across restarts
+    expose:
+      - "9000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
   web:
     build: ./frontend
     restart: unless-stopped
@@ -68,3 +116,4 @@ services:
 
 volumes:
   data:
+  parakeet-cache:

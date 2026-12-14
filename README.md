@@ -54,7 +54,7 @@ talks about.
 Pick the company and format, choose a standard round, a system design round (one system to design: browse the built-in catalog of 40 classic problems by topic and choose one, ask Nikolai for one by name, e.g. "URL shortener" or "WhatsApp", or let the app pick one, on a topic if you like and run in four timed steps: clarify the requirements, high-level design on the whiteboard, deep dive, wrap-up; the interviewer answers your questions from a hidden brief with consistent numbers, and the report scores each step and names any red flags) or a coding (DSA) round (2 algorithm
 problems by default: each shown in full beside the code editor, with worked examples, Excalidraw-style diagrams and
 constraints, the class and method already written out, a **Run** button that runs your code against the examples, and
-hidden tests run on submit so the interviewer knows whether it works; you can browse the built-in catalog of about 400 classic problems by concept and difficulty and choose them, or let the app pick them, never one you scored 6/10 or more on (or passed every test of) in the last 3 months, nor one you were asked in the last week), how many questions and whether to start with an introduction (off by default), name
+hidden tests run on submit so the interviewer knows whether it works; you can browse the built-in catalog of about 450 classic problems by concept and difficulty and choose them, or let the app pick them, never one you scored 6/10 or more on (or passed every test of) in the last 3 months, nor one you were asked in the last week), how many questions and whether to start with an introduction (off by default), name
 the round you're practising (say "Onsite: system design"),
 describe how it runs, and optionally restrict it to focus topics (one per main question at most, up to 8) from a
 built-in catalog or your own. You get a per-topic breakdown at the end. Every main question is written before you
@@ -76,13 +76,14 @@ after a pause you choose (3 to 60 s), so you practise talking without long silen
 
 ### Shared whiteboard
 
-An Excalidraw board with a palette of system-design components and well-known tools, plus the official AWS, Azure and
+An Excalidraw board with a palette of basic, flowchart and sequence diagram shapes, system-design components and
+well-known tools, plus the official AWS, Azure and
 Google Cloud architecture icons for the most-used services, downloaded on first start (see
 [Third-party assets](#third-party-assets)). The **Components** palette has Core, AWS, Azure and GCP tabs, grouped by
 category with search: click a component to drop it in the middle of the board or drag it into place, and connect
 components with arrows. **Clear** empties the board in one undoable step. Your drawing goes to the interviewers with
 your answer, and they read it together with what you said. **Whiteboard** in the gear menu opens the same board full
-window for practising on your own.
+window for practising on your own; each tab has its own board, and refreshing the page clears it.
 
 ![Whiteboard](docs/screenshots/whiteboard.jpg)
 
@@ -110,10 +111,10 @@ them all is correct, and a failing case is named, not guessed.
 
 ### Coding problem catalog
 
-About 400 classic interview problems, listed by name, difficulty and concept (no problem text is copied from
+About 450 classic interview problems, listed by name, difficulty and concept (no problem text is copied from
 anywhere). Each problem's full write-up (statement, examples with diagrams, constraints, method signature, visible
 and hidden tests and a reference solution) ships with the app, already written and checked by running the reference
-solution against its own tests, for every one of the 414 problems in the catalog. Planning a coding round therefore
+solution against its own tests, for every one of the 455 problems in the catalog. Planning a coding round therefore
 costs no tokens at all. Problems you add to the catalog yourself are written up by the AI the first time they're
 used, checked the same way and stored, so later interviews reuse them for free. Pick them yourself by concept and
 difficulty, or let the app pick ones the company is known to ask that you haven't solved well recently.
@@ -165,7 +166,10 @@ A friendly in-app assistant (a Russian career coach persona, voiced) who can lis
 read any past interview in full (answers, code, scores and feedback) to coach you on it, add candidates and read or
 replace their resumes, and start
 an interview for you, by chat or voice. Ask him to explain an architecture ("how does a URL shortener work?") and he
-draws it on the whiteboard step by step as he talks; with the whiteboard open he can see your own drawing and review it.
+draws it on the whiteboard step by step as he talks. He also draws UML sequence diagrams ("walk me through an OAuth
+login": lifelines, activation bars, alt/loop fragments, notes) and flowcharts ("how does a token bucket decide?":
+start/end ovals, decision diamonds, loops), laid out for him by the app; with the whiteboard open he can see your own
+drawing and review it.
 
 ![Nikolai](docs/screenshots/nikolai.jpg)
 
@@ -330,7 +334,10 @@ subscription. Copy its key and region from **Keys and Endpoint**:
 | `AZURE_SPEECH_KEY` | Azure AI Speech key. Without it the room runs text-only |
 | `AZURE_SPEECH_REGION` | The Speech resource's region, e.g. `eastus` |
 
-The key stays on the backend; the browser only receives short-lived tokens from `GET /api/speech/token`.
+The key stays on the backend: all speech goes through it. Voices are synthesised there and streamed to the browser
+as audio, and dictation streams your microphone to the backend over a WebSocket, which passes it to Azure or Whisper
+and sends the text back. Both dictation services work the same way and are told the same words to listen for (Azure
+as a phrase list, Whisper as a prompt; see below).
 
 #### Dictation with Whisper
 
@@ -349,14 +356,16 @@ a restart. The server's URL, and the default for browsers that haven't chosen, a
 ```yaml
 app:
   speech:
-    speech-to-text-provider: whisper     # whisper (default) | azure
+    speech-to-text-provider: whisper     # whisper (default) | azure | parakeet
+    text-to-speech-provider: azure       # azure (default, the only one so far)
     whisper:
       url: tcp://localhost:10300
 ```
 
 | Property | Variable | Default | Meaning |
 |---|---|---|---|
-| `app.speech.speech-to-text-provider` | `SPEECH_TO_TEXT_PROVIDER` | `whisper` (Docker: `azure`) | What transcribes your microphone until you choose in Preferences: `whisper` or `azure` |
+| `app.speech.speech-to-text-provider` | `SPEECH_TO_TEXT_PROVIDER` | `whisper` (Docker: `azure`) | What transcribes your microphone until you choose in Preferences: `whisper`, `azure` or `parakeet` (below). Whisper is the default because it is given the interview's vocabulary: in a test reading coding and system design sentences it wrote 81% of the technical terms right, Azure 81%, Parakeet 55% |
+| `app.speech.text-to-speech-provider` | `TEXT_TO_SPEECH_PROVIDER` | `azure` | What speaks the interviewers' and Nikolai's lines. Separate from dictation, so any voice provider works with any dictation provider; Azure is the only one so far |
 | `app.speech.whisper.url` | `WHISPER_URL` | `tcp://localhost:10300` | The Whisper server (with Docker: `tcp://host.docker.internal:10300`, which must listen on more than loopback on Linux) |
 | `app.speech.whisper.language` | `WHISPER_LANGUAGE` | `en` | Language you speak; blank leaves it to the server |
 | `app.speech.whisper.timeout-seconds` | | `60` | How long to wait for one phrase |
@@ -365,14 +374,54 @@ app:
 | `app.speech.whisper.voice-above-background` | `WHISPER_VOICE_ABOVE_BACKGROUND` | `4.0` | How many times louder than the rest of the phrase speech must be: you are close to the microphone, a TV or people across the room are not. Raise it if background voices still get transcribed, lower it if you speak softly and words are dropped. `logging.level.com.mockinterviewer.speech.VoiceActivityDetector=DEBUG` logs each phrase's levels to tune it |
 
 Whisper only listens: the interviewers' and Nikolai's voices still need the Azure key. Without one, you read the
-questions and can still answer by voice. Whisper transcribes a phrase once you pause, so the text appears phrase by
-phrase rather than word by word. Before each phrase it is told the words likely to come up: in coding rounds the
+questions and can still answer by voice. Whisper transcribes a phrase once you pause (the backend cuts the stream at
+pauses), so the text appears phrase by phrase rather than word by word as with Azure. Before each phrase it is told the words likely to come up: in coding rounds the
 algorithm and data-structure words it tends to mishear (Dijkstra, Kahn's algorithm, deque, memoization, O(n log n)…),
 in system design rounds the design words (idempotent, geohash, quadtree, fan-out on write, write-ahead log…),
 the question you are answering, the interviewers' and company's names (talking to Nikolai: his name and every company
 in the app), and the names from your resume (the companies you worked at, projects, tools), which the AI lists once
 per resume the first time you dictate. This needs a server that reads Wyoming's `initial_prompt` per request, as
 `wyoming-mlx-whisper` does; others still work, just without it.
+
+#### Dictation with NVIDIA Parakeet
+
+[Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) is NVIDIA's speech recognition model; it writes
+punctuation and capitals itself. The model runs in its own container and the backend calls its HTTP API
+(`POST /v1/audio/transcriptions`, which NVIDIA's NIM containers and the community builds share), so you choose the
+image for your hardware:
+
+| Hardware | Compose profile | Image (variable) | Notes |
+|---|---|---|---|
+| NVIDIA GPU | `parakeet-gpu` | `nvcr.io/nim/nvidia/parakeet-0.6b-tdt:latest` (`PARAKEET_GPU_IMAGE`) | NVIDIA's own [Speech NIM](https://docs.nvidia.com/nim/speech/latest/asr/deploy-asr-models/parakeet-tdt.html): the most accurate way to run it. Needs the NVIDIA Container Toolkit and an `NGC_API_KEY`; set `PARAKEET_URL=http://parakeet-gpu:9000` and `PARAKEET_LANGUAGE=en-US`. `PARAKEET_NIM_TAGS` picks the NIM's profile (default `type=multi`) |
+| Any machine (CPU) | `parakeet` | `ghcr.io/achetronic/parakeet:latest` (`PARAKEET_IMAGE`) | A community ONNX build of Parakeet TDT 0.6B v3 ([achetronic/parakeet](https://github.com/achetronic/parakeet)); on a Mac it runs in Docker's Linux VM, on the CPU |
+
+With `SPEECH_TO_TEXT_PROVIDER=parakeet`, `./start.sh` (and `start.ps1`) runs its container for you with Docker:
+NVIDIA's NIM when it finds an NVIDIA GPU and `NGC_API_KEY`, else the CPU image. The container is bound to localhost,
+kept between runs (so the model is fetched once) and stopped when the script stops. With Docker Compose:
+
+```bash
+SPEECH_TO_TEXT_PROVIDER=parakeet docker compose --profile parakeet up -d --build
+SPEECH_TO_TEXT_PROVIDER=parakeet PARAKEET_URL=http://parakeet-gpu:9000 PARAKEET_LANGUAGE=en-US \
+  docker compose --profile parakeet-gpu up -d --build
+```
+
+Without Docker, set `PARAKEET_URL` to a Parakeet server you run, or choose another service.
+
+Any other image that serves the same API works too (another Parakeet NIM such as
+`nvcr.io/nim/nvidia/parakeet-1-1b-ctc-en-us:1.6.3`, or your own build): set the image variable, and `PARAKEET_URL` to
+where it listens. Without Docker, run the server yourself and point `PARAKEET_URL` at it.
+
+| Property | Variable | Default | Meaning |
+|---|---|---|---|
+| `app.speech.parakeet.url` | `PARAKEET_URL` | `http://localhost:5092` (Docker: `http://parakeet:5092`) | The Parakeet server; set it and `start.sh` leaves Parakeet to you |
+| `app.speech.parakeet.language` | `PARAKEET_LANGUAGE` | `en` | Sent with each phrase: `en` or `en-US`, `multi` for a NIM's language detection, blank for none |
+| `app.speech.parakeet.model` | `PARAKEET_MODEL` | | Sent when set, for servers that host several models |
+| `app.speech.parakeet.api-key` | `PARAKEET_API_KEY` | | A bearer token, for servers started with one |
+| `app.speech.parakeet.voice-detection` | `PARAKEET_VOICE_DETECTION` | `true` | Trim each phrase to its speech first, as for Whisper (also `PARAKEET_VOICE_THRESHOLD`, `PARAKEET_VOICE_ABOVE_BACKGROUND`) |
+
+Like Whisper, Parakeet's servers transcribe whole recordings (NVIDIA's TDT NIM has only the offline API), so the
+backend cuts your speech into phrases at pauses and the text appears phrase by phrase. Parakeet's API takes no
+prompt, so it isn't told the interview's names and terms as Whisper is.
 
 Whatever the service, complexity said aloud is then written as you would type it ("Big O of n squared" becomes
 O(n²)); nothing else you say is changed.
@@ -413,8 +462,9 @@ To run a second frontend against another backend (for example a demo instance), 
 
 Project layout:
 
-- `backend/`: Java 21, Spring Boot 3.5, Spring Data JPA, H2, Anthropic and OpenAI Java SDKs, MCP Java SDK, PDFBox
-- `frontend/`: React 19, TypeScript, Vite, Mantine, Excalidraw, CodeMirror, Azure Speech SDK
+- `backend/`: Java 21, Spring Boot 3.5, Spring Data JPA, H2, Anthropic and OpenAI Java SDKs, MCP Java SDK, PDFBox,
+  Azure Speech SDK, Spring WebSocket
+- `frontend/`: React 19, TypeScript, Vite, Mantine, Excalidraw, CodeMirror
 
 [`CLAUDE.md`](CLAUDE.md) documents the architecture in depth: the interview state machine, how prompts are built,
 the whiteboard, the code editor, and so on.

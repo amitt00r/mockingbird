@@ -6,6 +6,8 @@ import { renderWithMantine } from '../test/render';
 import { DictationTestModal } from './DictationTestModal';
 
 let handlers: ListenHandlers | null = null;
+const WHISPER = { provider: 'WHISPER', label: 'Whisper', livePartials: false };
+const AZURE = { provider: 'AZURE', label: 'Azure', livePartials: true };
 const stop = vi.fn(async () => {});
 
 vi.mock('../speech', () => ({
@@ -27,7 +29,7 @@ afterEach(() => vi.useRealTimers());
 const wait = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 
 it('scores each sentence once it is read, then moves to the next by itself', async () => {
-  renderWithMantine(<DictationTestModal opened onClose={() => {}} provider="WHISPER" />);
+  renderWithMantine(<DictationTestModal opened onClose={() => {}} provider={WHISPER} />);
   expect(screen.getByText(TEST_STEPS[0].text!)).toBeTruthy();
 
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Start dictation' })); });
@@ -47,7 +49,7 @@ it('scores each sentence once it is read, then moves to the next by itself', asy
 });
 
 it('shows what dictation corrected', async () => {
-  renderWithMantine(<DictationTestModal opened onClose={() => {}} provider="WHISPER" />);
+  renderWithMantine(<DictationTestModal opened onClose={() => {}} provider={WHISPER} />);
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Start dictation' })); });
   act(() => handlers!.onFinal('I would use a hash map', [{ heard: 'hashmap', written: 'hash map' }]));
   const corrections = screen.getByTestId('corrections');
@@ -58,7 +60,7 @@ it('shows what dictation corrected', async () => {
 });
 
 it('has no Skip, and Start over (only while dictating) goes back to the first step', async () => {
-  renderWithMantine(<DictationTestModal opened onClose={() => {}} provider="AZURE" />);
+  renderWithMantine(<DictationTestModal opened onClose={() => {}} provider={AZURE} />);
   expect(screen.queryByRole('button', { name: /skip/i })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Start over' })).toBeNull();
   expect(screen.getByText('Step 1 of 14').style.visibility).toBe('hidden');
@@ -74,7 +76,7 @@ it('has no Skip, and Start over (only while dictating) goes back to the first st
 });
 
 it('offers Start again when all steps are done, which starts listening from the first step', async () => {
-  renderWithMantine(<DictationTestModal opened onClose={() => {}} provider="WHISPER" />);
+  renderWithMantine(<DictationTestModal opened onClose={() => {}} provider={WHISPER} />);
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Start dictation' })); });
   const { listen } = await import('../speech');
   const context = vi.mocked(listen).mock.calls.at(-1)![1]!;

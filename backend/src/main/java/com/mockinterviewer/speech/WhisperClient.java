@@ -87,7 +87,7 @@ public class WhisperClient
         }
         catch (IOException e)
         {
-            throw new WhisperException("The Whisper server at " + url() + " did not transcribe the audio: "
+            throw new SpeechException("The Whisper server at " + url() + " did not transcribe the audio: "
                     + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()), e);
         }
     }

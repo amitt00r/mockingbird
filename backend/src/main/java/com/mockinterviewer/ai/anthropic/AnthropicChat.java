@@ -75,7 +75,9 @@ class AnthropicChat implements Chat
                 .system(system)
                 .tools(tools)
                 .messages(messages)
-                .cacheControl(CacheControlEphemeral.builder().build())
+                // One hour: chats often pause for more than 5 minutes (he draws and talks, the user reads and
+                // thinks), and each lapse would write the whole history to the cache again.
+                .cacheControl(CacheControlEphemeral.builder().ttl(CacheControlEphemeral.Ttl.TTL_1H).build())
                 .outputConfig(OutputConfig.builder().effort(requests.effort(action)).build());
         AnthropicRequests.withRefusalFallback(params, model);
         long started = System.nanoTime();

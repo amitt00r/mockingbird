@@ -12,6 +12,9 @@ spring:
   h2:
     console:
       enabled: true
+  mvc:
+    async:
+      request-timeout: 5m   # streamed speech (/api/speech/speak) of a long reply
   servlet:
     multipart:
       max-file-size: 10MB
@@ -64,7 +67,8 @@ app:
   speech:
     key: ${AZURE_SPEECH_KEY:}            # Azure AI Speech: the interviewers' voices, and dictation when it is the provider
     region: ${AZURE_SPEECH_REGION:}
-    speech-to-text-provider: ${SPEECH_TO_TEXT_PROVIDER:whisper}   # azure | whisper: the default; each browser can change it on the Preferences page
+    speech-to-text-provider: ${SPEECH_TO_TEXT_PROVIDER:whisper}   # whisper | azure | parakeet: the default; each browser can change it on the Preferences page
+    text-to-speech-provider: ${TEXT_TO_SPEECH_PROVIDER:azure}     # azure: the voices; independent of the one above
     whisper:                             # used when whisper is the default above or chosen in Preferences
       url: ${WHISPER_URL:tcp://localhost:10300}   # a Wyoming-protocol server (wyoming-mlx-whisper, wyoming-faster-whisper)
       language: ${WHISPER_LANGUAGE:en}   # blank = the server's own setting
@@ -72,3 +76,12 @@ app:
       voice-detection: ${WHISPER_VOICE_DETECTION:true}   # Silero VAD checks each phrase, so only speech reaches Whisper
       voice-threshold: ${WHISPER_VOICE_THRESHOLD:0.65}    # 0-1: higher drops more noise (and more quiet speech)
       voice-above-background: ${WHISPER_VOICE_ABOVE_BACKGROUND:4.0}   # speech must be this many times louder than the phrase's background
+    parakeet:                            # NVIDIA Parakeet in its own container (POST /v1/audio/transcriptions); the image is chosen where it runs
+      url: ${PARAKEET_URL:http://localhost:5092}   # NIM: http://host:9000; community CPU images: their own port
+      language: ${PARAKEET_LANGUAGE:en}  # en or en-US for English; multi = a NIM's language detection; blank = none sent
+      model: ${PARAKEET_MODEL:}          # sent when set, for servers that host several models
+      api-key: ${PARAKEET_API_KEY:}      # bearer token, for servers started with one
+      timeout-seconds: 60                # wait for one phrase's transcript
+      voice-detection: ${PARAKEET_VOICE_DETECTION:true}   # Silero VAD trims each phrase to its speech first
+      voice-threshold: ${PARAKEET_VOICE_THRESHOLD:0.65}
+      voice-above-background: ${PARAKEET_VOICE_ABOVE_BACKGROUND:4.0}
