@@ -1,17 +1,22 @@
-import { Badge, Group, List, SimpleGrid, Stack, Table, Text } from '@mantine/core';
+import { Anchor, Badge, Group, List, SimpleGrid, Stack, Table, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
-import { AVAILABILITY, ESTIMATION_PRACTICE, FORMULAS, formatLatency, LATENCIES, LATENCY_DECADES, latencyPosition, PER_DAY,
-  PERIODS, POWERS, SIZES, STEPS, THROUGHPUT, UNIT_TRICKS, WORKED_EXAMPLE, type LatencyGroup } from '../estimation';
+import { AVAILABILITY, CLASSIC_LATENCIES, CONCEPTS, ESTIMATION_PRACTICE, FEED_EXAMPLE, FORMULAS, formatLatency, LATENCIES,
+  LATENCY_DECADES, latencyPosition, PER_DAY, PERIODS, POWERS, READING, SIZES, THROUGHPUT,
+  TIPS, TWITTER_EXAMPLE, UNIT_TRICKS,
+  type Example, type LatencyGroup } from '../estimation';
 import { ReferencePage, ReferenceSection, type ReferenceProps } from './ReferencePage';
 
 /** The sidebar's links. `assistant/ReferencePages` mirrors these ids by hand, so change both together. */
 const SECTIONS = [
-  { id: 'method', label: 'Method' },
-  { id: 'shortcuts', label: 'Shortcuts' },
-  { id: 'latency', label: 'Operation times' },
-  { id: 'capacity', label: 'Capacity and sizes' },
+  { id: 'overview', label: 'Overview' },
+  { id: 'powers', label: 'Power of two' },
+  { id: 'latency', label: 'Latency numbers' },
   { id: 'availability', label: 'Availability' },
-  { id: 'example', label: 'Worked example' },
+  { id: 'shortcuts', label: 'Shortcuts' },
+  { id: 'capacity', label: 'Capacity and sizes' },
+  { id: 'example', label: 'Worked examples' },
+  { id: 'tips', label: 'Tips' },
+  { id: 'reading', label: 'Further reading' },
 ];
 
 /** The popup's questions, and the name their progress is saved under. */
@@ -67,18 +72,83 @@ function LatencyChart() {
   );
 }
 
-/** Problems → System design → Back-of-the-envelope estimation: shortcuts, operation times, and practice. */
+/** One estimate: its assumptions, each sum, and what the numbers mean for the design. */
+function ExampleSums({ example }: { example: Example }) {
+  return (
+    <div>
+      <Text fw={600} mb="xs">{example.title}</Text>
+      <List size="sm" spacing={2} mb="sm">{example.assumptions.map((a) => <List.Item key={a}>{a}</List.Item>)}</List>
+      <Facts head={['Estimate', 'Working', 'Result']} rows={example.lines.map((l) => [l.label, l.working,
+        <Text key="result" span inherit fw={600}>{l.result}</Text>])} />
+      <Text size="sm" mt="md"><Text span inherit fw={600}>What it means:</Text> {example.meaning}</Text>
+    </div>
+  );
+}
+
+/**
+ * Problems → System design → Back-of-the-envelope estimation: what it is, the three sets of numbers to know, shortcuts,
+ * examples and tips, with practice in a popup.
+ */
 export function EstimationReference(page: ReferenceProps) {
   return (
     <ReferencePage {...page} sections={SECTIONS} practice={PRACTICE}>
-      {/* The method: the steps to follow out loud. */}
-      <ReferenceSection id="method" title="The method" hint="Interviewers judge how you get there, not the exact number.">
-        <List type="ordered" spacing="xs">
-          {STEPS.map((s) => <List.Item key={s.title}><Text span fw={600}>{s.title}.</Text> {s.detail}</List.Item>)}
+      {/* Overview: what the technique is and the numbers it rests on. */}
+      <ReferenceSection id="overview" title="What it is">
+        <Text>
+          A quick, rough calculation from a few assumptions and well-known performance numbers. It tells you which designs
+          can meet the requirements before you build anything. Interviewers judge how you get there, not the exact number.
+        </Text>
+        <Text mt="sm" mb="xs">Know these three by heart:</Text>
+        <List spacing={4}>
+          {CONCEPTS.map((c) => <List.Item key={c.title}><Text span fw={600}>{c.title}:</Text> {c.detail}</List.Item>)}
         </List>
       </ReferenceSection>
 
-      {/* Shortcuts: formulas, then rates, periods, powers and unit tricks. */}
+      {/* Power of two: the data units, then multiplying them. */}
+      <ReferenceSection id="powers" title="Power of two"
+        hint="A byte is 8 bits, and an ASCII character takes one byte. Each unit is about 1,000 times the one before.">
+        <Facts head={['Power', 'About', 'Full name', 'Short name']} rows={POWERS.map((p) => [p.two, p.approx, p.name, p.unit])} />
+        <Text size="sm" fw={600} mt="lg" mb="xs">Multiply units, not zeros</Text>
+        <Group gap="xs">{UNIT_TRICKS.map((t) => <Badge key={t} variant="light" size="lg" tt="none">{t}</Badge>)}</Group>
+      </ReferenceSection>
+
+      {/* Latency numbers: round figures to use, what to take from them, then the published list they are based on. */}
+      <ReferenceSection id="latency" title="Latency numbers"
+        hint={`Round figures to use today. Each of the ${LATENCY_DECADES} steps from 1 ns to 1 s is ten times longer, so a slightly longer bar is a lot slower.`}>
+        <Text size="sm">1 µs = 1,000 ns. 1 ms = 1,000 µs = 1,000,000 ns.</Text>
+        <LatencyChart />
+        <Text fw={600} mt="lg" mb="xs">What they tell you</Text>
+        <List size="sm" spacing={4}>
+          <List.Item>Memory is fast and disk is slow: a disk seek takes 100,000 times as long as a memory read.</List.Item>
+          <List.Item>Avoid disk seeks. Reading in order beats jumping around.</List.Item>
+          <List.Item>Simple compression is fast, so compress data before sending it over the internet.</List.Item>
+          <List.Item>Data centres are often in different regions, and sending data between them takes time. Hardware can’t fix
+            distance: move the data closer.</List.Item>
+        </List>
+        <Text fw={600} mt="lg">The classic list</Text>
+        <Text size="sm" c="dimmed" mb="xs">
+          Jeff Dean’s figures from 2010, and an estimate for 2020 projected from hardware trends. Some 2020 figures are
+          faster than you should count on, so use the round ones above.
+        </Text>
+        <Facts head={['Operation', '2010', '2020']} rows={CLASSIC_LATENCIES.map((l) => [l.operation,
+          l.ns2010 === null ? '–' : formatLatency(l.ns2010), l.ns2020 === null ? '–' : formatLatency(l.ns2020)])} />
+      </ReferenceSection>
+
+      {/* Availability: the terms, then what each number of nines allows. */}
+      <ReferenceSection id="availability" title="Availability numbers">
+        <List size="sm" spacing="xs" mb="md">
+          <List.Item><Text span inherit fw={600}>High availability</Text> means running for long stretches without going
+            down. It is given as a percentage: 100% is no downtime, and most services are between 99% and 100%.</List.Item>
+          <List.Item><Text span inherit fw={600}>An SLA</Text> (service level agreement) is the uptime a provider formally
+            promises its customers. Amazon, Google and Microsoft generally promise 99.9% or more.</List.Item>
+          <List.Item><Text span inherit fw={600}>Nines</Text> are how uptime is counted: 99.99% is “four nines”. Each extra
+            nine allows a tenth of the downtime.</List.Item>
+        </List>
+        <Facts head={['Uptime', 'Per day', 'Per week', 'Per month', 'Per year']}
+          rows={AVAILABILITY.map((a) => [a.target, a.day, a.week, a.month, a.year])} />
+      </ReferenceSection>
+
+      {/* Shortcuts: formulas, then rates and periods. */}
       <ReferenceSection id="shortcuts" title="Shortcuts" hint="The one to know by heart: a day is about 100,000 (10⁵) seconds.">
         <Stack gap="lg">
           <Facts head={['To get', 'Formula', 'Example']} rows={FORMULAS.map((f) => [f.name, f.formula, f.example])} />
@@ -86,23 +156,7 @@ export function EstimationReference(page: ReferenceProps) {
             <Facts head={['Per day', 'Use', 'Exact']} rows={PER_DAY.map((p) => [p.perDay, p.quick, p.exact])} />
             <Facts head={['Period', 'Use', 'Exact']} rows={PERIODS.map((p) => [p.period, p.quick, p.exact])} />
           </SimpleGrid>
-          <Facts head={['Power', 'Name', 'Bytes', 'Close to']} rows={POWERS.map((p) => [p.ten, p.name, `1 ${p.unit}`, p.two])} />
-          <div>
-            <Text size="sm" fw={600} mb="xs">Multiply units, not zeros</Text>
-            <Group gap="xs">{UNIT_TRICKS.map((t) => <Badge key={t} variant="light" size="lg" tt="none">{t}</Badge>)}</Group>
-          </div>
         </Stack>
-      </ReferenceSection>
-
-      {/* Operation times: the chart, then what to take from it. */}
-      <ReferenceSection id="latency" title="How long operations take"
-        hint={`Rounded for current hardware; older lists show slower disks. Each of the ${LATENCY_DECADES} steps from 1 ns to 1 s is ten times longer, so a slightly longer bar is a lot slower.`}>
-        <LatencyChart />
-        <List size="sm" spacing={4} mt="md">
-          <List.Item>Memory is about 1,000 times faster than a random SSD read, and 100,000 times faster than a disk seek.</List.Item>
-          <List.Item>Reading in order beats jumping around, most of all on hard disks.</List.Item>
-          <List.Item>Distance is the slowest thing here, and hardware can’t fix it: move the data closer.</List.Item>
-        </List>
       </ReferenceSection>
 
       {/* Capacity and sizes: what one machine handles, and how big things are. */}
@@ -113,17 +167,28 @@ export function EstimationReference(page: ReferenceProps) {
         </Stack>
       </ReferenceSection>
 
-      {/* Availability: what each number of nines allows. */}
-      <ReferenceSection id="availability" title="Availability" hint="How much downtime each target allows.">
-        <Facts head={['Target', 'Name', 'Per year', 'Per day']} rows={AVAILABILITY.map((a) => [a.target, a.nines, a.year, a.day])} />
+      {/* Examples: the classic Twitter one, then one that adds reads, copies and bandwidth. */}
+      <ReferenceSection id="example" title="Worked examples" hint="The figures are made up for the exercise; they are not the real companies’ numbers.">
+        <Stack gap="xl">
+          <ExampleSums example={TWITTER_EXAMPLE} />
+          <ExampleSums example={FEED_EXAMPLE} />
+        </Stack>
       </ReferenceSection>
 
-      {/* Worked example: assumptions, the sums, and what they mean for the design. */}
-      <ReferenceSection id="example" title="Worked example" hint={WORKED_EXAMPLE.title}>
-        <Text size="sm" mb="sm">{WORKED_EXAMPLE.assumptions}</Text>
-        <Facts head={['Estimate', 'Working', 'Result']} rows={WORKED_EXAMPLE.lines.map((l) => [l.label, l.working,
-          <Text key="result" span inherit fw={600}>{l.result}</Text>])} />
-        <Text size="sm" mt="md"><Text span inherit fw={600}>What it means:</Text> {WORKED_EXAMPLE.meaning}</Text>
+      {/* Tips: how to go about it in the interview. */}
+      <ReferenceSection id="tips" title="Tips">
+        <List type="ordered" spacing="xs">
+          {TIPS.map((t) => <List.Item key={t.title}><Text span fw={600}>{t.title}.</Text> {t.detail}</List.Item>)}
+        </List>
+      </ReferenceSection>
+
+      {/* Further reading: the sources, opened beside the app rather than in its place. */}
+      <ReferenceSection id="reading" title="Further reading">
+        <List spacing="xs">
+          {READING.map((r) => (
+            <List.Item key={r.url}><Anchor href={r.url} target="_blank" rel="noreferrer">{r.title}</Anchor></List.Item>
+          ))}
+        </List>
       </ReferenceSection>
     </ReferencePage>
   );

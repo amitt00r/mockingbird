@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BIG_O_PRACTICE, factorial, formatOps, tierOf } from './bigO';
-import { ESTIMATION_PRACTICE, formatLatency, latencyPosition } from './estimation';
+import { AVAILABILITY, ESTIMATION_PRACTICE, formatLatency, latencyPosition } from './estimation';
 import { loadPractice, practiceScore, savePractice, withoutMissed } from './practice';
 
 /** The reference pages' data and helpers; the pages themselves are tested in ProblemsPage.test.tsx. */
@@ -25,6 +25,20 @@ describe('reference pages', () => {
     expect(formatOps(2 ** 1000)).toBe('1.1 × 10³⁰¹');
     expect([formatLatency(100), formatLatency(500_000), formatLatency(150_000_000)]).toEqual(['100 ns', '500 µs', '150 ms']);
     expect(latencyPosition(1e9)).toBeCloseTo(100);
+  });
+
+  it('allows the downtime each availability target really leaves', () => {
+    const seconds = { ms: 0.001, s: 1, min: 60, hours: 3600, days: 86400 };
+    const year = 365.25 * 86400;
+    const periods = { day: 86400, week: 7 * 86400, month: year / 12, year };
+    for (const row of AVAILABILITY) {
+      const down = 1 - parseFloat(row.target) / 100;
+      for (const [period, length] of Object.entries(periods)) {
+        const [value, unit] = row[period as keyof typeof periods].split(' ');
+        const shown = Number(value) * seconds[unit as keyof typeof seconds];
+        expect(shown / (down * length), `${row.target} per ${period}`).toBeCloseTo(1, 1);
+      }
+    }
   });
 
   it('rates complexities', () => {

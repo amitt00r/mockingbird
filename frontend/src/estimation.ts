@@ -1,18 +1,30 @@
 import type { PracticeQuestion } from './practice';
 
-/** The estimation page's content (Problems → System design → Back-of-the-envelope estimation): pure data. */
+/** The estimation page's content (Problems → System design → Back-of-the-envelope estimation): pure data. It covers
+ * the same ground, in the same order, as ByteByteGo's chapter on the subject (see READING), in our own words, plus the
+ * shortcuts, capacities and second example. */
 
-/** The method, in the order to follow it in an interview. */
-export const STEPS: { title: string; detail: string }[] = [
+/** The three sets of numbers to know, each a section of the page. */
+export const CONCEPTS: { title: string; detail: string }[] = [
+  { title: 'Powers of two', detail: 'how big data is' },
+  { title: 'Latency numbers', detail: 'how long operations take' },
+  { title: 'Availability numbers', detail: 'how much downtime a target allows' },
+];
+
+/** Tips for the interview, in the order they come up while estimating. */
+export const TIPS: { title: string; detail: string }[] = [
   { title: 'Ask what the number is for', detail: 'Only estimate what changes the design: one machine or many, cache or not.' },
-  { title: 'Write down assumptions', detail: 'Daily users, actions per user, size of one item, how long it is kept.' },
-  { title: 'Round hard', detail: '86,400 becomes 100,000. One significant figure is enough.' },
-  { title: 'Work in powers of ten', detail: 'Multiply the leading numbers, add the exponents, keep the units.' },
+  { title: 'Write down your assumptions', detail: 'Daily users, actions per user, size of one item, how long it is kept. You will come back to them.' },
+  { title: 'Round hard', detail: 'Nobody expects precision: 98,765 ÷ 4.9 is about 100,000 ÷ 5 = 20,000.' },
+  { title: 'Label your units', detail: '“5” could be 5 KB or 5 MB. Write the unit every time.' },
+  { title: 'Work in powers of ten', detail: 'Multiply the leading numbers and add the exponents.' },
   { title: 'Say what it means', detail: '“50 TB a day, so object storage, not a database.”' },
+  { title: 'Practise the usual ones', detail: 'QPS, peak QPS, storage, cache size and number of servers.' },
 ];
 
 /** The formulas, with one worked line each. */
 export const FORMULAS: { name: string; formula: string; example: string }[] = [
+  { name: 'Daily active users', formula: 'monthly users × share active daily', example: '300M × 50% = 150M' },
   { name: 'Average QPS', formula: 'daily users × actions per user ÷ 10⁵', example: '10M × 10 ÷ 10⁵ = 1,000 QPS' },
   { name: 'Peak QPS', formula: 'average × 2 (× 5 or more if spiky)', example: '1,000 → 2,000 QPS' },
   { name: 'Storage per day', formula: 'new items per day × item size', example: '10M × 1 KB = 10 GB' },
@@ -40,13 +52,13 @@ export const PERIODS: { period: string; quick: string; exact: string }[] = [
   { period: '5 years', quick: '2,000 days', exact: '1,825 days' },
 ];
 
-/** Powers of ten with their names, byte units and the nearest power of two. */
-export const POWERS: { ten: string; name: string; unit: string; two: string }[] = [
-  { ten: '10³', name: 'Thousand', unit: 'KB', two: '2¹⁰' },
-  { ten: '10⁶', name: 'Million', unit: 'MB', two: '2²⁰' },
-  { ten: '10⁹', name: 'Billion', unit: 'GB', two: '2³⁰' },
-  { ten: '10¹²', name: 'Trillion', unit: 'TB', two: '2⁴⁰' },
-  { ten: '10¹⁵', name: 'Quadrillion', unit: 'PB', two: '2⁵⁰' },
+/** Data units: the exact power of two, roughly what it comes to, and the unit's names. */
+export const POWERS: { two: string; approx: string; name: string; unit: string }[] = [
+  { two: '2¹⁰', approx: '1 thousand (10³)', name: 'Kilobyte', unit: '1 KB' },
+  { two: '2²⁰', approx: '1 million (10⁶)', name: 'Megabyte', unit: '1 MB' },
+  { two: '2³⁰', approx: '1 billion (10⁹)', name: 'Gigabyte', unit: '1 GB' },
+  { two: '2⁴⁰', approx: '1 trillion (10¹²)', name: 'Terabyte', unit: '1 TB' },
+  { two: '2⁵⁰', approx: '1 quadrillion (10¹⁵)', name: 'Petabyte', unit: '1 PB' },
 ];
 
 /** Multiplying units without counting zeros. */
@@ -67,13 +79,16 @@ const MS = 1_000_000;
 export const LATENCIES: Latency[] = [
   { group: 'CPU and memory', operation: 'L1 cache read', ns: 1 },
   { group: 'CPU and memory', operation: 'L2 cache read', ns: 4 },
+  { group: 'CPU and memory', operation: 'Branch mispredict', ns: 5 },
   { group: 'CPU and memory', operation: 'Mutex lock and unlock', ns: 20 },
   { group: 'CPU and memory', operation: 'Main memory read', ns: 100 },
+  { group: 'CPU and memory', operation: 'Compress 1 KB', ns: 2 * US },
   { group: 'CPU and memory', operation: 'Read 1 MB from memory', ns: 100 * US },
   { group: 'Disk', operation: 'SSD random read (4 KB)', ns: 100 * US },
   { group: 'Disk', operation: 'Read 1 MB from SSD', ns: 500 * US },
   { group: 'Disk', operation: 'Read 1 MB from hard disk', ns: 5 * MS },
   { group: 'Disk', operation: 'Hard disk seek', ns: 10 * MS },
+  { group: 'Network', operation: 'Send 2 KB over 1 Gbps', ns: 20 * US },
   { group: 'Network', operation: 'Round trip, same data centre', ns: 500 * US },
   { group: 'Network', operation: 'Send 1 MB over 10 Gbps', ns: 1 * MS },
   { group: 'Network', operation: 'Send 1 MB over 1 Gbps', ns: 10 * MS },
@@ -83,6 +98,28 @@ export const LATENCIES: Latency[] = [
   { group: 'Services', operation: 'Database read by index', ns: 5 * MS },
   { group: 'Services', operation: 'Database write (committed)', ns: 10 * MS },
   { group: 'Services', operation: 'New HTTPS connection, same region', ns: 50 * MS },
+];
+
+/**
+ * The well-known published list: Jeff Dean's figures from 2010, and those Colin Scott's interactive tool gives for 2020
+ * (projected from hardware trends, so on the optimistic side). Null = not in that list.
+ */
+export const CLASSIC_LATENCIES: { operation: string; ns2010: number | null; ns2020: number | null }[] = [
+  { operation: 'L1 cache reference', ns2010: 0.5, ns2020: 1 },
+  { operation: 'Branch mispredict', ns2010: 5, ns2020: 3 },
+  { operation: 'L2 cache reference', ns2010: 7, ns2020: 4 },
+  { operation: 'Mutex lock/unlock', ns2010: 100, ns2020: 17 },
+  { operation: 'Main memory reference', ns2010: 100, ns2020: 100 },
+  { operation: 'Compress 1 KB with Zippy', ns2010: 10 * US, ns2020: 2 * US },
+  { operation: 'Send 2 KB over the network', ns2010: 20 * US, ns2020: 44 },
+  { operation: 'SSD random read', ns2010: null, ns2020: 16 * US },
+  { operation: 'Read 1 MB in order from memory', ns2010: 250 * US, ns2020: 3 * US },
+  { operation: 'Round trip in one data centre', ns2010: 500 * US, ns2020: 500 * US },
+  { operation: 'Read 1 MB in order from SSD', ns2010: null, ns2020: 49 * US },
+  { operation: 'Disk seek', ns2010: 10 * MS, ns2020: 2 * MS },
+  { operation: 'Read 1 MB in order from the network', ns2010: 10 * MS, ns2020: null },
+  { operation: 'Read 1 MB in order from disk', ns2010: 30 * MS, ns2020: 825 * US },
+  { operation: 'Packet from California to the Netherlands and back', ns2010: 150 * MS, ns2020: 150 * MS },
 ];
 
 /** "100 ns", "500 µs", "10 ms". */
@@ -123,18 +160,45 @@ export const SIZES: { item: string; size: string }[] = [
   { item: '1 minute of 1080p video', size: '40 MB (5 Mbps)' },
 ];
 
-/** Allowed downtime per year (365 days) and per day for each target. */
-export const AVAILABILITY: { target: string; nines: string; year: string; day: string }[] = [
-  { target: '99%', nines: 'Two nines', year: '3.7 days', day: '14 min' },
-  { target: '99.9%', nines: 'Three nines', year: '8.8 hours', day: '1.4 min' },
-  { target: '99.99%', nines: 'Four nines', year: '53 min', day: '8.6 s' },
-  { target: '99.999%', nines: 'Five nines', year: '5.3 min', day: '0.9 s' },
+/** Allowed downtime for each target, over a day, a week, a month (a twelfth of a year) and a year of 365.25 days. */
+export const AVAILABILITY: { target: string; day: string; week: string; month: string; year: string }[] = [
+  { target: '99%', day: '14.4 min', week: '1.68 hours', month: '7.31 hours', year: '3.65 days' },
+  { target: '99.9%', day: '1.44 min', week: '10.1 min', month: '43.8 min', year: '8.77 hours' },
+  { target: '99.99%', day: '8.64 s', week: '1.01 min', month: '4.38 min', year: '52.6 min' },
+  { target: '99.999%', day: '864 ms', week: '6.05 s', month: '26.3 s', year: '5.26 min' },
+  { target: '99.9999%', day: '86.4 ms', week: '605 ms', month: '2.63 s', year: '31.6 s' },
 ];
 
-/** One estimate from assumptions to conclusion, using only the shortcuts above. */
-export const WORKED_EXAMPLE = {
-  title: 'A social feed with 200 million daily users',
-  assumptions: 'Each user writes 2 posts and reads 50 a day. A post is 1 KB; 1 in 10 has a 200 KB photo. Keep everything for 5 years.',
+/** An estimate from assumptions to conclusion. */
+export interface Example {
+  title: string;
+  assumptions: string[];
+  lines: { label: string; working: string; result: string }[];
+  /** What the numbers mean for the design. */
+  meaning: string;
+}
+
+/** The classic interview exercise. It divides by the exact 86,400 seconds, so its results match the ones usually quoted. */
+export const TWITTER_EXAMPLE: Example = {
+  title: 'Twitter: QPS and storage',
+  assumptions: ['300 million monthly users, half of them active every day', '2 tweets per user a day',
+    '1 tweet in 10 has media', 'A tweet is a 64-byte id, 140 bytes of text and, with media, 1 MB', 'Data is kept for 5 years'],
+  lines: [
+    { label: 'Daily active users', working: '300M × 50%', result: '150 million' },
+    { label: 'Tweets QPS', working: '150M × 2 ÷ 24 hours ÷ 3,600 s', result: '~3,500 /s' },
+    { label: 'Peak QPS', working: '3,500 × 2', result: '~7,000 /s' },
+    { label: 'Media storage', working: '150M × 2 × 10% × 1 MB', result: '30 TB a day' },
+    { label: 'Media for 5 years', working: '30 TB × 365 × 5', result: '~55 PB' },
+    { label: 'Ids and text', working: '300M × 204 bytes', result: '~60 GB a day' },
+  ],
+  meaning: 'Media is 500 times bigger than text, so it decides the storage: object storage for media, a database for tweets. With the shortcuts you get 3,000 /s and 60 PB, which lead to the same design.',
+};
+
+/** A second estimate that adds what the first leaves out: reads, copies and bandwidth, using only the shortcuts. */
+export const FEED_EXAMPLE: Example = {
+  title: 'Going further: a social feed with reads and bandwidth',
+  assumptions: ['200 million daily users', 'Each writes 2 posts and reads 50 a day', 'A post is 1 KB; 1 in 10 has a 200 KB photo',
+    'Everything is kept for 5 years'],
   lines: [
     { label: 'Writes', working: '200M × 2 = 400M a day ÷ 10⁵', result: '4,000 /s' },
     { label: 'Reads', working: '200M × 50 = 10B a day ÷ 10⁵', result: '100,000 /s' },
@@ -146,6 +210,17 @@ export const WORKED_EXAMPLE = {
   ],
   meaning: 'Reads outnumber writes 25 to 1, so cache feeds and add read replicas. Photos are 95% of the bytes, so keep them in object storage behind a CDN and only their links in the database.',
 };
+
+/** Where the numbers and the method come from, and more to read. */
+export const READING: { title: string; url: string }[] = [
+  { title: 'ByteByteGo: Back-of-the-envelope estimation', url: 'https://bytebytego.com/courses/system-design-interview/back-of-the-envelope-estimation' },
+  { title: 'Jeff Dean’s advice on choosing a design with estimates', url: 'http://highscalability.com/blog/2011/1/26/google-pro-tip-use-back-of-the-envelope-calculations-to-choo.html' },
+  { title: 'Latency numbers by year (interactive)', url: 'https://colin-scott.github.io/personal_website/research/interactive_latency.html' },
+  { title: 'System Design Primer', url: 'https://github.com/donnemartin/system-design-primer' },
+  { title: 'Amazon Compute SLA', url: 'https://aws.amazon.com/compute/sla/' },
+  { title: 'Google Compute Engine SLA', url: 'https://cloud.google.com/compute/sla' },
+  { title: 'Azure SLA summary', url: 'https://azure.microsoft.com/en-us/support/legal/sla/summary/' },
+];
 
 /** The ten practice questions. Solutions use the page's shortcuts (10⁵ seconds a day, 2,000 days for 5 years). */
 export const ESTIMATION_PRACTICE: PracticeQuestion[] = [

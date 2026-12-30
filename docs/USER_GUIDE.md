@@ -442,8 +442,8 @@ problems** returns:
 
 - **Big O cheat sheet** (Coding): how each notation grows, the time and space costs of data structures, sorting and
   common algorithms, and how to work a complexity out.
-- **Back-of-the-envelope estimation** (System design): the method and shortcuts, how long operations take,
-  capacity and sizes, availability, and a worked example.
+- **Back-of-the-envelope estimation** (System design): powers of two, latency and availability numbers,
+  shortcut formulas, capacity and sizes, two worked examples (Twitter and a social feed), tips and further reading.
 
 The links down the left jump to each section; they and the heading stay in view as you scroll. **Practice**, at the top right, opens 10
 questions in a popup, one at a time. Write your answer, press **Show solution** (or Ctrl/Cmd+Enter)

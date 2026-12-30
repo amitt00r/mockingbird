@@ -150,9 +150,9 @@ describe('ProblemsPage', () => {
   it('opens the back-of-the-envelope estimation page from the system design tab, and goes back to that tab', async () => {
     open('/problems?tab=design');
     await userEvent.click(await screen.findByRole('button', { name: 'Back-of-the-envelope estimation' }));
-    expect(await screen.findByRole('heading', { name: 'How long operations take' })).toBeTruthy();
-    await userEvent.click(screen.getByRole('link', { name: 'Operation times' }));
-    expect(screen.getByRole('link', { name: 'Operation times' }).getAttribute('aria-current')).toBe('location');
+    expect(await screen.findByRole('heading', { name: 'Latency numbers' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('link', { name: 'Latency numbers' }));
+    expect(screen.getByRole('link', { name: 'Latency numbers' }).getAttribute('aria-current')).toBe('location');
     await userEvent.click(screen.getByRole('button', { name: 'Back to problems' }));
     expect(await screen.findByText('Chat Messaging System')).toBeTruthy();
   });

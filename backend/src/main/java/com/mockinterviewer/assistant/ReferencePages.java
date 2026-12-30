@@ -26,9 +26,10 @@ public final class ReferencePages
                         + "to work a complexity out",
                 List.of("growth", "structures", "sorting", "algorithms", "rules", "practice")),
         ESTIMATION("Back-of-the-envelope estimation", "/problems?tab=design&view=reference",
-                "back-of-the-envelope method and shortcuts, how long operations take, capacity and sizes, "
-                        + "availability, a worked example",
-                List.of("method", "shortcuts", "latency", "capacity", "availability", "example", "practice"));
+                "what it is, powers of two, latency numbers, availability and SLAs, shortcut formulas, capacity and "
+                        + "sizes, worked examples (Twitter's QPS and storage, a social feed), interview tips",
+                List.of("overview", "powers", "latency", "availability", "shortcuts", "capacity", "example", "tips",
+                        "reading", "practice"));
 
         /** The page's title in the app, also the link under Nikolai's reply. */
         private final String label;
