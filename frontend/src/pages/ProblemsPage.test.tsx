@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -124,5 +124,41 @@ describe('ProblemsPage', () => {
     expect((await form.findByRole('radio', { name: 'System Design' }) as HTMLInputElement).checked).toBe(true);
     expect(await form.findByRole('button', { name: 'Remove URL Shortener' })).toBeTruthy();
     expect(screen.queryByText(/Design a URL shortener\./)).toBeNull();
+  });
+
+  it('asks a practice question on the cheat sheet, shows the solution and keeps the mark', async () => {
+    open();
+    await userEvent.click(await screen.findByRole('button', { name: 'Big O cheat sheet' }));
+    expect(screen.getByRole('heading', { name: 'Data structures' })).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Your answer' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Practice' }));
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Your answer' }), 'n squared');
+    expect(screen.queryByText('Time O(n²), space O(1)')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Show solution' }));
+    expect(screen.getByText('Time O(n²), space O(1)')).toBeTruthy();
+    expect(screen.getByText('n squared')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
+    expect(screen.getByText('1 of 10 done · 1 right')).toBeTruthy();
+    // Closed and opened again, it carries on at the next question.
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: 'Practice' }));
+    expect(await screen.findByRole('button', { name: 'Question 1, got it' })).toBeTruthy();
+    expect(screen.getByText('2. Pairs with a hash set')).toBeTruthy();
+  });
+
+  it('opens the back-of-the-envelope estimation page from the system design tab, and goes back to that tab', async () => {
+    open('/problems?tab=design');
+    await userEvent.click(await screen.findByRole('button', { name: 'Back-of-the-envelope estimation' }));
+    expect(await screen.findByRole('heading', { name: 'How long operations take' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('link', { name: 'Operation times' }));
+    expect(screen.getByRole('link', { name: 'Operation times' }).getAttribute('aria-current')).toBe('location');
+    await userEvent.click(screen.getByRole('button', { name: 'Back to problems' }));
+    expect(await screen.findByText('Chat Messaging System')).toBeTruthy();
+  });
+
+  it('opens straight at the practice popup from an address ending in #practice', async () => {
+    open('/problems?tab=design&view=reference#practice');
+    expect(within(await screen.findByRole('dialog')).getByText('1. Requests per second')).toBeTruthy();
   });
 });

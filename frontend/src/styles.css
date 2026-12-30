@@ -427,3 +427,59 @@ html:root[data-mantine-color-scheme='dark'] {
 .stt-mic[data-hearing] { animation: pulse 1.2s ease-in-out infinite; }
 .stt-step { animation: stt-slide-up 350ms ease-out; }
 @keyframes stt-slide-up { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
+
+/* Reference pages (Problems → Cheat sheet / Back-of-the-envelope estimation). Tiers: green, amber and red picked to stay apart for
+   colour-blind readers in each scheme; always shown with the notation itself. */
+.reference { --tier-fast: #0ca678; --tier-fair: #c97a00; --tier-slow: #c92a2a; }
+[data-mantine-color-scheme='dark'] .reference { --tier-fast: #12a67a; --tier-fair: #d08a00; --tier-slow: #f0506a; }
+/* `data-tier` on an element sets --tier, which the labels, swatches and curves below all use. */
+.reference [data-tier='fast'] { --tier: var(--tier-fast); }
+.reference [data-tier='fair'] { --tier: var(--tier-fair); }
+.reference [data-tier='slow'] { --tier: var(--tier-slow); }
+/* The page's heading, fixed under the 60px app header. The negative margin takes up the page's top padding, so it
+   starts where it sticks and never moves; its own background hides the content scrolling under it. */
+.reference-head { position: sticky; top: 60px; z-index: 10; box-sizing: border-box; min-height: 98px; margin: calc(-2 * var(--mantine-spacing-md)) -8px 0; padding: var(--mantine-spacing-md) 8px; background: var(--app-bg); border-bottom: 1px solid var(--app-border); }
+/* Clears the app header and the heading when jumped to: 60 + 98 and a gap. */
+.reference-section { scroll-margin-top: 174px; }
+/* Like documentation: the sections down the left, fixed under the heading, and the content beside them. */
+.reference-body { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--mantine-spacing-md); align-items: start; }
+.section-nav { position: sticky; top: 174px; display: flex; flex-direction: column; border-left: 1px solid var(--app-border); }
+/* The marked link's line covers the sidebar's own, hence the -1px. */
+.section-link { margin-left: -1px; padding: 7px 0 7px 12px; border-left: 2px solid transparent; font-size: var(--mantine-font-size-sm); line-height: 1.35; color: var(--mantine-color-dimmed); text-decoration: none; }
+.section-link:hover { color: var(--mantine-color-text); }
+.section-link[aria-current] { color: var(--mantine-color-text); font-weight: 600; border-left-color: var(--app-accent); }
+@media (min-width: 62em) { .reference-body { grid-template-columns: 200px minmax(0, 1fr); gap: var(--mantine-spacing-xl); } }
+/* Phones: no room beside the content, so the links come first; a smaller title keeps the fixed heading short. */
+@media (max-width: 36em) { .reference-head h2 { font-size: 18px; } .reference-body { grid-template-columns: minmax(0, 1fr); } .section-nav { position: static; } }
+/* A complexity such as O(n log n), on a tint of its tier. */
+.big-o { display: inline-block; padding: 2px 8px; border-radius: var(--mantine-radius-md); font-size: var(--mantine-font-size-sm); font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--tier) 18%, transparent); }
+.tier-swatch { width: 12px; height: 12px; border-radius: 50%; background: var(--tier); }
+/* Big O growth chart (ComplexityChart). The readout keeps its height, so the page doesn't move on hover. */
+.complexity-chart { max-width: 760px; margin-top: var(--mantine-spacing-sm); }
+.complexity-chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.complexity-grid { stroke: var(--app-border); }
+.complexity-cursor { stroke: var(--mantine-color-dimmed); }
+.complexity-line { fill: none; stroke: var(--tier); stroke-width: 2; stroke-linejoin: round; }
+.complexity-tick { fill: var(--mantine-color-dimmed); font-size: 12px; }
+.complexity-label { fill: var(--mantine-color-text); font-size: 13px; font-weight: 600; }
+.complexity-readout { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 48px; }
+/* Operation times (EstimationReference): name, time, then a bar on a shared axis; grid lines meet between rows. */
+.latency-row { display: grid; grid-template-columns: minmax(0, 230px) 60px minmax(0, 1fr); gap: var(--mantine-spacing-sm); align-items: center; min-height: 28px; }
+.latency-track { position: relative; height: 16px; margin-right: 16px; }
+.latency-grid { position: absolute; top: -6px; bottom: -6px; border-left: 1px solid var(--app-border); }
+.latency-bar { position: absolute; left: 0; top: 2px; height: 12px; border-radius: 0 4px 4px 0; background: var(--app-accent); }
+.latency-tick { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+/* Practice popup (PracticeSet): the numbered questions, coloured once marked. */
+.practice-step { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: var(--mantine-radius-md); border: 1px solid var(--mantine-color-default-border); font-weight: 600; font-size: var(--mantine-font-size-sm); }
+.practice-step[data-mark='RIGHT'] { color: var(--mantine-color-teal-light-color); background: var(--mantine-color-teal-light); }
+.practice-step[data-mark='WRONG'] { color: var(--mantine-color-red-light-color); background: var(--mantine-color-red-light); }
+.practice-step[aria-current] { outline: 2px solid var(--app-accent); outline-offset: -2px; }
+/* A narrow window: tighter cards and tables, so they fit beside the sidebar without scrolling sideways. */
+.reference-content { container-type: inline-size; min-width: 0; }
+/* Measured on the content's own width, not the window's, since the sidebar takes some of it. */
+@container (max-width: 640px) {
+  .reference-section { padding: 14px; }
+  .reference-section .mantine-Table-th, .reference-section .mantine-Table-td { padding-inline: 5px; font-size: 13px; }
+  .big-o { padding: 2px 5px; font-size: 12px; }
+  .latency-row { grid-template-columns: minmax(0, 185px) 52px minmax(0, 1fr); }
+}

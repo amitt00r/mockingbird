@@ -63,7 +63,8 @@ public class NikolaiService
     }
 
     /**
-     * Nikolai's reply; {@code navigateTo} asks the app to open a page (the room of a newly started interview), and
+     * Nikolai's reply; {@code navigateTo} asks the app to open a page (the room of a newly started interview, or a
+     * reference page), and
      * {@code drawings} are the diagrams to draw on the whiteboard page, in order, while he narrates them (empty
      * when he drew nothing).
      */
@@ -212,13 +213,17 @@ public class NikolaiService
                             }
                             continue;
                         }
-                        ToolResult result = tools.call(call.name(), call.arguments(),
-                                new ToolContext(conversation.resume, conversation.candidateId));
+                        // Reference pages are Nikolai's alone (MCP clients have no browser to open them in), so not in AssistantTools.
+                        boolean opensReference = ReferencePages.NAME.equals(call.name());
+                        ToolResult result = opensReference ? ReferencePages.open(call.arguments())
+                                : tools.call(call.name(), call.arguments(),
+                                        new ToolContext(conversation.resume, conversation.candidateId));
                         used.add(call.name());
                         if (!result.error() && result.navigateTo() != null)
                         {
                             links.add(new Link(result.linkLabel(), result.navigateTo()));
-                            if ("start_interview".equals(call.name()))
+                            // A started interview's room wins over a reference page opened in the same reply.
+                            if ("start_interview".equals(call.name()) || (opensReference && navigateTo == null))
                             {
                                 navigateTo = result.navigateTo();
                             }
@@ -249,6 +254,7 @@ public class NikolaiService
         params.add(sequenceDiagrams.tool());
         params.add(flowcharts.tool());
         params.add(whiteboard.readTool());
+        params.add(ReferencePages.tool());
         return params;
     }
 

@@ -491,7 +491,7 @@ export interface NikolaiReply {
   conversationId: string;
   reply: string;
   links: NikolaiLink[];
-  /** Set when he started an interview: the app opens its room. */
+  /** Set when he started an interview or opened a reference page: the app goes there. */
   navigateTo: string | null;
   toolsUsed: string[];
   /** Diagrams he draws on the whiteboard page, in order, while saying each step (backend `BoardDrawing`). */

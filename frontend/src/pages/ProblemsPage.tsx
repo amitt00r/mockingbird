@@ -1,5 +1,5 @@
 import { Alert, Anchor, Badge, Button, Chip, Group, Loader, Modal, Paper, Popover, Progress, ScrollArea, SegmentedControl, SimpleGrid, Stack, Table, Tabs, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
-import { IconFilter, IconPlayerPlay, IconSearch, IconX } from '@tabler/icons-react';
+import { IconBook, IconFilter, IconPlayerPlay, IconSearch, IconX } from '@tabler/icons-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
@@ -7,6 +7,8 @@ import { attemptLabel, codingEntries, designEntries, filterCatalog, NO_FILTER, s
   type AttemptFilter, type CatalogEntry, type CatalogFilter } from '../catalog';
 import { useCandidates } from '../candidates';
 import { DIFFICULTY_COLOR, DIFFICULTY_LABEL, DifficultyBadge, FilterPill, OUTCOME, SolvedMark, type Outcome } from '../components/CatalogBrowser';
+import { BigOReference } from '../components/BigOReference';
+import { EstimationReference } from '../components/EstimationReference';
 import CodingStatement from '../components/CodingStatement';
 import StartInterviewModal, { type StartPreset } from '../components/StartInterviewModal';
 import type { DesignProblemSummary, Difficulty, RoundType } from '../types';
@@ -15,6 +17,8 @@ import { useAsync } from '../useAsync';
 /** Topic badges shown in a row before "+n". */
 const SHOWN_TOPICS = 3;
 type Tab = 'coding' | 'design';
+/** Each tab's reference page, opened by the button at the right of the tabs. */
+const REFERENCE: Record<Tab, string> = { coding: 'Big O cheat sheet', design: 'Back-of-the-envelope estimation' };
 
 /** One tile: solved (or done well) out of all, with a bar. */
 function SolvedTile({ label, solved, count, color, outcome }: {
@@ -249,7 +253,8 @@ function DesignSummary({ problem }: { problem: DesignProblemSummary | undefined 
  * Both problem catalogs on a page of their own, as tabs (Coding, System design; `?tab=design` opens the second):
  * how many the candidate chosen in the header has solved, then every problem with a green tick when solved.
  * Coding problems open as a round shows them (written up first if they never were). A problem's **Practice in
- * interview** opens the start form here, set to its round type with the problem chosen.
+ * interview** opens the start form here, set to its round type with the problem chosen. A button at the
+ * right of the tabs opens the tab's reference page (`?view=reference`): the Big O cheat sheet or the back-of-the-envelope estimation page.
  */
 export default function ProblemsPage() {
   const { candidates, active } = useCandidates();
@@ -257,6 +262,10 @@ export default function ProblemsPage() {
   const candidateId = active?.id ?? null;
   const [params, setParams] = useSearchParams();
   const tab: Tab = params.get('tab') === 'design' ? 'design' : 'coding';
+  /** `?view=reference` shows the open tab's reference page instead of its problems. */
+  const reference = params.get('view') === 'reference';
+  /** The address of a tab; coding is the default, so it needs none. */
+  const tabParams = (t: Tab): Record<string, string> => (t === 'design' ? { tab: 'design' } : {});
   const coding = useAsync(() => (ready ? api.problems.list(candidateId) : Promise.resolve(null)), [ready, candidateId]);
   const design = useAsync(() => (ready ? api.designProblems.list(candidateId) : Promise.resolve(null)),
     [ready, candidateId]);
@@ -266,14 +275,27 @@ export default function ProblemsPage() {
   const [practice, setPractice] = useState<StartPreset | null>(null);
   const practise = (roundType: RoundType) => (e: CatalogEntry) => setPractice({ roundType, problems: [e.key] });
 
+  // A page of its own; it is added to the history, so the browser's Back returns to the problems too.
+  if (reference) {
+    const page = { title: REFERENCE[tab], onBack: () => setParams(tabParams(tab)) };
+    return tab === 'design' ? <EstimationReference {...page} /> : <BigOReference {...page} />;
+  }
+
   return (
     <Stack gap="lg">
-      <Tabs value={tab} onChange={(v) => setParams(v === 'design' ? { tab: 'design' } : {}, { replace: true })}
+      <Tabs value={tab} onChange={(v) => setParams(tabParams(v === 'design' ? 'design' : 'coding'), { replace: true })}
         className="page-tabs">
-        <Tabs.List mb="md">
-          <Tabs.Tab value="coding" fz="lg" fw={600} rightSection={<TabCount entries={codingList} />}>Coding</Tabs.Tab>
-          <Tabs.Tab value="design" fz="lg" fw={600} rightSection={<TabCount entries={designList} />}>System design</Tabs.Tab>
-        </Tabs.List>
+        <Group justify="space-between" mb="md">
+          <Tabs.List>
+            <Tabs.Tab value="coding" fz="lg" fw={600} rightSection={<TabCount entries={codingList} />}>Coding</Tabs.Tab>
+            <Tabs.Tab value="design" fz="lg" fw={600} rightSection={<TabCount entries={designList} />}>System design</Tabs.Tab>
+          </Tabs.List>
+          {/* The open tab's reference page. */}
+          <Button variant="default" leftSection={<IconBook size={16} />}
+            onClick={() => setParams({ ...tabParams(tab), view: 'reference' })}>
+            {REFERENCE[tab]}
+          </Button>
+        </Group>
         <Tabs.Panel value="coding">
           <ProblemList entries={codingList} error={coding.error} topicLabel="Concepts" outcome={OUTCOME.coding}
             onPractice={practise('CODING')}

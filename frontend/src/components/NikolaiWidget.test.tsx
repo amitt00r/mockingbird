@@ -106,4 +106,30 @@ describe('NikolaiWidget', () => {
     finish(true);
     await waitFor(() => expect(listen).toHaveBeenCalledTimes(2));
   });
+
+  it.each([['a reference page and keeps the chat open', '#sorting', true], ['the practice popup and closes the chat', '#practice', false]])('opens %s', async (_, hash, chatOpen) => {
+    Object.defineProperty(document, 'fonts', { configurable: true,
+      value: { addEventListener: () => {}, removeEventListener: () => {}, ready: Promise.resolve() } });
+    Element.prototype.scrollTo = () => {};
+    vi.spyOn(api.candidates, 'list').mockResolvedValue([]);
+    vi.spyOn(speech, 'checkSpeech').mockResolvedValue(
+      { enabled: false, reason: 'off', dictation: { enabled: false, reason: 'off', provider: null, providers: [] } });
+    vi.spyOn(api.nikolai, 'chat').mockResolvedValue({ conversationId: 'c1', reply: 'Here it is.', links: [],
+      navigateTo: `/problems?view=reference${hash}`, toolsUsed: ['open_reference_page'], drawings: [] });
+    renderWithMantine(
+      <MemoryRouter initialEntries={['/']}>
+        <NikolaiWidget />
+        <Routes>
+          <Route path="/" element={<p>Home</p>} />
+          <Route path="/problems" element={<p>Problems page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Talk to Nikolai' }));
+    fireEvent.change(screen.getByPlaceholderText('Type or speak to Nikolai…'), { target: { value: 'open the cheat sheet' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('Problems page')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Close chat' }) !== null).toBe(chatOpen));
+    if (chatOpen) expect(await screen.findByText('Here it is.')).toBeTruthy();
+  });
 });

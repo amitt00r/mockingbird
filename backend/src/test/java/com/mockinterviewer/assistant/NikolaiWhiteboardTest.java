@@ -163,4 +163,21 @@ class NikolaiWhiteboardTest
         assertThat(toolResults.get(0).text()).contains("<whiteboard>\nComponents: Cache, Relational DB\n</whiteboard>");
         assertThat(toolResults.get(1).text()).contains("not open");
     }
+
+    @Test
+    void opensAReferencePageAtASection()
+    {
+        // a section of the wrong page is refused, then the right one becomes the reply's address and link
+        script.add(calls("open_reference_page", Map.of("page", "BIG_O", "section", "latency")));
+        script.add(calls("open_reference_page", Map.of("page", "ESTIMATION", "section", "practice")));
+        script.add(says("Here it is."));
+
+        ChatReply reply = nikolai.chat(new ChatRequest(null, "test me on estimation", null, null, null, null));
+
+        assertThat(offered).extracting(ChatTool::name).contains("open_reference_page");
+        // latency is not on the Big O page
+        assertThat(toolResults).extracting(ToolOutcome::error).containsExactly(true, false);
+        assertThat(reply.navigateTo()).isEqualTo("/problems?tab=design&view=reference#practice");
+        assertThat(reply.links()).extracting(NikolaiService.Link::label).containsExactly("Back-of-the-envelope estimation");
+    }
 }

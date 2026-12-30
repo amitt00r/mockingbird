@@ -150,7 +150,8 @@ with the same questions and compare scores with your previous attempt, question 
 shows your average score on every topic as a bar chart, one tab per round type (standard, coding, system design;
 system design also by phase), weakest first. **Problems** (gear menu) lists the coding and system design catalogs
 on two tabs, with a green tick on every problem you have solved and how many you have solved per difficulty; open
-one and **Practice in interview** sets up a round with it.
+one and **Practice in interview** sets up a round with it. Each tab also has a reference page with 10 practice
+questions: a Big O cheat sheet, and a back-of-the-envelope estimation page.
 
 ![Interviews](docs/screenshots/interviews.jpg)
 
@@ -169,7 +170,7 @@ an interview for you, by chat or voice. Ask him to explain an architecture ("how
 draws it on the whiteboard step by step as he talks. He also draws UML sequence diagrams ("walk me through an OAuth
 login": lifelines, activation bars, alt/loop fragments, notes) and flowcharts ("how does a token bucket decide?":
 start/end ovals, decision diamonds, loops), laid out for him by the app; with the whiteboard open he can see your own
-drawing and review it.
+drawing and review it. He can also open the Big O cheat sheet or the back-of-the-envelope estimation page for you.
 
 ![Nikolai](docs/screenshots/nikolai.jpg)
 

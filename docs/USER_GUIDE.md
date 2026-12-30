@@ -437,6 +437,19 @@ Nikolai is the friendly face in the bottom-right corner: a Russian career coach 
 Press his face to open the chat.
 
 ![Nikolai](screenshots/nikolai.jpg)
+Each tab also has a reference page for quick revision. The button at the right of the tabs opens it, and **Back to
+problems** returns:
+
+- **Big O cheat sheet** (Coding): how each notation grows, the time and space costs of data structures, sorting and
+  common algorithms, and how to work a complexity out.
+- **Back-of-the-envelope estimation** (System design): the method and shortcuts, how long operations take,
+  capacity and sizes, availability, and a worked example.
+
+The links down the left jump to each section; they and the heading stay in view as you scroll. **Practice**, at the top right, opens 10
+questions in a popup, one at a time. Write your answer, press **Show solution** (or Ctrl/Cmd+Enter)
+to see it beside yours, then mark it **Got it** or **Missed it**. Your answers are kept in this browser, and at the end
+you can retry only the ones you missed.
+
 
 Ask him in plain language, by typing or by voice:
 
@@ -463,6 +476,8 @@ candidate or replace a resume through him, attach the file with the paperclip an
 
 The **headset** button in his header toggles hands-free. When it's on, he speaks his replies and listens when he
 finishes, sending what you say after a short pause. When it's off, he stays quiet and the mic only listens when you
+- "Open the Big O cheat sheet" or "Test me on estimation." He opens the reference page, at its practice questions if
+  you want to be tested.
 click it. **New chat** starts over.
 
 ## 11. Preferences

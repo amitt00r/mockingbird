@@ -275,7 +275,9 @@ export function NikolaiWidget() {
         void drawAndSay(drawings, reply.reply);
       } else if (reply.navigateTo) {
         navigate(reply.navigateTo);
-        setOpen(false); // the interview room takes over
+        // The interview room, or a reference page's practice popup, takes over: his mic must not hear the answers.
+        if (/^\/interviews\/|#practice$/.test(reply.navigateTo)) setOpen(false);
+        else void say(reply.reply);
       } else {
         void say(reply.reply);
       }
