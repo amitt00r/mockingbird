@@ -5,13 +5,15 @@ import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
 import jakarta.annotation.PreDestroy;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.stream.IntStream;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -44,41 +46,60 @@ public class VoiceActivityDetector
     private boolean unavailable;
 
     /**
+     * What the detector found in a phrase.
+     *
+     * @param spans      the stretches of speech, in order; empty when there is none
+     * @param chunks     how many chunks the phrase has
+     * @param confidence the average speech probability in the stretches (0-1)
+     * @param background how loud (RMS, 0-1) the rest of the phrase is; 0 when there is too little to tell
+     */
+    public record Speech(List<SpeechSpan> spans, int chunks, double confidence, double background)
+    {
+    }
+
+    /**
      * @param pcm             16 kHz mono signed 16-bit little-endian samples
      * @param threshold       speech probability (0-1) from which speech starts
      * @param aboveBackground how many times louder than the phrase's background speech must be ({@link SpeechSpan})
-     * @return the part of {@code pcm} with speech in it (all of it when the model can't run); empty when there is none
+     * @param minLevel        how loud (RMS, 0-1) speech must be whatever the background; 0 = any
+     * @return the speech in {@code pcm}; null when the model can't run
      */
-    public Optional<byte[]> speechIn(byte[] pcm, double threshold, double aboveBackground)
+    public Speech speechIn(byte[] pcm, double threshold, double aboveBackground, double minLevel)
     {
         float[] probabilities = probabilities(pcm);
         if (probabilities == null)
         {
-            return Optional.of(pcm);
+            return null;
         }
         float[] levels = levels(pcm, probabilities.length);
-        SpeechSpan span = SpeechSpan.find(probabilities, levels, new SpeechSpan.Settings(threshold,
-                MIN_SPEECH_MILLIS / CHUNK_MILLIS, PAD_MILLIS / CHUNK_MILLIS, aboveBackground));
-        if (log.isDebugEnabled())
-        {
-            double low = Math.max(0.01, threshold - SpeechSpan.THRESHOLD_GAP);
-            log.debug("Voice check of {} ms: {} stretch(es) of speech {}, background level {}, {}",
-                    probabilities.length * CHUNK_MILLIS,
-                    SpeechSpan.stretches(probabilities, threshold, low).size(),
-                    SpeechSpan.stretches(probabilities, threshold, low).stream()
-                            .map(s -> (s[1] - s[0]) * CHUNK_MILLIS + " ms at level " + String.format("%.4f",
-                                    rms(levels, s[0], s[1])))
-                            .toList(),
-                    String.format("%.4f", SpeechSpan.background(probabilities, levels, low)),
-                    span == null ? "no speech: not sent to Whisper" : span.speechChunks() * CHUNK_MILLIS + " ms kept");
-        }
-        if (span == null)
-        {
-            return Optional.empty();
-        }
+        List<SpeechSpan> spans = SpeechSpan.find(probabilities, levels,
+                new SpeechSpan.Settings(threshold, MIN_SPEECH_MILLIS / CHUNK_MILLIS, aboveBackground, minLevel));
+        double low = Math.max(0.01, threshold - SpeechSpan.THRESHOLD_GAP);
+        log.debug("Voice check of {} ms: stretches {}, background level {}, least level {}, {} kept",
+                probabilities.length * CHUNK_MILLIS,
+                SpeechSpan.stretches(probabilities, threshold, low).stream()
+                        .map(s -> s.chunks() * CHUNK_MILLIS + " ms at level "
+                                + String.format("%.4f", SpeechSpan.rms(levels, s.fromChunk(), s.toChunk())))
+                        .toList(),
+                String.format("%.4f", SpeechSpan.background(probabilities, levels, low)),
+                String.format("%.4f", minLevel), spans.size());
+        double confidence = spans.stream().flatMapToInt(s -> IntStream.range(s.fromChunk(), s.toChunk()))
+                .mapToDouble(c -> probabilities[c]).average().orElse(0);
+        return new Speech(spans, probabilities.length, confidence, SpeechSpan.background(probabilities, levels, low));
+    }
+
+    /** Only the speech, a little padded; pauses and whatever else was between the stretches are cut out. */
+    public static byte[] cut(byte[] pcm, List<SpeechSpan> spans)
+    {
         int bytesPerChunk = CHUNK_SAMPLES * WhisperClient.BYTES_PER_SAMPLE;
-        return Optional.of(Arrays.copyOfRange(pcm, span.fromChunk() * bytesPerChunk,
-                Math.min(pcm.length, span.toChunk() * bytesPerChunk)));
+        int chunks = (pcm.length + bytesPerChunk - 1) / bytesPerChunk;
+        ByteArrayOutputStream speech = new ByteArrayOutputStream(pcm.length);
+        for (SpeechSpan span : SpeechSpan.padded(spans, PAD_MILLIS / CHUNK_MILLIS, chunks))
+        {
+            int from = span.fromChunk() * bytesPerChunk;
+            speech.write(pcm, from, Math.min(pcm.length, span.toChunk() * bytesPerChunk) - from);
+        }
+        return speech.toByteArray();
     }
 
     /** @return the speech probability of each 32 ms chunk (the last one padded with silence); null when the model can't run */
@@ -136,16 +157,6 @@ public class VoiceActivityDetector
             levels[chunk] = to > from ? (float) Math.sqrt(sum / (to - from)) : 0f;
         }
         return levels;
-    }
-
-    private static double rms(float[] levels, int from, int to)
-    {
-        double sum = 0;
-        for (int i = from; i < to; i++)
-        {
-            sum += (double) levels[i] * levels[i];
-        }
-        return Math.sqrt(sum / Math.max(1, to - from));
     }
 
     private static float[] samples(byte[] pcm)

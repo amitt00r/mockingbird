@@ -29,6 +29,12 @@ html:root[data-mantine-color-scheme='dark'] {
   --mantine-primary-color-light-hover: var(--mantine-color-accent-light-hover);
   --mantine-primary-color-light-color: var(--mantine-color-accent-light-color);
 }
+/* A horizontal wheel (e.g. a mouse's thumb wheel) that reaches the edge of what it scrolls would otherwise make
+   the browser go back or forward a page; keep it a scroll. */
+html,
+body {
+  overscroll-behavior-x: none;
+}
 [data-mantine-color-scheme='dark'] {
   --app-bg: var(--mantine-color-dark-8);
   --app-surface: var(--mantine-color-dark-7);

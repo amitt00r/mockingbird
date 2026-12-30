@@ -3,6 +3,7 @@ import { IconMessagePlus, IconMicrophone, IconMicrophoneOff, IconPaperclip, Icon
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import { joinDictation } from '../dictation';
 import { nikolaiAvatar } from '../avatar';
 import { useCandidates } from '../candidates';
 import { firstName, NIKOLAI, nikolaiGreeting, useNikolaiHidden, useNikolaiVoice } from '../nikolai';
@@ -313,7 +314,7 @@ export function NikolaiWidget() {
         onFinal: (t) => {
           silence.heard();
           lastSpeechAt.current = Date.now();
-          updateInput(inputRef.current ? `${inputRef.current} ${t}` : t);
+          updateInput(joinDictation(inputRef.current, t));
         },
         onError: (msg) => {
           micFailed.current = true;

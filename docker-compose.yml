@@ -24,8 +24,8 @@ services:
       # ---- AI provider: Claude (default) ------------------------------------------------------------------------
       APP_AI_PROVIDER: anthropic
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?Set ANTHROPIC_API_KEY (in your shell or in .env)}
-      ANTHROPIC_MAIN_MODEL: ${ANTHROPIC_MAIN_MODEL:-claude-opus-5-5}
-      ANTHROPIC_EFFICIENCY_MODEL: ${ANTHROPIC_EFFICIENCY_MODEL:-claude-sonnet-5-5}
+      ANTHROPIC_MAIN_MODEL: ${ANTHROPIC_MAIN_MODEL:-claude-sonnet-5-6}
+      ANTHROPIC_EFFICIENCY_MODEL: ${ANTHROPIC_EFFICIENCY_MODEL:-claude-haiku-5-5}
 
       # ---- AI provider: OpenAI (or any OpenAI-compatible server) ------------------------------------------------
       # Comment out the four Claude lines above and uncomment these, then set OPENAI_API_KEY instead.
@@ -44,6 +44,7 @@ services:
       SPEECH_TO_TEXT_PROVIDER: ${SPEECH_TO_TEXT_PROVIDER:-azure}
       WHISPER_URL: ${WHISPER_URL:-tcp://host.docker.internal:10300}
       WHISPER_LANGUAGE: ${WHISPER_LANGUAGE-en}
+      DICTATION_LOG: ${DICTATION_LOG:-true}   # keeps the audio and text of the last 20 dictations in the data volume
       # Parakeet's container (see the profiles above): http://parakeet:5092 (CPU) or http://parakeet-gpu:9000 (NIM).
       PARAKEET_URL: ${PARAKEET_URL:-http://parakeet:5092}
       PARAKEET_LANGUAGE: ${PARAKEET_LANGUAGE-en}   # en or en-US for English; multi = a NIM's language detection

@@ -248,14 +248,20 @@ public class InterviewService
 
         // The AI picks the panel and who asks each slot from the full context; the assigner keeps it legal.
         List<Interviewer> roster = interviewers.forCompany(companyId);
-        // A round planned from a catalog picks its panel in code too (random, in rotation): no AI call.
-        PanelAssignment choice = roster.size() > 1 && roundType.format().planning() == RoundType.Planning.AI
-                ? ai.assignPanel(interview, roster, assigner.panelSize(mode, roster.size()), slotTopics)
-                : null;
+        // Every round type and roster size: the AI also says whether anyone there can run this round at all.
+        PanelAssignment choice = ai.assignPanel(interview, roster, assigner.panelSize(mode, roster.size()), slotTopics);
         if (choice != null)
         {
             log.debug("Panel choice for candidate {} at {}: {}", candidate.getId(), company.getName(),
                     choice.reasoning());
+            if (!choice.suited())
+            {
+                String needed = Values.blankToNull(choice.missingExpertise());
+                throw new ValidationException(Map.of("companyId", "Nobody at " + company.getName()
+                        + " is suited to run a " + roundType.format().label().toLowerCase(Locale.ROOT) + " round"
+                        + (needed == null ? "" : " (" + needed + " is needed)")
+                        + ". Add one on its company page, or choose another company."));
+            }
         }
         InterviewerAssigner.Assignment assignment = assigner.resolve(choice, roster, mode, slotCount, introduction);
         List<Interviewer> panel = assignment.panel();

@@ -19,7 +19,7 @@ const TYPES: RoundTypeInfo[] = [
 
 const candidate = (id: number, name: string): Candidate => ({ id, name, resumeFileName: `${name.toLowerCase()}.pdf`,
   resumeContentType: 'application/pdf', resumeTextChars: 900, createdAt: '2026-11-01T10:00:00Z',
-  resumeUpdatedAt: '2026-11-01T10:00:00Z', interviewCount: 0 });
+  resumeUpdatedAt: '2026-11-01T10:00:00Z', voiceEnrolledAt: null, interviewCount: 0 });
 const CANDIDATES = [candidate(1, 'Alex'), candidate(2, 'Sam')];
 
 /** The labels of the settings column's fields, top to bottom. */

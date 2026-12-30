@@ -64,6 +64,10 @@ public class AnthropicProvider implements AiProvider
         {
             throw new AiResponseException("The AI response was cut off. Please try again.");
         }
+        if (AnthropicRequests.SCHEMA_ENFORCEMENT_FAILED.equals(stop))
+        {
+            throw new AiResponseException("The AI response was not in the expected format. Please try again.");
+        }
         T value = response.content().stream()
                 .flatMap(block -> block.text().stream())
                 .map(StructuredTextBlock::text)

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { joinDictation } from './dictation';
 import { checkSpeech, listen, speak, stopSpeaking, type ListenHandlers } from './speech';
 import { setSpeechToText } from './preferences';
 import { installFakeMedia } from './test/fakeMedia';
@@ -6,7 +7,9 @@ import { installFakeMedia } from './test/fakeMedia';
 const RATE = 16_000;
 
 let media: ReturnType<typeof installFakeMedia>;
-let port: { onmessage: ((e: { data: Float32Array }) => void) | null };
+let port: { onmessage: ((e: { data: Float32Array | null }) => void) | null; postMessage: () => void };
+/** Samples still in the recorder when it is asked for the rest. */
+let unsent: Float32Array | null;
 let sockets: FakeSocket[];
 
 /** The backend's dictation socket: records what the browser sent, and lets the test answer. */
@@ -66,6 +69,7 @@ beforeEach(() => {
   localStorage.clear();
   media = installFakeMedia();
   sockets = [];
+  unsent = null;
   vi.stubGlobal('WebSocket', FakeSocket);
   vi.stubGlobal('AudioContext', class {
     sampleRate = RATE;
@@ -76,7 +80,13 @@ beforeEach(() => {
     async close() {}
   });
   vi.stubGlobal('AudioWorkletNode', class {
-    port = (port = { onmessage: null });
+    port = (port = {
+      onmessage: null,
+      postMessage: () => {
+        if (unsent) port.onmessage?.({ data: unsent });
+        port.onmessage?.({ data: null });
+      },
+    });
     connect() {}
   });
   URL.createObjectURL = () => 'blob:recorder';
@@ -132,7 +142,7 @@ describe('dictation', () => {
     expect(h.onFinal).toHaveBeenCalledWith('It runs in O(n²).', [expect.objectContaining({ written: 'O(n²)' })]);
 
     const stopped = listener.stop();
-    expect(socket.commands()).toContainEqual({ type: 'stop' });
+    await vi.waitFor(() => expect(socket.commands()).toContainEqual({ type: 'stop' }));
     expect(media.live('audio')).toHaveLength(0);
     socket.emit({ type: 'final', text: 'Last words.' });
     socket.emit({ type: 'done' });
@@ -140,6 +150,38 @@ describe('dictation', () => {
     expect(h.onFinal).toHaveBeenLastCalledWith('Last words.', []);
     expect(h.onPartial).toHaveBeenLastCalledWith('');
     expect(h.onError).not.toHaveBeenCalled();
+  });
+
+  it('asks for a microphone with noise suppression and echo cancellation', async () => {
+    await started(handlers());
+    expect(media.getUserMedia).toHaveBeenCalledWith({
+      audio: expect.objectContaining({ noiseSuppression: true, echoCancellation: true }),
+    });
+  });
+
+  it('sends the last samples on stop and waits for their text', async () => {
+    const h = handlers();
+    const listener = await started(h);
+    say(60); // less than one message, so still here
+    unsent = new Float32Array(400).fill(0.1); // and still in the recorder
+    let stopped = false;
+    const stopping = listener.stop().then(() => { stopped = true; });
+    await vi.waitFor(() => expect(sockets[0].commands()).toContainEqual({ type: 'stop' }));
+    expect(sockets[0].audioBytes()).toBe((960 + 400) * 2);
+    expect(typeof sockets[0].sent.at(-1)).toBe('string'); // the audio went first
+    expect(stopped).toBe(false);
+
+    sockets[0].emit({ type: 'final', text: 'the last words' });
+    sockets[0].emit({ type: 'done' });
+    await stopping;
+    expect(h.onFinal).toHaveBeenCalledWith('the last words', []);
+  });
+
+  it('joins the parts of a long phrase', () => {
+    expect(joinDictation('', 'I would')).toBe('I would');
+    expect(joinDictation('I would', 'shard it')).toBe('I would shard it');
+    expect(joinDictation('I would shard it', '. Then cache it.')).toBe('I would shard it. Then cache it.');
+    expect(joinDictation('typed ', 'said')).toBe('typed said');
   });
 
   it('does not open the microphone when the service is unavailable', async () => {

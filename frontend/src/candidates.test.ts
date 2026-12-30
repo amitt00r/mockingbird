@@ -3,7 +3,7 @@ import { resolveActive } from './candidates';
 import type { Candidate } from './types';
 
 const candidate = (id: number, name: string): Candidate => ({ id, name, resumeFileName: 'cv.pdf',
-  resumeContentType: 'application/pdf', resumeTextChars: 900, createdAt: '', resumeUpdatedAt: '', interviewCount: 0 });
+  resumeContentType: 'application/pdf', resumeTextChars: 900, createdAt: '', resumeUpdatedAt: '', voiceEnrolledAt: null, interviewCount: 0 });
 
 describe('resolveActive', () => {
   const all = [candidate(1, 'Alex'), candidate(2, 'Sam')];

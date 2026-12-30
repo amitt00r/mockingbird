@@ -74,7 +74,7 @@ public class AzureSpeechToText implements SpeechToText
     }
 
     @Override
-    public Recognition start(Vocabulary vocabulary, Events events)
+    public Recognition start(Vocabulary vocabulary, VoiceProfile profile, Events events)
     {
         AzureRecognition recognition = new AzureRecognition(vocabulary, events);
         recognition.connect();

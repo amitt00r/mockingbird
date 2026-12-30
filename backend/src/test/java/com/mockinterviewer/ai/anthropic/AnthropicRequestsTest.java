@@ -19,7 +19,7 @@ class AnthropicRequestsTest
     @Test
     void refusalFallbackIsRequestedForModelsThatHaveOne()
     {
-        MessageCreateParams sonnet = params("claude-sonnet-5-5");
+        MessageCreateParams sonnet = params("claude-sonnet-5-6");
 
         assertThat(sonnet._additionalHeaders().values("anthropic-beta")).contains("server-side-fallback-2026-07-01");
         assertThat(sonnet._additionalBodyProperties()).containsKey("fallbacks");

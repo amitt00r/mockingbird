@@ -112,7 +112,7 @@ class InterviewerAssignerTest
 
     private static PanelAssignment choice(List<Long> panel, List<Long> slots)
     {
-        return new PanelAssignment("fit", panel, slots);
+        return new PanelAssignment("fit", true, "", panel, slots);
     }
 
     private static Interviewer interviewer(Long id)

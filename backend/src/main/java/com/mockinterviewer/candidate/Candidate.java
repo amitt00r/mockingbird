@@ -49,6 +49,13 @@ public class Candidate
     /** The companies the resume says they worked at, most recent first, one per line; null until listed, as above. */
     @Column(columnDefinition = "TEXT")
     private String speechEmployers;
+    /** Their voice ({@code speech/VoiceProfile}), from the sentences they chose to read; null = not enrolled. */
+    @JdbcTypeCode(SqlTypes.VARBINARY)
+    @Column(length = 4096)
+    private byte[] voiceProfile;
+    /** The speaker model that made it: another model's profiles mean nothing to it. */
+    private String voiceProfileModel;
+    private Instant voiceEnrolledAt;
     private Instant createdAt = Instant.now();
     private Instant resumeUpdatedAt = Instant.now();
 
@@ -94,6 +101,20 @@ public class Candidate
     {
         this.speechEmployers = String.join("\n", employers);
         this.speechTerms = String.join("\n", terms);
+    }
+
+    public void enrolVoice(byte[] profile, String model)
+    {
+        this.voiceProfile = profile;
+        this.voiceProfileModel = model;
+        this.voiceEnrolledAt = Instant.now();
+    }
+
+    public void removeVoice()
+    {
+        this.voiceProfile = null;
+        this.voiceProfileModel = null;
+        this.voiceEnrolledAt = null;
     }
 
     public ResumeUpload resume()

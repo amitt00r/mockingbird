@@ -56,7 +56,7 @@ class SpeechServiceTest
         }
 
         @Override
-        public Recognition start(Vocabulary vocabulary, Events events)
+        public Recognition start(Vocabulary vocabulary, VoiceProfile profile, Events events)
         {
             throw new AssertionError("not started in these tests");
         }
@@ -140,6 +140,6 @@ class SpeechServiceTest
         SpeechProperties props = new SpeechProperties("k", "eastus", byDefault, TextToSpeechProvider.AZURE,
                 new SpeechProperties.Whisper(java.net.URI.create("tcp://localhost:1"), "en", 5, false, 0.5, 2.5),
                 null);
-        return new SpeechService(props, recognizers, List.of(new FakeVoices(voices)), null);
+        return new SpeechService(props, recognizers, List.of(new FakeVoices(voices)), null, null);
     }
 }

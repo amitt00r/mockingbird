@@ -1,5 +1,5 @@
 import { Alert, Anchor, Avatar, Badge, Button, Card, Group, Loader, Modal, ScrollArea, SimpleGrid, Stack, Text, Title } from '@mantine/core';
-import { IconCheck, IconFileText, IconPencil, IconPlus, IconTrash, IconUserPlus } from '@tabler/icons-react';
+import { IconCheck, IconFileText, IconMicrophone, IconPencil, IconPlus, IconTrash, IconUserPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { api, formatDate } from '../api';
 import { candidatesChanged, MAX_CANDIDATES, setActiveCandidate, useCandidates } from '../candidates';
@@ -96,6 +96,9 @@ export default function CandidatesPage() {
                 </Anchor>
               </Group>
               <Text size="xs" c="dimmed">Resume updated {formatDate(c.resumeUpdatedAt)}</Text>
+              {c.voiceEnrolledAt && (
+                <Badge variant="light" color="teal" leftSection={<IconMicrophone size={12} />}>Voice profile</Badge>
+              )}
               <Group gap="xs" mt="auto" justify="flex-end">
                 <Button size="xs" variant="subtle" onClick={() => showText(c)}>View text</Button>
                 <Button size="xs" variant="default" leftSection={<IconPencil size={14} />} onClick={() => setEditing(c)}>

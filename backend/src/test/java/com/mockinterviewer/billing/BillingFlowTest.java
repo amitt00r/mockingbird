@@ -4,6 +4,7 @@ import com.mockinterviewer.ai.AiAction;
 import com.mockinterviewer.ai.AiOutputs.FinalEvaluation;
 import com.mockinterviewer.ai.AiOutputs.InterviewPlan;
 import com.mockinterviewer.ai.AiOutputs.NextAction;
+import com.mockinterviewer.ai.AiOutputs.PanelAssignment;
 import com.mockinterviewer.ai.AiOutputs.PlannedQuestion;
 import com.mockinterviewer.ai.AiOutputs.QuestionScore;
 import com.mockinterviewer.ai.AiOutputs.StudyGuide;
@@ -91,7 +92,9 @@ class BillingFlowTest
         interviewers.deleteAll();
         companies.deleteAll();
         company = companies.save(new Company("Acme", "Tech", "", "", null));
-        interviewers.save(new Interviewer("Priya", "Staff Engineer", 12, "Java", "", null, company));
+        Interviewer priya = interviewers.save(new Interviewer("Priya", "Staff Engineer", 12, "Java", "", null, company));
+        replies.put(PanelAssignment.class, new PanelAssignment("Java round", true, "", List.of(priya.getId()),
+                List.of(priya.getId())));
         replies.put(InterviewPlan.class, new InterviewPlan(List.of(new PlannedQuestion("Caching", "Design a cache?"))));
         replies.put(TurnDecision.class, new TurnDecision(7, "ok", NextAction.FOLLOW_UP, "Eviction?"));
         replies.put(FinalEvaluation.class, new FinalEvaluation(List.of(new QuestionScore(1, 7, "")), "Good.",
@@ -115,7 +118,9 @@ class BillingFlowTest
     {
         Interview started = start();
         List<AiUsageRecord> planning = records.findAll();
-        assertThat(planning).singleElement().satisfies(r ->
+        assertThat(planning).extracting(AiUsageRecord::getAction)
+                .containsExactlyInAnyOrder(AiAction.CHOOSE_PANEL, AiAction.PLAN_QUESTIONS);
+        assertThat(planning).filteredOn(r -> r.getAction() == AiAction.PLAN_QUESTIONS).singleElement().satisfies(r ->
         {
             assertThat(r.getInterviewId()).as("linked once saved").isEqualTo(started.getId());
             assertThat(r.getOriginalInterviewId()).isEqualTo(started.getId());
@@ -136,17 +141,17 @@ class BillingFlowTest
 
         long perCall = USAGE.totalTokens();
         InterviewUsageDetail detail = billing.forInterview(started.getId());
-        // plan, two answers scored, final evaluation, one study guide
-        assertThat(detail.totals().calls()).isEqualTo(5);
-        assertThat(detail.totals().totalTokens()).isEqualTo(5 * perCall);
+        // panel, plan, two answers scored, final evaluation, one study guide
+        assertThat(detail.totals().calls()).isEqualTo(6);
+        assertThat(detail.totals().totalTokens()).isEqualTo(6 * perCall);
         assertThat(detail.turnTokens()).containsEntry(main.getId(), perCall)
                 .containsEntry(followUp.getId(), 2 * perCall);
         assertThat(detail.questionTokens()).containsEntry(question.getId(), 3 * perCall);
 
         service.delete(started.getId());
-        assertThat(records.findAll()).hasSize(5).allSatisfy(r -> assertThat(r.isInterviewDeleted()).isTrue());
+        assertThat(records.findAll()).hasSize(6).allSatisfy(r -> assertThat(r.isInterviewDeleted()).isTrue());
         mvc.perform(get("/api/billing/interviews/" + started.getId()))
-                .andExpect(jsonPath("$.totals.calls").value(5));
+                .andExpect(jsonPath("$.totals.calls").value(6));
         mvc.perform(get("/api/billing/usage?days=7"))
                 .andExpect(jsonPath("$.interviews[0].deleted").value(true))
                 .andExpect(jsonPath("$.interviews[0].label").value("Acme · Backend Engineer"));
@@ -159,7 +164,7 @@ class BillingFlowTest
         assertThatThrownBy(this::start).isInstanceOf(AiResponseException.class);
 
         assertThat(interviews.findAll()).isEmpty();
-        assertThat(records.findAll()).singleElement().satisfies(r ->
+        assertThat(records.findAll()).as("the panel choice and the failed plan").hasSize(2).allSatisfy(r ->
         {
             assertThat(r.getSource()).isEqualTo(UsageSource.INTERVIEW);
             assertThat(r.getInterviewId()).isNull();

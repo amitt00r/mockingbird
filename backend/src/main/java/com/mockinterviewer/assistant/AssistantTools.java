@@ -59,6 +59,8 @@ public class AssistantTools
 {
 
     public static final int MAX_RESUME_TEXT_CHARS = 100_000;
+    /** How many interviewers Nikolai gives a new company, so every round type and level has someone suited. */
+    public static final String ROSTER_SIZE = "8 to 10";
 
     private final CompanyService companies;
     private final InterviewerService interviewers;
@@ -113,33 +115,31 @@ public class AssistantTools
                         "List the companies set up for mock interviews, with how many interviewers each has.",
                         object(Map.of(), List.of())),
                 new ToolDef("add_company",
-                        "Add a company to interview for. Its description and interview focus steer the questions "
-                                + "its interviewers ask. Names must be unique.",
+                        "Add a company to interview for, with its interviewers in the same call. Its description "
+                                + "and interview focus steer the questions its interviewers ask. Names must be "
+                                + "unique. Interviews only start with someone suited to the round, so unless told "
+                                + "otherwise give it a full roster of " + ROSTER_SIZE + " covering every round type and "
+                                + "level: engineers from junior to staff for coding, senior/staff engineers and an "
+                                + "architect for system design, an engineering manager, and one HR or recruiting "
+                                + "person for behavioural rounds.",
                         object(props(
                                 "name", str("Company name, e.g. 'Stripe'."),
                                 "industry", str("Industry, e.g. 'Fintech'."),
                                 "description", str("What the company builds, size, engineering culture."),
                                 "interviewFocus", str("What its interviews look for: values, bar, typical rounds."),
-                                "logoUrl", str("Optional URL of a logo image.")), List.of("name"))),
+                                "logoUrl", str("Optional URL of a logo image."),
+                                "interviewers", Map.of("type", "array", "items",
+                                        object(interviewerProps(false), List.of("name", "voice")),
+                                        "description", "The company's interviewers, created with it: realistic, "
+                                                + "varied personas with distinct names suited to the company.")),
+                                List.of("name"))),
                 new ToolDef("list_interviewers",
                         "List a company's interviewers (its interview panel).",
                         object(props("company", str("Company id or name.")), List.of("company"))),
                 new ToolDef("add_interviewer",
                         "Add an interviewer persona to a company's panel. One-on-one interviews need one "
                                 + "interviewer; panel interviews need at least two.",
-                        object(props(
-                                "company", str("Company id or name."),
-                                "name", str("Interviewer's full name."),
-                                "title", str("Job title, e.g. 'Staff Backend Engineer'."),
-                                "yearsOfExperience", integer("Years of experience, 0-60.", 0, 60),
-                                "expertise", str("Areas they question on, e.g. 'Distributed systems, Java'."),
-                                "background", str("Background and interviewing style."),
-                                "voice", str("Azure voice id the interviewer speaks with. Infer their gender "
-                                        + "and ethnicity or country of origin from the name and background (e.g. "
-                                        + "an Indian name gets Indian English, a Nigerian name Nigerian English, a "
-                                        + "Korean name Korean-accented English; if unclear, US or British English) "
-                                        + "and pick a voice of that accent and gender from this list:\n"
-                                        + VoiceCatalog.describe())), List.of("company", "name", "voice"))),
+                        object(withCompany(interviewerProps(true)), List.of("company", "name", "voice"))),
                 new ToolDef("list_candidates",
                         "List the enrolled candidates (at most " + CandidateService.MAX_CANDIDATES + "): id, name, "
                                 + "resume file and how many interviews each has. Every interview belongs to one.",
@@ -267,8 +267,43 @@ public class AssistantTools
         CompanyRequest req = new CompanyRequest(string(a, "name"), string(a, "industry"), string(a, "description"),
                 string(a, "interviewFocus"), string(a, "logoUrl"));
         validate(req);
+        // Every interviewer is checked before anything is created, so a bad one leaves no half-made company.
+        List<InterviewerRequest> roster = new ArrayList<>();
+        Object listed = a.get("interviewers");
+        for (Object item : listed instanceof List<?> l ? l : List.of())
+        {
+            if (!(item instanceof Map<?, ?> m))
+            {
+                return ToolResult.error("Each interviewer must be an object.");
+            }
+            @SuppressWarnings("unchecked")
+            Map<String, Object> fields = (Map<String, Object>) m;
+            InterviewerRequest r = interviewerRequest(fields, 0L);
+            if (r == null)
+            {
+                return ToolResult.error("Interviewer " + string(fields, "name") + " needs a voice matching their "
+                        + "gender and origin from:\n" + VoiceCatalog.describe());
+            }
+            validate(r);
+            roster.add(r);
+        }
         CompanyResponse c = companies.create(req);
-        return ToolResult.ok(write(companySummary(c)), "/companies/" + c.id(), "Open " + c.name());
+        List<Map<String, Object>> added = roster.stream().map(r -> interviewerSummary(interviewers.create(
+                new InterviewerRequest(r.name(), r.title(), r.yearsOfExperience(), r.expertise(), r.background(),
+                        r.voice(), c.id())))).toList();
+        Map<String, Object> result = new LinkedHashMap<>(companySummary(c));
+        result.put("interviewers", added);
+        return ToolResult.ok(write(result), "/companies/" + c.id(), "Open " + c.name());
+    }
+
+    /** An interviewer from tool arguments, for {@code companyId}; null when the voice isn't a catalog voice. */
+    private InterviewerRequest interviewerRequest(Map<String, Object> a, Long companyId)
+    {
+        Integer years = integerArg(a, "yearsOfExperience");
+        String voice = string(a, "voice");
+        VoiceCatalog.Voice chosen = voice == null ? null : VoiceCatalog.find(voice).orElse(null);
+        return chosen == null ? null : new InterviewerRequest(string(a, "name"), string(a, "title"),
+                years == null ? 5 : years, string(a, "expertise"), string(a, "background"), chosen.id(), companyId);
     }
 
     private ToolResult listInterviewers(Map<String, Object> a)
@@ -281,16 +316,12 @@ public class AssistantTools
     private ToolResult addInterviewer(Map<String, Object> a)
     {
         CompanyResponse c = resolveCompany(string(a, "company"));
-        Integer years = integerArg(a, "yearsOfExperience");
-        String voice = string(a, "voice");
-        VoiceCatalog.Voice chosen = voice == null ? null : VoiceCatalog.find(voice).orElse(null);
-        if (chosen == null)
+        InterviewerRequest req = interviewerRequest(a, c.id());
+        if (req == null)
         {
             return ToolResult.error("Choose a voice matching the interviewer's gender and origin from:\n"
                     + VoiceCatalog.describe());
         }
-        InterviewerRequest req = new InterviewerRequest(string(a, "name"), string(a, "title"),
-                years == null ? 5 : years, string(a, "expertise"), string(a, "background"), chosen.id(), c.id());
         validate(req);
         InterviewerResponse i = interviewers.create(req);
         return ToolResult.ok(write(interviewerSummary(i)), "/companies/" + c.id(), "Open " + c.name());
@@ -740,6 +771,32 @@ public class AssistantTools
     }
 
     // --- JSON schema helpers ---
+
+    /**
+     * An interviewer's fields, shared by add_interviewer and add_company's roster; the voice list is long, so only
+     * {@code withVoices} (add_interviewer) carries it and the roster points there.
+     */
+    private static Map<String, Object> interviewerProps(boolean withVoices)
+    {
+        return props(
+                "name", str("Interviewer's full name."),
+                "title", str("Job title, e.g. 'Staff Backend Engineer'."),
+                "yearsOfExperience", integer("Years of experience, 0-60.", 0, 60),
+                "expertise", str("Areas they question on, e.g. 'Distributed systems, Java'."),
+                "background", str("Background and interviewing style."),
+                "voice", str("Azure voice id the interviewer speaks with. Infer their gender and ethnicity or "
+                        + "country of origin from the name and background (e.g. an Indian name gets Indian English, "
+                        + "a Nigerian name Nigerian English, a Korean name Korean-accented English; if unclear, US or "
+                        + "British English) and pick a voice of that accent and gender from "
+                        + (withVoices ? "this list:\n" + VoiceCatalog.describe() : "add_interviewer's voice list.")));
+    }
+
+    private static Map<String, Object> withCompany(Map<String, Object> properties)
+    {
+        Map<String, Object> m = props("company", str("Company id or name."));
+        m.putAll(properties);
+        return m;
+    }
 
     private static Map<String, Object> object(Map<String, Object> properties, List<String> required)
     {

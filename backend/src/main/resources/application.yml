@@ -35,8 +35,8 @@ app:
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
       base-url: ${ANTHROPIC_BASE_URL:}             # blank = https://api.anthropic.com
-      main-model: ${ANTHROPIC_MAIN_MODEL:claude-opus-5-5}                  # questions, scoring, evaluation, study guides, coding problems
-      efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-sonnet-5-5}       # routine calls: choosing the panel, Nikolai
+      main-model: ${ANTHROPIC_MAIN_MODEL:claude-sonnet-5-6}                # questions, scoring, evaluation, study guides, coding problems, resumes, Nikolai
+      efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-haiku-5-5}        # routine calls: choosing the panel, resume terms for dictation
       quick-timeout-seconds: 90                             # one attempt of a quick call
       thorough-timeout-seconds: 300                         # one attempt of a thorough call
       max-retries: 2                                        # SDK retries (429, 5xx, timeouts) before failing
@@ -69,6 +69,13 @@ app:
     region: ${AZURE_SPEECH_REGION:}
     speech-to-text-provider: ${SPEECH_TO_TEXT_PROVIDER:whisper}   # whisper | azure | parakeet: the default; each browser can change it on the Preferences page
     text-to-speech-provider: ${TEXT_TO_SPEECH_PROVIDER:azure}     # azure: the voices; independent of the one above
+    dictation:                           # Whisper and Parakeet, which transcribe recordings
+      chunk-seconds: ${DICTATION_CHUNK_SECONDS:5}   # while someone keeps talking, what was said is checked and transcribed about this often, at the nearest short pause
+      max-chunk-seconds: ${DICTATION_MAX_CHUNK_SECONDS:8}   # without a pause, cut here (at most 28); the next chunk repeats the last second
+      log: ${DICTATION_LOG:true}         # keep each chunk's audio and text in log-dir (the last 20 dictations), to see where words get lost
+      log-dir: ./data/dictation-log
+    voice-profile:                       # dictation listens only to candidates who enrolled their voice (optional, on the candidate form)
+      threshold: ${VOICE_PROFILE_THRESHOLD:0.35}   # 0-1: how alike a voice must be; higher drops more of others, and more of the candidate
     whisper:                             # used when whisper is the default above or chosen in Preferences
       url: ${WHISPER_URL:tcp://localhost:10300}   # a Wyoming-protocol server (wyoming-mlx-whisper, wyoming-faster-whisper)
       language: ${WHISPER_LANGUAGE:en}   # blank = the server's own setting

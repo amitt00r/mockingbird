@@ -516,9 +516,9 @@ class InterviewFlowTest
                 alex.getId(), null, null, company.getId(), InterviewMode.ONE_ON_ONE,
                 RoundRequest.NONE, new FormatRequest(RoundType.CODING, null, true), null));
 
-        // Picked from the catalog in code: no planning or panel call, one call writing up both new problems.
+        // Picked from the catalog in code: no planning call, but the panel is still chosen by the AI.
         verify(ai, never()).planInterview(any(), any());
-        verify(ai, never()).assignPanel(any(), any(), anyInt(), any());
+        verify(ai).assignPanel(any(), any(), anyInt(), any());
         verify(ai).writeCatalogProblems(org.mockito.ArgumentMatchers.argThat(r -> r.size() == 2));
         assertThat(started.isCodingRound()).isTrue();
         assertThat(started.mainQuestions()).isEqualTo(Interview.DEFAULT_CODING_PROBLEMS);
@@ -1184,7 +1184,7 @@ class InterviewFlowTest
     {
         Interviewer kai = interviewers.save(new Interviewer("Kai", "Principal Engineer", 15, "Kafka, streaming", "",
                 null, company));
-        when(ai.assignPanel(any(), any(), anyInt(), any())).thenReturn(new PanelAssignment("Kafka round",
+        when(ai.assignPanel(any(), any(), anyInt(), any())).thenReturn(new PanelAssignment("Kafka round", true, "",
                 List.of(kai.getId()), List.of(kai.getId(), kai.getId(), kai.getId())));
 
         Interview started = start(InterviewMode.ONE_ON_ONE);
@@ -1198,7 +1198,7 @@ class InterviewFlowTest
     }
 
     @Test
-    void aCompanyWithOneInterviewerLeavesNothingForTheAiToChoose()
+    void aCompanyWithOneInterviewerStillAsksTheAiWhetherTheyFit()
     {
         Company solo = companies.save(new Company("Solo " + System.nanoTime(), "", "", "", null));
         interviewers.save(new Interviewer("Lee", "Engineer", 5, "", "", null, solo));
@@ -1207,8 +1207,30 @@ class InterviewFlowTest
                 alex.getId(), "Backend Engineer", null, solo.getId(), InterviewMode.ONE_ON_ONE,
                 RoundRequest.NONE, null, null));
 
-        verify(ai, never()).assignPanel(any(), any(), anyInt(), any());
+        verify(ai).assignPanel(any(), any(), eq(1), any());
         assertThat(started.getInterviewers()).extracting(Interviewer::getName).containsExactly("Lee");
+    }
+
+    @Test
+    void aRoundNobodyAtTheCompanyCanRunIsRefused()
+    {
+        Company hrOnly = companies.save(new Company("HR Only " + System.nanoTime(), "", "", "", null));
+        Interviewer kavitha = interviewers.save(new Interviewer("Kavitha", "HR Business Partner", 10,
+                "Behavioural interviewing", "", null, hrOnly));
+        when(ai.assignPanel(any(), any(), anyInt(), any())).thenReturn(new PanelAssignment("Only HR here", false,
+                "a software architect", List.of(kavitha.getId()), List.of(kavitha.getId())));
+        long before = interviews.count();
+
+        assertThatThrownBy(() -> service.start(new StartCommand(
+                alex.getId(), "Backend Engineer", null, hrOnly.getId(), InterviewMode.ONE_ON_ONE,
+                RoundRequest.NONE, new FormatRequest(RoundType.SYSTEM_DESIGN, null, false), null)))
+                .isInstanceOfSatisfying(com.mockinterviewer.common.ValidationException.class,
+                        e -> assertThat(e.getErrors().get("companyId"))
+                                .contains("Nobody at " + hrOnly.getName())
+                                .contains("system design round")
+                                .contains("a software architect"));
+        verify(ai, never()).planInterview(any(), any());
+        assertThat(interviews.count()).isEqualTo(before);
     }
 
     @Test

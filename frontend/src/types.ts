@@ -710,6 +710,8 @@ export interface Candidate {
   resumeTextChars: number;
   createdAt: string;
   resumeUpdatedAt: string;
+  /** When they enrolled their voice, which is optional; null = dictation hears everyone. */
+  voiceEnrolledAt: string | null;
   /** Every attempt counted. */
   interviewCount: number;
 }

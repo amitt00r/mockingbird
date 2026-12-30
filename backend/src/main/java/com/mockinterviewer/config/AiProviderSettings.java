@@ -17,7 +17,7 @@ import java.time.Duration;
  * Blank values count as unset.
  *
  * <p>Two models ({@link ModelTier}): {@code main-model} answers everything the interview's quality depends on,
- * {@code efficiency-model} the routine actions (the panel choice and Nikolai); each
+ * {@code efficiency-model} the routine actions (the panel choice, listing resume terms for dictation); each
  * {@link com.mockinterviewer.ai.AiAction} fixes its tier in code. Effort is not configured here: each
  * {@link ReasoningDepth} fixes its own. Each depth has its own timeout, {@code quick-timeout-seconds} and {@code thorough-timeout-seconds}. Timeouts
  * are per attempt, and the SDK retries a failed request (429, 5xx, connection errors, timeouts) up to
@@ -86,7 +86,7 @@ public sealed interface AiProviderSettings
     }
 
     /**
-     * Claude via the Anthropic API. The efficiency model defaults to Claude Sonnet;
+     * Claude via the Anthropic API. The main model defaults to Claude Sonnet, the efficiency model to Claude Haiku;
      * set {@code efficiency-model} to the main model to keep everything on one.
      */
     record Anthropic(String apiKey, String baseUrl, String mainModel, String efficiencyModel,
@@ -94,8 +94,8 @@ public sealed interface AiProviderSettings
             implements AiProviderSettings
     {
 
-        public static final String DEFAULT_MAIN_MODEL = "claude-opus-5-5";
-        public static final String DEFAULT_EFFICIENCY_MODEL = "claude-sonnet-5-5";
+        public static final String DEFAULT_MAIN_MODEL = "claude-sonnet-5-6";
+        public static final String DEFAULT_EFFICIENCY_MODEL = "claude-haiku-5-5";
         public static final String KEY_VARIABLE = "ANTHROPIC_API_KEY";
 
         public Anthropic

@@ -6,11 +6,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Builds Whisper's initial prompt: text it reads as what came just before the phrase, so names in it are recognised
  * and spelled that way. Whisper keeps only the last ~220 tokens of a prompt, so terms are taken most important first
- * until the prompt is full, then written least important first, ending with the question being answered. Pure, so it
+ * until the prompt is full, then written least important first, ending with the question being answered and
+ * what was said just before, which the audio goes on from. Pure, so it
  * needs no server.
  */
 public final class WhisperPrompt
@@ -30,12 +33,14 @@ public final class WhisperPrompt
      * @param tiers    groups of terms, the most important group first and each group's most important term first; a
      *                 term in several groups counts in the first
      * @param question what the candidate is answering; null when nothing is asked
+     * @param said     the end of what was said before this audio; blank for nothing
      * @return the prompt; empty when there is nothing to tell Whisper
      */
-    public static String build(List<List<String>> tiers, String question)
+    public static String build(List<List<String>> tiers, String question, String said)
     {
         String asked = shorten(question == null ? "" : question.strip().replaceAll("\\s+", " "), MAX_QUESTION_CHARS);
-        int budget = MAX_CHARS - asked.length() - 2;
+        String before = said == null ? "" : said.strip();
+        int budget = MAX_CHARS - asked.length() - before.length() - 3;
         Set<String> seen = new HashSet<>();
         List<String> taken = new ArrayList<>();
         int used = 0;
@@ -55,11 +60,8 @@ public final class WhisperPrompt
         }
         Collections.reverse(taken);
         String glossary = String.join(SEPARATOR, taken);
-        if (glossary.isEmpty())
-        {
-            return asked;
-        }
-        return asked.isEmpty() ? glossary + "." : glossary + ". " + asked;
+        return Stream.of(glossary.isEmpty() ? "" : glossary + ".", asked, before).filter(p -> !p.isEmpty())
+                .collect(Collectors.joining(" "));
     }
 
     /** The start of the text, cut at a word. */

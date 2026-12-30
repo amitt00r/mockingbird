@@ -32,9 +32,17 @@ public interface SpeechToText
      * Starts transcribing; returns once audio can be sent. Events may come on any thread, one at a time.
      *
      * @param vocabulary names and terms likely to come up, so they are recognised
+     * @param profile    the enrolled voice to listen to, ignoring others; null hears everyone. Services that
+     *                   transcribe the stream themselves (Azure) can't use it and hear everyone
      * @throws SpeechException when the service refuses to start
      */
-    Recognition start(Vocabulary vocabulary, Events events);
+    Recognition start(Vocabulary vocabulary, VoiceProfile profile, Events events);
+
+    /** Hears everyone. */
+    default Recognition start(Vocabulary vocabulary, Events events)
+    {
+        return start(vocabulary, null, events);
+    }
 
     /** One dictation, from the microphone opening to it closing. */
     interface Recognition

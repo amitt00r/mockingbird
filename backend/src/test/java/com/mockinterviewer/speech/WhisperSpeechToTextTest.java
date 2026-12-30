@@ -69,7 +69,7 @@ class WhisperSpeechToTextTest
         assertThat(events.getLast()).isEqualTo("finished");
         assertThat(events.get(events.size() - 2)).isEqualTo("partial:");
         assertThat(events).contains("partial:" + PhraseRecognition.HEARING);
-        assertThat(prompts).hasSize(2).containsOnly(vocabulary.whisperPrompt()).allMatch(p -> p.contains("Kafka"));
+        assertThat(prompts).containsExactly("Kafka. How would you shard it?", "Kafka. First.");
     }
 
     @Test
@@ -141,7 +141,7 @@ class WhisperSpeechToTextTest
     {
         SpeechProperties props = props(URI.create(""));
         WhisperSpeechToText whisper = new WhisperSpeechToText(props, new WhisperClient(props, new ObjectMapper()),
-                new VoiceActivityDetector());
+                Recordings.dictation(Recordings.speakers()));
 
         assertThat(whisper.availability().reason()).contains("WHISPER_URL");
         assertThatThrownBy(() -> whisper.start(Vocabulary.NONE, events())).isInstanceOf(SpeechException.class);
@@ -174,7 +174,7 @@ class WhisperSpeechToTextTest
                 return transcriber.transcribe(pcm, prompt);
             }
         };
-        return new WhisperSpeechToText(props, client, new VoiceActivityDetector());
+        return new WhisperSpeechToText(props, client, Recordings.dictation(Recordings.speakers()));
     }
 
     private SpeechToText.Events events()

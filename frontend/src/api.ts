@@ -84,6 +84,17 @@ export const api = {
     /** The resume as the AI read it: what the interviewers are given. */
     resumeText: (id: number) => request<{ text: string }>(`/candidates/${id}/resume/text`).then((r) => r.text),
     resumeUrl: (id: number) => `/api/candidates/${id}/resume`,
+    /** Checks one sentence read for a voice profile (16 kHz mono 16-bit); null when it is good, else what to tell them. */
+    checkVoice: (recording: ArrayBuffer) => request<{ problem: string | null }>('/speech/voice-sample', {
+      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: recording,
+    }).then((r) => r.problem),
+    /** Makes their voice profile from the sentences read, replacing any they had. */
+    enrolVoice: (id: number, recordings: ArrayBuffer[]) => {
+      const form = new FormData();
+      recordings.forEach((r) => form.append('recordings', new Blob([r], { type: 'application/octet-stream' }), 'sentence.pcm'));
+      return request<void>(`/candidates/${id}/voice-profile`, { method: 'POST', body: form });
+    },
+    removeVoice: (id: number) => request<void>(`/candidates/${id}/voice-profile`, { method: 'DELETE' }),
   },
   code: {
     /** Compile or syntax errors, for the editor's red underlines; nothing is run. */

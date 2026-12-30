@@ -5,6 +5,7 @@ import { useCandidates } from '../candidates';
 import {
   percent, scoreStep, spokenStepDone, summarise, TEST_STEPS, type Alignment, type StepScore,
 } from '../dictationTest';
+import { joinDictation } from '../dictation';
 import type { Correction } from '../dictationFixes';
 import {
   cancelListening, listen, ListenCancelled, type DictationContext, type DictationProvider, type Listener,
@@ -109,7 +110,7 @@ function DictationTest({ provider }: { provider: DictationProvider }) {
           const i = indexRef.current;
           if (i >= TEST_STEPS.length) return;
           const before = transcriptsRef.current[i] ?? '';
-          setStepText(i, before ? `${before} ${text}` : text);
+          setStepText(i, joinDictation(before, text));
           if (corrections?.length) setFixes((all) => all.map((f, k) => (k === i ? [...f, ...corrections] : f)));
         },
         onError: (message) => {

@@ -33,6 +33,12 @@ catalogs stay.
 
 ![Candidates](screenshots/candidates.jpg)
 
+**Voice profile (optional).** On the same form, turn on **Add a voice profile** and read five sentences in a quiet room.
+Dictation then ignores other people talking around that candidate. Each sentence is checked as you read it, and you are asked
+to read it again if it was too quiet or noisy. You can add, redo or delete the profile later with **Edit**. The voice is
+matched on your own server and the recordings aren't kept. It works with Whisper and Parakeet dictation, not Azure.
+Someone talking at exactly the same moment as you can't always be separated.
+
 The candidate button in the header shows who is practising. Switching it switches everything: the interview lists,
 the Dashboard, the Problems page, who the start form starts an interview for, and whose interviews Nikolai talks
 about.
@@ -431,12 +437,6 @@ design round with that problem already chosen from the catalog, so you only pick
 
 ![Problems, system design](screenshots/problems-design.jpg)
 
-## 10. Nikolai, your coach
-
-Nikolai is the friendly face in the bottom-right corner: a Russian career coach who can act inside the app for you.
-Press his face to open the chat.
-
-![Nikolai](screenshots/nikolai.jpg)
 Each tab also has a reference page for quick revision. The button at the right of the tabs opens it, and **Back to
 problems** returns:
 
@@ -450,6 +450,12 @@ questions in a popup, one at a time. Write your answer, press **Show solution** 
 to see it beside yours, then mark it **Got it** or **Missed it**. Your answers are kept in this browser, and at the end
 you can retry only the ones you missed.
 
+## 10. Nikolai, your coach
+
+Nikolai is the friendly face in the bottom-right corner: a Russian career coach who can act inside the app for you.
+Press his face to open the chat.
+
+![Nikolai](screenshots/nikolai.jpg)
 
 Ask him in plain language, by typing or by voice:
 
@@ -470,14 +476,14 @@ Ask him in plain language, by typing or by voice:
 - "Draw a flowchart of how a rate limiter decides." He draws a flowchart: an oval Start, process boxes, decision
   diamonds with Yes straight on and No to the side, input/output parallelograms, and loops back round the side. Ask
   for a change and he redraws the whole diagram, of whichever kind.
+- "Open the Big O cheat sheet" or "Test me on estimation." He opens the reference page, at its practice questions if
+  you want to be tested.
 
 He starts interviews for the candidate chosen in the header (or the one you name) with their resume. To add a
 candidate or replace a resume through him, attach the file with the paperclip and ask.
 
 The **headset** button in his header toggles hands-free. When it's on, he speaks his replies and listens when he
 finishes, sending what you say after a short pause. When it's off, he stays quiet and the mic only listens when you
-- "Open the Big O cheat sheet" or "Test me on estimation." He opens the reference page, at its practice questions if
-  you want to be tested.
 click it. **New chat** starts over.
 
 ## 11. Preferences
@@ -534,6 +540,7 @@ shows the tokens for each answer and follow-up under it.
 | No voices, or no mic | Set `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`, and allow microphone access in the browser. Without them the room is text-only, unless dictation uses Whisper or Parakeet |
 | "No Whisper server answers at …" | Dictation is set to Whisper: start the Whisper server or correct `WHISPER_URL` (`tcp://host:port`, Wyoming protocol), then reload the page; or switch to Azure in **Preferences** |
 | "No Parakeet server answers at …" or "still loading its model" | Dictation is set to Parakeet: start Docker and run `SPEECH_TO_TEXT_PROVIDER=parakeet ./start.sh` (it starts Parakeet's container), or with Docker Compose `docker compose --profile parakeet up -d` (`--profile parakeet-gpu` on an NVIDIA GPU), and wait for the model to load, or correct `PARAKEET_URL`; or switch to another service in **Preferences** |
+| Dictation (Whisper or Parakeet) loses or changes words | Look in `backend/data/dictation-log`: one folder per dictation (the last 20) with each chunk's audio and, in `chunks.jsonl`, its length, the text that came back and why any was dropped. These are voice recordings, kept only on this machine; `DICTATION_LOG=false` turns them off |
 | Voice stopped working mid-month | The free (F0) Speech tier's monthly limit was reached; it resets next month. Typing still works |
 | A company is missing from the start dialog | It has no interviewers yet. A panel needs at least two |
 | Starting an interview takes a while | Choosing the panel and planning the questions are two AI calls; expect several seconds |

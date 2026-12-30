@@ -27,6 +27,9 @@ class AnthropicRequests
 
     public static final String PROVIDER = "Claude";
 
+    /** Claude 5.6 models stop with this (HTTP 200) when the output never matched the schema; the SDK has no constant. */
+    public static final StopReason SCHEMA_ENFORCEMENT_FAILED = StopReason.of("schema_enforcement_failed");
+
     private final AiProviderSettings settings;
     private final AiUsageListener usageListener;
 

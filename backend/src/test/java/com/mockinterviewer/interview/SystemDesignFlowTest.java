@@ -75,12 +75,12 @@ class SystemDesignFlowTest
     }
 
     @Test
-    void startsFromTheCatalogWithNoAiCallAndKeepsTheBriefHidden() throws Exception
+    void startsFromTheCatalogWithNoPlanningCallAndKeepsTheBriefHidden() throws Exception
     {
         Interview started = start(RoundRequest.NONE);
 
         verify(ai, never()).planInterview(any(), any());
-        verify(ai, never()).assignPanel(any(), any(), anyInt(), any());
+        verify(ai).assignPanel(any(), any(), anyInt(), any());
         assertThat(started.getRoundType()).isEqualTo(RoundType.SYSTEM_DESIGN);
         assertThat(started.mainQuestions()).isEqualTo(1);
         InterviewQuestion q = started.getPlan().getFirst();

@@ -144,7 +144,7 @@ class ParakeetSpeechToTextTest
                 TextToSpeechProvider.AZURE, null, bad)).hasMessageContaining("PARAKEET_URL");
         SpeechProperties props = new SpeechProperties("", "", SpeechToTextProvider.AZURE, TextToSpeechProvider.AZURE,
                 null, bad);
-        assertThat(new ParakeetSpeechToText(props, new ParakeetClient(props, json), new VoiceActivityDetector())
+        assertThat(new ParakeetSpeechToText(props, new ParakeetClient(props, json), Recordings.dictation(Recordings.speakers()))
                 .availability().reason()).contains("PARAKEET_URL");
     }
 
@@ -171,7 +171,7 @@ class ParakeetSpeechToTextTest
     {
         SpeechProperties props = new SpeechProperties("", "", SpeechToTextProvider.AZURE, TextToSpeechProvider.AZURE,
                 null, settings);
-        return new ParakeetSpeechToText(props, new ParakeetClient(props, json), new VoiceActivityDetector());
+        return new ParakeetSpeechToText(props, new ParakeetClient(props, json), Recordings.dictation(Recordings.speakers()));
     }
 
     private static void reply(HttpExchange exchange, int status, String body) throws IOException

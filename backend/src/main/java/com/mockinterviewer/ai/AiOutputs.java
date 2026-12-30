@@ -16,6 +16,10 @@ public final class AiOutputs
     public record PanelAssignment(
             @JsonPropertyDescription("One to three sentences on why these interviewers fit this candidate and round, and why each slot went to its interviewer. Written first, before the choices.")
             String reasoning,
+            @JsonPropertyDescription("True if at least one interviewer on the company's list has the background to run this round credibly (for a coding or system design round, an engineer or architect); false if none has, e.g. only HR, recruiters or delivery managers for a technical round.")
+            boolean suited,
+            @JsonPropertyDescription("When suited is false: one short phrase naming who this round needs, e.g. \"a software architect\". Otherwise empty.")
+            String missingExpertise,
             @JsonPropertyDescription("Ids of the chosen interviewers, the lead interviewer (who asks the introduction) first. Exactly as many as the format requires, each from the company's list, no repeats.")
             List<Long> panel,
             @JsonPropertyDescription("For each slot in order, the id of the panel interviewer who asks it. Exactly one entry per slot, each id from the chosen panel.")

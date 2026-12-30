@@ -18,7 +18,7 @@ public class ParakeetSpeechToText implements SpeechToText
 
     private final SpeechProperties props;
     private final ParakeetClient parakeet;
-    private final VoiceActivityDetector voice;
+    private final PhraseDictation dictation;
 
     @Override
     public SpeechToTextProvider provider()
@@ -51,15 +51,15 @@ public class ParakeetSpeechToText implements SpeechToText
     }
 
     @Override
-    public Recognition start(Vocabulary vocabulary, Events events)
+    public Recognition start(Vocabulary vocabulary, VoiceProfile profile, Events events)
     {
         SpeechProperties.Parakeet settings = props.parakeet();
         if (!settings.configured())
         {
             throw new SpeechException("Parakeet is not set up: set PARAKEET_URL for the backend.");
         }
-        return new PhraseRecognition((pcm, words) -> parakeet.transcribe(pcm),
+        return dictation.start((pcm, words) -> parakeet.transcribe(pcm),
                 new VoiceCheck(settings.voiceDetection(), settings.voiceThreshold(), settings.voiceAboveBackground()),
-                voice, vocabulary, events);
+                profile, vocabulary, events);
     }
 }

@@ -2,6 +2,7 @@ package com.mockinterviewer.speech;
 
 import com.mockinterviewer.config.SpeechProperties;
 import com.mockinterviewer.config.SpeechProperties.SpeechToTextProvider;
+import com.mockinterviewer.speech.PhraseRecognition.Transcriber;
 import com.mockinterviewer.speech.PhraseRecognition.VoiceCheck;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -17,7 +18,7 @@ public class WhisperSpeechToText implements SpeechToText
 
     private final SpeechProperties props;
     private final WhisperClient whisper;
-    private final VoiceActivityDetector voice;
+    private final PhraseDictation dictation;
 
     @Override
     public SpeechToTextProvider provider()
@@ -50,15 +51,30 @@ public class WhisperSpeechToText implements SpeechToText
     }
 
     @Override
-    public Recognition start(Vocabulary vocabulary, Events events)
+    public Recognition start(Vocabulary vocabulary, VoiceProfile profile, Events events)
     {
         SpeechProperties.Whisper settings = props.whisper();
         if (!settings.configured())
         {
             throw new SpeechException("Whisper is not set up: set WHISPER_URL for the backend.");
         }
-        return new PhraseRecognition((pcm, words) -> whisper.transcribe(pcm, words.whisperPrompt()),
+        return dictation.start(new WhisperTranscriber(whisper),
                 new VoiceCheck(settings.voiceDetection(), settings.voiceThreshold(), settings.voiceAboveBackground()),
-                voice, vocabulary, events);
+                profile, vocabulary, events);
+    }
+
+    private record WhisperTranscriber(WhisperClient whisper) implements Transcriber
+    {
+        @Override
+        public String transcribe(byte[] pcm, Vocabulary vocabulary)
+        {
+            return whisper.transcribe(pcm, prompt(vocabulary));
+        }
+
+        @Override
+        public String prompt(Vocabulary vocabulary)
+        {
+            return vocabulary.whisperPrompt();
+        }
     }
 }

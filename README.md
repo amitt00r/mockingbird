@@ -278,8 +278,8 @@ app:
     provider: anthropic        # anthropic | openai
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
-      main-model: ${ANTHROPIC_MAIN_MODEL:claude-opus-5-5}
-      efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-sonnet-5-5}
+      main-model: ${ANTHROPIC_MAIN_MODEL:claude-sonnet-5-6}
+      efficiency-model: ${ANTHROPIC_EFFICIENCY_MODEL:claude-haiku-5-5}
     openai:
       api-key: ${OPENAI_API_KEY:}
       base-url: ${OPENAI_BASE_URL:}   # e.g. http://localhost:11434/v1 for Ollama
@@ -299,8 +299,8 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 | `app.ai.<provider>.api-key` | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | API key of the selected provider (required) |
 | `app.ai.<provider>.base-url` | provider's public API | A proxy, or any OpenAI-compatible server (`ANTHROPIC_BASE_URL` / `OPENAI_BASE_URL`); its models must accept `reasoning_effort`, which every request sends |
 | `app.ai.openai.organization` | none | OpenAI organization (`OPENAI_ORG_ID`) |
-| `app.ai.<provider>.main-model` | `claude-opus-5-5` / `gpt-5.1` | Model for everything the interview's quality depends on: planning, scoring answers, the final evaluation, study guides and coding problem write-ups (`ANTHROPIC_MAIN_MODEL` / `OPENAI_MAIN_MODEL`) |
-| `app.ai.<provider>.efficiency-model` | `claude-sonnet-5-5` / `main-model` | Cheaper model for routine calls: choosing the panel and Nikolai (`ANTHROPIC_EFFICIENCY_MODEL` / `OPENAI_EFFICIENCY_MODEL`) |
+| `app.ai.<provider>.main-model` | `claude-sonnet-5-6` / `gpt-5.1` | Model for everything the interview's quality depends on: planning, scoring answers, the final evaluation, study guides, coding problem write-ups, reading resumes and Nikolai (`ANTHROPIC_MAIN_MODEL` / `OPENAI_MAIN_MODEL`) |
+| `app.ai.<provider>.efficiency-model` | `claude-haiku-5-5` / `main-model` | Cheaper model for routine calls: choosing the panel and listing a resume's names for dictation (`ANTHROPIC_EFFICIENCY_MODEL` / `OPENAI_EFFICIENCY_MODEL`) |
 | `app.ai.<provider>.quick-timeout-seconds` / `thorough-timeout-seconds` | `90` / `300` | Time limit for one attempt of a quick call (choosing the panel, scoring each answer, Nikolai) / a thorough one (planning, the final evaluation, study guides, coding problem write-ups) |
 | `app.ai.<provider>.max-retries` | `2` | Retries of a failed request (rate limits, server errors, timeouts) before the error is shown |
 | `app.ai.max-tokens-per-interview` | `5000000` | Safety limit: once an interview's AI calls have used this many tokens (cached input included), the next answer ends it with the final evaluation. `0` turns it off |
@@ -314,10 +314,10 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=local
 | `app.code-runner.memory-mb` | `512` | Container memory limit |
 | `app.code-runner.work-dir` | `./data/code-runs` | Where each run's files are written (deleted after); must be a folder Docker can mount |
 
-The prompts are written for Claude; other models work but may phrase and score differently. Claude Opus 5.5 is the
-default, for the most careful planning and scoring; `ANTHROPIC_MAIN_MODEL=claude-sonnet-5-5` costs about half as much per
-token (input included, which dominates here since every call resends the resume and transcript, though mostly from the
-prompt cache) and is faster.
+The prompts are written for Claude; other models work but may phrase and score differently. Claude Sonnet 5.6 is the
+default main model, with Claude Haiku 5.5 for the routine calls; `ANTHROPIC_MAIN_MODEL=claude-opus-5-6` (which
+needs 30-day data retention on your Anthropic account) gives the most careful planning and scoring at about twice the price per token (input included, which dominates here since every call
+resends the resume and transcript, though mostly from the prompt cache) and is slower.
 The app logs each AI call's token usage (uncached input, cache reads and writes, output) and each interview's
 totals when it ends, so you can compare an interview on each.
 
@@ -370,9 +370,13 @@ app:
 | `app.speech.whisper.url` | `WHISPER_URL` | `tcp://localhost:10300` | The Whisper server (with Docker: `tcp://host.docker.internal:10300`, which must listen on more than loopback on Linux) |
 | `app.speech.whisper.language` | `WHISPER_LANGUAGE` | `en` | Language you speak; blank leaves it to the server |
 | `app.speech.whisper.timeout-seconds` | | `60` | How long to wait for one phrase |
+| `app.speech.dictation.chunk-seconds` | `DICTATION_CHUNK_SECONDS` | `5` | While someone keeps talking, about how often what was said is checked and transcribed, at the nearest short pause (at least 3; Whisper and Parakeet). A long pause ends a chunk sooner |
+| `app.speech.dictation.max-chunk-seconds` | `DICTATION_MAX_CHUNK_SECONDS` | `8` | Without a short pause a chunk is cut here (at most 28), and the next one repeats its last second; words in both are written once |
+| `app.speech.dictation.log` | `DICTATION_LOG` | `true` | Keep each chunk's audio (as cut and as sent) and text in `backend/data/dictation-log`, one folder per dictation with a `chunks.jsonl`, to see where words get lost. These are recordings of whoever dictates: they stay on this machine, only the last 20 dictations (200 MB) are kept, and `false` turns it off |
+| `app.speech.voice-profile.threshold` | `VOICE_PROFILE_THRESHOLD` | `0.35` | For candidates with a voice profile (optional, on the candidate form; Whisper and Parakeet only): how alike a voice must be to count as theirs (0-1). Raise it if other people still get transcribed, lower it if the candidate's own words are dropped |
 | `app.speech.whisper.voice-detection` | `WHISPER_VOICE_DETECTION` | `true` | Check each phrase with the bundled [Silero VAD](https://github.com/snakers4/silero-vad) model and send Whisper only the speech in it, since Whisper makes up words ("Thank you.") for silence and noise |
 | `app.speech.whisper.voice-threshold` | `WHISPER_VOICE_THRESHOLD` | `0.65` | How sure the detector must be that a moment is speech (0-1): raise it if noise still gets transcribed, lower it if quiet words are dropped |
-| `app.speech.whisper.voice-above-background` | `WHISPER_VOICE_ABOVE_BACKGROUND` | `4.0` | How many times louder than the rest of the phrase speech must be: you are close to the microphone, a TV or people across the room are not. Raise it if background voices still get transcribed, lower it if you speak softly and words are dropped. `logging.level.com.mockinterviewer.speech.VoiceActivityDetector=DEBUG` logs each phrase's levels to tune it |
+| `app.speech.whisper.voice-above-background` | `WHISPER_VOICE_ABOVE_BACKGROUND` | `4.0` | How many times louder than the rest of the phrase speech must be: you are close to the microphone, a TV or people across the room are not. Raise it if background voices still get transcribed, lower it if you speak softly and words are dropped. Clear speech close to the microphone is kept in a noisy room whatever this says. `logging.level.com.mockinterviewer.speech.VoiceActivityDetector=DEBUG` logs each phrase's levels to tune it |
 
 Whisper only listens: the interviewers' and Nikolai's voices still need the Azure key. Without one, you read the
 questions and can still answer by voice. Whisper transcribes a phrase once you pause (the backend cuts the stream at

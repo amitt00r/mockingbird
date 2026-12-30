@@ -96,6 +96,26 @@ class McpServerTest
     }
 
     @Test
+    void addCompanyCreatesItsWholeRosterOrNothing() throws Exception
+    {
+        JsonNode badVoice = call("add_company", Map.of("name", "Initech", "interviewers", List.of(
+                Map.of("name", "Priya Raman", "title", "Staff Engineer", "voice", "en-IN-Priya:MAI-Voice-2.1"),
+                Map.of("name", "Kavitha Rao", "title", "HR Business Partner", "voice", "en-US-Nobody"))));
+        assertThat(badVoice.get("isError").asBoolean()).isTrue();
+        assertThat(text(badVoice)).contains("Kavitha Rao", "voice");
+        assertThat(text(call("list_companies", Map.of()))).as("nothing half-made").doesNotContain("Initech");
+
+        JsonNode added = call("add_company", Map.of("name", "Initech", "interviewers", List.of(
+                Map.of("name", "Priya Raman", "title", "Staff Engineer", "yearsOfExperience", 14,
+                        "voice", "en-IN-Priya:MAI-Voice-2.1"),
+                Map.of("name", "Kavitha Rao", "title", "HR Business Partner", "voice", "en-IN-Priya:MAI-Voice-2.1"))));
+        assertThat(added.get("isError").asBoolean()).isFalse();
+        assertThat(text(added)).contains("Priya Raman", "Kavitha Rao");
+        assertThat(text(call("list_interviewers", Map.of("company", "Initech"))))
+                .contains("Staff Engineer", "HR Business Partner");
+    }
+
+    @Test
     void startInterviewNeedsAnEnrolledCandidateAndUsesTheirResume() throws Exception
     {
         when(ai.planInterview(any(), any())).thenReturn(List.of(new PlannedQuestion("Hello", "Tell me about you."),

@@ -30,6 +30,7 @@ public class SpeechService
     private final List<SpeechToText> recognizers;
     private final List<TextToSpeech> voices;
     private final DictationVocabulary vocabulary;
+    private final VoiceEnrolment enrolment;
 
     /**
      * @param voicesProvider    what {@link #speak} uses
@@ -108,7 +109,8 @@ public class SpeechService
         {
             throw new SpeechException(availability.reason());
         }
-        return recognizer.start(vocabulary(context), events);
+        return recognizer.start(vocabulary(context),
+                enrolment.profileFor(context.interviewId(), context.candidateId()), events);
     }
 
     /** The words likely to come up in a dictation for {@code context}. */

@@ -9,15 +9,20 @@ public final class CandidateDtos
     {
     }
 
-    /** A candidate without their resume text (fetched on its own); {@code interviewCount} counts every attempt. */
+    /**
+     * A candidate without their resume text (fetched on its own); {@code interviewCount} counts every attempt,
+     * {@code voiceEnrolledAt} is null without a voice profile.
+     */
     public record CandidateResponse(Long id, String name, String resumeFileName, String resumeContentType,
-            int resumeTextChars, Instant createdAt, Instant resumeUpdatedAt, long interviewCount)
+            int resumeTextChars, Instant createdAt, Instant resumeUpdatedAt, Instant voiceEnrolledAt,
+            long interviewCount)
     {
 
         public static CandidateResponse from(Candidate c, long interviewCount)
         {
             return new CandidateResponse(c.getId(), c.getName(), c.getResumeFileName(), c.getResumeContentType(),
-                    c.getResumeText().length(), c.getCreatedAt(), c.getResumeUpdatedAt(), interviewCount);
+                    c.getResumeText().length(), c.getCreatedAt(), c.getResumeUpdatedAt(), c.getVoiceEnrolledAt(),
+                    interviewCount);
         }
     }
 

@@ -2,6 +2,7 @@ import { ActionIcon, Alert, Anchor, Avatar, Badge, Button, Center, Group, Image,
 import { IconChalkboard, IconClock, IconCode, IconMessages, IconHourglassHigh, IconLayoutSidebarRightCollapse, IconLayoutSidebarRightExpand, IconMicrophone, IconMicrophoneOff, IconPhoneOff, IconPlayerSkipForward, IconSend, IconVideo, IconVideoOff, IconVolume, IconVolumeOff } from '@tabler/icons-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { api, modeLabel } from '../api';
+import { joinDictation } from '../dictation';
 import { avatarFor } from '../avatar';
 import { Clock, Clocks } from '../components/Clock';
 import { OvertimeAlert } from '../components/OvertimeAlert';
@@ -347,7 +348,7 @@ export default function InterviewRoom({ interview, onUpdate }: {
         },
         onFinal: (text) => {
           heard();
-          updateAnswer(answerRef.current ? `${answerRef.current} ${text}` : text);
+          updateAnswer(joinDictation(answerRef.current, text));
         },
         onError: (msg) => {
           micFailedRef.current = true;
