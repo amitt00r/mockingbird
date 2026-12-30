@@ -1,5 +1,7 @@
 package com.mockinterviewer.speech;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mockinterviewer.config.DictationProperties;
 import com.mockinterviewer.config.VoiceProfileProperties;
@@ -11,7 +13,10 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.IntStream;
 
-/** Audio for the speech tests: two real voices ({@code test/resources/voices}) and made-up room noise. */
+/**
+ * Audio for the speech tests: two real voices ({@code test/resources/voices}) and made-up room noise. The voices are not
+ * in the repository (that folder's README says how to get them); tests that need them are skipped without them.
+ */
 final class Recordings
 {
 
@@ -53,10 +58,12 @@ final class Recordings
         return voice("other-1");
     }
 
+    /** One of the real voices; skips the calling test when the recordings aren't there. */
     static float[] voice(String name)
     {
         try (InputStream in = Recordings.class.getResourceAsStream("/voices/" + name + ".wav"))
         {
+            assumeTrue(in != null, "No voice recordings; see src/test/resources/voices/README.md");
             byte[] wav = in.readAllBytes();
             return PhraseRecognition.toSamples(Arrays.copyOfRange(wav, WAV_HEADER_BYTES, wav.length));
         }

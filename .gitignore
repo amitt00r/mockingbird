@@ -26,3 +26,16 @@ logs/
 
 # Docker Compose secrets
 .env
+
+# Recordings of people: dictation logs and any audio, wherever they are saved. The speech tests' voices too (see
+# backend/src/test/resources/voices/README.md)
+dictation-log/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.flac
+*.aac
+*.pcm
+*.webm

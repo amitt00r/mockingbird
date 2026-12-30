@@ -27,8 +27,6 @@ class ChunkCycleTest
     private static final SpeakerMatcher SPEAKERS = Recordings.speakers();
     private static final PhraseDictation DICTATION =
             Recordings.dictation(SPEAKERS);
-    private static final VoiceProfile PROFILE =
-            VoiceProfile.average(Recordings.enrolment().stream().map(SPEAKERS::embedding).toList());
 
     /** What the browser is shown and given, with when (seconds of audio). */
     private final List<Double> textAt = new CopyOnWriteArrayList<>();
@@ -133,8 +131,8 @@ class ChunkCycleTest
     private void listenTo(float[] audio)
     {
         PhraseRecognition recognition = DICTATION.start((pcm, words) ->
-                PROFILE.similarity(SPEAKERS.embedding(PhraseRecognition.toSamples(pcm))) > 0.35 ? "candidate" : "other",
-                new VoiceCheck(true, 0.65, 4), PROFILE, Vocabulary.NONE, new SpeechToText.Events()
+                profile().similarity(SPEAKERS.embedding(PhraseRecognition.toSamples(pcm))) > 0.35 ? "candidate" : "other",
+                new VoiceCheck(true, 0.65, 4), profile(), Vocabulary.NONE, new SpeechToText.Events()
                 {
                     @Override
                     public void partial(String text)
@@ -170,5 +168,11 @@ class ChunkCycleTest
             statusEachBlock.add(status);
         }
         recognition.cancel();
+    }
+
+    /** Made per test, not as a constant, so that without the recordings the tests are skipped rather than failing to load. */
+    private static VoiceProfile profile()
+    {
+        return VoiceProfile.average(Recordings.enrolment().stream().map(SPEAKERS::embedding).toList());
     }
 }
